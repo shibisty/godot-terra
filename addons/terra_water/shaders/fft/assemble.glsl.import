@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dy8ja5av5lctu"
+path="res://.godot/imported/assemble.glsl-3416d83d1ab7de8d4a7361dd0d4b8183.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/fft/assemble.glsl"
+dest_files=["res://.godot/imported/assemble.glsl-3416d83d1ab7de8d4a7361dd0d4b8183.res"]
+
+[params]
+

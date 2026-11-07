@@ -1,0 +1,90 @@
+{
+	"format": "terra-presets",
+	"kind": "landscapes",
+	"version": 1,
+	"comment": "TS6b: ландшафты — стопка слоёв + набор зон + переходы + климат. layers — снизу вверх, id: rock, scree, soil, alluvium, sediment, cover, snow (при наследовании сливаются по id); zones — id из zones.json и свои отличия (bias, enabled, layers); climate — t0 (°C на уровне моря), lapse (°C/м), latitude; water_level — уровень воды (null — нет); render — wetness, soil_wetness. extends — наследование.",
+	"presets": {
+		"temperate": {"name": "Умеренный (по умолчанию)",
+			"climate": {"t0": 12.0, "lapse": 0.0065, "latitude": 50.0},
+			"water_level": null,
+			"render": {"wetness": 0.0, "soil_wetness": 0.6},
+			"transitions": {"sharpness": 3.0, "ragged": 0.8, "ragged_scale": 90.0, "sinuosity": 30.0, "sinuosity_scale": 250.0, "min_patch": 16.0},
+			"layers": [
+				{"id": "rock", "name": "Коренная порода", "surface": "granite", "thickness": 100.0, "cover_at": 0.1},
+				{"id": "scree", "name": "Осыпь", "surface": "scree", "thickness": 0.6, "cover_at": 0.2, "noise": 0.7, "noise_scale": 12.0,
+					"curves": [{"f": "slope", "band": [22, 30, 45, 58]}], "erode_k": 0.3, "rock_k": -1.0},
+				{"id": "soil", "name": "Почва", "surface": "soil", "thickness": 1.2, "cover_at": 0.2, "noise": 0.5, "noise_scale": 40.0,
+					"curves": [{"f": "slope", "below": [20, 38]}], "erode_k": 1.0, "rock_k": 1.0},
+				{"id": "alluvium", "name": "Аллювий", "surface": "gravel", "thickness": 0.0, "cover_at": 0.3, "noise": 0.4, "noise_scale": 15.0,
+					"curves": [{"f": "slope", "below": [25, 40]}], "deposit_k": 1.0},
+				{"id": "sediment", "name": "Наносы", "surface": "beach_sand", "thickness": 1.0, "cover_at": 0.25, "noise": 0.5, "noise_scale": 25.0,
+					"curves": [{"f": "above_water", "below": [2, 5]}, {"f": "slope", "below": [8, 16]}]},
+				{"id": "cover", "name": "Покров", "surface": "turf", "thickness": 0.15, "cover_at": 0.06, "noise": 0.4, "noise_scale": 8.0,
+					"curves": [{"f": "slope", "below": [26, 40]}, {"f": "temperature", "above": [-3, 1]}, {"f": "above_water", "above": [0.3, 1.5]}],
+					"deposit_k": -0.1, "erode_k": 2.0, "rock_k": 1.0},
+				{"id": "snow", "name": "Снег", "surface": "snow", "thickness": 0.5, "cover_at": 0.1, "noise": 0.3, "noise_scale": 30.0,
+					"curves": [{"f": "temperature", "below": [0, 3]}, {"f": "slope", "below": [35, 50]}]}
+			],
+			"zones": [
+				{"id": "meadow"}, {"id": "forest_mixed", "bias": -0.2}, {"id": "bog_raised"}, {"id": "mountain_rock"},
+				{"id": "highland"}, {"id": "beach"}, {"id": "lakebed"}, {"id": "dry_slope"}
+			]},
+		"taiga_lake": {"extends": "temperate", "name": "Тайга у озера (эталон 1)",
+			"comment": "Опушка тайги у озера: сосны/ели (хвойная подстилка), поляны иван-чая (высокотравный луг), валуны и галечный берег, болотца в низинах.",
+			"climate": {"t0": 5.0, "latitude": 62.0},
+			"water_level": 0.0,
+			"transitions": {"ragged": 1.1, "ragged_scale": 70.0, "min_patch": 20.0},
+			"layers": [{"id": "sediment", "surface": "gravel", "thickness": 0.6}, {"id": "rock", "surface": "granite"}],
+			"zones": [
+				{"id": "meadow", "enabled": false}, {"id": "forest_mixed", "enabled": false}, {"id": "dry_slope", "enabled": false},
+				{"id": "forest_conifer", "bias": 0.6},
+				{"id": "clearing", "preset": "meadow", "name": "Поляна (иван-чай)", "bias": -0.4, "layers": {"cover": {"surface": "meadow_tall", "scale": 1.3}}},
+				{"id": "rocky_shore"}
+			]},
+		"tundra_denali": {"extends": "temperate", "name": "Осенняя тундра у гор (эталон 2)",
+			"comment": "Денали осенью: красно-жёлтый ковёр тундры, галечные русла, снежные пики, ледники.",
+			"climate": {"t0": 3.0, "latitude": 63.0},
+			"transitions": {"ragged": 0.9, "ragged_scale": 120.0, "sinuosity": 60.0},
+			"layers": [{"id": "rock", "surface": "shale"}, {"id": "alluvium", "deposit_k": 1.5}],
+			"zones": [
+				{"id": "meadow", "enabled": false}, {"id": "forest_mixed", "enabled": false}, {"id": "bog_raised", "bias": -0.5},
+				{"id": "dry_slope", "enabled": false}, {"id": "beach", "enabled": false},
+				{"id": "tundra", "bias": 0.6}, {"id": "glacier"}, {"id": "floodplain", "bias": -0.3, "layers": {"sediment": {"surface": "gravel"}, "cover": {"surface": "tundra_autumn", "scale": 0.4}}}
+			]},
+		"mongolia_steppe": {"extends": "temperate", "name": "Монгольская степь (эталон 3)",
+			"comment": "Ровная степная долина, полоса хвойного леса по северным склонам на средних высотах, каменистые горы.",
+			"climate": {"t0": 9.0, "latitude": 47.0},
+			"render": {"soil_wetness": 0.3},
+			"transitions": {"sharpness": 4.0, "ragged": 0.6, "ragged_scale": 150.0, "min_patch": 30.0},
+			"layers": [{"id": "rock", "surface": "limestone"}, {"id": "soil", "surface": "chernozem"}],
+			"zones": [
+				{"id": "meadow", "enabled": false}, {"id": "forest_mixed", "enabled": false}, {"id": "bog_raised", "enabled": false},
+				{"id": "beach", "enabled": false}, {"id": "lakebed", "enabled": false},
+				{"id": "steppe", "bias": 0.8},
+				{"id": "forest_belt", "preset": "forest_conifer", "name": "Лесной пояс (северные склоны)", "bias": 0.2,
+					"curves": [{"f": "insolation", "below": [0.42, 0.5], "w": 1.5}, {"f": "slope", "band": [6, 10, 30, 40]},
+						{"f": "temperature", "band": [0, 2, 7, 9]}]},
+				{"id": "dry_slope", "bias": 0.0}
+			]},
+		"bog_viru": {"extends": "temperate", "name": "Верховое болото (эталон 4)",
+			"comment": "Сфагновое болото с окнами воды, редкие угнетённые сосны на гривах.",
+			"climate": {"t0": 6.0, "latitude": 59.0},
+			"render": {"soil_wetness": 0.9},
+			"transitions": {"sharpness": 2.5, "ragged": 1.2, "ragged_scale": 40.0},
+			"zones": [
+				{"id": "meadow", "bias": -0.5}, {"id": "forest_mixed", "enabled": false}, {"id": "dry_slope", "enabled": false},
+				{"id": "bog_raised", "bias": 1.2, "curves": [{"f": "twi", "above": [8, 10], "w": 1.0}, {"f": "slope", "below": [4, 10]}]},
+				{"id": "forest_conifer", "bias": -0.3}
+			]},
+		"polesie_spring": {"extends": "temperate", "name": "Полесье весной (эталон 5)",
+			"comment": "Весенняя пойма: ил и вода, березняки, сосна на гривах, пятна гари.",
+			"climate": {"t0": 9.0, "latitude": 52.0},
+			"water_level": 0.0,
+			"render": {"wetness": 0.5, "soil_wetness": 0.8},
+			"zones": [
+				{"id": "forest_mixed", "enabled": false}, {"id": "dry_slope", "enabled": false},
+				{"id": "floodplain", "bias": 0.8}, {"id": "forest_deciduous", "bias": 0.2}, {"id": "forest_conifer", "bias": -0.3},
+				{"id": "burnt", "bias": -0.6}
+			]}
+	}
+}

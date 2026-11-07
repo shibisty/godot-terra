@@ -1,0 +1,4678 @@
+{
+	"format": "terra-presets",
+	"kind": "materials",
+	"version": 1,
+	"comment": "TS6c: рецепты «Лаборатории материалов». Тайл tile_m × tile_m м, res² текселей, 16 угловых тайлов Ванга без стыков. layers — стопка операций над полем высот (м): noise (свёрточный шум: scale — радиус бугорка, amp, octaves, gain, lacunarity, sign), scatter (объекты: shape pebble / clod / leaf / needle / twig; scale — большая полуось, spread, amp — высота при медиане, density на м², aspect, sink, softness, angle, angle_var, clump, clump_scale, color, color_var, rough), grain (зерно: scale — медианный радиус, м; spread; density — плотность упаковки 0..1; glint — блёстки; sink), stamp (следы: shape boot / hoof / paw; scale — длина, aspect, amp — глубина, density на м², rim, flatten, color), cracks (трещины: scale — ячейка, amp — глубина, width, curl, color), ripples (рябь: scale — длина волны, amp, angle — откуда ветер), smooth (оплывание: radius, strength), puddles (лужи: level, м). Цвет — gradient [[t, цвет], …] по высоте в height_range; cavity_dark — темнее в углублениях; variation / var_scale — пятна. roughness, roughness_cavity, water_roughness, metal. extends — наследование, слои сливаются по id.",
+	"presets": {
+		"mud_natural": {
+			"name": "Грязь естественная",
+			"transition": 1.0,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 3,
+			"natural_order": true,
+			"height_range": [
+				-0.03,
+				0.06
+			],
+			"gradient": [
+				[
+					0,
+					"#3a342f"
+				],
+				[
+					0.4,
+					"#5b5047"
+				],
+				[
+					0.75,
+					"#7a6f60"
+				],
+				[
+					1,
+					"#9a8f7e"
+				]
+			],
+			"wetness": 0.5,
+			"wet_patch": 0.7,
+			"wet_scale": 0.35,
+			"variation": 0.3,
+			"var_scale": 0.35,
+			"cavity_dark": 0.35,
+			"roughness": 0.8,
+			"roughness_cavity": -0.2,
+			"water_roughness": 0.03,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.45,
+					"amp": 0.012,
+					"octaves": 2,
+					"gain": 0.5,
+					"patchiness": 0.5,
+					"patch_scale": 0.6
+				},
+				{
+					"id": "big_clods",
+					"op": "crumble",
+					"scale": 0.13,
+					"amp": 0.032,
+					"octaves": 2,
+					"lacunarity": 1.8,
+					"gain": 0.6,
+					"density": 0.45,
+					"edge": 0.35,
+					"softness": 0.3,
+					"soft_var": 0.7,
+					"patchiness": 0.7,
+					"patch_scale": 0.5,
+					"cluster": 0.3,
+					"clump": 0.3,
+					"sink": 0.3
+				},
+				{
+					"id": "clods",
+					"op": "crumble",
+					"scale": 0.045,
+					"amp": 0.013,
+					"octaves": 3,
+					"lacunarity": 1.8,
+					"gain": 0.6,
+					"density": 0.8,
+					"edge": 0.3,
+					"softness": 0.25,
+					"soft_var": 0.6,
+					"patchiness": 0.6,
+					"patch_scale": 0.35,
+					"cluster": 0.6,
+					"clump": 0.3,
+					"sink": 0.2
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.02,
+					"amp": 0.005,
+					"octaves": 3,
+					"lacunarity": 1.7,
+					"gain": 0.6,
+					"density": 1.0,
+					"edge": 0.4,
+					"softness": 0.2,
+					"soft_var": 0.5,
+					"patchiness": 0.8,
+					"patch_scale": 0.25,
+					"cluster": 0.5
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0018,
+					"spread": 0.5,
+					"density": 2500,
+					"amp": 0.0012,
+					"aspect": 1.2,
+					"sink": 0.4,
+					"softness": 0.3,
+					"patchiness": 0.6,
+					"patch_scale": 0.3,
+					"color": "#7d7064",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0007,
+					"spread": 0.7,
+					"density": 0.5
+				},
+				{
+					"id": "slump",
+					"op": "smooth",
+					"radius": 0.008,
+					"strength": 0.2
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.005,
+					"strength": 0.35,
+					"patchiness": 0.6,
+					"patch_scale": 0.3
+				},
+				{
+					"id": "boots",
+					"op": "stamp",
+					"shape": "boot",
+					"scale": 0.29,
+					"aspect": 2.6,
+					"amp": 0.03,
+					"density": 1.6,
+					"rim": 0.4,
+					"flatten": 0.85,
+					"plasticity": 0.7,
+					"angle": 20,
+					"angle_var": 70,
+					"clump": 0.5,
+					"clump_scale": 0.3,
+					"rough": 0.45
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.04
+				}
+			]
+		},
+		"mud_tracks": {
+			"extends": "mud_natural",
+			"name": "Грязь со следами",
+			"transition": 1.0,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "boots",
+					"density": 2.6,
+					"amp": 0.035,
+					"plasticity": 0.75
+				},
+				{
+					"id": "hooves",
+					"op": "stamp",
+					"shape": "hoof",
+					"scale": 0.14,
+					"aspect": 1.1,
+					"amp": 0.03,
+					"density": 0.5,
+					"rim": 0.4,
+					"flatten": 0.8,
+					"plasticity": 0.6,
+					"angle_var": 180,
+					"clump": 0.6,
+					"clump_scale": 0.35
+				}
+			]
+		},
+		"mud_dry": {
+			"extends": "mud_natural",
+			"name": "Грязь подсохшая",
+			"transition": 0.9,
+			"gradient": [
+				[
+					0,
+					"#4a4037"
+				],
+				[
+					0.45,
+					"#6d6050"
+				],
+				[
+					0.8,
+					"#8c7d68"
+				],
+				[
+					1,
+					"#a69680"
+				]
+			],
+			"wetness": 0.1,
+			"wet_patch": 0.45,
+			"roughness": 0.9,
+			"roughness_cavity": 0.05,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "dry_cracks",
+					"op": "cracks",
+					"scale": 0.09,
+					"amp": 0.003,
+					"width": 0.0025,
+					"curl": 0.0008,
+					"color": "#4a3e33"
+				},
+				{
+					"id": "round",
+					"strength": 0.2
+				},
+				{
+					"id": "slump",
+					"strength": 0.1
+				},
+				{
+					"id": "water",
+					"level": -0.09
+				},
+				{
+					"id": "boots",
+					"plasticity": 0.4,
+					"rough": 0.8,
+					"density": 1.0
+				}
+			]
+		},
+		"mud_churned": {
+			"name": "Грязь размешанная (по фото)",
+			"transition": 1.0,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 3,
+			"height_range": [
+				-0.0135,
+				0.0345
+			],
+			"gradient": [
+				[
+					0,
+					"#514943"
+				],
+				[
+					0.4,
+					"#695d54"
+				],
+				[
+					0.75,
+					"#7a7265"
+				],
+				[
+					1,
+					"#8c847b"
+				]
+			],
+			"wet_patch": 0.7,
+			"wet_scale": 0.35,
+			"variation": 0.425,
+			"var_scale": 0.111,
+			"cavity_dark": 0,
+			"roughness": 0.758,
+			"roughness_cavity": -0.25,
+			"water_roughness": 0.03,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"amp": 0.01,
+					"gain": 0.55,
+					"id": "base",
+					"octaves": 5,
+					"op": "noise",
+					"patchiness": 0,
+					"scale": 0.0257
+				},
+				{
+					"amp": 0.0191,
+					"clump": 0.2,
+					"cluster": 0.4,
+					"density": 0.978,
+					"edge": 0.4,
+					"gain": 0.84,
+					"id": "crumble",
+					"lacunarity": 1.8,
+					"octaves": 4,
+					"op": "crumble",
+					"patch_scale": 0.7,
+					"patchiness": 0.37,
+					"scale": 0.0516,
+					"sink": 0.728,
+					"soft_var": 0.7,
+					"softness": 0.2,
+					"spread": 0.95
+				},
+				{
+					"amp": 0.012,
+					"aspect": 1.4,
+					"clump": 0.5,
+					"clump_scale": 0.12,
+					"color": "#70665b",
+					"color_var": 0.15,
+					"density": 82.9,
+					"id": "clods",
+					"op": "scatter",
+					"patch_scale": 0.54,
+					"patchiness": 0.2,
+					"scale": 0.121,
+					"shape": "clod",
+					"sink": 0.35,
+					"softness": 0.6,
+					"spread": 0.45
+				},
+				{
+					"amp": 0.001,
+					"angle": 20,
+					"angle_var": 60,
+					"aspect": 2.6,
+					"clump": 0.6,
+					"clump_scale": 0.3,
+					"color": "#5a524c",
+					"color_var": 0.1,
+					"density": 6,
+					"flatten": 0.94,
+					"id": "boots",
+					"op": "stamp",
+					"rim": 0.6,
+					"rough": 0.3,
+					"scale": 0.29,
+					"shape": "boot"
+				},
+				{
+					"amp": 0.0117,
+					"angle_var": 180,
+					"aspect": 1.1,
+					"density": 0.839,
+					"flatten": 0.8,
+					"id": "hooves",
+					"op": "stamp",
+					"rim": 0.2,
+					"scale": 0.14,
+					"shape": "hoof"
+				},
+				{
+					"amp": 0.00159,
+					"aspect": 1.3,
+					"clump": 0,
+					"color": "#8893a8",
+					"color_var": 0.2,
+					"density": 2.5,
+					"id": "pebbles",
+					"op": "scatter",
+					"patch_scale": 0.227,
+					"patchiness": 1,
+					"rough": 0.6,
+					"scale": 0.002,
+					"shape": "pebble",
+					"sink": 0.55,
+					"softness": 0.2,
+					"spread": 0.5
+				},
+				{
+					"id": "slump",
+					"op": "smooth",
+					"radius": 0.01,
+					"strength": 0.4
+				},
+				{
+					"density": 0.57,
+					"glint": 0,
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.7
+				},
+				{
+					"id": "water",
+					"level": -0.0034,
+					"op": "puddles"
+				}
+			]
+		},
+		"silt": {
+			"extends": "mud_natural",
+			"name": "Ил",
+			"transition": 1.2,
+			"seed": 94,
+			"gradient": [
+				[
+					0,
+					"#2f2c27"
+				],
+				[
+					0.5,
+					"#4a453c"
+				],
+				[
+					1,
+					"#625b4e"
+				]
+			],
+			"wetness": 0.85,
+			"wet_patch": 0.4,
+			"details": [],
+			"layers": [
+				{
+					"id": "big_clods",
+					"amp": 0.012,
+					"density": 0.25
+				},
+				{
+					"id": "clods",
+					"amp": 0.006
+				},
+				{
+					"id": "boots",
+					"density": 0.6
+				},
+				{
+					"id": "flow",
+					"op": "ripples",
+					"scale": 0.05,
+					"amp": 0.0015,
+					"angle": 10,
+					"angle_var": 30,
+					"density": 0.8
+				},
+				{
+					"id": "water",
+					"level": -0.022
+				}
+			]
+		},
+		"soil_loam": {
+			"name": "Земля (суглинок)",
+			"transition": 0.8,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 91,
+			"natural_order": true,
+			"height_range": [
+				-0.02,
+				0.03
+			],
+			"gradient": [
+				[
+					0,
+					"#3b2a1c"
+				],
+				[
+					0.45,
+					"#56402b"
+				],
+				[
+					0.85,
+					"#735a3e"
+				],
+				[
+					1,
+					"#86694a"
+				]
+			],
+			"wetness": 0.25,
+			"wet_patch": 0.55,
+			"wet_scale": 0.45,
+			"variation": 0.22,
+			"var_scale": 0.4,
+			"cavity_dark": 0.45,
+			"roughness": 0.88,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.45,
+					"amp": 0.008,
+					"octaves": 2,
+					"patchiness": 0.5,
+					"patch_scale": 0.6
+				},
+				{
+					"id": "clods",
+					"op": "crumble",
+					"scale": 0.05,
+					"amp": 0.01,
+					"octaves": 3,
+					"density": 0.65,
+					"edge": 0.4,
+					"softness": 0.3,
+					"soft_var": 0.6,
+					"patchiness": 0.6,
+					"patch_scale": 0.35,
+					"cluster": 0.5,
+					"clump": 0.3
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.015,
+					"amp": 0.004,
+					"octaves": 3,
+					"density": 0.9,
+					"edge": 0.5,
+					"softness": 0.25,
+					"soft_var": 0.5,
+					"patchiness": 0.8,
+					"patch_scale": 0.25,
+					"cluster": 0.5
+				},
+				{
+					"id": "pebbles",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.01,
+					"spread": 0.5,
+					"amp": 0.006,
+					"density": 35,
+					"aspect": 1.4,
+					"sink": 0.45,
+					"patchiness": 0.7,
+					"color": "#7a6e60",
+					"color_var": 0.3
+				},
+				{
+					"id": "roots",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.06,
+					"spread": 0.4,
+					"amp": 0.002,
+					"density": 3,
+					"aspect": 20,
+					"sink": 0.6,
+					"color": "#3a2a1c",
+					"patchiness": 0.6
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0016,
+					"spread": 0.5,
+					"density": 2000,
+					"amp": 0.001,
+					"sink": 0.4,
+					"patchiness": 0.6,
+					"color": "#7d6650",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.005,
+					"strength": 0.3,
+					"patchiness": 0.6
+				}
+			]
+		},
+		"chernozem": {
+			"extends": "soil_loam",
+			"name": "Чернозём",
+			"seed": 92,
+			"gradient": [
+				[
+					0,
+					"#141009"
+				],
+				[
+					0.5,
+					"#241c13"
+				],
+				[
+					1,
+					"#3a2e21"
+				]
+			],
+			"wetness": 0.3,
+			"cavity_dark": 0.5,
+			"layers": [
+				{
+					"id": "clods",
+					"amp": 0.012,
+					"softness": 0.4
+				},
+				{
+					"id": "pebbles",
+					"density": 8
+				}
+			]
+		},
+		"burnt": {
+			"extends": "soil_loam",
+			"name": "Гарь",
+			"transition": 1.5,
+			"seed": 93,
+			"gradient": [
+				[
+					0,
+					"#0e0d0c"
+				],
+				[
+					0.5,
+					"#1d1b19"
+				],
+				[
+					1,
+					"#3a3633"
+				]
+			],
+			"wetness": 0.0,
+			"variation": 0.3,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "ash",
+					"op": "noise",
+					"scale": 0.08,
+					"amp": 0.0015,
+					"octaves": 2,
+					"patchiness": 0.8,
+					"patch_scale": 0.4
+				},
+				{
+					"id": "char",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.1,
+					"spread": 0.5,
+					"amp": 0.006,
+					"density": 6,
+					"aspect": 12,
+					"sink": 0.2,
+					"color": "#0a0908",
+					"color_var": 0.2,
+					"patchiness": 0.6,
+					"rough": 0.95
+				},
+				{
+					"id": "ashflakes",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.01,
+					"spread": 0.5,
+					"amp": 0.0005,
+					"density": 150,
+					"aspect": 1.3,
+					"sink": 0.0,
+					"patchiness": 0.9,
+					"clump": 0.5,
+					"color": "#8a8580",
+					"color_var": 0.3,
+					"rough": 0.95
+				}
+			]
+		},
+		"peat": {
+			"extends": "soil_loam",
+			"name": "Торф",
+			"transition": 1.2,
+			"seed": 95,
+			"gradient": [
+				[
+					0,
+					"#1a120b"
+				],
+				[
+					0.5,
+					"#2e2014"
+				],
+				[
+					1,
+					"#47331f"
+				]
+			],
+			"wetness": 0.6,
+			"details": [
+				"detail_straw"
+			],
+			"layers": [
+				{
+					"id": "fibres",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.02,
+					"spread": 0.4,
+					"amp": 0.0012,
+					"density": 1200,
+					"aspect": 18,
+					"sink": 0.2,
+					"patchiness": 0.6,
+					"color": "#4a3520",
+					"color_var": 0.35
+				},
+				{
+					"id": "roots",
+					"density": 12,
+					"amp": 0.003
+				},
+				{
+					"id": "pebbles",
+					"density": 0
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.02
+				}
+			]
+		},
+		"clay_cracked": {
+			"name": "Сухая глина с трещинами",
+			"transition": 0.6,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 11,
+			"natural_order": true,
+			"height_range": [
+				-0.015,
+				0.012
+			],
+			"gradient": [
+				[
+					0,
+					"#6b5440"
+				],
+				[
+					0.5,
+					"#8f7556"
+				],
+				[
+					0.85,
+					"#a88d6b"
+				],
+				[
+					1,
+					"#b9a07e"
+				]
+			],
+			"wetness": 0.0,
+			"wet_patch": 0.35,
+			"wet_scale": 0.5,
+			"variation": 0.14,
+			"var_scale": 0.4,
+			"cavity_dark": 0.6,
+			"roughness": 0.92,
+			"roughness_cavity": 0.05,
+			"details": [
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.45,
+					"amp": 0.004,
+					"octaves": 2,
+					"patchiness": 0.4,
+					"patch_scale": 0.6
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.12,
+					"amp": 0.009,
+					"width": 0.005,
+					"curl": 0.002,
+					"color": "#4a3a2c"
+				},
+				{
+					"id": "fine_cracks",
+					"op": "cracks",
+					"scale": 0.035,
+					"amp": 0.0015,
+					"width": 0.0018,
+					"curl": 0.0004
+				},
+				{
+					"id": "plates",
+					"op": "noise",
+					"scale": 0.04,
+					"amp": 0.0012,
+					"octaves": 2,
+					"patchiness": 0.6
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.008,
+					"amp": 0.0025,
+					"octaves": 2,
+					"density": 0.25,
+					"edge": 0.7,
+					"softness": 0.1,
+					"soft_var": 0.4,
+					"patchiness": 0.85,
+					"patch_scale": 0.2,
+					"sign": 1,
+					"color": "#9a8062",
+					"color_var": 0.2
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0015,
+					"spread": 0.5,
+					"density": 900,
+					"amp": 0.0008,
+					"sink": 0.4,
+					"patchiness": 0.7,
+					"color": "#b09a7a",
+					"color_var": 0.2
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.6,
+					"density": 0.4
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.003,
+					"strength": 0.15,
+					"patchiness": 0.5
+				},
+				{
+					"id": "prints",
+					"op": "stamp",
+					"shape": "boot",
+					"scale": 0.28,
+					"aspect": 2.6,
+					"amp": 0.004,
+					"density": 0.4,
+					"rim": 0.1,
+					"flatten": 0.9,
+					"plasticity": 0.2,
+					"angle_var": 90,
+					"clump": 0.6,
+					"clump_scale": 0.3,
+					"rough": 0.8
+				}
+			]
+		},
+		"ravine": {
+			"name": "Овраг (крутой срез земли)",
+			"transition": 0.8,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 81,
+			"natural_order": true,
+			"height_range": [
+				-0.04,
+				0.06
+			],
+			"gradient": [
+				[
+					0,
+					"#6e4126"
+				],
+				[
+					0.4,
+					"#9a5e35"
+				],
+				[
+					0.75,
+					"#b8784a"
+				],
+				[
+					1,
+					"#c99062"
+				]
+			],
+			"wetness": 0.15,
+			"wet_patch": 0.5,
+			"wet_scale": 0.5,
+			"variation": 0.22,
+			"var_scale": 0.4,
+			"cavity_dark": 0.55,
+			"roughness": 0.88,
+			"roughness_cavity": 0.05,
+			"details": [
+				"detail_straw",
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "strata",
+					"op": "strata",
+					"scale": 0.14,
+					"amp": 0.01,
+					"angle_var": 14,
+					"softness": 0.35,
+					"density": 0.75,
+					"color": "#a2623a",
+					"color_var": 0.5
+				},
+				{
+					"id": "slumps",
+					"op": "crumble",
+					"scale": 0.2,
+					"amp": 0.035,
+					"octaves": 2,
+					"density": 0.35,
+					"edge": 0.8,
+					"softness": 0.15,
+					"soft_var": 0.5,
+					"patchiness": 0.8,
+					"patch_scale": 0.6,
+					"clump": 0.4,
+					"sink": 0.3
+				},
+				{
+					"id": "rills",
+					"op": "ripples",
+					"scale": 0.12,
+					"amp": 0.004,
+					"angle": -90,
+					"angle_var": 25,
+					"density": 1.0
+				},
+				{
+					"id": "clods",
+					"op": "crumble",
+					"scale": 0.05,
+					"amp": 0.012,
+					"octaves": 3,
+					"density": 0.7,
+					"edge": 0.6,
+					"softness": 0.2,
+					"soft_var": 0.6,
+					"patchiness": 0.7,
+					"patch_scale": 0.35,
+					"cluster": 0.6,
+					"clump": 0.3
+				},
+				{
+					"id": "roots",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.15,
+					"spread": 0.5,
+					"amp": 0.004,
+					"density": 2.0,
+					"aspect": 30,
+					"sink": 0.0,
+					"angle": -90,
+					"angle_var": 40,
+					"clump": 0.6,
+					"clump_scale": 0.12,
+					"patchiness": 0.8,
+					"color": "#3a2a1c",
+					"color_var": 0.25
+				},
+				{
+					"id": "grass",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.03,
+					"spread": 0.3,
+					"amp": 0.003,
+					"density": 110,
+					"aspect": 16,
+					"sink": 0.0,
+					"clump": 0.9,
+					"clump_scale": 0.06,
+					"patchiness": 0.95,
+					"patch_scale": 0.4,
+					"color": "#5d7a2c",
+					"color_var": 0.35,
+					"rough": 0.7
+				},
+				{
+					"id": "pebbles",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.012,
+					"spread": 0.5,
+					"amp": 0.007,
+					"density": 60,
+					"aspect": 1.4,
+					"sink": 0.4,
+					"patchiness": 0.7,
+					"color": "#8a7a66",
+					"color_var": 0.3
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.015,
+					"amp": 0.004,
+					"octaves": 3,
+					"density": 0.9,
+					"edge": 0.6,
+					"softness": 0.2,
+					"soft_var": 0.5,
+					"patchiness": 0.8,
+					"patch_scale": 0.25,
+					"cluster": 0.5
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0016,
+					"spread": 0.5,
+					"density": 2000,
+					"amp": 0.001,
+					"sink": 0.4,
+					"patchiness": 0.6,
+					"color": "#c08a5a",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.005,
+					"strength": 0.25,
+					"patchiness": 0.6
+				}
+			]
+		},
+		"steppe_dry": {
+			"extends": "soil_loam",
+			"name": "Степь (сухая)",
+			"transition": 1.5,
+			"seed": 97,
+			"gradient": [
+				[
+					0,
+					"#5a4a34"
+				],
+				[
+					0.5,
+					"#7d6a4c"
+				],
+				[
+					1,
+					"#9b8664"
+				]
+			],
+			"wetness": 0.0,
+			"details": [
+				"detail_straw",
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "dry_cracks",
+					"op": "cracks",
+					"scale": 0.15,
+					"amp": 0.003,
+					"width": 0.003,
+					"curl": 0.001
+				},
+				{
+					"id": "dry_blades",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.04,
+					"spread": 0.4,
+					"amp": 0.0025,
+					"density": 700,
+					"aspect": 22,
+					"sink": 0.0,
+					"clump": 0.7,
+					"clump_scale": 0.05,
+					"patchiness": 0.8,
+					"color": "#b0a066",
+					"color_var": 0.3
+				},
+				{
+					"id": "pebbles",
+					"density": 80
+				}
+			]
+		},
+		"turf": {
+			"extends": "soil_loam",
+			"name": "Дёрн (трава)",
+			"transition": 1.5,
+			"seed": 96,
+			"gradient": [
+				[
+					0,
+					"#2a2a14"
+				],
+				[
+					0.5,
+					"#3c4019"
+				],
+				[
+					1,
+					"#566222"
+				]
+			],
+			"wetness": 0.2,
+			"details": [
+				"detail_straw"
+			],
+			"layers": [
+				{
+					"id": "clods",
+					"amp": 0.006
+				},
+				{
+					"id": "blades",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.03,
+					"spread": 0.4,
+					"amp": 0.003,
+					"density": 2500,
+					"aspect": 18,
+					"sink": 0.0,
+					"clump": 0.6,
+					"clump_scale": 0.04,
+					"patchiness": 0.5,
+					"color": "#5b7a2a",
+					"color_var": 0.35,
+					"rough": 0.7
+				},
+				{
+					"id": "dry_blades",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.03,
+					"spread": 0.4,
+					"amp": 0.002,
+					"density": 500,
+					"aspect": 18,
+					"sink": 0.0,
+					"patchiness": 0.7,
+					"color": "#9a9050",
+					"color_var": 0.3
+				}
+			]
+		},
+		"forest_litter": {
+			"name": "Лесная подстилка",
+			"transition": 3.0,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 21,
+			"natural_order": true,
+			"height_range": [
+				-0.015,
+				0.03
+			],
+			"gradient": [
+				[
+					0,
+					"#1c150e"
+				],
+				[
+					0.4,
+					"#2d2318"
+				],
+				[
+					0.8,
+					"#43341f"
+				],
+				[
+					1,
+					"#56442b"
+				]
+			],
+			"wetness": 0.35,
+			"wet_patch": 0.6,
+			"wet_scale": 0.5,
+			"variation": 0.25,
+			"var_scale": 0.4,
+			"cavity_dark": 0.55,
+			"roughness": 0.82,
+			"roughness_cavity": 0.05,
+			"details": [
+				"detail_leaves",
+				"detail_needles",
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.5,
+					"amp": 0.008,
+					"octaves": 2,
+					"patchiness": 0.5,
+					"patch_scale": 0.8
+				},
+				{
+					"id": "humus",
+					"op": "crumble",
+					"scale": 0.04,
+					"amp": 0.006,
+					"octaves": 3,
+					"density": 0.6,
+					"edge": 0.1,
+					"softness": 0.7,
+					"soft_var": 0.4,
+					"patchiness": 0.7,
+					"patch_scale": 0.4,
+					"cluster": 0.4,
+					"color": "#2a2016",
+					"color_var": 0.2
+				},
+				{
+					"id": "roots",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.12,
+					"spread": 0.4,
+					"amp": 0.006,
+					"density": 1.2,
+					"aspect": 18,
+					"sink": 0.5,
+					"color": "#3b2c1e",
+					"color_var": 0.2,
+					"patchiness": 0.6
+				},
+				{
+					"id": "leaves_old",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.03,
+					"spread": 0.35,
+					"amp": 0.002,
+					"density": 110,
+					"aspect": 1.9,
+					"sink": 0.1,
+					"clump": 0.5,
+					"clump_scale": 0.15,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"color": "#5a3d22",
+					"color_var": 0.4,
+					"rough": 0.7
+				},
+				{
+					"id": "needles",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.022,
+					"spread": 0.2,
+					"amp": 0.0012,
+					"density": 900,
+					"aspect": 22,
+					"sink": 0.0,
+					"patchiness": 0.7,
+					"patch_scale": 0.35,
+					"color": "#7a5a32",
+					"color_var": 0.3
+				},
+				{
+					"id": "leaves",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.035,
+					"spread": 0.3,
+					"amp": 0.003,
+					"density": 45,
+					"aspect": 1.9,
+					"sink": 0.0,
+					"clump": 0.4,
+					"clump_scale": 0.15,
+					"patchiness": 0.7,
+					"color": "#8a5a24",
+					"color_var": 0.4,
+					"rough": 0.6
+				},
+				{
+					"id": "twigs",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.08,
+					"spread": 0.4,
+					"amp": 0.005,
+					"density": 4,
+					"aspect": 14,
+					"sink": 0.2,
+					"patchiness": 0.5,
+					"color": "#4b3a28",
+					"color_var": 0.2
+				},
+				{
+					"id": "cones",
+					"op": "scatter",
+					"shape": "clod",
+					"scale": 0.025,
+					"spread": 0.2,
+					"amp": 0.02,
+					"density": 1.0,
+					"aspect": 1.6,
+					"sink": 0.1,
+					"softness": 0.1,
+					"patchiness": 0.8,
+					"color": "#5b3d22",
+					"color_var": 0.2
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				},
+				{
+					"id": "slump",
+					"op": "smooth",
+					"radius": 0.006,
+					"strength": 0.15
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.03
+				}
+			]
+		},
+		"litter_deciduous": {
+			"extends": "forest_litter",
+			"name": "Подстилка лиственная",
+			"seed": 22,
+			"details": [
+				"detail_leaves",
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "needles",
+					"density": 80
+				},
+				{
+					"id": "leaves",
+					"density": 110
+				},
+				{
+					"id": "leaves_old",
+					"density": 180
+				},
+				{
+					"id": "cones",
+					"density": 0.1
+				}
+			]
+		},
+		"litter_conifer": {
+			"extends": "forest_litter",
+			"name": "Подстилка хвойная",
+			"seed": 23,
+			"gradient": [
+				[
+					0,
+					"#22170d"
+				],
+				[
+					0.5,
+					"#3a2a18"
+				],
+				[
+					1,
+					"#5a4126"
+				]
+			],
+			"details": [
+				"detail_needles",
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "needles",
+					"density": 2400
+				},
+				{
+					"id": "leaves",
+					"density": 6
+				},
+				{
+					"id": "leaves_old",
+					"density": 15
+				},
+				{
+					"id": "cones",
+					"density": 3.0
+				}
+			]
+		},
+		"pebbles": {
+			"name": "Галька",
+			"transition": 0.3,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 31,
+			"natural_order": true,
+			"height_range": [
+				-0.01,
+				0.05
+			],
+			"gradient": [
+				[
+					0,
+					"#3a3631"
+				],
+				[
+					0.5,
+					"#57524a"
+				],
+				[
+					1,
+					"#6e6a62"
+				]
+			],
+			"wetness": 0.15,
+			"wet_patch": 0.5,
+			"wet_scale": 0.5,
+			"variation": 0.1,
+			"var_scale": 0.35,
+			"cavity_dark": 0.7,
+			"roughness": 0.7,
+			"details": [
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.45,
+					"amp": 0.006,
+					"octaves": 2,
+					"patchiness": 0.5
+				},
+				{
+					"id": "boulders",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.07,
+					"spread": 0.35,
+					"amp": 0.04,
+					"density": 6,
+					"aspect": 1.5,
+					"sink": 0.35,
+					"softness": 0.15,
+					"patchiness": 0.7,
+					"patch_scale": 0.5,
+					"clump": 0.3,
+					"color": "#8a847a",
+					"color_var": 0.35,
+					"rough": 0.5
+				},
+				{
+					"id": "large",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.04,
+					"spread": 0.35,
+					"amp": 0.025,
+					"density": 55,
+					"aspect": 1.5,
+					"sink": 0.25,
+					"softness": 0.15,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"clump": 0.3,
+					"color": "#857f74",
+					"color_var": 0.35,
+					"rough": 0.55
+				},
+				{
+					"id": "small",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.014,
+					"spread": 0.45,
+					"amp": 0.009,
+					"density": 480,
+					"aspect": 1.4,
+					"sink": 0.35,
+					"softness": 0.15,
+					"patchiness": 0.7,
+					"patch_scale": 0.3,
+					"color": "#77716a",
+					"color_var": 0.35,
+					"rough": 0.6
+				},
+				{
+					"id": "gravel",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.004,
+					"spread": 0.5,
+					"density": 2500,
+					"amp": 0.003,
+					"sink": 0.4,
+					"patchiness": 0.8,
+					"patch_scale": 0.25,
+					"color": "#6c665e",
+					"color_var": 0.35
+				},
+				{
+					"id": "sand",
+					"op": "grain",
+					"scale": 0.002,
+					"spread": 0.5,
+					"density": 0.7,
+					"glint": 0.1
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.004,
+					"strength": 0.25,
+					"patchiness": 0.4
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.012
+				}
+			]
+		},
+		"scree": {
+			"name": "Осыпь",
+			"transition": 0.4,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 64,
+			"natural_order": true,
+			"height_range": [
+				-0.02,
+				0.08
+			],
+			"gradient": [
+				[
+					0,
+					"#3b3936"
+				],
+				[
+					0.5,
+					"#5d5a55"
+				],
+				[
+					1,
+					"#7c7872"
+				]
+			],
+			"variation": 0.12,
+			"var_scale": 0.35,
+			"cavity_dark": 0.75,
+			"roughness": 0.7,
+			"details": [
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.45,
+					"amp": 0.01,
+					"octaves": 2,
+					"patchiness": 0.4
+				},
+				{
+					"id": "blocks",
+					"op": "crumble",
+					"scale": 0.12,
+					"amp": 0.05,
+					"octaves": 2,
+					"density": 0.7,
+					"edge": 0.9,
+					"softness": 0.05,
+					"soft_var": 0.3,
+					"patchiness": 0.5,
+					"cluster": 0.4,
+					"sign": 1,
+					"color": "#6f6b64",
+					"color_var": 0.35,
+					"rough": 0.6
+				},
+				{
+					"id": "chips",
+					"op": "crumble",
+					"scale": 0.03,
+					"amp": 0.012,
+					"octaves": 3,
+					"density": 1.0,
+					"edge": 0.9,
+					"softness": 0.05,
+					"patchiness": 0.6,
+					"cluster": 0.6,
+					"sign": 1,
+					"color": "#68645e",
+					"color_var": 0.35
+				},
+				{
+					"id": "grit",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.003,
+					"spread": 0.5,
+					"density": 2500,
+					"amp": 0.002,
+					"sink": 0.4,
+					"patchiness": 0.7,
+					"color": "#5f5b55",
+					"color_var": 0.3
+				},
+				{
+					"id": "lichen",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.02,
+					"spread": 0.6,
+					"amp": 0.0003,
+					"density": 15,
+					"aspect": 1.2,
+					"sink": 0.0,
+					"clump": 0.7,
+					"clump_scale": 0.1,
+					"patchiness": 0.9,
+					"color": "#9aa087",
+					"color_var": 0.3
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0008,
+					"spread": 0.5,
+					"density": 0.5,
+					"glint": 0.2
+				}
+			]
+		},
+		"sand_ripples": {
+			"name": "Песок с рябью",
+			"transition": 0.8,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 41,
+			"natural_order": true,
+			"height_range": [
+				-0.012,
+				0.014
+			],
+			"gradient": [
+				[
+					0,
+					"#a08a68"
+				],
+				[
+					0.5,
+					"#c2ab86"
+				],
+				[
+					1,
+					"#d6c29e"
+				]
+			],
+			"wetness": 0.05,
+			"wet_patch": 0.35,
+			"wet_scale": 0.6,
+			"variation": 0.08,
+			"var_scale": 0.5,
+			"cavity_dark": 0.25,
+			"roughness": 0.95,
+			"roughness_cavity": 0.0,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "dunes",
+					"op": "noise",
+					"scale": 0.6,
+					"amp": 0.006,
+					"octaves": 2,
+					"patchiness": 0.4
+				},
+				{
+					"id": "ripples",
+					"op": "ripples",
+					"scale": 0.09,
+					"amp": 0.006,
+					"angle": 25,
+					"angle_var": 10,
+					"density": 1.4
+				},
+				{
+					"id": "cross",
+					"op": "ripples",
+					"scale": 0.035,
+					"amp": 0.0012,
+					"angle": 70,
+					"angle_var": 20,
+					"density": 0.8
+				},
+				{
+					"id": "clumps",
+					"op": "crumble",
+					"scale": 0.01,
+					"amp": 0.0012,
+					"octaves": 2,
+					"density": 0.15,
+					"softness": 0.8,
+					"patchiness": 0.9,
+					"patch_scale": 0.3,
+					"sign": 1
+				},
+				{
+					"id": "shells",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.006,
+					"spread": 0.4,
+					"amp": 0.002,
+					"density": 20,
+					"aspect": 1.6,
+					"sink": 0.3,
+					"patchiness": 0.8,
+					"clump": 0.4,
+					"color": "#e0d8c8",
+					"color_var": 0.2
+				},
+				{
+					"id": "coarse",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0012,
+					"spread": 0.5,
+					"density": 1500,
+					"amp": 0.0006,
+					"sink": 0.4,
+					"patchiness": 0.8,
+					"color": "#b7a07c",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.00025,
+					"spread": 0.5,
+					"density": 0.7,
+					"glint": 0.9
+				},
+				{
+					"id": "prints",
+					"op": "stamp",
+					"shape": "boot",
+					"scale": 0.28,
+					"aspect": 2.6,
+					"amp": 0.01,
+					"density": 0.3,
+					"rim": 0.5,
+					"flatten": 0.5,
+					"plasticity": 0.9,
+					"angle_var": 60,
+					"clump": 0.8,
+					"clump_scale": 0.3
+				}
+			]
+		},
+		"sand_beach": {
+			"extends": "sand_ripples",
+			"name": "Песок пляжа",
+			"seed": 42,
+			"gradient": [
+				[
+					0,
+					"#9a8564"
+				],
+				[
+					0.5,
+					"#b9a27e"
+				],
+				[
+					1,
+					"#cdb894"
+				]
+			],
+			"wetness": 0.35,
+			"wet_patch": 0.6,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "ripples",
+					"amp": 0.002
+				},
+				{
+					"id": "shells",
+					"density": 60
+				},
+				{
+					"id": "prints",
+					"density": 0.8
+				}
+			]
+		},
+		"moss": {
+			"name": "Мох",
+			"transition": 2.0,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 51,
+			"natural_order": true,
+			"height_range": [
+				-0.01,
+				0.05
+			],
+			"gradient": [
+				[
+					0,
+					"#232c12"
+				],
+				[
+					0.45,
+					"#3f501c"
+				],
+				[
+					0.85,
+					"#61722a"
+				],
+				[
+					1,
+					"#7a8636"
+				]
+			],
+			"wet_patch": 0.6,
+			"wet_scale": 0.4,
+			"variation": 0.25,
+			"var_scale": 0.3,
+			"cavity_dark": 0.55,
+			"roughness": 0.9,
+			"details": [
+				"detail_needles"
+			],
+			"layers": [
+				{
+					"id": "ground",
+					"op": "noise",
+					"scale": 0.4,
+					"amp": 0.008,
+					"octaves": 2,
+					"patchiness": 0.5
+				},
+				{
+					"id": "cushions",
+					"op": "crumble",
+					"scale": 0.09,
+					"amp": 0.03,
+					"octaves": 2,
+					"density": 0.7,
+					"edge": 0.0,
+					"softness": 1.0,
+					"soft_var": 0.2,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"clump": 0.5,
+					"sign": 1,
+					"sink": 0.2
+				},
+				{
+					"id": "tufts",
+					"op": "crumble",
+					"scale": 0.015,
+					"amp": 0.004,
+					"octaves": 2,
+					"density": 0.9,
+					"edge": 0.0,
+					"softness": 0.9,
+					"patchiness": 0.6,
+					"cluster": 0.6,
+					"sign": 1,
+					"color": "#6b7a2c",
+					"color_var": 0.3
+				},
+				{
+					"id": "fronds",
+					"op": "noise",
+					"scale": 0.004,
+					"amp": 0.0008,
+					"octaves": 2,
+					"sign": 1,
+					"patchiness": 0.6
+				},
+				{
+					"id": "dry_tips",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.006,
+					"spread": 0.3,
+					"amp": 0.0006,
+					"density": 400,
+					"aspect": 6,
+					"sink": 0.0,
+					"patchiness": 0.8,
+					"color": "#8a8a3a",
+					"color_var": 0.3
+				},
+				{
+					"id": "twigs",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.07,
+					"spread": 0.4,
+					"amp": 0.004,
+					"density": 1.5,
+					"aspect": 14,
+					"sink": 0.5,
+					"color": "#4b3a28"
+				},
+				{
+					"id": "fine",
+					"op": "grain",
+					"scale": 0.0015,
+					"spread": 0.4,
+					"density": 0.8
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.006,
+					"strength": 0.6,
+					"patchiness": 0.3
+				}
+			]
+		},
+		"sphagnum": {
+			"extends": "moss",
+			"name": "Сфагнум",
+			"transition": 2.0,
+			"seed": 53,
+			"gradient": [
+				[
+					0,
+					"#3a3a14"
+				],
+				[
+					0.5,
+					"#7a8028"
+				],
+				[
+					1,
+					"#b0a848"
+				]
+			],
+			"roughness": 0.75,
+			"details": [],
+			"layers": [
+				{
+					"id": "cushions",
+					"amp": 0.02,
+					"softness": 1.0
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.004
+				}
+			]
+		},
+		"tundra_autumn": {
+			"extends": "moss",
+			"name": "Тундра осенняя",
+			"transition": 2.0,
+			"seed": 52,
+			"gradient": [
+				[
+					0,
+					"#2a2418"
+				],
+				[
+					0.5,
+					"#4e3d24"
+				],
+				[
+					1,
+					"#6e5a36"
+				]
+			],
+			"details": [
+				"detail_straw"
+			],
+			"layers": [
+				{
+					"id": "tufts",
+					"color": "#8a4428",
+					"color_var": 0.4
+				},
+				{
+					"id": "lichen",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.007,
+					"spread": 0.6,
+					"amp": 0.0006,
+					"density": 160,
+					"aspect": 1.2,
+					"sink": 0.0,
+					"clump": 0.7,
+					"clump_scale": 0.08,
+					"patchiness": 0.9,
+					"color": "#b8b494",
+					"color_var": 0.25
+				},
+				{
+					"id": "dry_tips",
+					"color": "#a87a3a"
+				}
+			]
+		},
+		"granite": {
+			"name": "Гранит",
+			"transition": 0.1,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 61,
+			"natural_order": true,
+			"height_range": [
+				-0.03,
+				0.04
+			],
+			"gradient": [
+				[
+					0,
+					"#45423f"
+				],
+				[
+					0.5,
+					"#77716a"
+				],
+				[
+					1,
+					"#9c958c"
+				]
+			],
+			"variation": 0.12,
+			"var_scale": 0.35,
+			"cavity_dark": 0.6,
+			"roughness": 0.72,
+			"details": [
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "base",
+					"op": "noise",
+					"scale": 0.4,
+					"amp": 0.02,
+					"octaves": 6,
+					"gain": 0.6,
+					"patchiness": 0.3
+				},
+				{
+					"id": "blocks",
+					"op": "crumble",
+					"scale": 0.15,
+					"amp": 0.012,
+					"octaves": 2,
+					"density": 0.5,
+					"edge": 0.8,
+					"softness": 0.05,
+					"soft_var": 0.3,
+					"patchiness": 0.5,
+					"sign": 0
+				},
+				{
+					"id": "joints",
+					"op": "cracks",
+					"scale": 0.3,
+					"amp": 0.015,
+					"width": 0.008,
+					"curl": 0.0
+				},
+				{
+					"id": "fractures",
+					"op": "cracks",
+					"scale": 0.07,
+					"amp": 0.003,
+					"width": 0.002,
+					"curl": 0.0
+				},
+				{
+					"id": "chips",
+					"op": "crumble",
+					"scale": 0.012,
+					"amp": 0.002,
+					"octaves": 2,
+					"density": 0.4,
+					"edge": 0.9,
+					"softness": 0.0,
+					"patchiness": 0.7,
+					"sign": 0
+				},
+				{
+					"id": "crystals",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.004,
+					"spread": 0.3,
+					"amp": 0.0008,
+					"density": 3000,
+					"aspect": 1.3,
+					"sink": 0.2,
+					"color": "#d8d2c8",
+					"color_var": 0.2,
+					"rough": 0.45
+				},
+				{
+					"id": "dark",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.003,
+					"spread": 0.3,
+					"amp": 0.0006,
+					"density": 1500,
+					"aspect": 1.5,
+					"sink": 0.2,
+					"color": "#25221f",
+					"color_var": 0.1
+				},
+				{
+					"id": "lichen",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.03,
+					"spread": 0.6,
+					"amp": 0.0003,
+					"density": 25,
+					"aspect": 1.2,
+					"sink": 0.0,
+					"clump": 0.7,
+					"clump_scale": 0.12,
+					"patchiness": 0.9,
+					"patch_scale": 0.5,
+					"color": "#9aa087",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0008,
+					"spread": 0.5,
+					"density": 0.5,
+					"glint": 0.25
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.004,
+					"strength": 0.2,
+					"patchiness": 0.6
+				}
+			]
+		},
+		"limestone": {
+			"extends": "granite",
+			"name": "Известняк",
+			"seed": 62,
+			"gradient": [
+				[
+					0,
+					"#8a8578"
+				],
+				[
+					0.5,
+					"#b5ae9e"
+				],
+				[
+					1,
+					"#d2cbba"
+				]
+			],
+			"roughness": 0.8,
+			"details": [
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "crystals",
+					"density": 200
+				},
+				{
+					"id": "dark",
+					"density": 100
+				},
+				{
+					"id": "pits",
+					"op": "crumble",
+					"scale": 0.02,
+					"amp": 0.004,
+					"octaves": 2,
+					"density": 0.3,
+					"edge": 0.2,
+					"softness": 0.7,
+					"patchiness": 0.8,
+					"sign": 0
+				},
+				{
+					"id": "blocks",
+					"edge": 0.6
+				}
+			]
+		},
+		"shale": {
+			"extends": "granite",
+			"name": "Сланец",
+			"seed": 63,
+			"gradient": [
+				[
+					0,
+					"#22211f"
+				],
+				[
+					0.5,
+					"#3a3835"
+				],
+				[
+					1,
+					"#56524c"
+				]
+			],
+			"roughness": 0.65,
+			"details": [
+				"detail_stones"
+			],
+			"layers": [
+				{
+					"id": "strata",
+					"op": "strata",
+					"scale": 0.03,
+					"amp": 0.004,
+					"angle_var": 8,
+					"softness": 0.15,
+					"density": 0.5,
+					"color": "#3a3835",
+					"color_var": 0.3
+				},
+				{
+					"id": "crystals",
+					"density": 0
+				},
+				{
+					"id": "lichen",
+					"density": 10
+				},
+				{
+					"id": "blocks",
+					"scale": 0.1,
+					"edge": 0.9
+				}
+			]
+		},
+		"snow_crust": {
+			"name": "Снег с настом",
+			"transition": 1.5,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 71,
+			"natural_order": true,
+			"height_range": [
+				-0.04,
+				0.03
+			],
+			"gradient": [
+				[
+					0,
+					"#bfcad8"
+				],
+				[
+					0.6,
+					"#e6ecf3"
+				],
+				[
+					1,
+					"#f6f9fc"
+				]
+			],
+			"wet_patch": 0.4,
+			"wet_scale": 0.6,
+			"variation": 0.05,
+			"var_scale": 0.5,
+			"cavity_dark": 0.25,
+			"roughness": 0.55,
+			"roughness_cavity": 0.2,
+			"details": [
+				"detail_needles"
+			],
+			"layers": [
+				{
+					"id": "drifts",
+					"op": "noise",
+					"scale": 0.5,
+					"amp": 0.012,
+					"octaves": 3,
+					"patchiness": 0.4
+				},
+				{
+					"id": "sastrugi",
+					"op": "ripples",
+					"scale": 0.25,
+					"amp": 0.008,
+					"angle": 70,
+					"angle_var": 15,
+					"density": 0.8
+				},
+				{
+					"id": "crust",
+					"op": "cracks",
+					"scale": 0.25,
+					"amp": 0.002,
+					"width": 0.002,
+					"curl": 0.001
+				},
+				{
+					"id": "lumps",
+					"op": "crumble",
+					"scale": 0.03,
+					"amp": 0.004,
+					"octaves": 2,
+					"density": 0.25,
+					"edge": 0.5,
+					"softness": 0.5,
+					"soft_var": 0.6,
+					"patchiness": 0.85,
+					"patch_scale": 0.3,
+					"sign": 1
+				},
+				{
+					"id": "sparkle",
+					"op": "grain",
+					"scale": 0.0005,
+					"spread": 0.5,
+					"density": 0.5,
+					"glint": 1.0
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.008,
+					"strength": 0.5,
+					"patchiness": 0.5
+				},
+				{
+					"id": "boots",
+					"op": "stamp",
+					"shape": "boot",
+					"scale": 0.3,
+					"aspect": 2.6,
+					"amp": 0.035,
+					"density": 0.6,
+					"rim": 0.3,
+					"flatten": 0.85,
+					"plasticity": 0.8,
+					"clump": 0.8,
+					"clump_scale": 0.3
+				}
+			]
+		},
+		"ice": {
+			"name": "Лёд",
+			"transition": 0.5,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 72,
+			"natural_order": true,
+			"height_range": [
+				-0.01,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#7f99ab"
+				],
+				[
+					0.5,
+					"#a8bfcc"
+				],
+				[
+					1,
+					"#cfdde6"
+				]
+			],
+			"variation": 0.1,
+			"var_scale": 0.5,
+			"cavity_dark": 0.2,
+			"roughness": 0.12,
+			"roughness_cavity": 0.3,
+			"details": [],
+			"layers": [
+				{
+					"id": "swell",
+					"op": "noise",
+					"scale": 0.5,
+					"amp": 0.003,
+					"octaves": 2
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.35,
+					"amp": 0.0015,
+					"width": 0.0012,
+					"curl": 0.0,
+					"color": "#e8f0f4"
+				},
+				{
+					"id": "fine",
+					"op": "cracks",
+					"scale": 0.08,
+					"amp": 0.0004,
+					"width": 0.0006,
+					"curl": 0.0
+				},
+				{
+					"id": "bubbles",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.002,
+					"spread": 0.5,
+					"amp": 0.0002,
+					"density": 300,
+					"aspect": 1.2,
+					"sink": 0.0,
+					"patchiness": 0.8,
+					"color": "#eef4f8",
+					"color_var": 0.2
+				},
+				{
+					"id": "frost",
+					"op": "grain",
+					"scale": 0.0003,
+					"spread": 0.5,
+					"density": 0.3,
+					"glint": 0.6
+				}
+			]
+		},
+		"detail_leaves": {
+			"name": "Детали: листья (конструктор)",
+			"detail": true,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 101,
+			"height_range": [
+				0.0,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#6a4a2a"
+				],
+				[
+					1,
+					"#6a4a2a"
+				]
+			],
+			"cavity_dark": 0.3,
+			"roughness": 0.7,
+			"sprites": [
+				{
+					"path": "res://addons/terra/presets/details/leaf_oak.png",
+					"weight": 3,
+					"size": 0.07,
+					"thickness": 0.0015,
+					"curl": 0.5
+				},
+				{
+					"path": "res://addons/terra/presets/details/leaf_birch.png",
+					"weight": 2,
+					"size": 0.05,
+					"thickness": 0.0012,
+					"curl": 0.4
+				},
+				{
+					"path": "res://addons/terra/presets/details/leaf_brown.png",
+					"weight": 2,
+					"size": 0.06,
+					"thickness": 0.0012,
+					"curl": 0.6
+				},
+				{
+					"path": "res://addons/terra/presets/details/cone.png",
+					"weight": 0.15,
+					"size": 0.06,
+					"thickness": 0.025,
+					"curl": 0.0
+				}
+			],
+			"layers": [
+				{
+					"id": "leaves",
+					"op": "sprites",
+					"density": 220,
+					"scale": 1.0,
+					"spread": 0.35,
+					"amp": 0.0015,
+					"clump": 0.4,
+					"clump_scale": 0.15,
+					"patchiness": 0.5,
+					"patch_scale": 0.4,
+					"color_var": 0.2,
+					"rough": 0.65
+				}
+			]
+		},
+		"detail_needles": {
+			"name": "Детали: хвоя и шишки",
+			"detail": true,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 102,
+			"height_range": [
+				0.0,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#5a4026"
+				],
+				[
+					1,
+					"#5a4026"
+				]
+			],
+			"roughness": 0.75,
+			"layers": [
+				{
+					"id": "needles",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.022,
+					"spread": 0.2,
+					"amp": 0.0012,
+					"density": 1500,
+					"aspect": 22,
+					"sink": 0.0,
+					"patchiness": 0.5,
+					"patch_scale": 0.3,
+					"color": "#7a5a32",
+					"color_var": 0.3
+				},
+				{
+					"id": "cones",
+					"op": "scatter",
+					"shape": "clod",
+					"scale": 0.025,
+					"spread": 0.2,
+					"amp": 0.02,
+					"density": 1.0,
+					"aspect": 1.6,
+					"sink": 0.0,
+					"softness": 0.1,
+					"color": "#5b3d22",
+					"color_var": 0.2
+				}
+			]
+		},
+		"detail_stones": {
+			"name": "Детали: камни",
+			"detail": true,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 103,
+			"height_range": [
+				0.0,
+				0.03
+			],
+			"gradient": [
+				[
+					0,
+					"#6d6862"
+				],
+				[
+					1,
+					"#6d6862"
+				]
+			],
+			"roughness": 0.6,
+			"layers": [
+				{
+					"id": "stones",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.028,
+					"spread": 0.5,
+					"amp": 0.02,
+					"density": 18,
+					"aspect": 1.4,
+					"sink": 0.25,
+					"softness": 0.15,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"clump": 0.3,
+					"color": "#77726b",
+					"color_var": 0.3
+				},
+				{
+					"id": "gravel",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.007,
+					"spread": 0.5,
+					"amp": 0.005,
+					"density": 250,
+					"aspect": 1.3,
+					"sink": 0.3,
+					"softness": 0.2,
+					"patchiness": 0.7,
+					"patch_scale": 0.3,
+					"color": "#837d74",
+					"color_var": 0.3
+				}
+			]
+		},
+		"detail_debris": {
+			"name": "Детали: ветки и мусор",
+			"detail": true,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 104,
+			"height_range": [
+				0.0,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#4b3a28"
+				],
+				[
+					1,
+					"#4b3a28"
+				]
+			],
+			"roughness": 0.8,
+			"layers": [
+				{
+					"id": "twigs",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.09,
+					"spread": 0.4,
+					"amp": 0.005,
+					"density": 5,
+					"aspect": 14,
+					"sink": 0.1,
+					"color": "#4b3a28",
+					"color_var": 0.2
+				},
+				{
+					"id": "bits",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.012,
+					"spread": 0.4,
+					"amp": 0.001,
+					"density": 120,
+					"aspect": 1.6,
+					"sink": 0.0,
+					"patchiness": 0.6,
+					"color": "#6b5235",
+					"color_var": 0.35
+				}
+			]
+		},
+		"detail_straw": {
+			"name": "Детали: сухая трава и солома",
+			"detail": true,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 105,
+			"height_range": [
+				0.0,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#9a8a5a"
+				],
+				[
+					1,
+					"#9a8a5a"
+				]
+			],
+			"roughness": 0.85,
+			"layers": [
+				{
+					"id": "blades",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.05,
+					"spread": 0.4,
+					"amp": 0.0012,
+					"density": 300,
+					"aspect": 30,
+					"sink": 0.0,
+					"clump": 0.6,
+					"clump_scale": 0.08,
+					"patchiness": 0.7,
+					"patch_scale": 0.4,
+					"color": "#a89660",
+					"color_var": 0.3
+				},
+				{
+					"id": "stems",
+					"op": "scatter",
+					"shape": "twig",
+					"scale": 0.08,
+					"spread": 0.3,
+					"amp": 0.002,
+					"density": 12,
+					"aspect": 25,
+					"sink": 0.0,
+					"patchiness": 0.6,
+					"color": "#8e7c48",
+					"color_var": 0.25
+				}
+			]
+		},
+		"asphalt_old": {
+			"name": "Асфальт старый (трещины, заплаты)",
+			"transition": 0.15,
+			"tile_m": 4.0,
+			"res": 512,
+			"seed": 201,
+			"natural_order": true,
+			"height_range": [
+				-0.012,
+				0.006
+			],
+			"gradient": [
+				[
+					0,
+					"#4f4d49"
+				],
+				[
+					0.4,
+					"#77746d"
+				],
+				[
+					0.8,
+					"#8f8b83"
+				],
+				[
+					1,
+					"#9d9990"
+				]
+			],
+			"wetness": 0.0,
+			"wet_patch": 0.4,
+			"wet_scale": 1.0,
+			"variation": 0.12,
+			"var_scale": 1.2,
+			"cavity_dark": 0.45,
+			"roughness": 0.82,
+			"roughness_cavity": 0.15,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "settle",
+					"op": "noise",
+					"scale": 1.6,
+					"amp": 0.008,
+					"octaves": 2,
+					"sign": -1,
+					"patchiness": 0.5,
+					"patch_scale": 2.0
+				},
+				{
+					"id": "wear",
+					"op": "noise",
+					"scale": 0.35,
+					"amp": 0.0015,
+					"octaves": 3,
+					"patchiness": 0.6,
+					"patch_scale": 1.0
+				},
+				{
+					"id": "patches",
+					"op": "crumble",
+					"scale": 0.6,
+					"amp": 0.003,
+					"octaves": 1,
+					"density": 0.12,
+					"edge": 0.85,
+					"softness": 0.05,
+					"patchiness": 0.9,
+					"patch_scale": 1.5,
+					"sign": 1,
+					"color": "#57554f",
+					"color_var": 0.15,
+					"rough": 0.7
+				},
+				{
+					"id": "alligator",
+					"op": "cracks",
+					"scale": 0.25,
+					"amp": 0.004,
+					"width": 0.004,
+					"curl": 0.0008
+				},
+				{
+					"id": "long_cracks",
+					"op": "cracks",
+					"scale": 1.2,
+					"amp": 0.007,
+					"width": 0.007,
+					"curl": 0.0
+				},
+				{
+					"id": "potholes",
+					"op": "crumble",
+					"scale": 0.25,
+					"amp": 0.012,
+					"octaves": 2,
+					"density": 0.03,
+					"edge": 0.6,
+					"softness": 0.2,
+					"patchiness": 0.95,
+					"patch_scale": 1.2,
+					"sign": 0,
+					"color": "#3a352e",
+					"color_var": 0.2
+				},
+				{
+					"id": "aggregate",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.004,
+					"spread": 0.4,
+					"amp": 0.0012,
+					"density": 4000,
+					"aspect": 1.3,
+					"sink": 0.6,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"color": "#7a766f",
+					"color_var": 0.3,
+					"rough": 0.7
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0007,
+					"spread": 0.5,
+					"density": 0.6
+				},
+				{
+					"id": "moss",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.02,
+					"spread": 0.6,
+					"amp": 0.0006,
+					"density": 12,
+					"aspect": 1.3,
+					"sink": 0.1,
+					"clump": 0.8,
+					"clump_scale": 0.1,
+					"patchiness": 0.95,
+					"patch_scale": 0.8,
+					"color": "#6d7a3a",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.004,
+					"strength": 0.3,
+					"patchiness": 0.5
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.01
+				}
+			]
+		},
+		"concrete_plates": {
+			"name": "Бетонные плиты (дорожные)",
+			"transition": 0.15,
+			"tile_m": 6.0,
+			"res": 512,
+			"seed": 211,
+			"natural_order": true,
+			"height_range": [
+				-0.02,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#4a4844"
+				],
+				[
+					0.5,
+					"#77736b"
+				],
+				[
+					0.85,
+					"#8c877e"
+				],
+				[
+					1,
+					"#9a958b"
+				]
+			],
+			"wetness": 0.0,
+			"wet_patch": 0.4,
+			"wet_scale": 1.5,
+			"variation": 0.14,
+			"var_scale": 1.5,
+			"cavity_dark": 0.7,
+			"roughness": 0.86,
+			"roughness_cavity": 0.1,
+			"details": [
+				"detail_debris"
+			],
+			"layers": [
+				{
+					"id": "plates",
+					"op": "slabs",
+					"scale": 3.0,
+					"aspect": 1.5,
+					"width": 0.025,
+					"amp": 0.018,
+					"softness": 0.4,
+					"spread": 0.008,
+					"density": 0.5,
+					"color": "#3d3a2f",
+					"color_var": 0.25
+				},
+				{
+					"id": "stains",
+					"op": "noise",
+					"scale": 0.8,
+					"amp": 0.0008,
+					"octaves": 3,
+					"patchiness": 0.7,
+					"patch_scale": 1.5
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.9,
+					"amp": 0.004,
+					"width": 0.003,
+					"curl": 0.0
+				},
+				{
+					"id": "spall",
+					"op": "crumble",
+					"scale": 0.12,
+					"amp": 0.006,
+					"octaves": 2,
+					"density": 0.08,
+					"edge": 0.8,
+					"softness": 0.1,
+					"patchiness": 0.95,
+					"patch_scale": 0.8,
+					"sign": 0,
+					"color": "#5e5a52",
+					"color_var": 0.2
+				},
+				{
+					"id": "pores",
+					"op": "crumble",
+					"scale": 0.006,
+					"amp": 0.0008,
+					"octaves": 2,
+					"density": 0.3,
+					"edge": 0.9,
+					"softness": 0.0,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"sign": 0
+				},
+				{
+					"id": "grit",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.003,
+					"spread": 0.5,
+					"density": 600,
+					"amp": 0.0012,
+					"sink": 0.3,
+					"patchiness": 0.85,
+					"patch_scale": 0.5,
+					"color": "#6a6253",
+					"color_var": 0.3
+				},
+				{
+					"id": "grass_seams",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.015,
+					"spread": 0.5,
+					"amp": 0.0008,
+					"density": 30,
+					"aspect": 2.5,
+					"sink": 0.1,
+					"clump": 0.85,
+					"clump_scale": 0.08,
+					"patchiness": 0.9,
+					"patch_scale": 1.0,
+					"color": "#6b7640",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0005,
+					"spread": 0.5,
+					"density": 0.5
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.003,
+					"strength": 0.25,
+					"patchiness": 0.5
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.016
+				}
+			]
+		},
+		"road_asphalt": {
+			"name": "Дорога: асфальт (старение — ползунок дороги)",
+			"transition": 0.1,
+			"tile_m": 4.0,
+			"res": 512,
+			"seed": 301,
+			"natural_order": true,
+			"height_range": [
+				-0.006,
+				0.003
+			],
+			"gradient": [
+				[
+					0,
+					"#1d1d1c"
+				],
+				[
+					0.5,
+					"#2b2b29"
+				],
+				[
+					1,
+					"#3c3b38"
+				]
+			],
+			"wetness": 0.0,
+			"variation": 0.05,
+			"var_scale": 1.5,
+			"cavity_dark": 0.4,
+			"roughness": 0.6,
+			"roughness_cavity": 0.1,
+			"details": [],
+			"layers": [
+				{
+					"id": "settle",
+					"op": "noise",
+					"scale": 1.6,
+					"amp": 0.001,
+					"octaves": 2,
+					"sign": -1,
+					"patchiness": 0.5,
+					"patch_scale": 2.0
+				},
+				{
+					"id": "wear",
+					"op": "noise",
+					"scale": 0.35,
+					"amp": 0.0005,
+					"octaves": 3,
+					"patchiness": 0.6,
+					"patch_scale": 1.0
+				},
+				{
+					"id": "aggregate",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.004,
+					"spread": 0.4,
+					"amp": 0.0005,
+					"density": 4000,
+					"aspect": 1.3,
+					"sink": 0.85,
+					"patchiness": 0.6,
+					"patch_scale": 0.4,
+					"color": "#6e6a63",
+					"color_var": 0.3,
+					"rough": 0.65
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0007,
+					"spread": 0.5,
+					"density": 0.6
+				},
+				{
+					"id": "long_cracks",
+					"op": "cracks",
+					"scale": 1.0,
+					"amp": 0.002,
+					"width": 0.002,
+					"curl": 0.0
+				},
+				{
+					"id": "alligator",
+					"op": "cracks",
+					"scale": 0.22,
+					"amp": 0.004,
+					"width": 0.004,
+					"curl": 0.0006
+				},
+				{
+					"id": "patches",
+					"op": "crumble",
+					"scale": 0.7,
+					"amp": 0.003,
+					"octaves": 1,
+					"density": 0.15,
+					"edge": 0.85,
+					"softness": 0.05,
+					"patchiness": 0.9,
+					"patch_scale": 1.5,
+					"sign": 1,
+					"color": "#2c2c2a",
+					"color_var": 0.15,
+					"rough": 0.6
+				},
+				{
+					"id": "potholes",
+					"op": "crumble",
+					"scale": 0.28,
+					"amp": 0.016,
+					"octaves": 2,
+					"density": 0.06,
+					"edge": 0.6,
+					"softness": 0.2,
+					"patchiness": 0.95,
+					"patch_scale": 1.2,
+					"sign": 0,
+					"color": "#3a352e",
+					"color_var": 0.2
+				},
+				{
+					"id": "moss",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.02,
+					"spread": 0.6,
+					"amp": 0.0006,
+					"density": 20,
+					"aspect": 1.3,
+					"sink": 0.1,
+					"clump": 0.85,
+					"clump_scale": 0.1,
+					"patchiness": 0.95,
+					"patch_scale": 0.8,
+					"color": "#6d7a3a",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.004,
+					"strength": 0.3,
+					"patchiness": 0.5
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.02
+				}
+			],
+			"aging": {
+				"globals": {
+					"gradient": [
+						[
+							[
+								0,
+								"#1d1d1c"
+							],
+							[
+								0.5,
+								"#2b2b29"
+							],
+							[
+								1,
+								"#3c3b38"
+							]
+						],
+						[
+							[
+								0,
+								"#56544f"
+							],
+							[
+								0.5,
+								"#7e7b74"
+							],
+							[
+								1,
+								"#9b978e"
+							]
+						]
+					],
+					"roughness": [
+						0.6,
+						0.86
+					],
+					"cavity_dark": [
+						0.4,
+						0.5
+					],
+					"variation": [
+						0.05,
+						0.16
+					],
+					"height_range": [
+						[
+							-0.006,
+							0.003
+						],
+						[
+							-0.02,
+							0.006
+						]
+					]
+				},
+				"layers": {
+					"settle": {
+						"amp": [
+							0.001,
+							0.008
+						]
+					},
+					"wear": {
+						"amp": [
+							0.0005,
+							0.0022
+						]
+					},
+					"aggregate": {
+						"amp": [
+							0.0004,
+							0.0016
+						],
+						"sink": [
+							0.85,
+							0.45
+						]
+					},
+					"long_cracks": {
+						"from": 0.1,
+						"amp": [
+							0.002,
+							0.008
+						],
+						"width": [
+							0.0015,
+							0.008
+						]
+					},
+					"alligator": {
+						"from": 0.25,
+						"amp": [
+							0.001,
+							0.005
+						],
+						"width": [
+							0.0012,
+							0.005
+						],
+						"scale": [
+							0.35,
+							0.2
+						]
+					},
+					"patches": {
+						"from": 0.35,
+						"density": [
+							0.03,
+							0.12
+						]
+					},
+					"potholes": {
+						"from": 0.55,
+						"density": [
+							0.01,
+							0.08
+						],
+						"amp": [
+							0.006,
+							0.022
+						]
+					},
+					"moss": {
+						"from": 0.45,
+						"density": [
+							2,
+							30
+						]
+					},
+					"water": {
+						"level": [
+							-0.02,
+							-0.013
+						]
+					}
+				}
+			}
+		},
+		"road_dirt": {
+			"name": "Дорога: проселочная (старение — ползунок дороги)",
+			"transition": 0.6,
+			"tile_m": 3.0,
+			"res": 512,
+			"seed": 311,
+			"natural_order": true,
+			"height_range": [
+				-0.01,
+				0.01
+			],
+			"gradient": [
+				[
+					0,
+					"#4a3d30"
+				],
+				[
+					0.5,
+					"#6b5a46"
+				],
+				[
+					0.85,
+					"#86735a"
+				],
+				[
+					1,
+					"#958168"
+				]
+			],
+			"wetness": 0.2,
+			"wet_patch": 0.6,
+			"wet_scale": 1.0,
+			"variation": 0.12,
+			"var_scale": 1.2,
+			"cavity_dark": 0.55,
+			"roughness": 0.88,
+			"roughness_cavity": 0.1,
+			"details": [],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.9,
+					"amp": 0.004,
+					"octaves": 3,
+					"patchiness": 0.5,
+					"patch_scale": 1.5
+				},
+				{
+					"id": "packed",
+					"op": "smooth",
+					"radius": 0.012,
+					"strength": 0.6
+				},
+				{
+					"id": "gravel",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.008,
+					"spread": 0.5,
+					"amp": 0.004,
+					"density": 700,
+					"aspect": 1.4,
+					"sink": 0.5,
+					"patchiness": 0.8,
+					"patch_scale": 0.6,
+					"color": "#7c766b",
+					"color_var": 0.35,
+					"rough": 0.6
+				},
+				{
+					"id": "stones",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.03,
+					"spread": 0.4,
+					"amp": 0.012,
+					"density": 6,
+					"aspect": 1.5,
+					"sink": 0.5,
+					"patchiness": 0.8,
+					"patch_scale": 0.8,
+					"color": "#827b70",
+					"color_var": 0.3,
+					"rough": 0.55
+				},
+				{
+					"id": "clods",
+					"op": "crumble",
+					"scale": 0.05,
+					"amp": 0.006,
+					"octaves": 3,
+					"density": 0.3,
+					"edge": 0.4,
+					"softness": 0.3,
+					"soft_var": 0.4,
+					"patchiness": 0.8,
+					"patch_scale": 0.6,
+					"sign": 1
+				},
+				{
+					"id": "dry_cracks",
+					"op": "cracks",
+					"scale": 0.12,
+					"amp": 0.003,
+					"width": 0.003,
+					"curl": 0.001,
+					"color": "#4d3f31"
+				},
+				{
+					"id": "straw",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.04,
+					"spread": 0.5,
+					"amp": 0.0008,
+					"density": 60,
+					"aspect": 8.0,
+					"sink": 0.1,
+					"clump": 0.6,
+					"clump_scale": 0.15,
+					"patchiness": 0.9,
+					"patch_scale": 0.8,
+					"color": "#8a7a4a",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0008,
+					"spread": 0.6,
+					"density": 0.6
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.005,
+					"strength": 0.35,
+					"patchiness": 0.6
+				},
+				{
+					"id": "water",
+					"op": "puddles",
+					"level": -0.014
+				}
+			],
+			"aging": {
+				"globals": {
+					"wetness": [
+						0.15,
+						0.45
+					],
+					"variation": [
+						0.1,
+						0.18
+					],
+					"height_range": [
+						[
+							-0.008,
+							0.008
+						],
+						[
+							-0.02,
+							0.016
+						]
+					]
+				},
+				"layers": {
+					"macro": {
+						"amp": [
+							0.003,
+							0.009
+						]
+					},
+					"packed": {
+						"strength": [
+							0.7,
+							0.2
+						]
+					},
+					"stones": {
+						"density": [
+							4,
+							14
+						]
+					},
+					"clods": {
+						"from": 0.25,
+						"density": [
+							0.1,
+							0.6
+						],
+						"amp": [
+							0.003,
+							0.01
+						]
+					},
+					"dry_cracks": {
+						"from": 0.4,
+						"amp": [
+							0.001,
+							0.004
+						]
+					},
+					"straw": {
+						"from": 0.3,
+						"density": [
+							10,
+							140
+						]
+					},
+					"water": {
+						"level": [
+							-0.016,
+							-0.005
+						]
+					}
+				}
+			}
+		},
+		"bark_pine": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: сосна (x — вдоль ствола)",
+			"seed": 401,
+			"height_range": [
+				-0.012,
+				0.006
+			],
+			"gradient": [
+				[
+					0,
+					"#3d3027"
+				],
+				[
+					0.45,
+					"#6e5644"
+				],
+				[
+					0.8,
+					"#937660"
+				],
+				[
+					1,
+					"#a88a72"
+				]
+			],
+			"variation": 0.15,
+			"var_scale": 0.25,
+			"cavity_dark": 0.75,
+			"roughness": 0.9,
+			"layers": [
+				{
+					"id": "furrows",
+					"op": "strata",
+					"scale": 0.035,
+					"amp": 0.007,
+					"angle_var": 30,
+					"softness": 0.5,
+					"density": 0.4,
+					"color_var": 0.3
+				},
+				{
+					"id": "plates",
+					"op": "crumble",
+					"scale": 0.07,
+					"amp": 0.006,
+					"octaves": 2,
+					"lacunarity": 1.8,
+					"gain": 0.5,
+					"density": 0.85,
+					"spread": 0.4,
+					"aspect": 1.8,
+					"sink": 0.1,
+					"softness": 0.15,
+					"edge": 0.85,
+					"sign": 1,
+					"patchiness": 0.4,
+					"color": "#6b5240",
+					"color_var": 0.25
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.05,
+					"amp": 0.004,
+					"width": 0.003,
+					"curl": 0.0015,
+					"color": "#1e1712"
+				},
+				{
+					"id": "flakes",
+					"op": "crumble",
+					"scale": 0.012,
+					"amp": 0.0012,
+					"octaves": 2,
+					"density": 0.5,
+					"edge": 0.8,
+					"softness": 0.1,
+					"sign": 1,
+					"patchiness": 0.6,
+					"color": "#8a6c55",
+					"color_var": 0.3
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.5,
+					"density": 0.5
+				}
+			]
+		},
+		"bark_spruce": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: ель",
+			"seed": 411,
+			"height_range": [
+				-0.004,
+				0.003
+			],
+			"gradient": [
+				[
+					0,
+					"#3b2f27"
+				],
+				[
+					0.5,
+					"#655243"
+				],
+				[
+					1,
+					"#8c7563"
+				]
+			],
+			"variation": 0.12,
+			"var_scale": 0.25,
+			"cavity_dark": 0.6,
+			"roughness": 0.85,
+			"layers": [
+				{
+					"id": "base",
+					"op": "noise",
+					"scale": 0.08,
+					"amp": 0.0015,
+					"octaves": 3,
+					"patchiness": 0.4
+				},
+				{
+					"id": "scales",
+					"op": "crumble",
+					"scale": 0.018,
+					"amp": 0.0022,
+					"octaves": 2,
+					"density": 0.9,
+					"spread": 0.35,
+					"aspect": 1.3,
+					"sink": 0.1,
+					"softness": 0.2,
+					"edge": 0.7,
+					"sign": 1,
+					"patchiness": 0.5,
+					"color": "#6e5a4a",
+					"color_var": 0.3
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.04,
+					"amp": 0.0012,
+					"width": 0.0015,
+					"curl": 0.0006,
+					"color": "#251c16"
+				},
+				{
+					"id": "resin",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.004,
+					"spread": 0.4,
+					"amp": 0.0006,
+					"density": 20,
+					"aspect": 1.6,
+					"sink": 0.3,
+					"patchiness": 0.9,
+					"color": "#c9a15a",
+					"color_var": 0.2,
+					"rough": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.5,
+					"density": 0.5
+				}
+			]
+		},
+		"bark_birch": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: берёза",
+			"seed": 421,
+			"height_range": [
+				-0.002,
+				0.002
+			],
+			"gradient": [
+				[
+					0,
+					"#cfc9bd"
+				],
+				[
+					0.5,
+					"#e6e1d6"
+				],
+				[
+					1,
+					"#f4f1ea"
+				]
+			],
+			"variation": 0.06,
+			"var_scale": 0.3,
+			"cavity_dark": 0.3,
+			"roughness": 0.6,
+			"layers": [
+				{
+					"id": "base",
+					"op": "noise",
+					"scale": 0.1,
+					"amp": 0.0006,
+					"octaves": 3,
+					"patchiness": 0.5
+				},
+				{
+					"id": "lenticels",
+					"op": "scatter",
+					"shape": "needle",
+					"scale": 0.02,
+					"spread": 0.5,
+					"amp": 0.0006,
+					"density": 120,
+					"aspect": 7.0,
+					"angle": 90,
+					"angle_var": 6,
+					"sink": 0.5,
+					"patchiness": 0.7,
+					"patch_scale": 0.2,
+					"color": "#2c2622",
+					"color_var": 0.25
+				},
+				{
+					"id": "marks",
+					"op": "scatter",
+					"shape": "clod",
+					"scale": 0.03,
+					"spread": 0.6,
+					"amp": 0.0012,
+					"density": 6,
+					"aspect": 2.5,
+					"angle": 90,
+					"angle_var": 20,
+					"sink": 0.6,
+					"patchiness": 0.9,
+					"color": "#1f1b18",
+					"color_var": 0.2
+				},
+				{
+					"id": "peel",
+					"op": "crumble",
+					"scale": 0.04,
+					"amp": 0.0006,
+					"octaves": 1,
+					"density": 0.15,
+					"edge": 0.9,
+					"softness": 0.0,
+					"sign": 1,
+					"patchiness": 0.95,
+					"color": "#d9b8a0",
+					"color_var": 0.2
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0003,
+					"spread": 0.4,
+					"density": 0.3
+				}
+			]
+		},
+		"bark_willow": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: ива",
+			"seed": 431,
+			"height_range": [
+				-0.016,
+				0.006
+			],
+			"gradient": [
+				[
+					0,
+					"#2c2620"
+				],
+				[
+					0.5,
+					"#5b5247"
+				],
+				[
+					1,
+					"#857a6c"
+				]
+			],
+			"variation": 0.12,
+			"var_scale": 0.3,
+			"cavity_dark": 0.8,
+			"roughness": 0.92,
+			"layers": [
+				{
+					"id": "furrows",
+					"op": "strata",
+					"scale": 0.025,
+					"amp": 0.012,
+					"angle_var": 40,
+					"softness": 0.35,
+					"density": 0.3,
+					"color_var": 0.25
+				},
+				{
+					"id": "ridges",
+					"op": "cracks",
+					"scale": 0.06,
+					"amp": 0.006,
+					"width": 0.006,
+					"curl": 0.0,
+					"color": "#1d1914"
+				},
+				{
+					"id": "fibres",
+					"op": "noise",
+					"scale": 0.02,
+					"amp": 0.0012,
+					"octaves": 3,
+					"patchiness": 0.5
+				},
+				{
+					"id": "lichen",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.012,
+					"spread": 0.6,
+					"amp": 0.0004,
+					"density": 30,
+					"aspect": 1.2,
+					"sink": 0.0,
+					"clump": 0.8,
+					"clump_scale": 0.04,
+					"patchiness": 0.95,
+					"patch_scale": 0.15,
+					"color": "#8d9a6a",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.5,
+					"density": 0.5
+				}
+			]
+		},
+		"bark_apple": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: яблоня (чешуйчатая)",
+			"seed": 451,
+			"height_range": [
+				-0.008,
+				0.005
+			],
+			"gradient": [
+				[
+					0,
+					"#2e2722"
+				],
+				[
+					0.45,
+					"#5a5047"
+				],
+				[
+					0.8,
+					"#7c7064"
+				],
+				[
+					1,
+					"#958878"
+				]
+			],
+			"variation": 0.15,
+			"var_scale": 0.25,
+			"cavity_dark": 0.75,
+			"roughness": 0.9,
+			"layers": [
+				{
+					"id": "furrows",
+					"op": "strata",
+					"scale": 0.035,
+					"amp": 0.007,
+					"angle_var": 30,
+					"softness": 0.5,
+					"density": 0.4,
+					"color_var": 0.3
+				},
+				{
+					"id": "plates",
+					"op": "crumble",
+					"scale": 0.05,
+					"amp": 0.004,
+					"octaves": 2,
+					"lacunarity": 1.8,
+					"gain": 0.5,
+					"density": 0.85,
+					"spread": 0.4,
+					"aspect": 1.4,
+					"sink": 0.1,
+					"softness": 0.15,
+					"edge": 0.85,
+					"sign": 1,
+					"patchiness": 0.4,
+					"color": "#62574c",
+					"color_var": 0.25
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.04,
+					"amp": 0.003,
+					"width": 0.003,
+					"curl": 0.0015,
+					"color": "#1e1712"
+				},
+				{
+					"id": "flakes",
+					"op": "crumble",
+					"scale": 0.012,
+					"amp": 0.0012,
+					"octaves": 2,
+					"density": 0.5,
+					"edge": 0.8,
+					"softness": 0.1,
+					"sign": 1,
+					"patchiness": 0.6,
+					"color": "#8a6c55",
+					"color_var": 0.3
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.5,
+					"density": 0.5
+				}
+			]
+		},
+		"bark_oak": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: дуб (глубокие борозды)",
+			"seed": 441,
+			"height_range": [
+				-0.02,
+				0.006
+			],
+			"gradient": [
+				[
+					0,
+					"#221d18"
+				],
+				[
+					0.45,
+					"#4d463d"
+				],
+				[
+					0.8,
+					"#6f675b"
+				],
+				[
+					1,
+					"#857c6e"
+				]
+			],
+			"variation": 0.12,
+			"var_scale": 0.3,
+			"cavity_dark": 0.8,
+			"roughness": 0.92,
+			"layers": [
+				{
+					"id": "furrows",
+					"op": "strata",
+					"scale": 0.03,
+					"amp": 0.016,
+					"angle_var": 25,
+					"softness": 0.25,
+					"density": 0.35,
+					"color_var": 0.2
+				},
+				{
+					"id": "cross",
+					"op": "cracks",
+					"scale": 0.08,
+					"amp": 0.007,
+					"width": 0.007,
+					"curl": 0.001,
+					"color": "#16130f"
+				},
+				{
+					"id": "fibres",
+					"op": "noise",
+					"scale": 0.015,
+					"amp": 0.0015,
+					"octaves": 3,
+					"patchiness": 0.4
+				},
+				{
+					"id": "moss",
+					"op": "scatter",
+					"shape": "leaf",
+					"scale": 0.01,
+					"spread": 0.6,
+					"amp": 0.0004,
+					"density": 40,
+					"aspect": 1.0,
+					"sink": 0.0,
+					"clump": 0.85,
+					"clump_scale": 0.05,
+					"patchiness": 0.9,
+					"patch_scale": 0.2,
+					"color": "#5e7040",
+					"color_var": 0.3,
+					"rough": 0.95
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.5,
+					"density": 0.5
+				}
+			]
+		},
+		"bark_chestnut": {
+			"transition": 0.1,
+			"tile_m": 0.5,
+			"res": 256,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"roughness_cavity": 0.05,
+			"name": "Кора: конский каштан (пластины)",
+			"seed": 461,
+			"height_range": [
+				-0.01,
+				0.005
+			],
+			"gradient": [
+				[
+					0,
+					"#2a241f"
+				],
+				[
+					0.45,
+					"#544a41"
+				],
+				[
+					0.8,
+					"#73685c"
+				],
+				[
+					1,
+					"#8a7e70"
+				]
+			],
+			"variation": 0.15,
+			"var_scale": 0.25,
+			"cavity_dark": 0.75,
+			"roughness": 0.9,
+			"layers": [
+				{
+					"id": "furrows",
+					"op": "strata",
+					"scale": 0.035,
+					"amp": 0.004,
+					"angle_var": 30,
+					"softness": 0.5,
+					"density": 0.4,
+					"color_var": 0.3
+				},
+				{
+					"id": "plates",
+					"op": "crumble",
+					"scale": 0.09,
+					"amp": 0.005,
+					"octaves": 2,
+					"lacunarity": 1.8,
+					"gain": 0.5,
+					"density": 0.85,
+					"spread": 0.4,
+					"aspect": 1.1,
+					"sink": 0.1,
+					"softness": 0.15,
+					"edge": 0.9,
+					"sign": 1,
+					"patchiness": 0.4,
+					"color": "#5c5146",
+					"color_var": 0.25
+				},
+				{
+					"id": "cracks",
+					"op": "cracks",
+					"scale": 0.05,
+					"amp": 0.004,
+					"width": 0.003,
+					"curl": 0.0015,
+					"color": "#1e1712"
+				},
+				{
+					"id": "flakes",
+					"op": "crumble",
+					"scale": 0.012,
+					"amp": 0.0012,
+					"octaves": 2,
+					"density": 0.5,
+					"edge": 0.8,
+					"softness": 0.1,
+					"sign": 1,
+					"patchiness": 0.6,
+					"color": "#8a6c55",
+					"color_var": 0.3
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0004,
+					"spread": 0.5,
+					"density": 0.5
+				}
+			]
+		},
+		"mud_rills": {
+			"extends": "mud_natural",
+			"name": "Грязь с промоинами (сток)",
+			"layers": [
+				{
+					"id": "flow",
+					"op": "flow",
+					"scale": 0.42,
+					"density": 6,
+					"amp": 0.035,
+					"width": 0.022,
+					"spread": 0.7,
+					"color": "#2e2116",
+					"rough": 0.25
+				}
+			]
+		},
+		"clay_rills": {
+			"extends": "clay_cracked",
+			"name": "Глина размытая (промоины)",
+			"layers": [
+				{
+					"id": "flow",
+					"op": "flow",
+					"scale": 0.38,
+					"density": 6,
+					"amp": 0.02,
+					"width": 0.016,
+					"spread": 0.75,
+					"color": "#6a4a32",
+					"rough": 0.3
+				}
+			]
+		},
+		"sand_rills": {
+			"extends": "sand_beach",
+			"name": "Песок пляжа с промоинами (обратный сток)",
+			"layers": [
+				{
+					"id": "flow",
+					"op": "flow",
+					"scale": 0.42,
+					"density": 6,
+					"amp": 0.012,
+					"width": 0.025,
+					"spread": 0.8,
+					"gain": 0.8,
+					"angle": 90,
+					"angle_var": 15,
+					"softness": 0.1,
+					"color": "#8a7a5a",
+					"rough": 0.2
+				}
+			]
+		},
+		"limestone_karren": {
+			"extends": "limestone",
+			"name": "Известняк с каррами (желобки растворения)",
+			"layers": [
+				{
+					"id": "flow",
+					"op": "flow",
+					"scale": 0.42,
+					"density": 5,
+					"amp": 0.06,
+					"width": 0.04,
+					"spread": 0.5,
+					"gain": 1.6,
+					"angle": 90,
+					"angle_var": 8,
+					"softness": 0.2,
+					"color": "#8a8070"
+				}
+			]
+		},
+		"soil_rills": {
+			"extends": "soil_loam",
+			"name": "Почва на склоне (смыв)",
+			"layers": [
+				{
+					"id": "flow",
+					"op": "flow",
+					"scale": 0.42,
+					"density": 8,
+					"amp": 0.03,
+					"width": 0.02,
+					"spread": 0.7,
+					"gain": 0.6,
+					"angle": 90,
+					"angle_var": 25,
+					"color": "#3a2c20",
+					"rough": 0.35
+				}
+			]
+		},
+		"ice_melt": {
+			"extends": "ice",
+			"name": "Лёд с талыми ручейками",
+			"layers": [
+				{
+					"id": "flow",
+					"op": "flow",
+					"scale": 0.42,
+					"density": 5,
+					"amp": 0.004,
+					"width": 0.006,
+					"spread": 0.8,
+					"gain": 0.4,
+					"color": "#5a7a90",
+					"rough": 0.05
+				}
+			]
+		},
+		"skin_hand": {
+			"transition": 0.1,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"variation": 0.12,
+			"var_scale": 0.12,
+			"seed": 611,
+			"name": "Кожа: тыльная сторона руки",
+			"tile_m": 0.2,
+			"res": 1024,
+			"height_range": [
+				-0.0006,
+				0.0003
+			],
+			"gradient": [
+				[
+					0,
+					"#8a5a48"
+				],
+				[
+					0.5,
+					"#c48f78"
+				],
+				[
+					1,
+					"#e0b29b"
+				]
+			],
+			"cavity_dark": 0.3,
+			"roughness": 0.55,
+			"roughness_cavity": 0.15,
+			"layers": [
+				{
+					"id": "folds",
+					"op": "creases",
+					"scale": 0.006,
+					"aspect": 2.6,
+					"angle": 20,
+					"amp": 0.00016,
+					"width": 0.00035,
+					"depth_var": 0.7,
+					"dome": 6e-05,
+					"jag": 0.15,
+					"color": "#b07c66",
+					"color_var": 0.03
+				},
+				{
+					"id": "fine",
+					"op": "creases",
+					"scale": 0.0016,
+					"aspect": 1.8,
+					"angle": -35,
+					"amp": 6e-05,
+					"width": 0.00012,
+					"depth_var": 0.6,
+					"dome": 2e-05,
+					"jag": 0.15,
+					"pores": 60000,
+					"pore_r": 0.00012,
+					"pore_d": 5e-05
+				},
+				{
+					"id": "wrinkle_flow",
+					"op": "flow",
+					"scale": 0.03,
+					"density": 300,
+					"amp": 0.0001,
+					"width": 0.0003,
+					"spread": 0.7,
+					"gain": 0.6,
+					"angle": 110,
+					"angle_var": 20,
+					"softness": 0.3
+				},
+				{
+					"id": "micro",
+					"op": "noise",
+					"scale": 0.002,
+					"amp": 2e-05,
+					"octaves": 3,
+					"gain": 0.5
+				}
+			]
+		},
+		"skin_elephant": {
+			"transition": 0.1,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"variation": 0.12,
+			"var_scale": 0.12,
+			"seed": 612,
+			"name": "Кожа слона",
+			"tile_m": 1.0,
+			"res": 1024,
+			"height_range": [
+				-0.006,
+				0.003
+			],
+			"gradient": [
+				[
+					0,
+					"#3b3734"
+				],
+				[
+					0.5,
+					"#6d6761"
+				],
+				[
+					1,
+					"#8e8780"
+				]
+			],
+			"cavity_dark": 0.7,
+			"roughness": 0.85,
+			"roughness_cavity": 0.1,
+			"layers": [
+				{
+					"id": "plates",
+					"op": "creases",
+					"scale": 0.05,
+					"aspect": 1.4,
+					"angle": 0,
+					"amp": 0.004,
+					"width": 0.006,
+					"depth_var": 0.7,
+					"dome": 0.0015,
+					"jag": 0.45,
+					"color": "#2f2b28"
+				},
+				{
+					"id": "creases",
+					"op": "creases",
+					"scale": 0.012,
+					"aspect": 1.2,
+					"angle": 40,
+					"amp": 0.0012,
+					"width": 0.0018,
+					"depth_var": 0.8,
+					"dome": 0.0004,
+					"jag": 0.4
+				},
+				{
+					"id": "wrinkles",
+					"op": "flow",
+					"scale": 0.12,
+					"density": 40,
+					"amp": 0.0012,
+					"width": 0.0015,
+					"spread": 0.8,
+					"gain": 0.5,
+					"angle": 90,
+					"angle_var": 60,
+					"softness": 0.3
+				},
+				{
+					"id": "micro",
+					"op": "creases",
+					"scale": 0.003,
+					"aspect": 1.0,
+					"amp": 0.0003,
+					"width": 0.0005,
+					"depth_var": 0.6,
+					"dome": 0.0001,
+					"jag": 0.3
+				},
+				{
+					"id": "grain",
+					"op": "noise",
+					"scale": 0.004,
+					"amp": 0.0002,
+					"octaves": 3,
+					"gain": 0.5
+				}
+			]
+		},
+		"leather_pebble": {
+			"transition": 0.1,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"variation": 0.12,
+			"var_scale": 0.12,
+			"seed": 613,
+			"name": "Кожа выделанная (пупырчатая)",
+			"tile_m": 0.25,
+			"res": 1024,
+			"height_range": [
+				-0.0006,
+				0.0005
+			],
+			"gradient": [
+				[
+					0,
+					"#2a160c"
+				],
+				[
+					0.5,
+					"#5a3220"
+				],
+				[
+					1,
+					"#7d4a30"
+				]
+			],
+			"cavity_dark": 0.5,
+			"roughness": 0.5,
+			"roughness_cavity": 0.2,
+			"layers": [
+				{
+					"id": "pebbles",
+					"op": "creases",
+					"scale": 0.0022,
+					"aspect": 1.0,
+					"amp": 0.0002,
+					"width": 0.0004,
+					"depth_var": 0.5,
+					"dome": 0.00025,
+					"jag": 0.3,
+					"color": "#24130b"
+				},
+				{
+					"id": "folds",
+					"op": "creases",
+					"scale": 0.012,
+					"aspect": 2.0,
+					"angle": 10,
+					"amp": 0.0003,
+					"width": 0.0009,
+					"depth_var": 0.85,
+					"dome": 0.0,
+					"jag": 0.4
+				},
+				{
+					"id": "pores",
+					"op": "creases",
+					"scale": 0.006,
+					"amp": 0.0,
+					"dome": 0.0,
+					"pores": 25000,
+					"pore_r": 0.00015,
+					"pore_d": 8e-05
+				}
+			]
+		},
+		"leather_old": {
+			"transition": 0.1,
+			"natural_order": true,
+			"wetness": 0.0,
+			"details": [],
+			"variation": 0.12,
+			"var_scale": 0.12,
+			"seed": 614,
+			"name": "Кожа старая (потёртая, в трещинках)",
+			"extends": "leather_pebble",
+			"gradient": [
+				[
+					0,
+					"#1e120b"
+				],
+				[
+					0.5,
+					"#4a2c1d"
+				],
+				[
+					1,
+					"#8a6247"
+				]
+			],
+			"roughness": 0.65,
+			"layers": [
+				{
+					"id": "cracks",
+					"op": "creases",
+					"scale": 0.004,
+					"aspect": 1.3,
+					"angle": 90,
+					"amp": 0.00035,
+					"width": 0.0003,
+					"depth_var": 0.5,
+					"dome": 5e-05,
+					"jag": 0.5,
+					"color": "#120a05"
+				},
+				{
+					"id": "wear",
+					"op": "flow",
+					"scale": 0.04,
+					"density": 120,
+					"amp": 0.0001,
+					"width": 0.0006,
+					"spread": 0.6,
+					"gain": 0.3,
+					"color": "#9a7256",
+					"rough": 0.75
+				}
+			]
+		}
+	}
+}

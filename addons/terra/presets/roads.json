@@ -1,0 +1,138 @@
+{
+	"format": "terra-presets",
+	"kind": "roads",
+	"version": 1,
+	"comment": "TS11: виды дорог (TerraRoad). Пары [при 0, при 1] — по ползунку «Старение» дороги (новая → разрушенная). width — ширина полотна, м; crown — уклон к краям (доля); lift — над рельефом, м; material — рецепт лаборатории со старением (aging). Края: ragged — рваность кромки, м; break_band — полоса обломков у кромки, м. Зарастание (растения той поверхности, по которой идёт дорога; сила — vegetation поверхности): edge — с краёв, м; cracks — в трещинах (доля глубины); patches — пятнами (доля площади); center — полоса по середине между колеями (доля). Колеи: depth, width, gauge (колея между колёсами), wander — блуждание. encroach_curve — степень старения для зарастания (по умолчанию 1.6: в середине шкалы слабее). puddles — лужи в колеях и ямах (доля глубины). terrain — подгонка рельефа: falloff — откос за обочиной, м; shoulder — обочина вровень, м. roots — корни деревьев (TerraPlant) под полотном: heave — подъём (× радиуса корня), cracks — трещины, breakthrough — корень сквозь покрытие (по старению).",
+	"presets": {
+		"asphalt": {
+			"name": "Асфальт",
+			"material": "road_asphalt",
+			"width": 6.0,
+			"crown": 0.02,
+			"lift": 0.03,
+			"ragged": [
+				0.02,
+				0.45
+			],
+			"ragged_scale": 0.9,
+			"break_band": [
+				0.0,
+				0.6
+			],
+			"encroach": {
+				"edge": [
+					0.0,
+					1.6
+				],
+				"cracks": [
+					0.0,
+					0.85
+				],
+				"patches": [
+					0.0,
+					0.3
+				],
+				"center": [
+					0.0,
+					0.0
+				]
+			},
+			"ruts": {
+				"depth": [
+					0.0,
+					0.0
+				],
+				"width": 0.55,
+				"gauge": 1.8,
+				"wander": 0.12
+			},
+			"puddles": [
+				0.0,
+				0.35
+			],
+			"terrain": {
+				"shoulder": 0.8,
+				"falloff": 4.0
+			},
+			"roots": {
+				"heave": [
+					0.35,
+					1.2
+				],
+				"cracks": [
+					0.25,
+					1.0
+				],
+				"breakthrough": [
+					0.0,
+					0.7
+				]
+			}
+		},
+		"dirt": {
+			"name": "Проселочная",
+			"material": "road_dirt",
+			"width": 3.4,
+			"crown": 0.0,
+			"lift": 0.03,
+			"ragged": [
+				0.1,
+				0.55
+			],
+			"ragged_scale": 1.6,
+			"break_band": [
+				0.0,
+				0.0
+			],
+			"encroach": {
+				"edge": [
+					0.1,
+					1.0
+				],
+				"cracks": [
+					0.0,
+					0.3
+				],
+				"patches": [
+					0.0,
+					0.25
+				],
+				"center": [
+					0.0,
+					0.95
+				]
+			},
+			"ruts": {
+				"depth": [
+					0.04,
+					0.16
+				],
+				"width": 0.42,
+				"gauge": 1.6,
+				"wander": 0.18
+			},
+			"puddles": [
+				0.1,
+				0.6
+			],
+			"terrain": {
+				"shoulder": 0.4,
+				"falloff": 2.5
+			},
+			"roots": {
+				"heave": [
+					0.6,
+					1.0
+				],
+				"cracks": [
+					0.0,
+					0.0
+				],
+				"breakthrough": [
+					0.4,
+					1.0
+				]
+			}
+		}
+	}
+}

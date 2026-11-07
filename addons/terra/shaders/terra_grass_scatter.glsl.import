@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c5415iab2qhwi"
+path="res://.godot/imported/terra_grass_scatter.glsl-683a59636b18b1cf830d7a9e0f27b346.res"
+
+[deps]
+
+source_file="res://addons/terra/shaders/terra_grass_scatter.glsl"
+dest_files=["res://.godot/imported/terra_grass_scatter.glsl-683a59636b18b1cf830d7a9e0f27b346.res"]
+
+[params]
+

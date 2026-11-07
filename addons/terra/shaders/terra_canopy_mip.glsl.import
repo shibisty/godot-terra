@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c4g5kfb6g1j8y"
+path="res://.godot/imported/terra_canopy_mip.glsl-1d99df596ba89760dbd00121cbb782fd.res"
+
+[deps]
+
+source_file="res://addons/terra/shaders/terra_canopy_mip.glsl"
+dest_files=["res://.godot/imported/terra_canopy_mip.glsl-1d99df596ba89760dbd00121cbb782fd.res"]
+
+[params]
+

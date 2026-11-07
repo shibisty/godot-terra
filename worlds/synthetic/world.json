@@ -1,0 +1,23 @@
+{
+	"format": "terra-world",
+	"version": 1,
+	"name": "synthetic",
+	"n": 257,
+	"spacing": 1.0,
+	"levels": 12,
+	"quantum": 0.001,
+	"generator": {
+		"type": "noise",
+		"seed": 7,
+		"base": 0.0,
+		"continent_amp": 700.0,
+		"continent_freq": 1.25e-05,
+		"mountain_amp": 1800.0,
+		"mountain_freq": 6.25e-05,
+		"hills_amp": 80.0,
+		"hills_freq": 0.0004,
+		"detail_amp": 1.5,
+		"detail_freq": 0.00833333333333333
+	},
+	"meta": {}
+}

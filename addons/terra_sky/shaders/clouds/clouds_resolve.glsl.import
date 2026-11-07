@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://ch56sb6qlh6e6"
+path="res://.godot/imported/clouds_resolve.glsl-7817b0a19d1f176b03d93961a44740d1.res"
+
+[deps]
+
+source_file="res://addons/terra_sky/shaders/clouds/clouds_resolve.glsl"
+dest_files=["res://.godot/imported/clouds_resolve.glsl-7817b0a19d1f176b03d93961a44740d1.res"]
+
+[params]
+

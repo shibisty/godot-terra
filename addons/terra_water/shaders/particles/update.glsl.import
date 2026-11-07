@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://chyp1whq7gyq8"
+path="res://.godot/imported/update.glsl-e5f5e50cf42ec1cd4a520550e676c6da.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/particles/update.glsl"
+dest_files=["res://.godot/imported/update.glsl-e5f5e50cf42ec1cd4a520550e676c6da.res"]
+
+[params]
+

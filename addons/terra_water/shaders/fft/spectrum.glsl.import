@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://2wcf4eer7i4j"
+path="res://.godot/imported/spectrum.glsl-6cd9d47076fe82bd13b63c7b0c6b312e.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/fft/spectrum.glsl"
+dest_files=["res://.godot/imported/spectrum.glsl-6cd9d47076fe82bd13b63c7b0c6b312e.res"]
+
+[params]
+

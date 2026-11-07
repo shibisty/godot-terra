@@ -1,0 +1,16 @@
+{
+ "crs": "EPSG:32636",
+ "left": 499968.0,
+ "top": 4983040.0,
+ "spacing": 64.0,
+ "level": 6,
+ "source_spacing": 75.05738057550222,
+ "format": "terra-dem",
+ "version": 1,
+ "width": 373,
+ "height": 351,
+ "file": "dem_test.r32",
+ "min": 200.0446014404297,
+ "max": 799.967041015625,
+ "world_spacing": 1.0
+}
