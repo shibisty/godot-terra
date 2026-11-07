@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bk16sln8upexf"
+path="res://.godot/imported/foam_map.glsl-a225f1e026ff378b0c7c16f9a27fc245.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/foam/foam_map.glsl"
+dest_files=["res://.godot/imported/foam_map.glsl-a225f1e026ff378b0c7c16f9a27fc245.res"]
+
+[params]
+

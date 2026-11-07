@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://na31gcehtt38"
+path="res://.godot/imported/hiz.glsl-114f627b9d84b6dc786dc022f13ea0f6.res"
+
+[deps]
+
+source_file="res://addons/terra_sky/shaders/hiz/hiz.glsl"
+dest_files=["res://.godot/imported/hiz.glsl-114f627b9d84b6dc786dc022f13ea0f6.res"]
+
+[params]
+

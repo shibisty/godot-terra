@@ -1,0 +1,83 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="terrain"
+config/description="Terrain Studio: многоуровневый инструмент рельефа, зон и деталей (план TS)"
+run/main_scene="res://stand/menu.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://icon.svg"
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor]
+
+run/main_run_args="--rendering-driver vulkan"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terra/plugin.cfg", "res://addons/terra_map/plugin.cfg", "res://addons/terra_water/plugin.cfg", "res://addons/terra_sky/plugin.cfg", "res://addons/terra_weather/plugin.cfg")
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+raytracing/scene_acceleration_structures=true
+limits/global_shader_variables/buffer_size=262144
+
+[shader_globals]
+
+terra_cloud_shadow={
+"type": "sampler2D",
+"value": ""
+}
+terra_cloud_shadow_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+terra_cloud_shadow_sun={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+terra_cloud_shadow_k={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
+terra_look={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+terra_look_amb={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+terra_canopy_map={
+"type": "sampler2D",
+"value": ""
+}
+terra_canopy_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+terra_canopy_k={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+terra_canopy_sun={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

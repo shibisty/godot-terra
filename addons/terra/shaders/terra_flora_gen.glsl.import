@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bhryt3ybwp2cy"
+path="res://.godot/imported/terra_flora_gen.glsl-905552ceb9f026aee154103d8886c918.res"
+
+[deps]
+
+source_file="res://addons/terra/shaders/terra_flora_gen.glsl"
+dest_files=["res://.godot/imported/terra_flora_gen.glsl-905552ceb9f026aee154103d8886c918.res"]
+
+[params]
+

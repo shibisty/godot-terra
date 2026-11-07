@@ -1,0 +1,356 @@
+/* Панель «Погода и вода» (перенос панели Weather Simulation из Mariner Simulator: ui/weather.rcss и основа menu.rcss).
+   Справа, полупрозрачная, мир виден. Размеры в dp: 1dp = высота окна / 720.
+   pointer-events в RmlUi наследуется - на body его не ставить, иначе вся панель глухая к мыши. */
+
+body {
+	font-family: "Roboto Condensed";
+	font-weight: normal;
+	font-size: 16dp;
+	color: #dfe8f2;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+div, p, h3 { display: block; }
+.hidden { display: none; }
+
+/* ---- кнопки ---- */
+button {
+	display: block;
+	color: #dfe8f2;
+	background-color: #ffffff0a;
+	border-left: 3dp #ffffff26;
+	cursor: pointer;
+	transition: background-color color border-color padding-left 0.12s cubic-out;
+}
+button:hover {
+	background-color: #3d86c43a;
+	border-left-color: #62b4ff;
+	color: #ffffff;
+}
+button:active { background-color: #3d86c470; }
+
+/* ---- ползунок ---- */
+input.range {
+	display: inline-block;
+	width: 176dp;
+	height: 34dp;
+	vertical-align: middle;
+	cursor: pointer;
+}
+input.range slidertrack {
+	margin-top: 15dp;
+	height: 4dp;
+	background-color: #ffffff22;
+	border-radius: 2dp;
+}
+input.range sliderprogress {
+	margin-top: 1dp;
+	height: 4dp;
+	background-color: #62b4ff;
+	border-radius: 2dp;
+}
+input.range sliderbar {
+	margin-top: 8dp;
+	width: 18dp;
+	height: 18dp;
+	margin-left: -9dp;
+	margin-right: -9dp;
+	border-radius: 9dp;
+	background-color: #e8f2fc;
+}
+input.range sliderbar:hover, input.range sliderbar:active { background-color: #ffffff; }
+input.range sliderarrowdec, input.range sliderarrowinc { width: 0; height: 0; }
+
+/* ---- выпадающий список ---- */
+select {
+	display: inline-block;
+	width: 100dp;
+	height: 32dp;
+	vertical-align: middle;
+	cursor: pointer;
+	background-color: #ffffff0f;
+	border: 1dp #ffffff26;
+	border-radius: 3dp;
+	margin-right: 6dp;
+}
+select:hover { border-color: #62b4ff; }
+select selectvalue {
+	white-space: nowrap;
+	overflow: hidden;
+	height: 32dp;
+	line-height: 30dp;
+	padding-left: 10dp;
+	margin-right: 28dp;
+	color: #ffffff;
+}
+select selectarrow {
+	width: 28dp;
+	height: 30dp;
+	decorator: image(img/arrow_down.png contain);
+	image-color: #8fa6bb;
+}
+select:hover selectarrow { image-color: #ffffff; }
+select selectbox {
+	margin-top: 2dp;
+	background-color: #0d1824f2;
+	border: 1dp #62b4ff80;
+	border-radius: 3dp;
+	padding: 3dp 0;
+	max-height: 320dp;
+	overflow-y: auto;
+}
+select selectbox option {
+	display: block;
+	padding: 5dp 10dp;
+	color: #dfe8f2;
+	cursor: pointer;
+	white-space: nowrap;
+}
+select selectbox option:hover { background-color: #3d86c455; }
+select selectbox option:checked { color: #62b4ff; }
+
+scrollbarvertical { width: 6dp; }
+scrollbarvertical slidertrack { background-color: #ffffff10; }
+scrollbarvertical sliderbar { background-color: #62b4ff80; border-radius: 3dp; min-height: 30dp; }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+
+/* ---- панель ---- */
+.wpanel {
+	position: absolute;
+	right: 24dp;
+	top: 24dp;
+	bottom: 24dp;
+	width: 600dp;
+	padding: 16dp 18dp 12dp 22dp;
+	background-color: #06101ad8;
+	border-left: 2dp #62b4ff66;
+}
+.whead { display: block; height: 44dp; }
+h3 {
+	display: inline-block;
+	font-size: 20dp;
+	font-weight: bold;
+	letter-spacing: 2dp;
+	color: #f2f6fa;
+	line-height: 40dp;
+	margin: 0;
+}
+.wbtn {
+	display: inline-block;
+	float: right;
+	width: 130dp;
+	height: 36dp;
+	line-height: 36dp;
+	font-size: 17dp;
+	padding-left: 14dp;
+	margin: 2dp 0 0 0;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.wbtn:hover { padding-left: 18dp; }
+.wreset { width: 86dp; margin-right: 8dp; }
+.wreset:hover { background-color: #c4593d50; }
+.wbtn.on { background-color: #c4593d70; border-left-color: #ff8a62; }
+.wbtn2 { float: none; width: 120dp; margin-left: 8dp; vertical-align: middle; height: 32dp; line-height: 32dp; font-size: 16dp; }
+.wbtn3 { float: none; width: 96dp; height: 32dp; line-height: 32dp; margin: 0 0 0 8dp; padding-left: 12dp; vertical-align: middle; font-size: 16dp; }
+.wbtn3:hover { padding-left: 14dp; }
+.wbtn4 { float: none; width: 40dp; height: 32dp; line-height: 32dp; margin: 0 0 0 6dp; padding-left: 14dp; vertical-align: middle; font-size: 18dp; }
+.wbtn4:hover { padding-left: 16dp; }
+#pause { width: 150dp; }
+.wtext {
+	display: inline-block;
+	width: 150dp;
+	height: 32dp;
+	line-height: 30dp;
+	padding: 0 8dp;
+	vertical-align: middle;
+	color: #ffffff;
+	background-color: #ffffff0f;
+	border: 1dp #ffffff26;
+	border-radius: 3dp;
+	cursor: text;
+}
+.wtext:focus { border-color: #62b4ff; }
+.wnote { display: inline-block; width: 300dp; line-height: 34dp; color: #ffffff; font-size: 15dp; white-space: nowrap; overflow: hidden; }
+.wnote2 { display: block; font-size: 13dp; line-height: 17dp; color: #6f8aa3; margin: 6dp 0 12dp 0; }
+.auto2 { display: inline-block; color: #8fa6bb; font-size: 14dp; line-height: 20dp; vertical-align: middle; white-space: nowrap; }
+
+/* ---- вкладки (свои: заголовки сверху, у каждой вкладки своя прокрутка) ---- */
+.wtabs {
+	display: block;
+	position: absolute;
+	top: 62dp;
+	left: 22dp;
+	right: 10dp;
+	height: 36dp;
+	white-space: nowrap;
+	border-bottom: 1dp #ffffff22;
+}
+.wtab {
+	display: inline-block;
+	height: 35dp;
+	line-height: 34dp;
+	padding: 0 12dp;
+	font-size: 17dp;
+	color: #8fa6bb;
+	cursor: pointer;
+	border-bottom: 2dp transparent;
+	white-space: nowrap;
+}
+.wtab:hover { color: #dfe8f2; }
+.wtab.sel { color: #ffffff; border-bottom-color: #62b4ff; }
+.wpane {
+	display: block;
+	position: absolute;
+	top: 106dp;
+	bottom: 36dp;
+	left: 22dp;
+	right: 10dp;
+	overflow-y: auto;
+	padding-right: 10dp;
+}
+.wpane.off { display: none; }
+
+.sect {
+	font-size: 14dp;
+	letter-spacing: 2dp;
+	color: #62b4ff;
+	margin: 10dp 0 6dp 0;
+	border-bottom: 1dp #ffffff14;
+}
+/* строка: подпись (постоянная) - флажок «авто» или пустое место - ползунок - значение (фиксированная ширина) */
+.wrow { display: block; height: 38dp; white-space: nowrap; }
+.wrow label {
+	display: inline-block;
+	width: 150dp;
+	white-space: nowrap;
+	overflow: hidden;
+	line-height: 34dp;
+	color: #b6c8d9;
+	font-size: 16dp;
+}
+.sp { display: inline-block; width: 106dp; }
+.auto { display: inline-block; width: 74dp; white-space: nowrap; overflow: hidden; color: #8fa6bb; font-size: 14dp; line-height: 20dp; vertical-align: middle; }
+.wval {
+	display: inline-block;
+	width: 92dp;
+	white-space: nowrap;
+	overflow: hidden;
+	text-align: right;
+	line-height: 34dp;
+	color: #ffffff;
+	font-size: 15dp;
+}
+input.checkbox {
+	display: inline-block;
+	width: 18dp;
+	height: 18dp;
+	margin: 0 8dp 0 6dp;
+	vertical-align: middle;
+	background-color: #ffffff14;
+	border: 1dp #ffffff44;
+	border-radius: 3dp;
+	cursor: pointer;
+}
+input.checkbox:hover { border-color: #62b4ff; }
+input.checkbox:checked { background-color: #62b4ff; border-color: #62b4ff; }
+.wfoot {
+	position: absolute;
+	left: 22dp;
+	bottom: 10dp;
+	font-size: 13dp;
+	color: #6f8aa3;
+	white-space: nowrap;
+}
+
+.wrow select.wide { width: 290dp; }
+.wrow select.mid { width: 196dp; }
+.swatch { display: inline-block; width: 90dp; height: 22dp; margin: 6dp 10dp 0 0; border: 1dp #ffffff44; }
+/* образец цвета в строке тон/насыщенность (после .swatch - иначе его размеры перебивают) */
+.wrow span.sw2 { width: 22dp; height: 22dp; margin: 0 12dp 0 0; vertical-align: middle; }
+/* ползунки тона и насыщенности (после .wrow input.range, иначе его ширина перебивает) */
+.wrow input.hue { width: 130dp; }
+.wrow input.satr { width: 96dp; margin-left: 10dp; }
+.wrow input.hue slidertrack {
+	height: 6dp;
+	margin-top: 14dp;
+	decorator: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+}
+.wrow input.hue sliderprogress { height: 0; }
+.wrow input.range.long { width: 210dp; }
+
+/* выпадающий список с поиском (пресеты воды): голова как у select, внутри - строка поиска и список */
+.combo { display: inline-block; position: relative; width: 290dp; height: 32dp; vertical-align: middle; }
+.combo-head {
+	display: block; height: 32dp; cursor: pointer;
+	background-color: #ffffff0f; border: 1dp #ffffff26; border-radius: 3dp;
+}
+.combo-head:hover { border-color: #62b4ff; }
+.combo-val {
+	display: block; white-space: nowrap; overflow: hidden; height: 32dp; line-height: 30dp;
+	padding-left: 12dp; margin-right: 30dp; color: #ffffff;
+}
+.combo-arr {
+	position: absolute; right: 0dp; top: 0dp; width: 30dp; height: 30dp;
+	decorator: image(img/arrow_down.png contain); image-color: #8fa6bb;
+}
+.combo-head:hover .combo-arr { image-color: #ffffff; }
+.combo-pop {
+	display: none; position: absolute; left: 0dp; top: 34dp; width: 290dp; z-index: 50;
+	background-color: #0d1824f8; border: 1dp #62b4ff80; border-radius: 3dp; padding: 6dp 0;
+}
+.combo.open .combo-pop { display: block; }
+.combo-pop input.combo-q {
+	display: block; width: 262dp; height: 30dp; line-height: 28dp; margin: 0 6dp 6dp 6dp; padding: 0 8dp;
+	color: #ffffff; background-color: #ffffff14; border: 1dp #ffffff40; border-radius: 3dp; cursor: text;
+}
+.combo-pop input.combo-q:focus { border-color: #62b4ff; }
+.combo-list { display: block; max-height: 300dp; overflow-y: auto; }
+.combo-opt { display: block; padding: 6dp 12dp; color: #dfe8f2; cursor: pointer; white-space: nowrap; }
+.combo-opt:hover { background-color: #3d86c455; }
+.combo-opt.cur { color: #62b4ff; }
+.combo-grp { color: #6f8aa3; font-size: 14dp; }
+.combo-none { display: block; padding: 6dp 12dp; color: #6f8aa3; }
+
+/* ---- вкладка «Сценарий»: кнопки сценариев, шкала ±48 ч, прогноз ---- */
+.wstatus { display: block; font-size: 15dp; line-height: 20dp; color: #ffffff; margin: 4dp 0 8dp 0; height: 60dp; overflow: hidden; }
+.scgrid { display: block; }
+.scbtn {
+	display: inline-block;
+	width: 176dp;
+	height: 34dp;
+	line-height: 34dp;
+	font-size: 15dp;
+	padding-left: 10dp;
+	margin: 0 6dp 6dp 0;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.scbtn:hover { padding-left: 12dp; }
+.scbtn.on { background-color: #3d86c470; border-left-color: #62b4ff; color: #ffffff; }
+.tl { display: block; position: relative; height: 196dp; margin: 4dp 0 6dp 0; background-color: #ffffff06; }
+.tl-lab { position: absolute; left: 0dp; width: 64dp; font-size: 12dp; line-height: 14dp; color: #8fa6bb; white-space: nowrap; }
+.tl-plot { position: absolute; left: 66dp; right: 0dp; top: 0dp; bottom: 16dp; cursor: pointer; }
+.tl-row { position: absolute; left: 0dp; right: 0dp; border-bottom: 1dp #ffffff10; }
+.tl-c { position: absolute; }
+.tl-axis { position: absolute; left: 66dp; right: 0dp; bottom: 0dp; height: 16dp; }
+.tl-ax { position: absolute; top: 1dp; font-size: 11dp; line-height: 14dp; color: #6f8aa3; white-space: nowrap; }
+.tl-now { position: absolute; top: 0dp; bottom: 16dp; width: 1dp; background-color: #ffffff80; }
+.tl-cur { position: absolute; top: 0dp; bottom: 16dp; width: 2dp; background-color: #ffc85a; }
+.wfc { display: block; font-size: 13dp; line-height: 18dp; color: #c4d2df; white-space: pre; margin: 6dp 0 4dp 0; }
+.wcoming { display: block; font-size: 14dp; line-height: 18dp; color: #ffffff; margin: 4dp 0 8dp 0; }
+
+/* скрытое (после правил элементов - иначе их display перебивает) */
+.wtab.hidden, .wbtn.hidden, .tl-cur.hidden, .wrow.hidden { display: none; }
+
+/* строка: всё по середине высоты строки (подпись, флажок, ползунок, значение - на одной линии) */
+.wrow label, .wrow .wval, .wrow .sp, .wrow .auto, .wrow .wnote, .wrow .auto2, .wrow .swatch, .wrow .combo { vertical-align: middle; }
+.wrow span.swatch { margin-top: 0; }
+
+/* шапка: кнопки справа - абсолютно (float рядом с заголовком в RmlUi уходит на вторую строку) */
+.whead { position: relative; }
+.whead .wbtn { float: none; position: absolute; top: 2dp; margin: 0; }
+#pause { right: 0dp; }
+#reset { right: 176dp; }

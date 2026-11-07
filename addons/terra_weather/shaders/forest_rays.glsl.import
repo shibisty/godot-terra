@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://d16um6ka76xdq"
+path="res://.godot/imported/forest_rays.glsl-3616d31299e7d5b87422683c371b8727.res"
+
+[deps]
+
+source_file="res://addons/terra_weather/shaders/forest_rays.glsl"
+dest_files=["res://.godot/imported/forest_rays.glsl-3616d31299e7d5b87422683c371b8727.res"]
+
+[params]
+

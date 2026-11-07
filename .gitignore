@@ -1,0 +1,46 @@
+.godot/
+native/terracore/godot-cpp/
+native/terracore/tests/build/
+*.os
+*.o
+*.obj
+*.lib
+*.exp
+.sconsign.dblite
+
+# --- Игра-стенд и её прогоны - не часть инструмента (07.11.2026) ---
+/stand/
+/stand.bat
+/*_bench.bat
+/_pc_md5.txt
+/_to_delete/
+
+# Прогоны test/, которые запускают игру-стенд (StandGame / StandSettings / res://stand/); остальное в test/ - утилиты инструмента
+/test/canopy_shot.gd*
+/test/flora_gpu_check.gd*
+/test/forest_bench.gd*
+/test/gap_probe.gd*
+/test/grain_bench.gd*
+/test/lf_shot.gd*
+/test/stand_shot.gd*
+/test/surf_bench.gd*
+/test/veg_bench.gd*
+/test/vol_shot.gd*
+
+# Тесты, зависящие от стенда (StandGame / StandSettings / stand_menu)
+/tests/unit/test_stand.gd*
+/tests/unit/test_rt_stand.gd*
+/tests/unit/test_canopy.gd*
+/tests/unit/test_vp11.gd*
+/tests/unit/test_flora_vp10b.gd*
+/tests/unit/test_flora_vp10c.gd*
+/tests/unit/test_flora_vp9.gd*
+/tests/unit/test_flora.gd*
+
+# Большие миры и фото-образцы - не в репозиторий (миры - через LFS при нужде; фото - лицензия); synthetic - оставлен
+/worlds/*
+!/worlds/synthetic/
+/photos/
+
+# Копии DLL, которые Windows держит при замене (терракор / shipcore)
+**/bin/~*

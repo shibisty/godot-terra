@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/terra/runtime/terra_terrain.gd" id="1_fnx7q"]
+[ext_resource type="Script" path="res://addons/terra/core/terra_detail_layer.gd" id="2_ngpbd"]
+[ext_resource type="Script" path="res://addons/terra/core/terra_surface_library.gd" id="3_431rd"]
+[ext_resource type="Script" path="res://addons/terra/core/terra_surface_type.gd" id="4_rpa38"]
+[ext_resource type="Script" path="res://addons/terra/debug/terra_fly_camera.gd" id="5_qm8ow"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7xk7r"]
+
+[sub_resource type="Sky" id="Sky_1yexc"]
+sky_material = SubResource("ProceduralSkyMaterial_7xk7r")
+
+[sub_resource type="Environment" id="Environment_27myk"]
+background_mode = 2
+sky = SubResource("Sky_1yexc")
+tonemap_mode = 2
+ssao_enabled = true
+fog_enabled = true
+fog_density = 0.0004
+fog_aerial_perspective = 0.6
+
+[sub_resource type="Resource" id="Resource_66uw5"]
+resource_name = "Земля (Затон)"
+script = ExtResource("4_rpa38")
+name = "Земля (Затон)"
+preset_id = "soil"
+material_id = "soil_loam"
+tint = Color(0.94403505, 1.2082905, 1.57659, 1)
+color = Color(0.33, 0.24, 0.16, 1)
+height_contrast = 0.8
+porosity = 0.7
+
+[sub_resource type="Resource" id="Resource_r0xt5"]
+resource_name = "Песок"
+script = ExtResource("4_rpa38")
+name = "Песок"
+preset_id = "beach_sand"
+procedural = 6
+material_id = "sand_beach"
+tint = Color(0.42479447, 0.474918, 0.54651415, 1)
+color = Color(0.74, 0.68, 0.54, 1)
+normal_strength = 0.7
+height_contrast = 0.5
+porosity = 0.8
+
+[sub_resource type="Resource" id="Resource_76mex"]
+resource_name = "Трава (дёрн)"
+script = ExtResource("4_rpa38")
+name = "Трава (дёрн)"
+preset_id = "turf"
+procedural = 3
+material_id = "turf"
+scale_m = 2.0
+tint = Color(0.6293115, 0.6181039, 1.2325462, 1)
+color = Color(0.24, 0.3, 0.12, 1)
+normal_strength = 0.8
+height_contrast = 0.7
+
+[sub_resource type="Resource" id="Resource_0io7f"]
+resource_name = "Растрескавшаяся земля"
+script = ExtResource("4_rpa38")
+name = "Растрескавшаяся земля"
+preset_id = "clay"
+material_id = "clay_cracked"
+hue_shift = 8.0
+saturation = 1.35
+value = 1.25
+tint = Color(0.44505653, 0.5264859, 0.5707533, 1)
+color = Color(0.55, 0.36, 0.22, 1)
+height_contrast = 0.8
+porosity = 0.4
+
+[sub_resource type="Resource" id="Resource_hmv35"]
+resource_name = "Асфальт"
+script = ExtResource("4_rpa38")
+name = "Асфальт"
+preset_id = "asphalt"
+procedural = 5
+material_id = "asphalt_old"
+scale_m = 2.0
+tint = Color(1.6, 1.6, 1.6, 1)
+color = Color(0.3, 0.3, 0.29, 1)
+roughness_mul = 0.95
+height_contrast = 0.6
+porosity = 0.1
+
+[sub_resource type="Resource" id="Resource_1magf"]
+resource_name = "Галька"
+script = ExtResource("4_rpa38")
+name = "Галька"
+preset_id = "gravel"
+procedural = 5
+material_id = "pebbles"
+scale_m = 1.5
+color = Color(0.42, 0.4, 0.37, 1)
+height_contrast = 2.0
+porosity = 0.3
+
+[sub_resource type="Resource" id="Resource_beckx"]
+resource_name = "Бетонные плиты"
+script = ExtResource("4_rpa38")
+name = "Бетонные плиты"
+preset_id = "concrete_plates"
+procedural = 5
+material_id = "concrete_plates"
+tint = Color(0.73167866, 0.6985981, 0.63898134, 1)
+color = Color(0.48, 0.47, 0.44, 1)
+height_contrast = 0.5
+porosity = 0.15
+
+[sub_resource type="Resource" id="Resource_gvcw1"]
+resource_name = "Ил (под водой)"
+script = ExtResource("4_rpa38")
+name = "Ил (под водой)"
+preset_id = "silt"
+procedural = 1
+material_id = "silt"
+scale_m = 4.0
+saturation = 0.35
+value = 1.15
+tint = Color(0.96945703, 0.8399769, 0.3, 1)
+color = Color(0.33, 0.31, 0.27, 1)
+normal_strength = 0.8
+height_contrast = 0.6
+porosity = 0.9
+
+[sub_resource type="Resource" id="Resource_k1b3a"]
+resource_name = "Грязь (берег)"
+script = ExtResource("4_rpa38")
+name = "Грязь (берег)"
+preset_id = "mud"
+procedural = 1
+material_id = "mud_natural"
+scale_m = 4.0
+tint = Color(0.4918507, 0.49331304, 0.3, 1)
+color = Color(0.25, 0.18, 0.12, 1)
+normal_strength = 0.8
+height_contrast = 0.6
+porosity = 0.9
+
+[sub_resource type="Resource" id="Resource_mbb8h"]
+resource_name = "Хвойная подстилка"
+script = ExtResource("4_rpa38")
+name = "Хвойная подстилка"
+preset_id = "litter_conifer"
+procedural = 2
+material_id = "litter_conifer"
+scale_m = 1.8
+hue_shift = 6.0
+saturation = 0.75
+value = 0.72
+tint = Color(1.6, 1.6, 1.6, 1)
+color = Color(0.26, 0.17, 0.09, 1)
+height_contrast = 1.2
+porosity = 0.6
+
+[sub_resource type="Resource" id="Resource_d47xj"]
+resource_name = "Лиственная подстилка"
+script = ExtResource("4_rpa38")
+name = "Лиственная подстилка"
+preset_id = "litter_deciduous"
+procedural = 2
+material_id = "litter_deciduous"
+scale_m = 2.5
+tint = Color(1.4203867, 1.6, 1.6, 1)
+color = Color(0.35, 0.22, 0.1, 1)
+height_contrast = 1.2
+porosity = 0.6
+
+[sub_resource type="Resource" id="Resource_uf8ef"]
+resource_name = "Подсохший ил (трещины)"
+script = ExtResource("4_rpa38")
+name = "Подсохший ил (трещины)"
+preset_id = "mud_dry"
+procedural = 1
+material_id = "mud_dry"
+scale_m = 4.0
+tint = Color(0.4622535, 0.47251585, 0.3, 1)
+color = Color(0.4, 0.35, 0.27, 1)
+normal_strength = 0.8
+height_contrast = 0.6
+porosity = 0.6
+
+[sub_resource type="Resource" id="Resource_7smsu"]
+script = ExtResource("3_431rd")
+surfaces = Array[ExtResource("4_rpa38")]([SubResource("Resource_66uw5"), SubResource("Resource_r0xt5"), SubResource("Resource_76mex"), SubResource("Resource_0io7f"), SubResource("Resource_hmv35"), SubResource("Resource_1magf"), SubResource("Resource_beckx"), SubResource("Resource_gvcw1"), SubResource("Resource_k1b3a"), SubResource("Resource_mbb8h"), SubResource("Resource_d47xj"), SubResource("Resource_uf8ef")])
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4sfuh"]
+transparency = 1
+albedo_color = Color(0.16, 0.17, 0.11, 0.82)
+metallic_specular = 0.6
+roughness = 0.08
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_w2pxe"]
+size = Vector2(1432, 1431)
+
+[node name="Zaton" type="Node3D" unique_id=377306212]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1665154047]
+environment = SubResource("Environment_27myk")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=650725515]
+transform = Transform3D(0.81915206, -0.35312894, 0.45198444, 0, 0.7880108, 0.6156615, -0.57357645, -0.5043204, 0.64550066, 0, 0, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 600.0
+
+[node name="TerraTerrain" type="Node3D" parent="." unique_id=697608084]
+script = ExtResource("1_fnx7q")
+world_path = "res://worlds/zaton"
+create_if_missing = false
+planet_curvature = 0.0
+floating_origin_in_game = false
+surface_library = SubResource("Resource_7smsu")
+water_level = -7.2
+use_zones = false
+
+[node name="Water" type="MeshInstance3D" parent="." unique_id=1620639863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, -7.2, -114.5)
+material_override = SubResource("StandardMaterial3D_4sfuh")
+mesh = SubResource("PlaneMesh_w2pxe")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=297976552]
+transform = Transform3D(1, 0, 0, 0, 0.90630776, 0.42261827, 0, -0.42261827, 0.90630776, 0, 120, 300)
+current = true
+near = 0.1
+far = 20000.0
+script = ExtResource("5_qm8ow")

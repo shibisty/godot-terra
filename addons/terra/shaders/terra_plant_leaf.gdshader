@@ -1,0 +1,390 @@
+// FL: листва и хвоя растения — карточки (атлас 2×2 вариантов, A — силуэт), просвечивание, цвет по здоровью листа
+// (COLOR.b: 1 — живой, 0 — мёртвый): живой → сухой (осень, засуха) → мёртвый; затенение внутри кроны (COLOR.a).
+// Ветер, рост, слом, приминание — terra_plant.gdshaderinc.
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque;
+#include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
+#include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
+
+#include "res://addons/terra/shaders/terra_plant.gdshaderinc"
+
+uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 color_live : source_color = vec3(0.37, 0.5, 0.19);
+uniform vec3 color_dry : source_color = vec3(0.77, 0.6, 0.18);
+uniform vec3 color_dead : source_color = vec3(0.43, 0.36, 0.25);
+uniform float alpha_cut = 0.5;
+// GN1 (grain_bench 07.11: зерно на тонких листьях, стеблях, в глубине травы при ≈ 742 × 418 внутри): 1 — сглаживание
+// тонкого (порог альфы ниже под уменьшением текстуры, блик и рельеф листа слабее, когда пиксель крупнее нескольких мм),
+// 0 — как до GN1 (сравнение в grain_bench)
+uniform float thin_aa = 1.0;
+uniform float translucency = 0.45;
+uniform float tex_tint = 1.0;          // 1 — цвет из текстуры × оттенок, 0 — только оттенок
+uniform float tex_color = 0.0;         // 1 — свой цвет картинки (свои листья), состояние — сдвигом от живого цвета
+// листопадные (evergreen, leaf_out, leaf_fall — в terra_plant.gdshaderinc): осенний цвет (autumn) — доли года
+uniform vec2 autumn = vec2(0.74, 0.82);
+uniform vec3 color_autumn : source_color = vec3(0.78, 0.55, 0.16);
+uniform vec3 color_spring : source_color = vec3(0.55, 0.7, 0.25);
+// V7: объём листа — нормали карточки (тело по силуэту, жилки), верх / низ
+uniform sampler2D leaf_nrm : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform float leaf_bump = 1.0;
+uniform float top_gloss = 0.55;
+uniform float under_light = 0.25;
+// V6: разброс цвета (на лист, на ветку), листья света / тени, редкие пятна, подсохшие края, погрызы
+uniform float hue_var = 0.05;
+uniform float sat_var = 0.15;
+uniform float val_var = 0.15;
+uniform float branch_var = 0.5;
+uniform float sun_shade = 0.5;
+uniform float spots = 0.04;
+uniform float dry_edges = 0.06;
+uniform float chewed = 0.04;
+// VP1: дальние LOD листопадных — без листьев карточка не схлопывается, а становится голой веточкой (twig_tex — те же
+// карточки, только веточки): крона зимой не пустеет (тонкие побеги на этих LOD — без трубок)
+uniform bool winter_twigs = false;
+uniform sampler2D twig_tex : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 twig_color : source_color = vec3(0.36, 0.3, 0.26);
+uniform float twig_keep = 1.0;    // доля карточек с веточками (остальные зимой пусты)
+
+// карточки крупнее (от основания листа): у сетки тени дальнего LOD (TerraPlant.shadow_lod) — тень кроны не реже
+// прежней (O5, claude/terra_perf_plan.md)
+instance uniform float leaf_scale : instance_index(10) = 1.0;
+// хвоя вблизи (TerraPlant.near_needles): ближе near_cut — настоящие хвоинки (MultiMesh), карточки не рисуются
+// (кроме тени); граница размыта по экрану — та же, что у хвоинок, наоборот; 0 — карточки везде
+instance uniform float near_cut : instance_index(11) = 0.0;
+uniform float near_fade = 0.6;
+// VP10: тень сеткой (группы «только тень» деревьев) — карточку отбрасывает только доля shadow_keep (по зерну места
+// крепления — целиком): крона в карте теней — десятки слоёв карточек, без трети её тень та же (пропускание ~2 %), а
+// заливка ближних каскадов — на треть меньше. 1 — все.
+instance uniform float shadow_keep : instance_index(12) = 1.0;
+// VP10: травы (plant_lod < 0, TerraPlantLab.materials) — мягкий переход света и тени по высоте и под пологом:
+// * тень слоя трав: в проходе теней ленту (лист) отбрасывает только доля herb_shadow_keep (по зерну места крепления —
+//   целиком): свет уходит вглубь травы постепенно, а не обрывается под верхним слоем (резкая граница «верх светлый —
+//   низ тёмный»);
+// * затенение по высоте мягче (основание ленты 0.62 вместо 0.45, плавно), листья света / тени и просвет — слабее;
+// * полог: рассеянный свет неба под кронами меньше на herb_canopy_ao · покрытие полога (карта terra_flora_map.glsl —
+//   TerraFloraTrees, TerraPlantLab.set_herb_canopy: угол x, z и сторона в мировых м, вкл), прямой — как был (пятна
+//   солнца — тенью крон).
+// VP10b: по умолчанию — все ленты (как в X-Ray: тень отбрасывает каждая травинка); доля — настройка «Тени травы»
+// (TerraGrass.shadow_blades → TerraPlantLab.set_herb_shadow).
+uniform float herb_shadow_keep = 1.0;
+uniform sampler2D herb_canopy : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 herb_canopy_rect = vec4(0.0, 0.0, 1.0, 0.0);
+uniform float herb_canopy_ao = 0.45;
+// VP10b: тень слоя трав редеет к кончикам (claude/veg_perf_plan.md, «VP10b»). В проходе теней лента (лист) отбрасывает
+// тень только ниже своей высоты среза — доли высоты растения, у каждой ленты своей (зерно места крепления и места
+// растения: постоянно, не по кадру — без мерцания под TAA / DLSS). Ниже herb_shadow_thin.x высоты — все ленты, выше
+// доли t — доля (1 − s)^k лент, s = (t − x) / (1 − x), k = herb_shadow_thin.y (0 — без среза, как в VP10). Покрытие
+// карты теней растёт к земле: под PCF свет уходит вглубь слоя постепенно (низ трав и земля — в тени), а не обрывается
+// «плитой» по верху трав — резкой границей «низ в тени, верх на солнце» на папоротниках и высоких травах. У трав-лент
+// (злаки, осоки) и у широколиственных трав и вайй — свои (TerraPlantLab.set_herb_shadow).
+uniform vec2 herb_shadow_thin = vec2(0.2, 3.0);
+// VP10b: тень трав — только в ближнем каскаде солнца: группа «только тень» (рамка ±1.4 · shadow_dist у камеры) попадает
+// во все 4 каскада (шар каждого каскада вокруг доли пирамиды камеры её накрывает), но тень травинки дальше ближнего
+// каскада не нужна (приёмники там дальше 25 м, тень трав — ближе ~20 м) и тоньше текселя. Каскад шире этого радиуса
+// (м; ортопроекция: 2 / ширина = PROJECTION_MATRIX[0][0]) — ленты в точку: треугольники не растеризуются.
+uniform float herb_shadow_cascade = 100.0;
+// VP10c: разбор вида трав (стенд F7 — StandHerbDiag, test/flora_gpu_check.gd «dbg:N»; TerraPlantLab.set_herb_debug):
+// 0 — как есть; 1 — изнанка как лицо (цвет, шероховатость); 2 — нормаль как до VP10c (одна на обе стороны ленты);
+// 3 — 1 + 2; 4 — нормаль изнанки от изнанки (без общей нормали двух сторон); 5 — лицо зелёным, изнанка
+// красным; 6 — затенение по высоте (серым); 7 — без просвета; 8 — нормаль (вида) цветом; 9 — без карты нормалей;
+// 10 — своя лента своим цветом; 11 — доля высоты растения; 12 — где нормаль генератора повёрнута к видимой стороне
+// (красным).
+uniform int herb_dbg = 0;
+// VP10c: травы — наименьший косинус нормали видимой стороны к взгляду (у перегиба ленты — доворот до него).
+uniform float herb_nv_min = 0.15;
+
+varying float v_health;
+varying float v_ao;
+varying float v_var;
+varying float v_autumn;
+varying float v_spring;
+varying vec3 v_tone;      // V6: сдвиг тона / насыщенности / яркости листа (смесь листа и ветки)
+varying float v_leaf;     // зерно листа (пятна, края, погрызы)
+varying vec3 v_world;
+varying float v_hag;      // FL1: высота над основанием растения (м) — над землёй
+varying float v_on;       // VP1: лист на ветке (1) или опал (0)
+varying float v_hf;       // VP10b: доля высоты растения (в покое, до ветра) — срез тени трав
+varying float v_cut;      // VP10b: срез тени ленты (доля высоты; 2 — без среза)
+
+void vertex() {
+	v_hf = VERTEX.y / max(0.05, plant_height);
+	v_cut = 2.0;
+	if (IN_SHADOW_PASS && plant_lod < 0 && herb_shadow_thin.y > 0.0) {
+		// зерно ленты — место крепления и место растения (у копий одной сетки — разные ленты)
+		vec3 ip = fract(MODEL_MATRIX[3].xyz * vec3(0.173, 0.0, 0.219)) * 61.0;
+		float u = plant_hash(CUSTOM1.xyz * 7.31 + ip + vec3(8.3));
+		v_cut = herb_shadow_thin.x + (1.0 - herb_shadow_thin.x) * (1.0 - pow(u, 1.0 / herb_shadow_thin.y));
+	}
+	v_health = COLOR.b;
+	v_ao = COLOR.a;
+	v_var = plant_hash(CUSTOM1.xyz);
+	// V6: на лист — своё зерно, на ветку — общее (по опоре главной ветви и по месту: соседние листья похожи)
+	float hb = plant_hash(CUSTOM0.xyz + vec3(7.1));
+	float hb2 = plant_hash(floor(CUSTOM1.xyz * 1.7) + vec3(3.3));
+	float hl = plant_hash(CUSTOM1.xyz + vec3(1.9));
+	float hl2 = plant_hash(CUSTOM1.xyz + vec3(5.3));
+	vec3 own = vec3(v_var, hl, hl2) * 2.0 - 1.0;
+	vec3 br = vec3(hb, hb2, plant_hash(CUSTOM0.xyz + vec3(2.7))) * 2.0 - 1.0;
+	v_tone = mix(own, br, branch_var) * vec3(hue_var, sat_var, val_var);
+	v_leaf = plant_hash(CUSTOM1.xyz + vec3(9.7));
+	v_autumn = 0.0;
+	v_spring = 0.0;
+	v_on = 1.0;
+	VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * leaf_scale;
+	if (!evergreen) {
+		// каждый лист — своё время: распускание от основания листа, к осени желтеет, затем опадает (сжимается)
+		float h = v_var;
+		float out_k = smoothstep(leaf_out.x + h * 0.02, leaf_out.y + h * 0.03, season);
+		float fall_t = mix(leaf_fall.x, leaf_fall.y, h);
+		float on = out_k * (1.0 - smoothstep(fall_t, fall_t + 0.01, season));
+		v_spring = 1.0 - smoothstep(leaf_out.y, leaf_out.y + 0.06, season);
+		v_autumn = smoothstep(mix(autumn.x, autumn.y, h * 0.8), mix(autumn.x, autumn.y, h * 0.8) + 0.03, season);
+		v_on = on;
+		// карточка без веточек опадает как прежде (сжимается — без лишней заливки)
+		if (!winter_twigs || v_leaf > twig_keep) {
+			VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * mix(0.0, 1.0, on);
+		}
+	}
+	// VP10: LOD ≥ 1 и тень — лист за местом крепления без поворота побега (terra_plant.gdshaderinc)
+	plant_deform_rigid_lod(VERTEX, NORMAL, vec3(0.0), 1.0, COLOR, UV2, CUSTOM0, CUSTOM1, TIME * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_hag = max(v_world.y - MODEL_MATRIX[3].y, 0.0);
+	if (IN_SHADOW_PASS && plant_lod < 0 && plant_hash(CUSTOM1.xyz + vec3(4.1)) > herb_shadow_keep) {
+		VERTEX = vec3(0.0);       // VP10: травы — тень отбрасывает доля лент (треугольники в точку — не растеризуются)
+	}
+	if (IN_SHADOW_PASS && plant_lod < 0 && abs(PROJECTION_MATRIX[0][0]) * herb_shadow_cascade < 1.0) {
+		VERTEX = vec3(0.0);       // VP10b: травы — тень только в ближнем каскаде (радиус каскада больше herb_shadow_cascade)
+	}
+	if (IN_SHADOW_PASS && shadow_keep < 1.0 && plant_hash(CUSTOM1.xyz + vec3(6.3)) > shadow_keep) {
+		VERTEX = vec3(0.0);       // VP10: тень сеткой деревьев — доля карточек
+	}
+}
+
+vec3 rgb2hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+
+// с насыщенностью (c.y): было c.z * clamp(p − 1) — листва выходила чистого тона (ель (19, 58, 2) вместо #2b4226)
+vec3 hsv2rgb(vec3 c) {
+	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+
+float l_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5);
+	float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5);
+	float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5);
+	float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5);
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+void fragment() {
+	// VP10c: геометрическая нормаль грани (вид) — до ветвлений и discard (производные — в общем ходе)
+	vec3 n_geo = cross(dFdx(VERTEX), dFdy(VERTEX));
+	// GN1: уровень мипа текстуры силуэта (производные — до ветвлений и discard) и размер пикселя на листе (м). Мипы
+	// размывают альфу тонкого (стебель, лента, зубец) ниже порога 0.5 — оно рассыпается в редкие точки и мерцает под
+	// дрожанием апскейлера; порог ниже по мере уменьшения сохраняет покрытие (Castaño 2010, «Computing alpha mipmaps»).
+	vec2 uv_px = UV * vec2(textureSize(leaf_tex, 0));
+	vec2 uvdx = dFdx(uv_px);
+	vec2 uvdy = dFdy(uv_px);
+	float lod_a = 0.5 * log2(max(max(dot(uvdx, uvdx), dot(uvdy, uvdy)), 1e-8));
+	float cut = alpha_cut * mix(1.0, 0.45, thin_aa * smoothstep(0.5, 3.5, lod_a));
+	float s_aa = thin_aa * smoothstep(0.003, 0.025, length(fwidth(v_world)));
+	if (IN_SHADOW_PASS && v_hf > v_cut) {
+		discard;      // VP10b: тень ленты травы — только ниже её среза
+	}
+	if (near_cut > 0.0 && !IN_SHADOW_PASS) {
+		float dz = fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453);
+		if (length(v_world - CAMERA_POSITION_WORLD) <= near_cut + (dz - 0.5) * near_fade) {
+			discard;
+		}
+	}
+	if (winter_twigs && v_on < 0.5) {
+		// голая веточка
+		vec4 tw = texture(twig_tex, UV);
+		if (tw.a < cut || v_leaf > twig_keep) {
+			discard;
+		}
+		ALBEDO = twig_color * (0.8 + 0.4 * tw.r) * (0.9 + 0.2 * v_var);
+		ROUGHNESS = 0.9;
+		SPECULAR = 0.25;
+		AO = mix(0.5, 1.0, v_ao);
+		AO_LIGHT_AFFECT = 0.5;
+	} else {
+	vec4 a = texture(leaf_tex, UV);
+	// V6: кромка листа — по размытому покрытию (мип выше): подсохший край, погрызы. VP10: на LOD ≥ 1 и в тени — без
+	// второй выборки и погрызов (выемки края в несколько пикселей там не видны; проход глубины и тени — одна выборка)
+	bool fine = plant_lod <= 0 && !IN_SHADOW_PASS;
+	// подсохший край (доля dry_edges листьев: на карточку — целиком, ветвление связное) — и на дальних LOD по размытому
+	// покрытию, как было (по резкому — краем окрасилась бы вся карточка)
+	bool dry = fract(v_leaf * 7.13) < dry_edges;
+	float a_blur = (fine || (dry && !IN_SHADOW_PASS)) ? textureLod(leaf_tex, UV, 1.5).a : a.a;
+	float edge = 1.0 - smoothstep(0.62, 0.98, a_blur);
+	vec2 lq = UV * 40.0 + vec2(v_leaf * 37.0, v_var * 53.0);
+	if (fine && v_leaf < chewed && edge > 0.15 && l_noise(lq * 0.6) > 0.55) {
+		discard;    // погрыз: выемки по краю
+	}
+	if (a.a < cut) {
+		discard;
+	}
+	vec3 tex = mix(a.rgb / 12.92, pow((a.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), a.rgb));
+	float lum = dot(tex, vec3(0.3, 0.55, 0.15));
+	vec3 base = mix(color_dead, color_dry, smoothstep(0.0, 0.45, v_health));
+	base = mix(base, color_live, smoothstep(0.45, 0.9, v_health));
+	base = mix(base, color_spring * mix(0.6, 1.0, v_health), v_spring * 0.6);
+	vec3 aut = mix(color_autumn, color_dry, step(0.7, v_var) * 0.6);
+	base = mix(base, aut * mix(0.7, 1.0, v_health), v_autumn);
+	base *= 0.92 + 0.16 * v_var;
+	// V6: тон / насыщенность / яркость листа и ветки
+	vec3 hsv = rgb2hsv(base);
+	hsv.x = fract(hsv.x + v_tone.x);
+	hsv.y = clamp(hsv.y * (1.0 + v_tone.y), 0.0, 1.0);
+	hsv.z *= 1.0 + v_tone.z;
+	base = hsv2rgb(hsv);
+	// VP10: травы — затенение по высоте мягче и плавнее (основание 0.62, S-образно)
+	bool herb = plant_lod < 0;
+	float ao = herb ? 0.62 + 0.38 * smoothstep(0.3, 1.0, v_ao) : v_ao;
+	// листья света (снаружи кроны: светлее, желтее) и тени (внутри: темнее, гуще, синее); травы — вдвое слабее
+	base *= mix(vec3(1.0), mix(vec3(0.84, 0.9, 0.93), vec3(1.14, 1.12, 0.9), smoothstep(0.3, 1.0, ao)), sun_shade * (herb ? 0.5 : 1.0));
+	vec3 c = mix(base, base * lum / 0.35, tex_tint);
+	c = mix(c, tex * base / max(color_live, vec3(0.05)), tex_color);
+	// редкие пятна (ржавчина, грибок) и подсохший край — по зерну листа
+	if (v_leaf > 1.0 - spots) {
+		float sp = smoothstep(0.62, 0.7, l_noise(lq * 1.3)) * 0.8;
+		c = mix(c, vec3(0.32, 0.22, 0.1) * (0.7 + 0.3 * l_noise(lq * 4.0)), sp);
+	}
+	if (dry) {
+		c = mix(c, color_dry * 0.8, 0.75 * smoothstep(0.35, 0.8, edge + 0.25 * l_noise(lq * 2.0)));
+	}
+	// V7: верх листа темнее и глянцевее (восковой налёт), низ — светлее и матовее
+	bool under = !FRONT_FACING && !(herb && (herb_dbg == 1 || herb_dbg == 3));
+	if (under) {
+		vec3 g = vec3(dot(c, vec3(0.3, 0.55, 0.15)));
+		c = mix(c, mix(g, c, 0.75) * 1.25, under_light);
+	}
+	// снег (погода): на верхах кроны (нормали листвы — наружу от оси кроны), внутри кроны — меньше; снизу листа — нет
+	float sn = 0.0;
+	if (snow_amount > 0.001 && !under) {
+		// грань карточки (а не «изогнутая» нормаль кроны — та смотрит вбок): снег — на верхней стороне лап и листьев,
+		// виден, когда смотрим на неё сверху
+		vec3 ng = normalize(cross(dFdx(v_world), dFdy(v_world)));
+		if (dot(ng, CAMERA_POSITION_WORLD - v_world) < 0.0) {
+			ng = -ng;
+		}
+		sn = snow_on(snow_amount * 1.15, ng, 0.5, v_world) * smoothstep(0.1, 0.5, ao);
+		c = mix(c, snow_color.rgb, sn);
+	}
+	ALBEDO = c;
+	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
+	float gl = top_gloss * (0.8 + 0.4 * fract(v_leaf * 3.7)) * terra_look_leaf_gloss();   // VOL: в пасмурно - матовее
+	// LEAF2 (скриншот 05.11: листья «пластиковые» - снизу на фоне неба бело-голубые): лист матовее, отражение неба
+	// слабее (низ листа - почти без блеска, его цвет - просвет, а не отражение)
+	ROUGHNESS = mix(under ? 0.92 : mix(0.82, 0.5, gl), 0.62, sn);
+	SPECULAR = (under ? 0.14 : mix(0.28, 0.4, gl)) * terra_look_leaf_gloss();
+	// GN1: блик листа — искры на пикселе, где лист мельче нескольких точек (жилки, изгиб под картой нормалей): матовее
+	ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, 0.88), s_aa);
+	SPECULAR *= mix(1.0, 0.75, s_aa);
+	float ao_leaf = mix(0.35, 1.0, ao);
+	AO = ao_leaf;
+	AO_LIGHT_AFFECT = 0.6;
+	if (!herb) {
+		// VOL: тень внутри кроны и свет неба сверху - на окружающий; на прямой - только запечённая глубина (как было)
+		vec2 la = terra_look_leaf_ao(ao, v_hf, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
+		ao_leaf = la.y;
+		AO = la.x;
+		AO_LIGHT_AFFECT = 0.6 * (1.0 - ao_leaf) / max(1e-3, 1.0 - AO);
+	}
+	// FL1: видимость неба под пологом (карта полога TerraFloraTrees): рассеянный свет — меньше по LAI крон выше листа;
+	// у листьев крон — мягче (свою крону уже гасит запечённая глубина в кроне); прямой — как был (AO_LIGHT_AFFECT так,
+	// чтобы на прямой действовала только своя глубина)
+	float cv = terra_canopy_sky(v_world, v_hag);
+	bool canopy_map = terra_canopy_rect.z > 0.0;
+	if (canopy_map) {
+		AO *= herb ? cv : pow(cv, 0.6);
+		AO_LIGHT_AFFECT = 0.6 * (1.0 - ao_leaf) / max(1e-3, 1.0 - AO);
+		// FL2: солнце сквозь полог дальше карт теней
+		ALBEDO *= terra_canopy_albedo(v_world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), v_hag,
+			CAMERA_POSITION_WORLD, AO);
+	}
+	if (herb && herb_canopy_rect.w > 0.5 && !canopy_map) {
+		// полог над травой: рассеянный свет — меньше (покрытие кронами вокруг); прямой — как без полога (AO_LIGHT_AFFECT
+		// так, чтобы на прямой свет действовало только затенение по высоте)
+		vec2 cu = (v_world.xz - herb_canopy_rect.xy) / herb_canopy_rect.z;
+		float cov = (cu.x > 0.0 && cu.y > 0.0 && cu.x < 1.0 && cu.y < 1.0) ? texture(herb_canopy, cu).a : 0.0;
+		AO = ao_leaf * (1.0 - herb_canopy_ao * cov);
+		AO_LIGHT_AFFECT = 0.6 * (1.0 - ao_leaf) / max(1e-3, 1.0 - AO);
+	}
+	// просвет: тоньше — светлее, на просвет — желтее (хлорофилл пропускает жёлто-зелёный); травы — ровнее по высоте
+	vec4 nm = texture(leaf_nrm, UV);
+	BACKLIGHT = c * vec3(1.15, 1.2, 0.6) * translucency * mix(herb ? 0.7 : 0.4, 1.0, ao) * mix(1.25, 0.8, nm.a) * (1.0 - 0.7 * sn);
+	// LEAF3 (скриншоты 05.11: «пластик», не видно, что лист просвечивает): просвет рассеянным светом неба - снизу
+	// лист светится жёлто-зелёным (свет сквозь пластинку), сильнее, когда смотрим вверх на фоне неба; глубже в
+	// кроне - меньше (свет туда не доходит); BACKLIGHT Godot - только от солнца
+	{
+		vec3 vw = normalize(v_world - CAMERA_POSITION_WORLD);
+		float upv = smoothstep(-0.2, 0.7, vw.y);
+		vec3 tr = c * vec3(1.05, 1.15, 0.55) * terra_look_amb.rgb * translucency * 12.0;      // свет неба TerraSky - в своих единицах
+		EMISSION += tr * mix(0.2, 1.0, upv) * (under ? 1.0 : 0.35) * mix(0.25, 1.0, ao) * (1.0 - 0.8 * sn) * (herb ? 0.5 : 1.0)
+			* cv;     // FL1: под пологом неба меньше
+	}
+	// нормали — «изогнутые» наружу от оси кроны (генератор), у обеих сторон карточки одинаковые: крона светится
+	// как объём, а не как стопка плоскостей
+	if (!FRONT_FACING && !(herb && herb_dbg == 4)) {
+		NORMAL = -NORMAL;
+	}
+	bool herb_flip = false;
+	if (herb && herb_dbg != 2 && herb_dbg != 3 && herb_dbg != 4) {
+		// VP10c: травы — нормаль видимой стороны ленты. Генератор трав (plant_lab.cpp, herb) кладёт нормаль ленты
+		// «вверх» (y > 0), обе стороны ленты — с ней. У вайи или травинки, наклонённой к камере, видна её нижняя
+		// сторона, а нормаль смотрит от камеры (N·V < 0): GTAO (по буферу нормалей) затемнял низ в 4–5 раз, Френель на
+		// N·V ≈ 0 давал светлую черту, свет считался для верхней стороны. Нормаль ленты по ширине одна — граница
+		// прямая поперёк вайи: «половина листа светлая, половина тёмная» (разбор F7 на ПК, 04.11). Знак — по
+		// геометрической нормали видимой грани (к камере), гладкость — от нормали генератора; потом — не круче
+		// herb_nv_min к взгляду (у перегиба).
+		if (dot(n_geo, VIEW) < 0.0) {
+			n_geo = -n_geo;
+		}
+		if (dot(NORMAL, n_geo) < 0.0) {
+			NORMAL = -NORMAL;
+			herb_flip = true;
+		}
+		float dv = dot(NORMAL, VIEW);
+		if (dv < herb_nv_min) {
+			NORMAL = normalize(NORMAL + (herb_nv_min - dv) * VIEW);
+		}
+	}
+	if (herb && herb_dbg == 7) {
+		BACKLIGHT = vec3(0.0);
+	}
+	if (herb && herb_dbg == 5) {
+		ALBEDO = FRONT_FACING ? vec3(0.1, 0.8, 0.1) : vec3(0.9, 0.1, 0.1);
+	}
+	if (herb && herb_dbg == 6) {
+		ALBEDO = vec3(ao);
+	}
+	if (herb && herb_dbg == 8) {
+		ALBEDO = vec3(0.5) + 0.5 * NORMAL;
+	}
+	NORMAL_MAP = vec3(nm.rg, 1.0);
+	NORMAL_MAP_DEPTH = leaf_bump * mix(1.0, 0.35, s_aa);    // GN1: рельеф листа мельче пикселя — слабее
+	if (herb && herb_dbg == 10) {
+		ALBEDO = vec3(fract(v_var * 7.31), fract(v_var * 13.17), fract(v_var * 29.71));   // своя лента — свой цвет
+	}
+	if (herb && herb_dbg == 12) {
+		ALBEDO = herb_flip ? vec3(0.9, 0.1, 0.1) : vec3(0.1, 0.8, 0.1);   // нормаль генератора повёрнута к видимой стороне
+	}
+	if (herb && herb_dbg == 11) {
+		ALBEDO = vec3(fract(v_hf * 4.0), v_hf, 0.0);          // доля высоты растения (полосы по 1/4)
+	}
+	if (herb && herb_dbg == 9) {
+		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+	}
+	}
+}

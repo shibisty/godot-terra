@@ -1,0 +1,58 @@
+{
+	"version": 1,
+	"note": "WS1: пресеты облаков TerraSky (CloudLayers.preset_layers). Слой: genus, species, coverage 0..1, base и thickness (м), density (1 - обычная для рода), wind_dir (откуда, °), wind_speed (м/с), seed, life 0..1, mammatus. Пропущенные ключи - по роду (CloudLayers.make).",
+	"presets": [
+		{"id": "clear", "ru": "Ясно", "en": "Clear", "layers": []},
+		{"id": "fair", "ru": "Хорошая погода (Cu humilis)", "en": "Fair weather (Cu humilis)", "layers": [
+			{"genus": "Cu", "species": "humilis", "coverage": 0.38, "base": 1300, "thickness": 6000, "life": 0.18, "wind_dir": 250, "wind_speed": 6, "seed": 3},
+			{"genus": "Ci", "species": "fibratus", "coverage": 0.2, "base": 9000, "thickness": 400, "wind_dir": 270, "wind_speed": 35, "seed": 1}
+		]},
+		{"id": "cu_mediocris", "ru": "Кучевые средние (Cu mediocris)", "en": "Cumulus mediocris", "layers": [
+			{"genus": "Cu", "species": "mediocris", "coverage": 0.45, "base": 1200, "thickness": 6000, "life": 0.45, "wind_dir": 250, "wind_speed": 7, "seed": 5}
+		]},
+		{"id": "cu_congestus", "ru": "Кучевые мощные (Cu congestus)", "en": "Towering cumulus (Cu congestus)", "layers": [
+			{"genus": "Cu", "species": "congestus", "coverage": 0.3, "base": 1100, "thickness": 7000, "life": 0.78, "wind_dir": 240, "wind_speed": 8, "seed": 7}
+		]},
+		{"id": "thunderstorm", "ru": "Гроза (Cb)", "en": "Thunderstorm (Cb)", "layers": [
+			{"genus": "Cb", "species": "capillatus", "coverage": 0.55, "base": 900, "thickness": 10500, "life": 1.0, "mammatus": true, "wind_dir": 260, "wind_speed": 9, "seed": 4},
+			{"genus": "Cu", "species": "mediocris", "coverage": 0.15, "base": 1000, "thickness": 6000, "life": 0.5, "wind_dir": 240, "wind_speed": 8, "seed": 9},
+			{"genus": "Ci", "species": "fibratus", "coverage": 0.35, "base": 10000, "thickness": 500, "wind_dir": 260, "wind_speed": 40, "seed": 6}
+		]},
+		{"id": "rain_ns", "ru": "Обложной дождь (Ns)", "en": "Steady rain (Ns)", "layers": [
+			{"genus": "Ns", "coverage": 1.0, "base": 650, "thickness": 3800, "density": 1.0, "wind_dir": 160, "wind_speed": 11, "seed": 2},
+			{"genus": "St", "species": "fractus", "coverage": 0.45, "base": 300, "thickness": 250, "wind_dir": 150, "wind_speed": 9, "seed": 8}
+		]},
+		{"id": "overcast_st", "ru": "Пасмурно (St)", "en": "Overcast (St)", "layers": [
+			{"genus": "St", "species": "nebulosus", "coverage": 1.0, "base": 380, "thickness": 450, "wind_dir": 200, "wind_speed": 4, "seed": 1}
+		]},
+		{"id": "sc", "ru": "Слоисто-кучевые", "en": "Stratocumulus", "layers": [
+			{"genus": "Sc", "species": "stratiformis", "coverage": 0.75, "base": 1100, "thickness": 650, "wind_dir": 290, "wind_speed": 8, "seed": 3}
+		]},
+		{"id": "sc_undulatus", "ru": "Слоисто-кучевые волнистые (валы)", "en": "Stratocumulus undulatus", "layers": [
+			{"genus": "Sc", "species": "undulatus", "coverage": 0.7, "base": 1200, "thickness": 600, "wind_dir": 300, "wind_speed": 10, "seed": 11}
+		]},
+		{"id": "ac", "ru": "Высококучевые", "en": "Altocumulus", "layers": [
+			{"genus": "Ac", "species": "stratiformis", "coverage": 0.65, "base": 3800, "thickness": 450, "wind_dir": 260, "wind_speed": 15, "seed": 5}
+		]},
+		{"id": "ac_castellanus", "ru": "Высококучевые башенковидные (к грозе)", "en": "Altocumulus castellanus", "layers": [
+			{"genus": "Ac", "species": "castellanus", "coverage": 0.45, "base": 3600, "thickness": 1500, "wind_dir": 240, "wind_speed": 12, "seed": 12}
+		]},
+		{"id": "as", "ru": "Высокослоистые (матовое солнце)", "en": "Altostratus (ground-glass sun)", "layers": [
+			{"genus": "As", "species": "translucidus", "coverage": 1.0, "base": 3400, "thickness": 1600, "wind_dir": 230, "wind_speed": 16, "seed": 2}
+		]},
+		{"id": "ci", "ru": "Перистые", "en": "Cirrus", "layers": [
+			{"genus": "Ci", "species": "fibratus", "coverage": 0.5, "base": 9000, "thickness": 500, "wind_dir": 270, "wind_speed": 40, "seed": 3},
+			{"genus": "Ci", "species": "uncinus", "coverage": 0.4, "base": 8000, "thickness": 400, "wind_dir": 270, "wind_speed": 40, "seed": 7}
+		]},
+		{"id": "cc", "ru": "Перисто-кучевые (рябь)", "en": "Cirrocumulus", "layers": [
+			{"genus": "Cc", "species": "stratiformis", "coverage": 0.55, "base": 7500, "thickness": 300, "wind_dir": 270, "wind_speed": 30, "seed": 4}
+		]},
+		{"id": "cs_halo", "ru": "Перисто-слоистые с гало", "en": "Cirrostratus with halo", "layers": [
+			{"genus": "Cs", "species": "nebulosus", "coverage": 0.95, "base": 8000, "thickness": 900, "wind_dir": 250, "wind_speed": 35, "seed": 2},
+			{"genus": "Ci", "species": "fibratus", "coverage": 0.3, "base": 9500, "thickness": 400, "wind_dir": 250, "wind_speed": 40, "seed": 5}
+		]},
+		{"id": "lenticular", "ru": "Лентикулярные", "en": "Lenticular", "layers": [
+			{"genus": "Ac", "species": "lenticularis", "coverage": 0.4, "base": 4200, "thickness": 700, "wind_dir": 270, "wind_speed": 25, "seed": 6}
+		]}
+	]
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://qloyhdxk45m0"
+path="res://.godot/imported/underwater.glsl-82c4d25892953d0f37f38cbe30236ec8.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/underwater/underwater.glsl"
+dest_files=["res://.godot/imported/underwater.glsl-82c4d25892953d0f37f38cbe30236ec8.res"]
+
+[params]
+

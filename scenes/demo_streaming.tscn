@@ -1,0 +1,553 @@
+[gd_scene format=3 uid="uid://ds6auk4b704vx"]
+
+[ext_resource type="Script" uid="uid://c2bpvc670t5ml" path="res://scenes/demo_streaming.gd" id="1"]
+[ext_resource type="Script" uid="uid://bamj1vkronhhf" path="res://addons/terra/runtime/terra_terrain.gd" id="2_iddb4"]
+[ext_resource type="Script" uid="uid://cufd6t3h8sjye" path="res://addons/terra/core/terra_surface_library.gd" id="3_720or"]
+[ext_resource type="Script" uid="uid://c7cw281mfpyjm" path="res://addons/terra/core/terra_detail_layer.gd" id="3_o1njw"]
+[ext_resource type="Script" uid="uid://bare01yiik6a4" path="res://addons/terra/core/terra_surface_type.gd" id="4_o1njw"]
+[ext_resource type="Script" uid="uid://b11dlic04hsf3" path="res://addons/terra/core/terra_layer.gd" id="5_b37cq"]
+[ext_resource type="Script" uid="uid://bxnxga7iqe4ps" path="res://addons/terra/core/terra_field_curve.gd" id="6_oamo0"]
+[ext_resource type="Script" uid="uid://dchhsxel3q45k" path="res://addons/terra/core/terra_zone_set.gd" id="7_ywobs"]
+[ext_resource type="Script" uid="uid://rf03mj7nlxi0" path="res://addons/terra/core/terra_zone.gd" id="8_jg2xm"]
+[ext_resource type="Script" uid="uid://c73at5w4fjbdu" path="res://addons/terra/runtime/terra_area.gd" id="9_hwg40"]
+
+[sub_resource type="Resource" id="Resource_6o7h4"]
+resource_name = "Гранит"
+script = ExtResource("4_o1njw")
+name = "Гранит"
+preset_id = "granite"
+procedural = 4
+scale_m = 8.0
+hue_shift = 12.0
+saturation = 1.25
+value = 1.05
+color = Color(0.45, 0.4, 0.37, 1)
+normal_strength = 1.2
+height_contrast = 1.5
+porosity = 0.1
+
+[sub_resource type="Resource" id="Resource_gkcid"]
+resource_name = "Осыпь"
+script = ExtResource("4_o1njw")
+name = "Осыпь"
+preset_id = "scree"
+procedural = 5
+scale_m = 3.5
+value = 0.95
+color = Color(0.4, 0.38, 0.35, 1)
+height_contrast = 2.0
+porosity = 0.3
+
+[sub_resource type="Resource" id="Resource_cohgc"]
+resource_name = "Земля (суглинок)"
+script = ExtResource("4_o1njw")
+name = "Земля (суглинок)"
+preset_id = "soil"
+color = Color(0.33, 0.24, 0.16, 1)
+height_contrast = 0.8
+porosity = 0.7
+
+[sub_resource type="Resource" id="Resource_edchx"]
+resource_name = "Галька"
+script = ExtResource("4_o1njw")
+name = "Галька"
+preset_id = "gravel"
+procedural = 5
+scale_m = 1.5
+color = Color(0.42, 0.4, 0.37, 1)
+height_contrast = 2.0
+porosity = 0.3
+
+[sub_resource type="Resource" id="Resource_rduft"]
+resource_name = "Песок пляжа"
+script = ExtResource("4_o1njw")
+name = "Песок пляжа"
+preset_id = "beach_sand"
+procedural = 6
+color = Color(0.74, 0.68, 0.54, 1)
+normal_strength = 0.7
+height_contrast = 0.5
+porosity = 0.8
+
+[sub_resource type="Resource" id="Resource_ww8wg"]
+resource_name = "Дёрн (трава)"
+script = ExtResource("4_o1njw")
+name = "Дёрн (трава)"
+preset_id = "turf"
+procedural = 3
+scale_m = 2.0
+color = Color(0.24, 0.3, 0.12, 1)
+normal_strength = 0.8
+height_contrast = 0.7
+
+[sub_resource type="Resource" id="Resource_norx7"]
+resource_name = "Снег"
+script = ExtResource("4_o1njw")
+name = "Снег"
+preset_id = "snow"
+procedural = 8
+scale_m = 6.0
+color = Color(0.9, 0.92, 0.95, 1)
+normal_strength = 0.6
+height_contrast = 0.4
+porosity = 0.2
+
+[sub_resource type="Resource" id="Resource_saa2v"]
+resource_name = "Подстилка смешанная"
+script = ExtResource("4_o1njw")
+name = "Подстилка смешанная"
+preset_id = "litter_mixed"
+procedural = 2
+scale_m = 2.5
+saturation = 0.85
+value = 0.85
+color = Color(0.3, 0.2, 0.1, 1)
+height_contrast = 1.2
+porosity = 0.6
+
+[sub_resource type="Resource" id="Resource_kci2n"]
+resource_name = "Торф"
+script = ExtResource("4_o1njw")
+name = "Торф"
+preset_id = "peat"
+procedural = 1
+scale_m = 4.0
+hue_shift = -8.0
+saturation = 0.9
+value = 0.65
+color = Color(0.17, 0.11, 0.07, 1)
+normal_strength = 0.8
+height_contrast = 0.6
+porosity = 0.9
+
+[sub_resource type="Resource" id="Resource_0x8ss"]
+resource_name = "Сфагнум"
+script = ExtResource("4_o1njw")
+name = "Сфагнум"
+preset_id = "sphagnum"
+procedural = 3
+scale_m = 1.0
+hue_shift = -22.0
+saturation = 1.3
+value = 1.05
+color = Color(0.4, 0.42, 0.15, 1)
+normal_strength = 0.8
+height_contrast = 0.7
+porosity = 0.95
+macro_variation = 0.5
+
+[sub_resource type="Resource" id="Resource_4eaq8"]
+resource_name = "Ил"
+script = ExtResource("4_o1njw")
+name = "Ил"
+preset_id = "silt"
+procedural = 1
+scale_m = 4.0
+saturation = 0.35
+value = 1.15
+color = Color(0.33, 0.31, 0.27, 1)
+normal_strength = 0.8
+height_contrast = 0.6
+porosity = 0.9
+
+[sub_resource type="Resource" id="Resource_1cx1q"]
+resource_name = "Степь (сухая трава)"
+script = ExtResource("4_o1njw")
+name = "Степь (сухая трава)"
+preset_id = "steppe_dry"
+procedural = 3
+scale_m = 2.0
+hue_shift = -32.0
+saturation = 0.75
+value = 1.3
+color = Color(0.48, 0.43, 0.25, 1)
+normal_strength = 0.8
+height_contrast = 0.7
+porosity = 0.4
+
+[sub_resource type="Resource" id="Resource_o6fr6"]
+script = ExtResource("3_720or")
+surfaces = Array[ExtResource("4_o1njw")]([SubResource("Resource_6o7h4"), SubResource("Resource_gkcid"), SubResource("Resource_cohgc"), SubResource("Resource_edchx"), SubResource("Resource_rduft"), SubResource("Resource_ww8wg"), SubResource("Resource_norx7"), SubResource("Resource_saa2v"), SubResource("Resource_kci2n"), SubResource("Resource_0x8ss"), SubResource("Resource_4eaq8"), SubResource("Resource_1cx1q")])
+auto_grass = 5
+auto_soil = 2
+auto_rock = 0
+auto_snow = 6
+auto_sand = 4
+
+[sub_resource type="Resource" id="Resource_5apwy"]
+resource_name = "Коренная порода"
+script = ExtResource("5_b37cq")
+name = "Коренная порода"
+id = "rock"
+thickness = 100.0
+noise = 0.0
+
+[sub_resource type="Resource" id="Resource_yluld"]
+script = ExtResource("6_oamo0")
+from_0 = 22.0
+from_1 = 30.0
+to_1 = 45.0
+to_0 = 58.0
+
+[sub_resource type="Resource" id="Resource_kf7au"]
+resource_name = "Осыпь"
+script = ExtResource("5_b37cq")
+name = "Осыпь"
+id = "scree"
+surface = 1
+thickness = 0.6
+cover_at = 0.2
+noise = 0.7
+noise_scale = 12.0
+erode_k = 0.3
+rock_k = -1.0
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_yluld")])
+
+[sub_resource type="Resource" id="Resource_ax3rs"]
+script = ExtResource("6_oamo0")
+to_1 = 20.0
+to_0 = 38.0
+
+[sub_resource type="Resource" id="Resource_ku38n"]
+resource_name = "Почва"
+script = ExtResource("5_b37cq")
+name = "Почва"
+id = "soil"
+surface = 2
+thickness = 1.2
+cover_at = 0.2
+noise = 0.5
+noise_scale = 40.0
+erode_k = 1.0
+rock_k = 1.0
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_ax3rs")])
+
+[sub_resource type="Resource" id="Resource_m85qp"]
+script = ExtResource("6_oamo0")
+to_1 = 25.0
+to_0 = 40.0
+
+[sub_resource type="Resource" id="Resource_fr1tr"]
+resource_name = "Аллювий"
+script = ExtResource("5_b37cq")
+name = "Аллювий"
+id = "alluvium"
+surface = 3
+thickness = 0.0
+cover_at = 0.3
+noise = 0.4
+noise_scale = 15.0
+deposit_k = 1.0
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_m85qp")])
+
+[sub_resource type="Resource" id="Resource_wqhbs"]
+script = ExtResource("6_oamo0")
+field = 13
+to_1 = 2.0
+to_0 = 5.0
+
+[sub_resource type="Resource" id="Resource_c5o4k"]
+script = ExtResource("6_oamo0")
+to_1 = 8.0
+to_0 = 16.0
+
+[sub_resource type="Resource" id="Resource_bbb0d"]
+resource_name = "Наносы"
+script = ExtResource("5_b37cq")
+name = "Наносы"
+id = "sediment"
+surface = 4
+cover_at = 0.25
+noise = 0.5
+noise_scale = 25.0
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_wqhbs"), SubResource("Resource_c5o4k")])
+
+[sub_resource type="Resource" id="Resource_wtfeh"]
+script = ExtResource("6_oamo0")
+to_1 = 26.0
+to_0 = 40.0
+
+[sub_resource type="Resource" id="Resource_nlxeu"]
+script = ExtResource("6_oamo0")
+field = 10
+from_0 = -3.0
+from_1 = 1.0
+
+[sub_resource type="Resource" id="Resource_sc3b3"]
+script = ExtResource("6_oamo0")
+field = 13
+from_0 = 0.3
+from_1 = 1.5
+
+[sub_resource type="Resource" id="Resource_wb6y3"]
+resource_name = "Покров"
+script = ExtResource("5_b37cq")
+name = "Покров"
+id = "cover"
+surface = 5
+thickness = 0.15
+cover_at = 0.06
+noise = 0.4
+noise_scale = 8.0
+deposit_k = -0.1
+erode_k = 2.0
+rock_k = 1.0
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_wtfeh"), SubResource("Resource_nlxeu"), SubResource("Resource_sc3b3")])
+
+[sub_resource type="Resource" id="Resource_jfern"]
+script = ExtResource("6_oamo0")
+field = 10
+to_0 = 3.0
+
+[sub_resource type="Resource" id="Resource_r6s8v"]
+script = ExtResource("6_oamo0")
+to_1 = 35.0
+to_0 = 50.0
+
+[sub_resource type="Resource" id="Resource_oux2f"]
+resource_name = "Снег"
+script = ExtResource("5_b37cq")
+name = "Снег"
+id = "snow"
+surface = 6
+thickness = 0.5
+noise_scale = 30.0
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_jfern"), SubResource("Resource_r6s8v")])
+
+[sub_resource type="Resource" id="Resource_q2yrf"]
+script = ExtResource("6_oamo0")
+to_1 = 15.0
+to_0 = 30.0
+
+[sub_resource type="Resource" id="Resource_jrtmm"]
+script = ExtResource("6_oamo0")
+field = 6
+from_0 = 5.0
+from_1 = 7.0
+to_1 = 11.0
+to_0 = 13.0
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_yqxvm"]
+script = ExtResource("6_oamo0")
+field = 9
+from_0 = 0.3
+from_1 = 0.45
+weight = 0.3
+
+[sub_resource type="Resource" id="Resource_f5pyc"]
+resource_name = "Луг"
+script = ExtResource("8_jg2xm")
+name = "Луг"
+id = "meadow"
+preset_id = "meadow"
+color = Color(0.62, 0.8, 0.35, 1)
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_q2yrf"), SubResource("Resource_jrtmm"), SubResource("Resource_yqxvm")])
+layer_scale = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+layer_surface = Array[int]([-1, -1, -1, -1, -1, 5, -1])
+
+[sub_resource type="Resource" id="Resource_8q3wx"]
+script = ExtResource("6_oamo0")
+to_1 = 25.0
+to_0 = 40.0
+
+[sub_resource type="Resource" id="Resource_s3o46"]
+script = ExtResource("6_oamo0")
+field = 6
+from_0 = 4.0
+from_1 = 6.0
+to_1 = 12.0
+to_0 = 14.0
+
+[sub_resource type="Resource" id="Resource_ieean"]
+script = ExtResource("6_oamo0")
+field = 10
+from_1 = 4.0
+
+[sub_resource type="Resource" id="Resource_kb8nt"]
+script = ExtResource("6_oamo0")
+field = 13
+from_0 = 1.0
+from_1 = 3.0
+
+[sub_resource type="Resource" id="Resource_sgt66"]
+script = ExtResource("6_oamo0")
+field = 9
+to_1 = 0.5
+to_0 = 0.65
+weight = 0.3
+
+[sub_resource type="Resource" id="Resource_hhpvn"]
+resource_name = "Смешанный лес"
+script = ExtResource("8_jg2xm")
+name = "Смешанный лес"
+id = "forest_mixed"
+preset_id = "forest_mixed"
+color = Color(0.2, 0.44, 0.17, 1)
+bias = -0.2
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_8q3wx"), SubResource("Resource_s3o46"), SubResource("Resource_ieean"), SubResource("Resource_kb8nt"), SubResource("Resource_sgt66")])
+layer_scale = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.5, 1.0])
+layer_surface = Array[int]([-1, -1, -1, -1, -1, 7, -1])
+
+[sub_resource type="Resource" id="Resource_70aa3"]
+script = ExtResource("6_oamo0")
+field = 6
+from_0 = 11.0
+from_1 = 13.5
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_pu4n7"]
+script = ExtResource("6_oamo0")
+to_1 = 3.0
+to_0 = 8.0
+
+[sub_resource type="Resource" id="Resource_ksaup"]
+resource_name = "Верховое болото"
+script = ExtResource("8_jg2xm")
+name = "Верховое болото"
+id = "bog_raised"
+preset_id = "bog_raised"
+color = Color(0.45, 0.42, 0.2, 1)
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_70aa3"), SubResource("Resource_pu4n7")])
+layer_scale = Array[float]([1.0, 1.0, 1.0, 1.0, 0.0, 2.0, 1.0])
+layer_surface = Array[int]([-1, -1, 8, -1, -1, 9, -1])
+
+[sub_resource type="Resource" id="Resource_kkd0h"]
+script = ExtResource("6_oamo0")
+from_0 = 28.0
+from_1 = 38.0
+
+[sub_resource type="Resource" id="Resource_l4oii"]
+resource_name = "Скалы и осыпи"
+script = ExtResource("8_jg2xm")
+name = "Скалы и осыпи"
+id = "mountain_rock"
+preset_id = "mountain_rock"
+color = Color(0.55, 0.55, 0.55, 1)
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_kkd0h")])
+layer_scale = Array[float]([1.0, 1.4, 0.2, 1.0, 0.0, 0.0, 0.6])
+layer_surface = Array[int]([-1, -1, -1, -1, -1, -1, -1])
+
+[sub_resource type="Resource" id="Resource_rs0ej"]
+script = ExtResource("6_oamo0")
+field = 10
+to_1 = 4.0
+to_0 = 7.0
+
+[sub_resource type="Resource" id="Resource_jmsla"]
+script = ExtResource("6_oamo0")
+to_1 = 30.0
+to_0 = 40.0
+
+[sub_resource type="Resource" id="Resource_6t5bp"]
+resource_name = "Высокогорье"
+script = ExtResource("8_jg2xm")
+name = "Высокогорье"
+id = "highland"
+preset_id = "highland"
+color = Color(0.75, 0.7, 0.55, 1)
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_rs0ej"), SubResource("Resource_jmsla")])
+layer_scale = Array[float]([1.0, 1.5, 0.5, 1.0, 0.0, 0.5, 1.0])
+layer_surface = Array[int]([-1, -1, -1, -1, -1, 5, -1])
+
+[sub_resource type="Resource" id="Resource_2gk76"]
+script = ExtResource("6_oamo0")
+field = 13
+from_0 = -4.0
+from_1 = -2.0
+to_1 = 2.5
+to_0 = 5.0
+
+[sub_resource type="Resource" id="Resource_naxjf"]
+script = ExtResource("6_oamo0")
+field = 8
+to_1 = 30.0
+to_0 = 80.0
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_q0csc"]
+resource_name = "Берег (пляж)"
+script = ExtResource("8_jg2xm")
+name = "Берег (пляж)"
+id = "beach"
+preset_id = "beach"
+color = Color(0.9, 0.82, 0.55, 1)
+bias = 0.5
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_2gk76"), SubResource("Resource_naxjf")])
+layer_scale = Array[float]([1.0, 1.0, 0.3, 1.0, 1.5, 0.0, 1.0])
+layer_surface = Array[int]([-1, -1, -1, -1, -1, -1, -1])
+
+[sub_resource type="Resource" id="Resource_enkba"]
+script = ExtResource("6_oamo0")
+field = 13
+to_1 = -3.0
+to_0 = -1.0
+
+[sub_resource type="Resource" id="Resource_myycu"]
+resource_name = "Дно водоёма"
+script = ExtResource("8_jg2xm")
+name = "Дно водоёма"
+id = "lakebed"
+preset_id = "lakebed"
+color = Color(0.25, 0.35, 0.55, 1)
+bias = 1.5
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_enkba")])
+layer_scale = Array[float]([1.0, 0.0, 0.5, 1.0, 1.5, 0.0, 0.0])
+layer_surface = Array[int]([-1, -1, -1, -1, 10, -1, -1])
+
+[sub_resource type="Resource" id="Resource_01o57"]
+script = ExtResource("6_oamo0")
+field = 9
+from_0 = 0.5
+from_1 = 0.6
+
+[sub_resource type="Resource" id="Resource_c7kel"]
+script = ExtResource("6_oamo0")
+field = 6
+to_1 = 5.5
+to_0 = 7.0
+
+[sub_resource type="Resource" id="Resource_go3fx"]
+script = ExtResource("6_oamo0")
+to_1 = 30.0
+to_0 = 40.0
+
+[sub_resource type="Resource" id="Resource_7otyc"]
+resource_name = "Сухой склон"
+script = ExtResource("8_jg2xm")
+name = "Сухой склон"
+id = "dry_slope"
+preset_id = "dry_slope"
+color = Color(0.8, 0.66, 0.3, 1)
+bias = -0.3
+curves = Array[ExtResource("6_oamo0")]([SubResource("Resource_01o57"), SubResource("Resource_c7kel"), SubResource("Resource_go3fx")])
+layer_scale = Array[float]([1.0, 1.0, 0.8, 1.0, 1.0, 0.5, 1.0])
+layer_surface = Array[int]([-1, -1, -1, -1, -1, 11, -1])
+
+[sub_resource type="Resource" id="Resource_4rp7s"]
+resource_name = "Умеренный (по умолчанию)"
+script = ExtResource("7_ywobs")
+layers = Array[ExtResource("5_b37cq")]([SubResource("Resource_5apwy"), SubResource("Resource_kf7au"), SubResource("Resource_ku38n"), SubResource("Resource_fr1tr"), SubResource("Resource_bbb0d"), SubResource("Resource_wb6y3"), SubResource("Resource_oux2f")])
+zones = Array[ExtResource("8_jg2xm")]([SubResource("Resource_f5pyc"), SubResource("Resource_hhpvn"), SubResource("Resource_ksaup"), SubResource("Resource_l4oii"), SubResource("Resource_6t5bp"), SubResource("Resource_q0csc"), SubResource("Resource_myycu"), SubResource("Resource_7otyc")])
+
+[node name="DemoStreaming" type="Node3D" unique_id=1031036782]
+script = ExtResource("1")
+
+[node name="TerraTerrain" type="Node3D" parent="." unique_id=1977437195]
+script = ExtResource("2_iddb4")
+surface_library = SubResource("Resource_o6fr6")
+zone_set = SubResource("Resource_4rp7s")
+metadata/_custom_type_script = "uid://bamj1vkronhhf"
+
+[node name="Area" type="Node3D" parent="TerraTerrain" unique_id=571621259]
+script = ExtResource("9_hwg40")
+anchors = PackedVector2Array(149.4348, -109.55185, 129.4909, -132.33603, 87.87122, -128.24615, 65.67431, -85.12724, 86.056244, -56.300926, 131.10046, -71.62274, 154.12482, -102.11796)
+handles_in = PackedVector2Array(0, 0, 0, 0, 0.67069244, -0.67697144, 0, 0, -0.72572327, 0.026668549, -0.56225586, 0.34925842, 0, 0)
+handles_out = PackedVector2Array(0, 0, 0, 0, -0.67069244, 0.67697144, 0, 0, 0.72572327, -0.026668549, 0.56225586, -0.34925842, 0, 0)
+
+[node name="Area2" type="Node3D" parent="TerraTerrain" unique_id=1173509248]
+script = ExtResource("9_hwg40")
+anchors = PackedVector2Array()
+handles_in = PackedVector2Array()
+handles_out = PackedVector2Array()
+closed = false

@@ -1,0 +1,31 @@
+{
+	"format": "terra-presets",
+	"kind": "brushes",
+	"version": 1,
+	"comment": "TS3+: пресеты кисти рельефа. op — raise, smooth, flatten, noise, stamp, set, terrace, erode, erode_scree, erode_ridge, river; falloff — smooth (плавный, по жёсткости), linear (конус), sphere (купол), flat (плато, по жёсткости), needle (игла, power), gauss (power); strength — для raise/noise м/с (знак — вверх/вниз), для smooth/flatten/terrace — доля за отпечаток, для эрозии — порции итераций; stamp_shape — процедурный штамп (crater, cone, ridge, mesa, dome — купол, range — гряда); spectral — хребты спектром (FFT): spectral — ключи spec_* как у генератора «spectral», stamp_height — высота, strength — доля высоты в секунду, stamp_mode 0 — поднять, 1 — вокруг среднего. extends — наследование.",
+	"presets": {
+		"hill": {"name": "Холм (мягко)", "op": "raise", "radius": 40, "strength": 8, "falloff": "smooth", "hardness": 0.15},
+		"peak": {"name": "Пик (игла)", "op": "raise", "radius": 60, "strength": 30, "falloff": "needle", "power": 3.0},
+		"cone": {"name": "Конус", "op": "raise", "radius": 50, "strength": 18, "falloff": "linear"},
+		"dome": {"name": "Купол", "op": "raise", "radius": 50, "strength": 10, "falloff": "sphere"},
+		"ridge": {"name": "Гряда (вести мазком)", "op": "raise", "radius": 30, "strength": 22, "falloff": "linear", "spacing": 0.1},
+		"basin": {"name": "Котловина", "op": "raise", "radius": 60, "strength": -10, "falloff": "smooth", "hardness": 0.3},
+		"plateau": {"name": "Плато (выровнять по точке начала)", "op": "flatten", "radius": 40, "strength": 0.6, "falloff": "flat", "hardness": 0.75, "auto_target": true},
+		"flatten_soft": {"name": "Выровнять мягко", "op": "flatten", "radius": 40, "strength": 0.25, "falloff": "smooth", "hardness": 0.1, "auto_target": true},
+		"smooth": {"name": "Сгладить", "op": "smooth", "radius": 30, "strength": 0.6, "falloff": "gauss", "power": 2.5},
+		"smooth_strong": {"extends": "smooth", "name": "Сгладить сильно", "strength": 1.0, "falloff": "flat", "hardness": 0.6},
+		"noise_rough": {"name": "Шум крупный", "op": "noise", "radius": 60, "strength": 25, "noise_freq": 0.02, "falloff": "smooth", "hardness": 0.2},
+		"noise_fine": {"name": "Шум мелкий", "op": "noise", "radius": 15, "strength": 4, "noise_freq": 0.15, "falloff": "smooth", "hardness": 0.3},
+		"terraces": {"name": "Террасы (шаг 5 м)", "op": "terrace", "radius": 50, "strength": 0.5, "falloff": "flat", "hardness": 0.6, "terrace_step": 5.0},
+		"crater": {"name": "Кратер (штамп)", "op": "stamp", "radius": 60, "strength": 1.0, "stamp_shape": "crater", "stamp_height": 18, "falloff": "flat", "hardness": 0.9},
+		"mesa": {"name": "Столовая гора (штамп, не ниже)", "op": "stamp", "radius": 70, "strength": 1.0, "stamp_shape": "mesa", "stamp_height": 40, "stamp_mode": 1, "falloff": "flat", "hardness": 0.95},
+		"erode_channels": {"name": "Эрозия: каналы", "op": "erode", "radius": 40, "strength": 3, "falloff": "smooth", "hardness": 0.3, "erode_depth": 1.5},
+		"erode_deep": {"extends": "erode_channels", "name": "Эрозия: глубокие каналы", "strength": 6, "erode_depth": 3.0, "erode_params": {"max_cut": 0.6, "widen": 0.5}},
+		"erode_gullies": {"extends": "erode_channels", "name": "Эрозия: густая сеть промоин", "strength": 3, "erode_depth": 0.6, "erode_params": {"a0": 60.0, "widen": 0.1}},
+		"erode_scree": {"name": "Эрозия: осыпи (термическая)", "op": "erode_scree", "radius": 40, "strength": 2, "falloff": "smooth", "hardness": 0.3, "erode_depth": 1.0},
+		"erode_ridges": {"name": "Эрозия: хребты по водоразделам", "op": "erode_ridge", "radius": 120, "strength": 3, "falloff": "smooth", "hardness": 0.3, "erode_depth": 2.0},
+		"river": {"name": "Река по стоку (с подмывами)", "op": "river", "radius": 30, "strength": 1, "falloff": "smooth", "hardness": 0.6, "erode_depth": 1.5},
+		"spectral_ranges": {"name": "Хребты спектром (горы из равнины)", "op": "spectral", "radius": 1500, "strength": 0.5, "falloff": "smooth", "hardness": 0.2, "stamp_height": 600, "stamp_mode": 0, "spacing": 0.1, "spectral": {"spec_wavelength": 1200, "spec_split": 250, "spec_dir": 30, "spec_spread": 5, "spec_chop": 0.75}},
+		"spectral_folds": {"name": "Складки спектром (вокруг среднего)", "op": "spectral", "radius": 800, "strength": 0.5, "falloff": "smooth", "hardness": 0.3, "stamp_height": 120, "stamp_mode": 1, "spacing": 0.1, "spectral": {"spec_wavelength": 400, "spec_split": 80, "spec_dir": 0, "spec_spread": 8, "spec_peak": 5, "spec_chop": 0.6, "spec_period": 8192}}
+	}
+}

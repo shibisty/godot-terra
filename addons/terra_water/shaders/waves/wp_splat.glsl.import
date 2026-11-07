@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dt1152q3vbm4w"
+path="res://.godot/imported/wp_splat.glsl-6595411701614b4af47450dfe01e35e5.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/waves/wp_splat.glsl"
+dest_files=["res://.godot/imported/wp_splat.glsl-6595411701614b4af47450dfe01e35e5.res"]
+
+[params]
+

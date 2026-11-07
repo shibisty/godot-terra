@@ -1,0 +1,12 @@
+[configuration]
+
+entry_symbol = "shipcore_library_init"
+compatibility_minimum = "4.7"
+reloadable = false
+
+[libraries]
+
+windows.debug.x86_64 = "res://addons/terra_water/bin/shipcore.windows.template_release.x86_64.dll"
+windows.release.x86_64 = "res://addons/terra_water/bin/shipcore.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "res://addons/terra_water/bin/shipcore.linux.template_release.x86_64.so"
+linux.release.x86_64 = "res://addons/terra_water/bin/shipcore.linux.template_release.x86_64.so"
