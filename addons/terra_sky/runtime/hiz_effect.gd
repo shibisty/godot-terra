@@ -102,6 +102,9 @@ func _ensure(size: Vector2i) -> void:
 	base_size = bs
 
 
+## Замеры (veg_bench, GPUPROF): метка GPU вокруг прохода пирамиды (пара «имя>» / «имя<»).
+static var gpu_marks := false
+
 func _render_callback(callback_type: int, render_data: RenderData) -> void:
 	_run(callback_type, render_data)
 
@@ -124,6 +127,8 @@ func _run(callback_type: int, render_data: RenderData) -> void:
 	frame += 1
 	var src := rsb.get_depth_layer(0)
 	var ssz := size
+	if gpu_marks:
+		_rd.capture_timestamp("пирамида Hi-Z>")
 	var cl := _rd.compute_list_begin()
 	_rd.compute_list_bind_compute_pipeline(cl, _p)
 	for l in LEVELS:
@@ -146,3 +151,5 @@ func _run(callback_type: int, render_data: RenderData) -> void:
 		src = _views[l]
 		ssz = dsz
 	_rd.compute_list_end()
+	if gpu_marks:
+		_rd.capture_timestamp("пирамида Hi-Z<")

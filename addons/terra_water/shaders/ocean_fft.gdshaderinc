@@ -319,6 +319,7 @@ uniform float rain = 0.0;
 uniform float inland_turb = 0.0;
 uniform float inland_edge = 0.06;
 varying vec4 v_inl;
+varying vec2 v_pq;     // 15.11: лужа (inland_mode 2): x — цветение 0..1, y — осевшесть (возраст воды: 0 свежая, мутная от почвы → 1 отстоялась)
 varying vec2 v_flow;
 
 // смещение каскада c в точке p, перенесённое течением (две фазы; без течения - одна выборка)
@@ -510,6 +511,7 @@ void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 p = world.xz;
 	v_inl = COLOR;
+	v_pq = UV;
 	v_flow = UV2;
 #else
 #ifdef WATER_SURF_STRIP
@@ -1578,7 +1580,15 @@ void fragment() {
 	// тонко (в танинах - янтарь, в иле - светлая охра), ниже толще (темнее, к цвету толщи); пузырьковая вода
 	// кильватера светлее и окрашена тем, что вода поглощает
 	vec3 glow_t = w28_transmit(scatter_color, w28_thickness(c2, amp_sum, dot(N, V)));
+#ifdef WATER_INLAND
+	// 15.11: цветение стоячей лужи: зелёная толща, дно не видно
+	float bloom_k = inland_mode == 2 ? clamp(v_pq.x, 0.0, 1.0) : 0.0;
+	glow_t = mix(glow_t, vec3(0.05, 0.2, 0.035), bloom_k);
+#else
+	const float bloom_k = 0.0;
+#endif
 	vec3 water = mix(deep_color, glow_t * 0.55, c2 * 0.6);
+	water = mix(water, vec3(0.03, 0.11, 0.02), bloom_k);
 	water = mix(water, w28_aerated(), clamp(aer, 0.0, 1.0) * W28_AER_K);
 	// W5: цвет толщи - свет, рассеянный в воде, а не краска поверхности: почти весь - излучением от света,
 	// вошедшего в воду (небо + солнце, без N·L граней), за вычетом отражённого по Френелю. Склоны больше не
@@ -1643,6 +1653,10 @@ void fragment() {
 		vec3 vdir_w = normalize(v_world - CAMERA_POSITION_WORLD);
 		float v_dep = L0 * abs(vdir_w.y);
 		ALPHA = smoothstep(0.0, inland_edge, v_dep) * smoothstep(0.0, 1.0, v_inl.a);
+		// лужи (участок едет за камерой): гладь тает к краю участка, а не обрывается (дальше — только мокрая земля)
+		if (inland_mode == 2) {
+			ALPHA *= 1.0 - smoothstep(26.0, 38.0, length(v_world.xz - CAMERA_POSITION_WORLD.xz));
+		}
 #endif
 		vec2 uvr = uv0 + normalize(Nv).xy * refraction_strength * clamp(L0 * 0.5, 0.0, 1.0) / (1.0 + surf_z * 0.01);
 		float dr = texture(depth_tex, uvr).r;
@@ -1653,7 +1667,13 @@ void fragment() {
 			scene_zr = scene_z;
 		}
 		float L = min(max(scene_zr - surf_z, 0.0) * ray_k, 200.0);
+#ifdef WATER_INLAND
+		// свежий дождь поднял ил — мутная; со временем оседает; цветущая — зелёная и непрозрачная
+		float turb_k = inland_mode == 2 ? turbidity * mix(1.0, 0.3, clamp(v_pq.y, 0.0, 1.0)) : turbidity;
+		vec3 T = exp(-(absorption * turb_k + bloom_k * vec3(26.0, 9.0, 30.0)) * L);
+#else
 		vec3 T = exp(-absorption * turbidity * L);
+#endif
 		float tavg = (T.r + T.g + T.b) / 3.0;
 		vec3 bottom = textureLod(screen_tex, uvr, 0.0).rgb;
 		float NdV = clamp(dot(normalize(Nv), normalize(-VERTEX)), 0.0, 1.0);

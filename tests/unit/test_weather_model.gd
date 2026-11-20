@@ -322,6 +322,95 @@ func test_wetness_and_snow() -> void:
 	assert_lt(float(melt.state_at(tsn + 40.0)["snow"]), 0.2, "melts when warm (from %.2f)" % peak)
 
 
+func test_puddles_fill_and_outlast_wetness() -> void:
+	var t0 := _t(9.0)
+	var m := _model("rain_3h", t0)
+	var ta := _arrival(m)
+	assert_lt(float(m.state_at(t0)["puddle"]), 0.05, "no puddles before the rain")
+	var pr := float(m.state_at(ta + 2.5)["puddle"])
+	assert_gt(pr, 0.15, "puddles fill in a heavy rain (%.2f)" % pr)
+	var dur := 5.0
+	var a := m.state_at(ta + dur + 3.0)
+	var b := m.state_at(ta + dur + 12.0)
+	assert_lt(float(b["puddle"]), float(a["puddle"]), "puddles shrink")
+	# вода в низинах держится дольше плёнки: доля оставшегося у луж не меньше, чем у мокрости
+	var keep_p := float(b["puddle"]) / maxf(float(a["puddle"]), 1e-6)
+	var keep_w := float(b["wetness"]) / maxf(float(a["wetness"]), 1e-6)
+	assert_gt(keep_p, keep_w - 0.001, "puddles outlast the film (%.2f vs %.2f)" % [keep_p, keep_w])
+	m.overrides = {"puddle": 0.42}
+	assert_near(float(m.state_at(ta + 2.0)["puddle"]), 0.42, 1e-6, "pinned puddle")
+
+
+## 15.11: вода на земле: впитывание по грунту, испарение по температуре и влажности, возраст, цветение, пределы.
+func _run_pud(k: int, hours: float, rain: float, temp: float, rh: float, sun: float, wind: float, st := Vector3.ZERO) -> Vector3:
+	var n := int(hours / 0.25)
+	for _i in n:
+		st = WeatherModel.puddle_step(st, k, rain, 0.0, temp, rh, sun, wind, 0.5, 0.25)
+	return st
+
+
+func test_puddle_infiltration_by_soil() -> void:
+	# ливень 3 ч, затем сухо двое суток: на пористом грунте вода уходит, на плотном стоит
+	var res := []
+	for k in 3:
+		var st := _run_pud(k, 3.0, 12.0, 15.0, 0.6, 0.0, 2.0)
+		res.append(_run_pud(k, 48.0, 0.0, 15.0, 0.6, 0.0, 2.0, st))
+	assert_gt((res[0] as Vector3).x, (res[1] as Vector3).x, "tight soil holds more than medium")
+	assert_gt((res[1] as Vector3).x, (res[2] as Vector3).x + 0.05, "open soil lets the puddle go")
+	assert_lt((res[2] as Vector3).x, 0.15, "after two days no puddle on open soil (%.2f)" % (res[2] as Vector3).x)
+
+
+func test_puddle_evaporation_by_climate() -> void:
+	var st := _run_pud(1, 3.0, 12.0, 20.0, 0.7, 0.0, 2.0)
+	var dry_hot := _run_pud(1, 24.0, 0.0, 28.0, 0.35, 1.0, 5.0, st)
+	var cool_humid := _run_pud(1, 24.0, 0.0, 8.0, 0.95, 0.0, 0.5, st)
+	assert_gt(cool_humid.x, dry_hot.x + 0.1, "humid and cool: water stays; hot, dry, sunny: gone (%.2f vs %.2f)" % [cool_humid.x, dry_hot.x])
+	var frozen := _run_pud(1, 24.0, 0.0, -6.0, 0.6, 0.5, 3.0, st)
+	assert_gt(frozen.x, st.x * 0.9, "frozen: neither evaporates nor soaks in")
+
+
+func test_puddle_bloom_needs_warm_and_time() -> void:
+	var st := _run_pud(0, 4.0, 10.0, 24.0, 0.9, 0.0, 0.5)         # плотный грунт, тёплая влажная погода
+	assert_lt(st.z, 0.01, "fresh rainwater is clean")
+	var d2 := _run_pud(0, 48.0, 0.0, 24.0, 0.9, 0.0, 0.5, st)
+	var d6 := _run_pud(0, 96.0, 0.0, 24.0, 0.9, 0.0, 0.5, d2)
+	assert_gt(d2.y, 40.0, "age grows while the puddle stands")
+	assert_gt(d6.z, 0.3, "six warm humid days: it blooms (%.2f, puddle %.2f)" % [d6.z, d6.x])
+	assert_lt(d6.z, 1.0 + 1e-9)
+	# холодно — не цветёт
+	var c6 := _run_pud(0, 144.0, 0.0, 4.0, 0.9, 0.0, 0.5, st)
+	assert_lt(c6.z, 0.02, "cold - no bloom")
+	# свежий ливень промывает и обновляет
+	var fl := _run_pud(0, 4.0, 15.0, 24.0, 0.9, 0.0, 0.5, d6)
+	assert_lt(fl.z, d6.z * 0.7, "a downpour flushes the bloom")
+	assert_lt(fl.y, d6.y * 0.5, "and renews the water")
+	# высохло — цветения нет
+	var dry := _run_pud(0, 400.0, 0.0, 30.0, 0.3, 1.0, 4.0, d6)
+	assert_lt(dry.z, 0.05, "dried up: no bloom")
+	assert_eq(dry.y, 0.0, "no puddle - age reset")
+
+
+func test_puddle_limits() -> void:
+	var st := _run_pud(1, 200.0, 40.0, 25.0, 0.95, 0.0, 0.0)
+	assert_lt(st.x, 1.0 + 1e-9, "storage is finite")
+	st = _run_pud(0, 24.0 * 60.0, 0.0, 25.0, 0.99, 0.0, 0.0, Vector3(1.0, 0.0, 0.0))
+	assert_lt(st.y, WeatherModel.PUD_AGE_MAX + 1e-6 + 1e-9, "age is capped")
+	assert_lt(st.z, 1.0 + 1e-9, "bloom is capped")
+
+
+func test_ground_has_puddle_classes() -> void:
+	var t0 := _t(9.0)
+	var m := _model("rain_3h", t0)
+	var ta := _arrival(m)
+	var s := m.state_at(ta + 8.0)
+	var pk: Array = s["puddle_k"]
+	assert_eq(pk.size(), 3, "three soil classes")
+	assert_gt((pk[0] as Vector3).x, (pk[2] as Vector3).x, "tight soil keeps more water than open")
+	assert_near(float(s["puddle"]), (pk[1] as Vector3).x, 1e-9, "puddle is the medium class")
+	m.overrides = {"bloom": 0.6}
+	assert_near((m.state_at(ta + 8.0)["puddle_k"][2] as Vector3).z, 0.6, 1e-6, "pinned bloom")
+
+
 func test_pins() -> void:
 	var m := _model("fair", _t(9.0))
 	var t := _t(13.0)

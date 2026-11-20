@@ -209,6 +209,7 @@ float shape_profile(int shape, float u, float w, const Feature &f, float softnes
 			return std::max(0.0f, z - sink);
 		}
 		case SH_PEBBLE:
+		case SH_PIT:    // RK1: пора (вулканический пузырь) — чаша; в слое «scatter» вычитается из высоты
 		case SH_GRAIN: {
 			if (d2 >= 1) return 0;
 			const float z = (1 - softness) * std::sqrt(1 - d2) + softness * (1 - d2);
@@ -778,7 +779,11 @@ void material_bake_tile(const MatRecipe &r, int tile_index, int gutter, MatTile 
 					const bool stone = shape == SH_PEBBLE || shape == SH_GRAIN;
 					for (size_t k = 0; k < EE; k++) {
 						const float sk = size_k(med, k);
-						h[k] += L[k] * (stone ? std::sqrt(sk) : sk);
+						if (shape == SH_PIT) {
+							h[k] -= L[k] * sk;   // поры: чаши вниз (union — самая глубокая)
+						} else {
+							h[k] += L[k] * (stone ? std::sqrt(sk) : sk);
+						}
 					}
 				}
 				break;
@@ -1854,7 +1859,9 @@ void material_bake_all(const MatRecipe &r, int gutter, std::vector<MatTile> &out
 
 void material_bake_all_raw(const MatRecipe &r, int gutter, std::vector<MatTile> &out, int threads) {
 	out.assign(16, MatTile());
-	int nt = threads > 0 ? threads : (int)std::thread::hardware_concurrency();
+	// по умолчанию не больше 6 потоков: рабочая память запекания растёт с числом тайлов в работе (17.11 — на 12–16
+	// потоках запекание атласа 4096 брало гигабайты и роняло стенд по нехватке ОЗУ)
+	int nt = threads > 0 ? threads : std::min(6, (int)std::thread::hardware_concurrency());
 	nt = std::max(1, std::min(16, nt));
 	std::vector<std::thread> pool;
 	for (int t = 0; t < nt; t++) {

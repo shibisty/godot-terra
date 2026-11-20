@@ -471,7 +471,7 @@ static func generate_raw(sp: Dictionary, age: float, vitality: float, seed: int,
 			if bv != "" and not bool(opts.get("no_bark_bake", false)):
 				bark_volume_images(bv)
 			return v
-	var r := _debris_raw(sp, age, vitality, seed, lod, opts) if str(sp.get("form", "tree")) == "debris" \
+	var r := _debris_raw(sp, age, vitality, seed, lod, opts) if str(sp.get("form", "tree")) == "debris" or sp.has("cover") \
 		else _generate_raw(sp, age, vitality, seed, lod, opts)
 	if ck != "" and not r.is_empty():
 		cache_save("raw", ck, r)
@@ -794,11 +794,11 @@ static func build_mesh(raw: Dictionary, mats: Array) -> ArrayMesh:
 ## своя сетка (валун). stats: height — наибольший размер (м: по нему — LOD и дальность, как у дерева), trunk_radius,
 ## crown_radius — половина размаха по горизонтали; debris — тип.
 static func _debris_raw(sp: Dictionary, age: float, vitality: float, seed: int, lod := 0, opts := {}) -> Dictionary:
-	var db: Dictionary = sp.get("debris", {})
+	var db := debris_of(sp)
 	var kind := str(db.get("type", "log"))
 	var r: Dictionary
 	if kind == "rock":
-		r = _rock_raw(sp, seed, lod)
+		r = _rock_group_raw(sp, seed, lod) if _count_range(db).y > 1 else _rock_raw(sp, seed, lod)
 	else:
 		var o := opts.duplicate()
 		if not o.has("death") or int(o.get("death", 0)) == 0:
@@ -819,6 +819,71 @@ static func _debris_raw(sp: Dictionary, age: float, vitality: float, seed: int, 
 		_debris_stats(r)
 	r["stats"]["debris"] = kind
 	return r
+
+
+## DC1.1: описание мёртвой древесины и камней вида — «debris» (ярус debris) или «cover» (покров у земли в ярусе трав:
+## мелкие камни, подушки мха; вид — form herb, сетку строит генератор камней).
+static func debris_of(sp: Dictionary) -> Dictionary:
+	var d = sp.get("debris", sp.get("cover", {}))
+	return d if d is Dictionary else {}
+
+
+## Число штук в группе (count: число или [от, до]) → Vector2i(от, до).
+static func _count_range(db: Dictionary) -> Vector2i:
+	var c = db.get("count", 1)
+	if c is Array and (c as Array).size() >= 2:
+		return Vector2i(maxi(1, int(c[0])), maxi(1, int(c[1])))
+	return Vector2i(maxi(1, int(c)), maxi(1, int(c)))
+
+
+## DC1.1: группа камней (россыпь щебня, гроздь подушек мха) одной сеткой: count штук разной формы (своё зерно) и
+## размера (size — доля от размера вида, [от, до]), разбросаны в круге spread × размер вида, утоплены в землю на долю
+## sink своей высоты (не лежат сверху); крупный — у середины. Варианты вида — разные группы.
+static func _rock_group_raw(sp: Dictionary, seed: int, lod: int) -> Dictionary:
+	var db := debris_of(sp)
+	var cr := _count_range(db)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 104729 * seed + 31
+	var n := rng.randi_range(cr.x, cr.y)
+	var H := float((sp.get("growth", {}) as Dictionary).get("height", 0.2))
+	var sz: Array = db.get("size", [0.35, 1.0])
+	var spread := float(db.get("spread", 2.5)) * H
+	var sink := float(db.get("sink", 0.25))
+	var out := {}
+	for i in n:
+		var r := _rock_raw(sp, seed * 17 + i * 7 + 3, lod)
+		var k := lerpf(float(sz[0]), float(sz[1]), pow(rng.randf(), 1.6)) if i > 0 else float(sz[1])
+		var a := rng.randf() * TAU
+		var d := spread * sqrt(rng.randf()) * (0.35 if i == 0 else 1.0)
+		var h := float((r["stats"] as Dictionary).get("top", H)) * k
+		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * k)
+		_xform_raw(r, b, Vector3(cos(a) * d, -sink * h * rng.randf_range(0.5, 1.0), sin(a) * d))
+		if out.is_empty():
+			out = r
+		else:
+			_append_surface(out["bark"], r["bark"])
+	_debris_stats(out)
+	var st: Dictionary = out["stats"]
+	var bk: Dictionary = out["bark"]
+	st["tris_bark"] = (bk["idx"] as PackedInt32Array).size() / 3
+	st["tris_bark_full"] = st["tris_bark"]
+	st["trunk_radius"] = st["crown_radius"]
+	return out
+
+
+## Добавить к поверхности a (массивы генератора) поверхность b (те же ключи; индексы — со сдвигом).
+static func _append_surface(a: Dictionary, b: Dictionary) -> void:
+	var base := int(a.get("verts", 0))
+	for k in ["pos", "nrm", "tan", "uv", "uv2", "col", "c0", "c1"]:
+		if a.get(k) is PackedFloat32Array and b.get(k) is PackedFloat32Array:
+			var x: PackedFloat32Array = a[k]
+			x.append_array(b[k])
+			a[k] = x
+	var idx: PackedInt32Array = a["idx"]
+	for i in (b["idx"] as PackedInt32Array):
+		idx.append(i + base)
+	a["idx"] = idx
+	a["verts"] = base + int(b.get("verts", 0))
 
 
 ## Размеры после поворота: высота — наибольший размер, полуразмах по горизонтали, низ.
@@ -893,7 +958,7 @@ static func _xform_raw(r: Dictionary, b: Basis, off: Vector3) -> void:
 ## срезан (лежит); кора — рецепт камня вида (bark.material), мох сверху — шейдер коры. Атрибуты — как у ствола без
 ## ветра и роста.
 static func _rock_raw(sp: Dictionary, seed: int, lod: int) -> Dictionary:
-	var db: Dictionary = sp.get("debris", {})
+	var db := debris_of(sp)
 	var R := float((sp.get("growth", {}) as Dictionary).get("height", 1.2)) * 0.5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7919 * seed + 13
@@ -911,7 +976,8 @@ static func _rock_raw(sp: Dictionary, seed: int, lod: int) -> Dictionary:
 			[7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7],
 			[9, 8, 1]]:
 		faces.append(Vector3i(f[0], f[1], f[2]))
-	var subdiv: int = [3, 2, 1][clampi(lod, 0, 2)]
+	var sdv: Array = db.get("subdiv", [3, 2, 1])      # DC1.1: мелкие камни покрова — проще (их тысячи)
+	var subdiv: int = int(sdv[clampi(lod, 0, sdv.size() - 1)])
 	for it in subdiv:
 		var mid := {}
 		var nf: Array[Vector3i] = []
@@ -965,7 +1031,7 @@ static func _rock_raw(sp: Dictionary, seed: int, lod: int) -> Dictionary:
 		pos.append_array([p.x, p.y, p.z])
 		nf32.append_array([n.x, n.y, n.z])
 		tan.append_array([tg.x, tg.y, tg.z, 1.0])
-		uv.append_array([1.0, p.y])
+		uv.append_array([-1.0, p.y])     # x < 0 — камень (шейдер коры: без земли по низу и без волокон)
 		uv2.append_array([0.0, 1.0])
 		# затенение (a): низ темнее; b — не сухая ветвь
 		col.append_array([0.0, 0.5, 0.0, lerpf(0.65, 1.0, clampf(p.y / maxf(0.1, 2.0 * R * sq.y), 0.0, 1.0))])
@@ -1000,7 +1066,8 @@ static func _ico_mid(verts: Array[Vector3], mid: Dictionary, a: int, b: int) -> 
 
 ## VP11: варианты шейдеров E16 (сборка Mariner) — собрать в главном потоке до сборки растений в потоках.
 static func prewarm_shaders() -> void:
-	TerraEngine.e16_shader(BARK_SHADER)
+	for sh in [BARK_SHADER, LEAF_SHADER, FLOWER_SHADER, FRUIT_SHADER]:
+		TerraEngine.e16_shader(sh)      # 14.11: и листва — вариант AA1 (край альфы), G4 и др.
 
 
 ## VP11: размах высоты коры, м (A альбедо — высота 0..1): объёмная кора — метка бейка «bark_depth» (hmax − hmin),
@@ -1827,7 +1894,7 @@ static func materials(sp: Dictionary, height: float, leaf_k := 1.0, state := {})
 	bm.set_shader_parameter("moss", clampf(float(bk.get("moss", 0.15)) + (0.35 * kill if di == 2 else 0.0) - (0.3 * kill if di == 1 else 0.0), 0.0, 1.0))
 	bm.set_shader_parameter("moss_color", _c(bk.get("moss_color", "#566f2c")))
 	var lm := ShaderMaterial.new()
-	lm.shader = LEAF_SHADER
+	lm.shader = TerraEngine.e16_cached(LEAF_SHADER)
 	var latlas := leaf_atlas(sp, 256, leaf_k)
 	lm.set_shader_parameter("leaf_tex", latlas)
 	if latlas != null and latlas.has_meta(&"normal"):
@@ -1875,7 +1942,7 @@ static func materials(sp: Dictionary, height: float, leaf_k := 1.0, state := {})
 	var fl: Dictionary = sp.get("flowers", {})
 	if FLOWER_TYPES.find(str(fl.get("type", "none"))) > 0:
 		var fm := ShaderMaterial.new()
-		fm.shader = FLOWER_SHADER
+		fm.shader = TerraEngine.e16_cached(FLOWER_SHADER)
 		fm.set_shader_parameter("flower_tex", flower_atlas(sp, 128, float(state.get("flower_k", 1.0))))
 		fm.set_shader_parameter("bloom", _v4(fl.get("window"), Vector4(0.3, 0.34, 0.37, 0.4)))
 		fm.set_shader_parameter("spread", float(fl.get("spread", 0.02)))
@@ -1885,7 +1952,7 @@ static func materials(sp: Dictionary, height: float, leaf_k := 1.0, state := {})
 	var frt := fruit_type(fr)
 	if frt > 0:
 		var rm := ShaderMaterial.new()
-		rm.shader = FRUIT_SHADER
+		rm.shader = TerraEngine.e16_cached(FRUIT_SHADER)
 		rm.set_shader_parameter("fruit_type", frt)
 		rm.set_shader_parameter("fruit", _v4(fr.get("window"), Vector4(-1, 0, 0, 0)))
 		rm.set_shader_parameter("spread", float(fr.get("spread", 0.03)))
@@ -1937,6 +2004,8 @@ static var _herb_thin_broad := HERB_THIN_BROAD
 static var _herb_cascade := HERB_CASCADE
 ## VP10c: режим разбора вида трав (terra_plant_leaf.gdshader herb_dbg; 0 — как есть).
 static var _herb_dbg := 0
+## 14.11: рассеянный свет у основания трав (terra_plant_leaf.gdshader herb_ao_base; было 0.62).
+static var _herb_ao_base := 0.4
 
 
 static func _herb_register(m: ShaderMaterial) -> void:
@@ -1950,6 +2019,7 @@ static func _herb_push(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("herb_canopy_ao", _herb_canopy_ao)
 	m.set_shader_parameter("herb_shadow_keep", _herb_keep)
 	m.set_shader_parameter("herb_dbg", _herb_dbg)
+	m.set_shader_parameter("herb_ao_base", _herb_ao_base)
 	m.set_shader_parameter("herb_shadow_thin", _herb_thin_blade if bool(m.get_meta(&"herb_blade", true)) else _herb_thin_broad)
 	m.set_shader_parameter("herb_shadow_cascade", _herb_cascade)
 
@@ -1991,6 +2061,16 @@ static func set_herb_debug(mode: int) -> void:
 
 static func herb_debug() -> int:
 	return _herb_dbg
+
+
+## 14.11: рассеянный свет у основания трав (доля; 0.62 — как было до 14.11) — всем материалам трав.
+static func set_herb_ao_base(v: float) -> void:
+	_herb_ao_base = clampf(v, 0.05, 1.0)
+	_herb_refresh()
+
+
+static func herb_ao_base() -> float:
+	return _herb_ao_base
 
 
 ## Тень трав сейчас: {keep, thin_blade, thin_broad, cascade}.

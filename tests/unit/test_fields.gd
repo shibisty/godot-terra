@@ -169,3 +169,28 @@ func test_block_time() -> void:
 	print("    block 3×3 tiles (+ margin, region 1281²) at level 1 with the level-3 floor: %.0f ms" % f.last_block_ms)
 	assert_lt(f.last_block_ms, 12000.0, "two regions (level 1 and its level-3 floor) on the 2-core test server")
 	f.stop()
+
+
+## 13.11: кэш полей вытесняет давно не спрошенные тайлы сверх max_tiles (рос без предела: 3.2 МБ на тайл, +30–90 тайлов
+## на каждое новое место); свежие — остаются, даже сверх предела.
+func test_cache_trim() -> void:
+	var f := TerraFields.new()
+	f.max_tiles = 10
+	f.idle_ms = 1000
+	var now := Time.get_ticks_msec()
+	for i in 30:
+		var k := TerraWorld.make_key(0, i, 0)
+		f._cache[k] = [PackedFloat32Array([1.0])]
+		f._touch[k] = now - 60000 + i          # старые; последние — свежее
+	for i in 5:
+		f._touch[TerraWorld.make_key(0, 25 + i, 0)] = now        # 5 спрошены только что
+	f.trim(false)
+	assert_eq(f._cache.size(), 10, "вытеснены старые сверх предела")
+	for i in 5:
+		assert_true(f._cache.has(TerraWorld.make_key(0, 25 + i, 0)), "свежие — на месте")
+	assert_eq(f.evicted, 20)
+	f.max_tiles = 2
+	f._trim_t = 0
+	f.trim(false)
+	assert_eq(f._cache.size(), 5, "свежие сверх предела не вытесняются")
+	assert_not_null(f.get_fields(0, 27, 0))

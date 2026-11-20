@@ -21,27 +21,45 @@ extends RefCounted
 ##   F3 — цветокоррекция до тонмаппера (Environment.color_grading_*: баланс белого, тени/середина/света, CDL, гамма);
 ##   M1–M3 — материалы CoD WWII (настройки проекта rendering/shading/overrides/*: многократный диффуз, микротени, AO
 ##         с переотражениями) — включены по умолчанию, читаются при запуске.
+##   G1 — карта сверху (Environment.overhead_map_*): укрытие сверху OVERHEAD_COVER в своих шейдерах (крыши, мосты, кроны);
+##   AA1 / AA4 — аналитический край альфы (render_mode alpha_fringe: середина непрозрачна, кайма в 1 пикс. — долей
+##         поверх, вдали — среднее мипа маски); в своих шейдерах листвы — участки «#ifdef TERRA_AA1»;
+##   G4 / G4b — мокрость и снег движка (Environment.wetness / snow → встроенные WETNESS / SNOW в fragment()).
+##         Движок говорит, мокнет ли / заметает ли поверхность сверху, материал показывает это по своим настройкам и
+##         добавляет свои источники (берег, почва, пещера, брызги) — max (terra_weather_in.gdshaderinc).
 ## Возможности на трассировке (E12, E20) — ещё и только Vulkan + GPU с ray query + настройка проекта
 ## rendering/raytracing/scene_acceleration_structures: rt_problem() — почему нет. Стенд по умолчанию на D3D12
 ## (rendering_device/driver.windows), из редактора (F5) — на Vulkan (run/main_run_args).
 ## Своим шейдерам (рельеф, кора) вариант E16 — тот же текст с «#define TERRA_E16» (e16_shader): участки
 ## «#ifdef TERRA_E16» компилируются только на сборке Mariner; на стоковом Godot — исходный шейдер без них.
 
-const FEATURES := ["e10", "e11", "e12", "e13", "e14b", "e15a", "e15b", "e16", "e18", "e19", "e20", "e20d", "e23",
-	"e24a", "e24b", "f1", "f3", "m1"]
+const FEATURES := ["e10", "e11", "e12", "e13", "e14b", "e15a", "e15b", "e16", "e16b", "gb4", "e18", "e19", "e20", "e20d", "e23",
+	"e24a", "e24b", "f1", "f3", "m1", "g1", "g4", "g4b", "g4c", "aa1", "dgm", "l1", "l2", "v1", "v5"]
 const NAMES := {"e10": "кэш теней солнца", "e11": "контактные тени", "e12": "DDGI", "e13": "Hi-Z для всех",
 	"e14b": "тени MultiMesh по каскадам", "e15a": "размытие движением", "e15b": "блики объектива",
-	"e16": "самозатенение параллакса", "e18": "GTAO движка", "e19": "динамическое разрешение", "e20": "ReSTIR",
+	"e16": "самозатенение параллакса", "e16b": "глубина параллакса с ранним отсечением", "gb4": "материал один раз (в предпроходе)", "e18": "GTAO движка", "e19": "динамическое разрешение", "e20": "ReSTIR",
 	"e20d": "трассированные тени за каскадами", "e23": "постобработка (GT7, CAS, зерно)", "e24a": "AMD FSR 3.1",
-	"e24b": "генерация кадров FSR 3", "f1": "GTAO с толщиной", "f3": "цветокоррекция", "m1": "материалы CoD WWII"}
+	"e24b": "генерация кадров FSR 3", "f1": "GTAO с толщиной", "f3": "цветокоррекция", "m1": "материалы CoD WWII",
+	"g1": "карта сверху (укрытие)", "g4": "мокрость движка", "g4b": "снег движка", "g4c": "плёнка воды (WET_FILM)", "aa1": "аналитический край альфы",
+	"dgm": "рассеяние крон в DDGI", "l1": "экранные зонды DDGI", "l2": "трассированные отражения",
+	"v1": "кластерный LOD сеток", "v5": "программный растеризатор мелкой геометрии"}
 ## Возможности, которым нужна трассировка лучей на GPU (rt_problem()).
-const RT_FEATURES := ["e12", "e20", "e20d"]
+const RT_FEATURES := ["e12", "e20", "e20d", "dgm", "l1", "l2"]
 const FSR3_MODE := 7       ## Viewport.SCALING_3D_MODE_FSR3 (E24a)
 const SUN_ANGULAR_DIAMETER := 0.53   ## °, диск солнца (луна 0.52) — полутень трассированных теней
 
 static var _cache := {}
 ## Тесты: подмена наличия возможностей ({"e16": false, …}); пусто — как в движке.
 static var override := {}
+## Замеры (veg_bench, GPUPROF): метки GPU вокруг наших вычислительных проходов (RenderingDevice.capture_timestamp,
+## пары «имя>» / «имя<»; читает замер). В игре выкл — меток нет.
+static var gpu_marks := false
+
+
+## Метка GPU (поток рендера, вне compute list): начало / конец прохода name.
+static func gpu_mark(rd: RenderingDevice, name: String, begin: bool) -> void:
+	if gpu_marks and rd != null:
+		rd.capture_timestamp(name + (">" if begin else "<"))
 ## Вариант E16 своих шейдеров: путь исходного → Shader (или исходный, если вариант не собрался).
 static var _variants := {}
 
@@ -71,6 +89,16 @@ static func _detect(f: String) -> bool:
 			return _has_prop("CameraAttributes", "lens_flare_enabled")
 		"e16":
 			return _has_prop("BaseMaterial3D", "heightmap_self_shadow")
+		"e16b":
+			# режим шейдера depth_farther (патч E16b) — не свойство класса: пробный шейдер собирается только там, где он есть
+			var probe6 := Shader.new()
+			probe6.code = "shader_type spatial;\nrender_mode depth_farther;\nuniform float k;\nvoid fragment() { ALBEDO = vec3(k); }\n"
+			return shader_compiled(probe6)
+		"gb4":
+			# режим шейдера material_prepass (патч GB4) — пробный шейдер собирается только там, где он есть
+			var probe7 := Shader.new()
+			probe7.code = "shader_type spatial;\nrender_mode material_prepass;\nuniform float k;\nvoid fragment() { ALBEDO = vec3(k); }\n"
+			return shader_compiled(probe7)
 		"e12":
 			return _has_prop("Environment", "ddgi_enabled")
 		"e18":
@@ -94,6 +122,34 @@ static func _detect(f: String) -> bool:
 			return _has_prop("Environment", "color_grading_temperature")
 		"m1":
 			return ProjectSettings.has_setting("rendering/shading/overrides/multiscatter_diffuse")
+		"g1":
+			return _has_prop("Environment", "overhead_map_enabled")
+		"g4":
+			return _has_prop("Environment", "wetness")
+		"g4b":
+			return _has_prop("Environment", "snow")
+		"g4c":
+			# встроенное WET_FILM (патч G4c) — не свойство класса: пробный шейдер собирается только там, где оно есть
+			var probe := Shader.new()
+			probe.code = "shader_type spatial;\nuniform float k;\nvoid fragment() { WET_FILM = k; }\n"
+			return shader_compiled(probe)
+		"aa1":
+			return ClassDB.class_has_integer_constant("BaseMaterial3D", "ALPHA_ANTIALIASING_FRINGE")
+		"dgm":
+			return _has_prop("GeometryInstance3D", "raytracing_scattering")
+		"l1":
+			return _has_prop("Environment", "ddgi_screen_probes_enabled")
+		"l2":
+			return _has_prop("Environment", "ddgi_reflections_enabled")
+		"v1":
+			return ClassDB.class_has_method("ArrayMesh", "build_cluster_lod")
+		"v5":
+			# растеризатор (0093) + цвет по буферу видимости (0094): свойство MultiMesh и режим шейдера
+			if not _has_prop("MultiMesh", "software_raster"):
+				return false
+			var probe5 := Shader.new()
+			probe5.code = "shader_type spatial;\nrender_mode visibility_resolve;\nuniform float k;\nvoid fragment() { ALBEDO = vec3(k); }\n"
+			return shader_compiled(probe5)
 	return false
 
 
@@ -246,6 +302,16 @@ static func rt_only(gi: GeometryInstance3D) -> bool:
 	return true
 
 
+## 14.11, рассеивающая среда для DDGI (движок DG-M, GeometryInstance3D.raytracing_scattering): доля света остановленного
+## узлом луча зонда, которая идёт дальше, рассеянная листвой (цвет — оттенок альбедо), до трёх раз на луч; 0 — обычная
+## поверхность. Заместитель кроны — не оболочка, а листва. Без DG-M — ничего.
+static func set_rt_scattering(gi: GeometryInstance3D, v: float) -> bool:
+	if gi == null or not ("raytracing_scattering" in gi):
+		return false
+	gi.set("raytracing_scattering", clampf(v, 0.0, 1.0))
+	return true
+
+
 ## RT-сцена вьюпорта (E5a): строится, пока on.
 static func set_rt_scene(vp: Viewport, on: bool) -> bool:
 	if vp == null or not ("raytracing_scene_enabled" in vp):
@@ -266,6 +332,11 @@ static func set_rt_sun_shadow(env: Environment, light: DirectionalLight3D, on: b
 	return true
 
 
+## Экранные зонды (L1) и трассированные отражения (L2) включаются вместе с DDGI; выключатели — для замеров.
+static var screen_probes := true
+static var reflections := true
+
+
 ## DDGI (E12): зонды у камеры, лучи к горизонту попадают в плоскость моря на sea_level.
 static func set_ddgi(env: Environment, on: bool, sea_level := 0.0, sea := true) -> bool:
 	if env == null or not has("e12"):
@@ -274,6 +345,12 @@ static func set_ddgi(env: Environment, on: bool, sea_level := 0.0, sea := true) 
 	if on:
 		env.set("ddgi_sea_enabled", sea)
 		env.set("ddgi_sea_level", sea_level)
+	# L1 / L2 (17.11): экранные зонды — контактный отражённый свет между камнями и в ложбинах; отражения по лучам —
+	# мокрый грунт и лужи отражают то, что над ними, а не небо. Обоим нужен DDGI.
+	if has("l1"):
+		env.set("ddgi_screen_probes_enabled", on and screen_probes)
+	if has("l2"):
+		env.set("ddgi_reflections_enabled", on and screen_probes and reflections)
 	return true
 
 
@@ -367,28 +444,78 @@ static func gt7_tonemapper() -> int:
 
 # ---------------- E16: свои шейдеры с самозатенением ----------------
 
-## Вариант E16 шейдера base: тот же текст с «#define TERRA_E16» после shader_type. Только при E16; вариант не
-## собрался (нет униформ после компиляции — ошибка разбора) — исходный (с предупреждением). Без E16 — base.
+## Определения вариантов своих шейдеров по возможностям сборки: TERRA_E16 (самозатенение), TERRA_G1 (OVERHEAD_COVER),
+## TERRA_G4 (WETNESS), TERRA_G4B (SNOW) — участки «#ifdef» компилируются только там, где встроенные есть.
+const VARIANT_DEFS := {"e16": "TERRA_E16", "g1": "TERRA_G1", "g4": "TERRA_G4", "g4b": "TERRA_G4B", "g4c": "TERRA_G4C", "aa1": "TERRA_AA1", "v5": "TERRA_V5"}
+
+
+## Рельеф пишет глубину точки параллакса (TERRA_POMZ в terra_terrain.gdshader): нужен E16 (свой проход глубины у
+## шейдера с DEPTH). Ставить ДО создания рельефа. Дороже (нет раннего теста глубины) — только где на грунте стоят сетки.
+static var pom_depth := false
+## 20.11 (патч GB4): материал рельефа считается один раз — в предпроходе; цветовой проход читает его с экрана (цвет,
+## нормаль, шероховатость, затенение щелей, самозатенение параллакса, плёнка воды) и только освещает. Ставить ДО
+## создания рельефа. Не для рельефа с дырами в сетке (воксельные куски) и со снегом (его рассеяние не передаётся);
+## отладочные виды рельефа (EMISSION) с ним не работают.
+static var material_prepass := false
+
+
+static func pom_depth_on() -> bool:
+	return pom_depth and has("e16")
+
+
+static func variant_defines() -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in VARIANT_DEFS:
+		if has(f):
+			out.append(VARIANT_DEFS[f])
+	if pom_depth_on():
+		out.append("TERRA_POMZ")
+		# 19.11 (патч E16b): глубина параллакса — только дальше сетки; движок объявляет это видеокарте, и закрытые
+		# пиксели рельефа отбрасываются по глубине сетки ДО шейдера (иначе каждый проходит весь материал)
+		if has("e16b"):
+			out.append("TERRA_POMZ_FAR")
+	if material_prepass and has("gb4") and (not pom_depth_on() or has("e16b")):
+		out.append("TERRA_MPREPASS")
+	return out
+
+
+## Вариант шейдера base с определениями возможностей сборки (variant_defines) после shader_type. Нет ни одной — base;
+## вариант не собрался (нет униформ после компиляции — ошибка разбора) — исходный (с предупреждением). Имя — с E16
+## по истории (сначала был только E16).
 static func e16_shader(base: Shader) -> Shader:
-	if base == null or not has("e16"):
+	var defs := variant_defines()
+	if base == null or defs.is_empty():
 		return base
 	var key := base.resource_path if base.resource_path != "" else str(base.get_instance_id())
 	if _variants.has(key):
 		return _variants[key]
-	var sh := e16_variant_of(base)
+	var sh := Shader.new()
+	sh.code = variant_code(base.code, defs)
+	sh.set_meta(&"terra_base", base.resource_path)
 	if not shader_compiled(sh):
-		push_warning("TerraEngine: вариант E16 шейдера %s не собрался — исходный шейдер" % key)
+		push_warning("TerraEngine: вариант %s шейдера %s не собрался — исходный шейдер" % [",".join(defs), key])
 		sh = base
 	_variants[key] = sh
 	return sh
 
 
-## Уже собранный вариант E16 (e16_shader звали в главном потоке) или base — для потоков сборки растений.
+## Уже собранный вариант (e16_shader звали в главном потоке) или base — для потоков сборки растений.
 static func e16_cached(base: Shader) -> Shader:
-	if base == null or not has("e16"):
+	if base == null or variant_defines().is_empty():
 		return base
 	var key := base.resource_path if base.resource_path != "" else str(base.get_instance_id())
 	return _variants.get(key, base)
+
+
+static func variant_code(code: String, defs: PackedStringArray) -> String:
+	var d := ""
+	for x in defs:
+		d += "#define %s\n" % x
+	var i := code.find("shader_type")
+	var eol := code.find("\n", i) if i >= 0 else -1
+	if eol < 0:
+		return d + code
+	return code.substr(0, eol + 1) + d + code.substr(eol + 1)
 
 
 ## Шейдер с «#define TERRA_E16» (без проверки возможностей; тесты — по тексту).

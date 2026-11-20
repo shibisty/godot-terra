@@ -42,7 +42,7 @@
 					"angle": 82,
 					"angle_end": 48,
 					"angle_var": 20,
-					"length": 0.32,
+					"length": 0.2,
 					"length_var": 0.25,
 					"curve": 18,
 					"curve_var": 20,
@@ -60,7 +60,7 @@
 					"angle": 55,
 					"angle_end": 42,
 					"angle_var": 14,
-					"length": 0.4,
+					"length": 0.32,
 					"length_var": 0.3,
 					"curve": 14,
 					"curve_var": 12,
@@ -257,10 +257,10 @@
 			},
 			"crown": {
 				"shape": 0,
-				"crown_base": 0.07,
+				"crown_base": 0.5,
 				"crown_base_young": 0.0,
 				"levels": 3,
-				"prune": 0.2
+				"prune": 0.6
 			},
 			"branches": [
 				{
@@ -270,7 +270,7 @@
 					"angle": 100,
 					"angle_end": 58,
 					"angle_var": 8,
-					"length": 0.27,
+					"length": 0.09,
 					"length_var": 0.15,
 					"curve": 26,
 					"curve_var": 8,
@@ -429,11 +429,11 @@
 			"crown": {
 				"shape": 1,
 				"shape_young": 5,
-				"crown_base": 0.42,
+				"crown_base": 0.5,
 				"crown_base_young": 0.08,
 				"levels": 3,
 				"prune": 0.7,
-				"split": 0.15,
+				"split": 0.0,
 				"split_at": 0.55
 			},
 			"branches": [
@@ -444,7 +444,7 @@
 					"angle": 42,
 					"angle_end": 30,
 					"angle_var": 12,
-					"length": 0.44,
+					"length": 0.25,
 					"length_var": 0.25,
 					"curve": -22,
 					"curve_var": 15,
@@ -462,7 +462,7 @@
 					"angle": 45,
 					"angle_end": 38,
 					"angle_var": 15,
-					"length": 0.55,
+					"length": 0.36,
 					"length_var": 0.3,
 					"curve": -18,
 					"curve_var": 15,
@@ -595,7 +595,7 @@
 			"group": "trees"
 		},
 		"birch_downy": {
-			"extends": "birch",
+			"extends": "birch_open",
 			"name": "Берёза пушистая (болотная)",
 			"latin": "Betula pubescens",
 			"growth": {
@@ -1111,11 +1111,11 @@
 			"crown": {
 				"shape": 1,
 				"shape_young": 5,
-				"crown_base": 0.3,
+				"crown_base": 0.45,
 				"crown_base_young": 0.08,
 				"levels": 3,
 				"prune": 0.6,
-				"split": 0.45,
+				"split": 0.0,
 				"split_at": 0.4
 			},
 			"branches": [
@@ -1126,7 +1126,7 @@
 					"angle": 58,
 					"angle_end": 40,
 					"angle_var": 16,
-					"length": 0.4,
+					"length": 0.2,
 					"length_var": 0.25,
 					"curve": -6,
 					"curve_var": 30,
@@ -1144,7 +1144,7 @@
 					"angle": 55,
 					"angle_end": 45,
 					"angle_var": 22,
-					"length": 0.45,
+					"length": 0.32,
 					"length_var": 0.35,
 					"curve": -4,
 					"curve_var": 35,
@@ -1327,11 +1327,11 @@
 			"crown": {
 				"shape": 1,
 				"shape_young": 5,
-				"crown_base": 0.25,
+				"crown_base": 0.42,
 				"crown_base_young": 0.08,
 				"levels": 3,
 				"prune": 0.55,
-				"split": 0.3,
+				"split": 0.0,
 				"split_at": 0.4
 			},
 			"branches": [
@@ -1342,7 +1342,7 @@
 					"angle": 50,
 					"angle_end": 36,
 					"angle_var": 12,
-					"length": 0.36,
+					"length": 0.22,
 					"length_var": 0.2,
 					"curve": -18,
 					"curve_var": 14,
@@ -1360,7 +1360,7 @@
 					"angle": 45,
 					"angle_end": 38,
 					"angle_var": 14,
-					"length": 0.42,
+					"length": 0.34,
 					"length_var": 0.25,
 					"curve": -12,
 					"curve_var": 14,
@@ -2628,8 +2628,15 @@
 				"shape": 5,
 				"shape_young": 5,
 				"crown_base": 0.05,
-				"crown_base_young": 0.05
+				"crown_base_young": 0.05,
+				"prune": 0.2
 			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.27
+				}
+			],
 			"foliage": {
 				"size": 0.25,
 				"density": 9.0,
@@ -4107,8 +4114,8 @@
 			},
 			"crown": {
 				"shape": 1,
-				"crown_base": 0.36,
-				"split": 0.35,
+				"crown_base": 0.48,
+				"split": 0.0,
 				"split_at": 0.45
 			},
 			"branches": [
@@ -4186,6 +4193,65 @@
 			},
 			"group": "trees"
 		},
+		"oak_open": {
+			"extends": "oak",
+			"name": "Дуб (одиночный)",
+			"latin": "Quercus robur",
+			"crown": {
+				"crown_base": 0.3,
+				"split": 0.45
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.4
+				},
+				{
+					"id": "l2",
+					"length": 0.45
+				}
+			],
+			"group": "trees"
+		},
+		"birch_open": {
+			"extends": "birch",
+			"name": "Берёза (одиночная)",
+			"latin": "Betula pendula",
+			"crown": {
+				"crown_base": 0.42,
+				"split": 0.15
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.44
+				},
+				{
+					"id": "l2",
+					"length": 0.55
+				}
+			],
+			"group": "trees"
+		},
+		"pine_open": {
+			"extends": "pine",
+			"name": "Сосна (одиночная)",
+			"latin": "Pinus sylvestris",
+			"crown": {
+				"crown_base": 0.62
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.32
+				},
+				{
+					"id": "l2",
+					"length": 0.4
+				}
+			],
+			"group": "trees"
+		},
 		"hornbeam": {
 			"extends": "beech",
 			"name": "Граб обыкновенный",
@@ -4202,10 +4268,20 @@
 			},
 			"crown": {
 				"shape": 1,
-				"crown_base": 0.3,
-				"split": 0.5,
+				"crown_base": 0.42,
+				"split": 0.3,
 				"split_at": 0.35
 			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.28
+				},
+				{
+					"id": "l2",
+					"length": 0.4
+				}
+			],
 			"foliage": {
 				"size": 0.14,
 				"aspect": 0.55,
@@ -4239,8 +4315,8 @@
 			},
 			"crown": {
 				"shape": 1,
-				"crown_base": 0.3,
-				"split": 0.4
+				"crown_base": 0.42,
+				"split": 0.0
 			},
 			"foliage": {
 				"size": 0.26,
@@ -4298,8 +4374,8 @@
 			},
 			"crown": {
 				"shape": 1,
-				"crown_base": 0.28,
-				"split": 0.35,
+				"crown_base": 0.42,
+				"split": 0.0,
 				"prune": 0.5
 			},
 			"branches": [
@@ -4728,7 +4804,7 @@
 					"angle_end": 60,
 					"curve": 15,
 					"droop": 0.3,
-					"length": 0.25
+					"length": 0.105
 				},
 				{
 					"id": "l2",
@@ -4794,7 +4870,7 @@
 			},
 			"crown": {
 				"shape": 4,
-				"crown_base": 0.12
+				"crown_base": 0.5
 			},
 			"branches": [
 				{
@@ -4803,7 +4879,7 @@
 					"angle_end": 70,
 					"curve": 8,
 					"droop": 0.08,
-					"length": 0.24
+					"length": 0.09
 				},
 				{
 					"id": "l2",
@@ -7431,6 +7507,252 @@
 				"color": "#5a8a34"
 			},
 			"group": "grasses"
+		},
+		"stones_small": {
+			"name": "Щебень, мелкие камни",
+			"latin": "",
+			"form": "herb",
+			"group": "debris",
+			"cover": {
+				"type": "rock",
+				"count": [
+					3,
+					7
+				],
+				"size": [
+					0.3,
+					1.0
+				],
+				"spread": 2.2,
+				"sink": 0.25,
+				"flat": 0.6,
+				"rough": 0.3,
+				"subdiv": [
+					2,
+					1,
+					0
+				]
+			},
+			"growth": {
+				"height": 0.3,
+				"height_var": 0.4,
+				"growth_k": 3.0
+			},
+			"foliage": {
+				"type": "none",
+				"color": "#7d786c"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"season": {
+				"evergreen": true
+			},
+			"bark": {
+				"material": "limestone",
+				"volume": "",
+				"tile": 0.45,
+				"tint": "#f2ead8",
+				"tint_top": "#ffffff",
+				"top_from": 0.5,
+				"tint_base": "#ffffff",
+				"base_to": 0.001,
+				"dead_tint": "#999999",
+				"twig_tint": "#ffffff",
+				"moss": 0.12,
+				"moss_color": "#5a7330",
+				"young_color": "#808080",
+				"inner_color": "#9e9a90",
+				"wood_color": "#9e9a90",
+				"young_radius": [
+					0.001,
+					0.002
+				]
+			},
+			"wind": {
+				"trunk": 0.0,
+				"branch": 0.0,
+				"leaf": 0.0,
+				"root": 0.0
+			}
+		},
+		"moss_cushion": {
+			"name": "Подушки мха",
+			"latin": "Polytrichum, Dicranum",
+			"form": "herb",
+			"group": "ferns",
+			"cover": {
+				"type": "rock",
+				"count": [
+					1,
+					3
+				],
+				"size": [
+					0.45,
+					1.0
+				],
+				"spread": 1.1,
+				"sink": 0.4,
+				"flat": 0.45,
+				"rough": 0.14,
+				"subdiv": [
+					2,
+					1,
+					1
+				]
+			},
+			"growth": {
+				"height": 0.45,
+				"height_var": 0.35,
+				"growth_k": 3.0
+			},
+			"foliage": {
+				"type": "none",
+				"color": "#5b7a2c"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"season": {
+				"evergreen": true
+			},
+			"bark": {
+				"material": "moss",
+				"volume": "",
+				"tile": 0.5,
+				"tint": "#e4f0b8",
+				"tint_top": "#ffffff",
+				"top_from": 0.5,
+				"tint_base": "#c8c8b8",
+				"base_to": 0.25,
+				"dead_tint": "#999999",
+				"twig_tint": "#ffffff",
+				"moss": 1.0,
+				"moss_color": "#6e8f36",
+				"young_color": "#5b7a2c",
+				"inner_color": "#4a5a2a",
+				"wood_color": "#4a5a2a",
+				"young_radius": [
+					0.001,
+					0.002
+				]
+			},
+			"wind": {
+				"trunk": 0.0,
+				"branch": 0.0,
+				"leaf": 0.0,
+				"root": 0.0
+			}
+		},
+		"tussock": {
+			"name": "Кочка (осока, щучка)",
+			"latin": "Carex cespitosa, Deschampsia",
+			"form": "herb",
+			"growth": {
+				"height": 0.55,
+				"height_var": 0.25,
+				"growth_k": 3.0
+			},
+			"herb": {
+				"blades": 120,
+				"len": 0.5,
+				"len_var": 0.35,
+				"width": 0.008,
+				"tilt": 48,
+				"curve": 80,
+				"droop": 0.85,
+				"twist": 30,
+				"spread": 0.12,
+				"stems": 2,
+				"stem_h": 0.5,
+				"stem_var": 0.2,
+				"stem_r": 0.002,
+				"stem_tilt": 12
+			},
+			"foliage": {
+				"type": "blade",
+				"size": 0.1,
+				"aspect": 0.07,
+				"density": 2.0,
+				"start": 0.1,
+				"levels": 1,
+				"angle": 40,
+				"up": 0.1,
+				"tip": 0.75,
+				"veins": 5,
+				"midrib": 0.5,
+				"color": "#748244",
+				"color_dry": "#b9a467",
+				"color_dead": "#8a7a58",
+				"ranks": 2,
+				"fold": 0.2,
+				"cluster": 1
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.25,
+					0.32
+				],
+				"autumn": [
+					0.75,
+					0.88
+				],
+				"leaf_fall": [
+					0.97,
+					1.0
+				],
+				"color_autumn": "#a89048",
+				"color_spring": "#7aa848"
+			},
+			"flowers": {
+				"type": "catkin",
+				"density": 1.0,
+				"size": 0.05,
+				"start": 0.9,
+				"petals": 5,
+				"cluster": 2,
+				"color": "#4a3a28",
+				"center": "#6a5a3a",
+				"window": [
+					0.35,
+					0.45,
+					0.75,
+					0.9
+				],
+				"spread": 0.02,
+				"color_faded": "#6a5a40",
+				"age": 0.2,
+				"sprites": [],
+				"up": 1.0
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"material": "",
+				"volume": "",
+				"young_color": "#6e8a3a",
+				"young_radius": [
+					0.05,
+					0.06
+				],
+				"twig_tint": "#ffffff",
+				"moss": 0.0
+			},
+			"wind": {
+				"trunk": 0.9,
+				"branch": 0.9,
+				"leaf": 1.0
+			},
+			"group": "grasses",
+			"shade": 0.4
 		}
 	}
 }

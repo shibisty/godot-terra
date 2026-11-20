@@ -73,6 +73,22 @@
 		"burnt": {"name": "Гарь", "color": [0.15, 0.12, 0.10], "bias": -1.0,
 			"relief": {"erode_k": 1.6, "talus": 38, "micro": [{"op": "treefall", "density": 0.008, "r": [0.9, 1.6], "h": [0.35, 0.7]}, {"op": "gullies", "k": 0.008, "a0": 400, "h": [0.0, 0.6]}]},
 			"curves": [{"f": "slope", "below": [25, 35]}, {"f": "above_water", "above": [1, 3]}],
-			"layers": {"cover": {"scale": 1.0, "surface": "burnt"}}}
+			"layers": {"cover": {"scale": 1.0, "surface": "burnt"}}},
+		"bare_soil": {"name": "Голая земля", "color": [0.45, 0.33, 0.22], "bias": -0.25,
+			"relief": {"erode_k": 1.0, "talus": 38, "micro": [{"op": "rough", "scale": 2.5, "h": [0.0, 0.05]}]},
+			"curves": [],
+			"layers": {}},
+		"soil_hollow": {"name": "Земля: ложбины (мелкая, корка)", "color": [0.62, 0.5, 0.36],
+			"relief": {"erode_k": 1.2, "talus": 34, "micro": [{"op": "rough", "scale": 4.0, "h": [0.0, 0.02]}]},
+			"curves": [{"f": "twi", "above": [8, 11]}, {"f": "slope", "below": [10, 20]}],
+			"layers": {"soil": {"surface": "soil_fine"}}},
+		"soil_stony": {"name": "Земля: склоны (каменистая)", "color": [0.36, 0.28, 0.2],
+			"relief": {"erode_k": 0.7, "talus": 40, "micro": [{"op": "rough", "scale": 2.0, "h": [0.0, 0.14]}, {"op": "terracettes", "slope": [18, 36], "step": 0.6, "h": [0.0, 0.2]}]},
+			"curves": [{"f": "slope", "above": [14, 26]}],
+			"layers": {"soil": {"surface": "soil_stony"}}},
+		"soil_crest": {"name": "Земля: гребни (каменистая)", "color": [0.4, 0.3, 0.2],
+			"relief": {"erode_k": 0.7, "talus": 40, "micro": [{"op": "rough", "scale": 2.0, "h": [0.0, 0.1]}]},
+			"curves": [{"f": "twi", "below": [4.5, 6.0]}, {"f": "slope", "below": [16, 26]}],
+			"layers": {"soil": {"surface": "soil_stony"}}}
 	}
 }

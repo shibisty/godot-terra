@@ -66,11 +66,11 @@ static func ordered_layers(rec: Dictionary) -> Array:
 	for e in idx:
 		out.append(layers[e[1]])
 	return out
-const SHAPES := ["bump", "pebble", "clod", "leaf", "needle", "twig", "grain", "boot", "hoof", "paw", "ridge", "chunk"]
+const SHAPES := ["bump", "pebble", "clod", "leaf", "needle", "twig", "grain", "boot", "hoof", "paw", "ridge", "chunk", "pit"]
 const SHAPE_NAMES := {"pebble": "камешек", "clod": "ком", "leaf": "лист", "needle": "хвоинка", "twig": "веточка",
 	"boot": "ботинок", "hoof": "копыто", "paw": "лапа",
-	"grain": "зерно (песок, гравий)"}
-const SCATTER_SHAPES := ["pebble", "clod", "leaf", "needle", "twig", "grain"]
+	"grain": "зерно (песок, гравий)", "pit": "пора (пузырь)"}
+const SCATTER_SHAPES := ["pebble", "clod", "leaf", "needle", "twig", "grain", "pit"]
 const STAMP_SHAPES := ["boot", "hoof", "paw"]
 const GUTTER := 8
 const MODES := ["Освещено", "Цвет", "Высота", "Нормаль", "AO", "Шероховатость", "Вода и блёстки", "Тайлы"]
@@ -186,7 +186,92 @@ static func available() -> bool:
 
 ## Рецепт со всеми предками (копия) или {}.
 static func recipe(id: String) -> Dictionary:
+	var r: Dictionary = TerraPresets.shared().resolved("materials", id).duplicate(true)
+	return strip_objects(r) if objects_as_mesh else r
+
+
+## DG1 (16.11, план detail_geometry_plan): камни — отдельными сетками поверх грунта. Когда включено, recipe() отдаёт
+## рецепт без слоёв-объектов (в материале остаётся только земля), а сами слои — object_layers() для расстановки сеток
+## (TerraStones). Переключатель общий на процесс (его ставит стенд до сборки рельефа).
+static var objects_as_mesh := false
+
+
+## Рецепт как в пресете (со слоями-объектами).
+static func recipe_full(id: String) -> Dictionary:
 	return TerraPresets.shared().resolved("materials", id).duplicate(true)
+
+
+## Слой — объекты, которые рисуются сетками: рассыпь камней (scatter, форма pebble) радиусом от 8 мм и комья земли
+## (crumble) от 3 см; включённый.
+static func is_object_layer(L: Variant) -> bool:
+	if not (L is Dictionary):
+		return false
+	var d: Dictionary = L
+	if not bool(d.get("on", true)):
+		return false
+	var op := str(d.get("op", ""))
+	if op == "scatter":
+		return str(d.get("shape", "pebble")) == "pebble" and float(d.get("scale", 0.02)) >= 0.008 and float(d.get("density", 50.0)) > 0.0
+	if op == "crumble":
+		return float(d.get("scale", 0.05)) >= 0.03 and float(d.get("density", 0.5)) > 0.0
+	return false
+
+
+## Проба 18.11 (набор снимков soil_crumb3): крошка, оставшаяся в текстуре, не крупнее этого радиуса (м рецепта) и её
+## высота × ground_crumb_amp. 0 — выключено: крошка как в рецепте (бугры 4–5 см — рабочий вид; уменьшение до 8 мм
+## давало рябь «иней» от света на частых мелких буграх).
+static var ground_crumb_r := 0.0
+static var ground_crumb_amp := 1.0
+
+
+static func strip_objects(rec: Dictionary) -> Dictionary:
+	var keep := []
+	var was := 0.0          # сумма высот слоёв до и после (шум даёт размах в несколько своих amp)
+	var now := 0.0
+	var shrunk := false
+	for L in rec.get("layers", []):
+		if not (L is Dictionary) or not bool(L.get("on", true)):
+			keep.append(L)
+			continue
+		var w := 4.0 if str(L.get("op", "")) == "noise" else 1.0
+		was += w * float(L.get("amp", 0.0))
+		if is_object_layer(L):
+			continue
+		if str(L.get("op", "")) == "crumble":
+			var sc := float(L.get("scale", 0.05))
+			if ground_crumb_r > 0.0 and sc > ground_crumb_r:
+				L["amp"] = float(L.get("amp", 0.01)) * ground_crumb_r / sc * ground_crumb_amp
+				L["scale"] = ground_crumb_r
+				shrunk = true
+		now += w * float(L.get("amp", 0.0))
+		keep.append(L)
+	rec["layers"] = keep
+	# проба с мелкой крошкой: диапазон высот цвета сжимается вместе с рельефом (иначе вся земля в тёмном низу градиента)
+	var hr = rec.get("height_range")
+	if shrunk and was > 0.0 and now < was and hr is Array and (hr as Array).size() == 2:
+		var k := clampf(now / was * 2.5, 0.05, 1.0)      # 2.5: рельеф занимает нижнюю четверть градиента — без «соли и перца» (18.11)
+		rec["height_range"] = [snappedf(float(hr[0]) * k, 0.0005), snappedf(float(hr[1]) * k, 0.0005)]
+	return rec
+
+
+## Слои-объекты материала: [{"id", "kind" — "stone" / "clod", "r" — медианный радиус в метрах рецепта, "spread",
+## "density" — штук на м² рецепта (у комьев — из доли покрытия), "aspect", "sink", "amp" — высота над землёй, м,
+## "tile_m"}, …].
+static func object_layers(id: String) -> Array:
+	var rec := recipe_full(id)
+	var out := []
+	for L in rec.get("layers", []):
+		if is_object_layer(L):
+			var d: Dictionary = L
+			var clod := str(d.get("op", "")) == "crumble"
+			var r := float(d.get("scale", 0.05 if clod else 0.02))
+			var dens := float(d.get("density", 0.5 if clod else 50.0))
+			if clod:
+				dens = dens * 0.8 / (PI * r * r)          # доля покрытия → штук на м²
+			out.append({"id": str(d.get("id", "")), "kind": "clod" if clod else "stone", "r": r, "spread": float(d.get("spread", 0.3)),
+				"density": dens, "aspect": float(d.get("aspect", 1.3)), "sink": float(d.get("sink", 0.3)),
+				"amp": float(d.get("amp", 0.02)), "tile_m": float(rec.get("tile_m", 2.0))})
+	return out
 
 
 ## TS11: рецепт со «старением» age 0..1 (дороги: новая → старая → разрушенная — один рецепт, а не пресет на
@@ -354,14 +439,16 @@ static func sprite_image(path: String) -> Image:
 
 
 ## TS6c+: рецепт микроуровня (тайл 0.1 м, 496² — ~0.2 мм на тексель) — для камеры вплотную. Своя секция "micro"
-## рецепта ({"tile_m", "layers", "height_range", "roughness", "strength", "pom_depth"}) или собирается из рецепта:
+## рецепта ({"tile_m", "layers", "height_range", "roughness", "strength", "pom_depth", "contrast", "cavity_dark"}) или собирается из рецепта:
 ## зерно (те же размеры — зёрна от 1 мм становятся объектами), микрошум, волосяные трещины (если есть трещины).
 ## Цвет микроуровня — модуляция яркости вокруг 0.5 (шейдер: цвет × 2·micro).
 static func micro_recipe(rec: Dictionary) -> Dictionary:
 	var m: Dictionary = rec.get("micro", {})
+	# "contrast" — размах яркости микроуровня (1 — прежние ±0.086 вокруг серого)
+	var mc := clampf(0.086 * float(m.get("contrast", 1.0)), 0.0, 0.45)
 	var out := {"tile_m": float(m.get("tile_m", 0.1)), "res": 496, "seed": int(rec.get("seed", 1)) + 1000,
 		"height_range": m.get("height_range", [-0.0006, 0.0006]),
-		"gradient": [[0.0, "#6a6a6a"], [0.5, "#808080"], [1.0, "#969696"]],
+		"gradient": [[0.0, "#" + Color(0.5 - mc, 0.5 - mc, 0.5 - mc).to_html(false)], [0.5, "#808080"], [1.0, "#" + Color(0.5 + mc, 0.5 + mc, 0.5 + mc).to_html(false)]],
 		"cavity_dark": float(m.get("cavity_dark", 0.12)), "variation": float(m.get("variation", 0.03)),
 		"var_scale": 0.03, "roughness": float(m.get("roughness", rec.get("roughness", 0.85))),
 		"roughness_cavity": 0.05, "normalize_albedo": 0.5}

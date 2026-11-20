@@ -85,6 +85,14 @@
 				{"id": "forest_mixed", "enabled": false}, {"id": "dry_slope", "enabled": false},
 				{"id": "floodplain", "bias": 0.8}, {"id": "forest_deciduous", "bias": 0.2}, {"id": "forest_conifer", "bias": -0.3},
 				{"id": "burnt", "bias": -0.6}
-			]}
+			]},
+		"soil_only": {"name": "Только земля (стенд «Фудзи 2»)",
+			"comment": "14.11: один слой — земля, сухая, на весь мир. Варианты одной земли по форме рельефа (зоны): ложбины — мелкая с коркой, склоны и гребни — каменистая, остальное — комковатая; микрорельеф зон слабый. Рытвины шейдера (render.rills) выключены (15.11): «такая эрозия не годится», настоящая эрозия — отдельным инструментом позже. Чистый лист для работы над генерацией рельефа, материалов и объёмных текстур.",
+			"climate": {"t0": 12.0, "lapse": 0.0065, "latitude": 35.0},
+			"water_level": null,
+			"render": {"wetness": 0.0, "soil_wetness": 0.0, "snow": 0.0, "tone_scales": [0.7, 1.0, 0.9, 0.7], "tone_hue": 0.04, "tone_rough": 0.25, "rills": [0.0, 0.8, 0.12, 140.0], "rill_slope": [0.04, 0.2], "ground_grade": [0.5, 1.0, 0.0]},
+			"transitions": {"sharpness": 1.2, "ragged": 1.6, "ragged_scale": 35.0, "sinuosity": 30.0, "sinuosity_scale": 250.0, "min_patch": 8.0},
+			"layers": [{"id": "soil", "name": "Земля", "surface": "soil_bare", "thickness": 100.0, "cover_at": 0.0}],
+			"zones": [{"id": "bare_soil"}, {"id": "soil_hollow"}, {"id": "soil_stony"}, {"id": "soil_crest"}]}
 	}
 }

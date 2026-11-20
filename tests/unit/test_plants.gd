@@ -113,7 +113,8 @@ func test_dandelion_puff_and_lily() -> void:
 func test_generator_age_state_seed() -> void:
 	if _res["skip"] != "":
 		return
-	var sp := TerraPlantLab.spec("birch")
+	# 14.11: одиночная форма (как береза до лесной формы: крона с 0.42, ветви 0.44) — меры теста от неё
+	var sp := TerraPlantLab.spec("birch_open")
 	var a := TerraPlantLab.generate_raw(sp, 0.7, 1.0, 3)
 	var b := TerraPlantLab.generate_raw(sp, 0.7, 1.0, 3)
 	var c := TerraPlantLab.generate_raw(sp, 0.7, 1.0, 4)
@@ -446,7 +447,7 @@ func test_season_state() -> void:
 func test_death_kinds_and_hollows() -> void:
 	if _res["skip"] != "":
 		return
-	var sp := TerraPlantLab.spec("oak")
+	var sp := TerraPlantLab.spec("oak_open")      # 14.11: одиночная форма (дуб до лесной формы)
 	var dry := TerraPlantLab.generate_raw(sp, 0.95, 0.0, 4, 1, {"death": "dry"})
 	var burnt := TerraPlantLab.generate_raw(sp, 0.95, 0.0, 4, 1, {"death": "burnt"})
 	var rotten := TerraPlantLab.generate_raw(sp, 0.95, 0.0, 4, 1, {"death": "rotten"})
@@ -1186,7 +1187,7 @@ func test_tris_budget_all_species() -> void:
 func test_bark_tiers_and_cards() -> void:
 	if _res["skip"] != "":
 		return
-	var sp := TerraPlantLab.spec("spruce")
+	var sp := _spruce_dense()
 	var r0 := TerraPlantLab.generate_raw(sp, 0.8, 1.0, 1, 1, {"no_near_needles": true})
 	var st: Dictionary = r0["stats"]
 	assert_gt(int(st["ghosts"]), 100, "thin shoots without tubes (%d)" % int(st["ghosts"]))
@@ -1214,11 +1215,23 @@ func test_bark_tiers_and_cards() -> void:
 	assert_lt(int(r2["stats"]["tris_bark"]), int(r2["stats"]["tris_bark_full"]) / 5, "oak LOD 2 bark light")
 
 
+## 13.11: ель прежней формы (крона от 7 % высоты, нижние ветви 0.27 высоты) — густая крона сверх бюджета
+## треугольников: на ней проверяются укрупнение карточек и кисти вблизи (у нынешней ели крона уже — бюджет не нужен).
+func _spruce_dense() -> Dictionary:
+	var sp := TerraPlantLab.spec("spruce").duplicate(true)
+	sp["crown"]["crown_base"] = 0.07
+	sp["crown"]["prune"] = 0.2
+	for b in sp["branches"]:
+		if str(b.get("id", "")) == "l1":
+			b["length"] = 0.27
+	return sp
+
+
 ## VP1: хвоя вблизи — кистей и их размер как до бюджета треугольников (карточки LOD 0 крупнее и реже, кисти — нет).
 func test_near_tufts_kept() -> void:
 	if _res["skip"] != "":
 		return
-	var sp := TerraPlantLab.spec("spruce")
+	var sp := _spruce_dense()
 	var r := TerraPlantLab.generate_raw(sp, 0.8, 1.0, 1, 0)
 	var tf: PackedFloat32Array = r["tufts"]
 	var n := tf.size() / 21
@@ -1466,3 +1479,32 @@ func test_mean_color_is_linear_average() -> void:
 	var g := Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	g.fill(Color8(188, 188, 188))
 	assert_near(TerraPlantLab.mean_color(ImageTexture.create_from_image(g)).g, 0.5027, 0.005, "sRGB 188 → linear 0.50")
+
+
+func test_ground_cover_groups() -> void:
+	# DC1.1: покров у земли (ярус трав): щебень — группа камней одной сеткой, утоплены; проще с LOD; подушки мха
+	for id in ["stones_small", "moss_cushion"]:
+		var sp := TerraPlantLab.spec(id)
+		assert_eq(str(sp.get("form")), "herb", id + ": in the herb layer")
+		assert_false(TerraPlantLab.debris_of(sp).is_empty(), id + ": cover")
+		var tris := []
+		for lod in 3:
+			var r := TerraPlantLab.generate_raw(sp, 0.8, 0.9, 5, lod, {})
+			assert_false(r.is_empty(), id + " lod %d" % lod)
+			var bk: Dictionary = r["bark"]
+			tris.append((bk["idx"] as PackedInt32Array).size() / 3)
+			var pos: PackedFloat32Array = bk["pos"]
+			var lo := INF
+			var hi := -INF
+			for i in range(1, pos.size(), 3):
+				lo = minf(lo, pos[i])
+				hi = maxf(hi, pos[i])
+			assert_lt(lo, 0.0, id + ": sunk into the ground")
+			assert_lt(hi, 0.6, id + ": low (%.2f m)" % hi)
+		assert_gt(tris[0], tris[1], id + ": LOD 1 simpler")
+		assert_true(tris[1] >= tris[2], id + ": LOD 2 not heavier")
+	var cr := TerraPlantLab._count_range(TerraPlantLab.debris_of(TerraPlantLab.spec("stones_small")))
+	assert_gt(cr.y, 1, "stones come in groups")
+	var g := TerraPlantLab.generate_raw(TerraPlantLab.spec("stones_small"), 0.8, 0.9, 5, 2, {})
+	assert_gt((g["bark"]["idx"] as PackedInt32Array).size() / 3, 20 * cr.x - 1, "a group of at least %d stones" % cr.x)
+	assert_eq(str(TerraPlantLab.spec("tussock").get("form")), "herb")

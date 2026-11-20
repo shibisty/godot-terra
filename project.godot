@@ -27,7 +27,7 @@ run/main_run_args="--rendering-driver vulkan"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/terra/plugin.cfg", "res://addons/terra_map/plugin.cfg", "res://addons/terra_water/plugin.cfg", "res://addons/terra_sky/plugin.cfg", "res://addons/terra_weather/plugin.cfg")
+enabled=PackedStringArray("res://addons/terra/plugin.cfg", "res://addons/terra_map/plugin.cfg", "res://addons/terra_water/plugin.cfg", "res://addons/terra_sky/plugin.cfg", "res://addons/terra_weather/plugin.cfg", "res://addons/terra_sound/plugin.cfg")
 
 [physics]
 
@@ -41,6 +41,26 @@ limits/global_shader_variables/buffer_size=262144
 
 [shader_globals]
 
+terra_actor={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+terra_actor_k={
+"type": "vec4",
+"value": Vector4(1, 1.8, 0, 0)
+}
+terra_trample={
+"type": "sampler2D",
+"value": ""
+}
+terra_trample_p={
+"type": "vec4",
+"value": Vector4(0, 0.33, 0, 0)
+}
+terra_wet={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
 terra_cloud_shadow={
 "type": "sampler2D",
 "value": ""
@@ -56,6 +76,10 @@ terra_cloud_shadow_sun={
 terra_cloud_shadow_k={
 "type": "vec4",
 "value": Vector4(1, 1, 1, 1)
+}
+terra_cloud_shadow_alt={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 terra_look={
 "type": "vec4",

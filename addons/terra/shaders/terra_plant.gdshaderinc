@@ -90,6 +90,163 @@ float plant_gust(float t) {
 }
 
 // масштаб всего растения при росте (росток → как запечено)
+// 12.11: актор (игрок) — капсула в мире: xyz — ступни, w — радиус (0 — нет); terra_actor_k: x — сила, y — рост.
+// Травы и мелкое (до ~1.6 м) примиаются от него вниз и наружу, кусты — раздвигаются вбок; деревья — нет (стволы —
+// коллизия). Работает и в MultiMesh травы GPU (instance uniform push* там общие на группу).
+global uniform vec4 terra_actor;
+global uniform vec4 terra_actor_k;
+// 13.11: след (примятая трава за игроком, stand_player.gd): кольцевая карта мира 256×256 клеток по terra_trample_p.y м —
+// время примятия (с, 0 — нет), направление шага (рад), номер плитки (карта повторяется через 256 клеток — чужая плитка не
+// считается); terra_trample_p: x — время сейчас, с; y — клетка, м; z — время выпрямления, с (0 — следа нет).
+global uniform sampler2D terra_trample : filter_nearest, repeat_enable;
+global uniform vec4 terra_trample_p;
+
+// 14.11: мокрость растений под дождём (погода → TerraTerrain.wetness → x; y — сила блеска, 1 по умолчанию). Плёнка
+// воды: пористое темнеет, поверхность глаже и блестит (отражения неба и SSR); сторона к небу мокрее. Материал решает,
+// как показать (porous: лист 0.15, хвоя 0.2, кора 0.55).
+global uniform vec4 terra_wet;
+float plant_wet_amount(vec3 n_world) {
+	float w = clamp(terra_wet.x, 0.0, 1.0);
+	return w * mix(0.55, 1.0, clamp(n_world.y * 0.5 + 0.5, 0.0, 1.0));
+}
+void plant_wet(float w, float porous, inout vec3 c, inout float rough, inout float spec) {
+	if (w <= 0.001) {
+		return;
+	}
+	c *= mix(1.0, 1.0 - 0.6 * porous - 0.12, w);
+	rough = mix(rough, mix(0.08, 0.35, porous), w * terra_wet.y);
+	spec = mix(spec, 0.5, w * terra_wet.y);
+}
+
+// 13.11: огонь (поджог СКМ, stand_tree_fire.gd): a — очаг (xyz, оси растения, м), w — фронт, м (0 — огня нет). Метров
+// за фронтом (> 0 — горит / сгорело): вверх огонь идёт быстрее (вертикаль — вдвое короче).
+float plant_burn_d(vec3 p, vec4 a) {
+	if (a.w <= 0.0) {
+		return -1.0e9;
+	}
+	return a.w - length((p - a.xyz) * vec3(1.0, 0.55, 1.0));
+}
+
+vec3 plant_fire_col(float k) {
+	return mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.28), clamp(k, 0.0, 1.0));
+}
+
+float plant_vnoise3(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = mix(mix(plant_hash(i), plant_hash(i + vec3(1, 0, 0)), f.x), mix(plant_hash(i + vec3(0, 1, 0)), plant_hash(i + vec3(1, 1, 0)), f.x), f.y);
+	float b = mix(mix(plant_hash(i + vec3(0, 0, 1)), plant_hash(i + vec3(1, 0, 1)), f.x), mix(plant_hash(i + vec3(0, 1, 1)), plant_hash(i + vec3(1, 1, 1)), f.x), f.y);
+	return mix(a, b, f.z);
+}
+
+// 13.11: упавший кусок (излом ЛКМ) у земли: плоскость gp (мир: нормаль xyz, смещение w; нормаль 0 — нет), press: x — сжатие
+// (пружина: > 0 — прижата к земле, < 0 — отскок), y — полоса над землёй, м. Точка v поворачивается вокруг опоры pivot
+// (основание побега, место крепления листа) с сохранением длины: в полосе — ниже по сжатию, под землёй — на землю.
+vec3 plant_ground_press(vec3 v, vec3 pivot, mat4 model, vec4 gp, vec4 press) {
+	if (gp.y <= 0.0) {
+		return v;
+	}
+	vec3 n = gp.xyz;
+	vec3 wp = (model * vec4(v, 1.0)).xyz;
+	float h = dot(n, wp) - gp.w;
+	float band = max(press.y, 0.05);
+	if (h > band) {
+		return v;
+	}
+	float hn = h > 0.0 ? h * (1.0 - press.x * (1.0 - h / band)) : 0.0;
+	hn = max(hn, 0.015 + 0.03 * fract(pivot.x * 37.1 + pivot.z * 11.3));
+	if (abs(hn - h) < 1e-4) {
+		return v;
+	}
+	vec3 wq = (model * vec4(pivot, 1.0)).xyz;
+	vec3 r = wp - wq;
+	float L = length(r);
+	float rn = hn - (dot(n, wq) - gp.w);
+	vec3 rt = r - n * dot(r, n);
+	float lt = length(rt);
+	if (abs(rn) < L && lt > 1e-4) {
+		wp = wq + rt / lt * sqrt(L * L - rn * rn) + n * rn;     // поворот вокруг опоры — длина та же
+	} else {
+		wp += n * (hn - h);
+	}
+	return (inverse(model) * vec4(wp, 1.0)).xyz;
+}
+
+// точка v (оси растения, уже с ветром) — от актора; model — MODEL_MATRIX (с преобразованием экземпляра)
+// 13.11: след — трава, по которой прошли, лежит по шагу и медленно поднимается (низкие растения; кусты — нет)
+vec3 plant_trample(vec3 v, mat4 model) {
+	if (terra_trample_p.z <= 0.0) {
+		return v;
+	}
+	vec3 root = model[3].xyz;
+	float H = max(0.05, plant_height) * length(model[1].xyz);
+	if (H > 1.6) {
+		return v;
+	}
+	vec2 g = floor(root.xz / terra_trample_p.y);
+	vec2 tile = floor(g / 256.0);
+	vec4 s = texelFetch(terra_trample, ivec2(g - tile * 256.0), 0);
+	if (s.x <= 0.0 || abs(s.z - (tile.x + tile.y * 4096.0)) > 0.5) {
+		return v;
+	}
+	float age = terra_trample_p.x - s.x;
+	float k = 1.0 - smoothstep(terra_trample_p.z * 0.2, terra_trample_p.z, age);
+	if (k <= 0.0 || age < 0.0) {
+		return v;
+	}
+	k *= 1.0 - smoothstep(0.9, 1.6, H);
+	vec3 wv = (model * vec4(v, 1.0)).xyz;
+	float hy = wv.y - root.y;
+	float hk = clamp(hy / H, 0.0, 1.0);
+	vec2 dir = vec2(cos(s.y), sin(s.y));
+	float j = plant_hash(root * 3.1) - 0.5;          // у каждого стебля — свой разброс направления
+	dir = mat2(vec2(cos(j), sin(j)), vec2(-sin(j), cos(j))) * dir;
+	// стебель ложится по шагу: поворот вокруг корня (длина та же), выше — больше (изгиб), почти до земли
+	float a = k * 1.35 * pow(hk, 0.6);
+	vec3 ax = normalize(vec3(dir.y, 0.0, -dir.x));
+	vec3 r = wv - root;
+	r = r * cos(a) + cross(ax, r) * sin(a) + ax * dot(ax, r) * (1.0 - cos(a));
+	wv = root + r;
+	wv.y = max(wv.y, root.y + 0.02 * hk);
+	return (inverse(model) * vec4(wv, 1.0)).xyz;
+}
+
+vec3 plant_actor_push(vec3 v, mat4 model) {
+	v = plant_trample(v, model);
+	if (terra_actor.w <= 0.0) {
+		return v;
+	}
+	vec3 root = model[3].xyz;
+	float sc = length(model[1].xyz);
+	float H = max(0.05, plant_height) * sc;
+	if (H > 3.5) {
+		return v;
+	}
+	vec2 rd = root.xz - terra_actor.xz;
+	float R = terra_actor.w;
+	if (dot(rd, rd) > (R + H) * (R + H) || root.y > terra_actor.y + terra_actor_k.y || root.y < terra_actor.y - 1.5) {
+		return v;
+	}
+	vec3 wv = (model * vec4(v, 1.0)).xyz;
+	vec2 d = wv.xz - terra_actor.xz;
+	float L = length(d);
+	if (L > R * 1.6) {
+		return v;
+	}
+	vec2 dir = L > 1e-3 ? d / L : normalize(rd + vec2(1e-3, 0.0));
+	float hk = clamp((wv.y - root.y) / H, 0.0, 1.0);
+	float near = (1.0 - smoothstep(R * 0.55, R * 1.6, L)) * terra_actor_k.x;
+	float low = 1.0 - smoothstep(0.6, 1.6, H);       // травы и мелкие — примяты; кусты — раздвинуты
+	vec3 o = wv;
+	// наружу: из-под капсулы — до её края, кончики сильнее
+	o.xz += dir * max(R * 1.05 - L, 0.0) * near * mix(0.6, 1.0, hk) * mix(1.0, 0.7, low);
+	// вниз: травы ложатся (высота над корнем ×0.25 под капсулой)
+	float hy = o.y - root.y;
+	o.y = root.y + hy * mix(1.0, 0.25, near * low * hk);
+	return (inverse(model) * vec4(o, 1.0)).xyz;
+}
+
 float plant_scale() {
 	return grow < 0.999 ? mix(0.08, 1.0, smoothstep(0.0, 0.85, grow)) : 1.0;
 }

@@ -2,11 +2,26 @@
 // (COLOR.b: 1 — живой, 0 — мёртвый): живой → сухой (осень, засуха) → мёртвый; затенение внутри кроны (COLOR.a).
 // Ветер, рост, слом, приминание — terra_plant.gdshaderinc.
 shader_type spatial;
+#ifdef TERRA_AA1
+render_mode cull_disabled, depth_draw_opaque, alpha_fringe;
+#else
 render_mode cull_disabled, depth_draw_opaque;
+#endif
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
 #include "res://addons/terra/shaders/terra_plant.gdshaderinc"
+#include "res://addons/terra/shaders/terra_plant_imp_bake.gdshaderinc"   // IM1: запекание импостера
+
+// 13.11: упавший кусок у земли (stand_tree_break.gd): плоскость земли и сжатие — plant_ground_press
+instance uniform vec4 ground_plane : instance_index(14) = vec4(0.0);
+instance uniform vec4 ground_press : instance_index(15) = vec4(0.0);
+
+// 13.11: огонь (stand_tree_fire.gd — у своей копии материала): очаг и фронт (plant_burn_d), b — x: ширина горения, м;
+// y: время, с
+uniform vec4 burn_a = vec4(0.0);
+uniform vec4 burn_b = vec4(2.5, 0.0, 0.0, 0.0);
+varying float v_burn;
 
 uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 color_live : source_color = vec3(0.37, 0.5, 0.19);
@@ -70,6 +85,9 @@ uniform float herb_shadow_keep = 1.0;
 uniform sampler2D herb_canopy : hint_default_black, filter_linear, repeat_disable;
 uniform vec4 herb_canopy_rect = vec4(0.0, 0.0, 1.0, 0.0);
 uniform float herb_canopy_ao = 0.45;
+// 14.11: затенение трав по высоте — рассеянный свет у основания пучка (доля; было всегда 0.62: в тени полога трава без
+// объёма — основание той же яркости, что верх). TerraPlantLab.set_herb_ao_base.
+uniform float herb_ao_base = 0.4;
 // VP10b: тень слоя трав редеет к кончикам (claude/veg_perf_plan.md, «VP10b»). В проходе теней лента (лист) отбрасывает
 // тень только ниже своей высоты среза — доли высоты растения, у каждой ленты своей (зерно места крепления и места
 // растения: постоянно, не по кадру — без мерцания под TAA / DLSS). Ниже herb_shadow_thin.x высоты — все ленты, выше
@@ -107,6 +125,7 @@ varying float v_hf;       // VP10b: доля высоты растения (в �
 varying float v_cut;      // VP10b: срез тени ленты (доля высоты; 2 — без среза)
 
 void vertex() {
+	v_burn = plant_burn_d(CUSTOM1.xyz, burn_a) + (plant_hash(CUSTOM1.xyz + vec3(1.7)) - 0.5) * 0.8;
 	v_hf = VERTEX.y / max(0.05, plant_height);
 	v_cut = 2.0;
 	if (IN_SHADOW_PASS && plant_lod < 0 && herb_shadow_thin.y > 0.0) {
@@ -147,6 +166,11 @@ void vertex() {
 	}
 	// VP10: LOD ≥ 1 и тень — лист за местом крепления без поворота побега (terra_plant.gdshaderinc)
 	plant_deform_rigid_lod(VERTEX, NORMAL, vec3(0.0), 1.0, COLOR, UV2, CUSTOM0, CUSTOM1, TIME * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+	if (v_burn > 0.0) {      // 13.11: горящий лист скручивается к черешку, сгоревший — исчезает
+		VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * (1.0 - smoothstep(0.2, 1.3, v_burn / max(burn_b.x, 0.1)));
+	}
+	VERTEX = plant_ground_press(VERTEX, CUSTOM1.xyz, MODEL_MATRIX, ground_plane, ground_press);   // 13.11: упавший кусок у земли
+	VERTEX = plant_actor_push(VERTEX, MODEL_MATRIX);     // 12.11: актор примиает и раздвигает
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_hag = max(v_world.y - MODEL_MATRIX[3].y, 0.0);
 	if (IN_SHADOW_PASS && plant_lod < 0 && plant_hash(CUSTOM1.xyz + vec3(4.1)) > herb_shadow_keep) {
@@ -185,7 +209,14 @@ float l_noise(vec2 p) {
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+// 14.11: доля «далеко» для края альфы AA1: маска сжата больше чем вдвое (мип ≥ 1) — прежний порог
+float aa_far(float lod) {
+	return smoothstep(0.5, 1.25, lod);
+}
+
 void fragment() {
+	vec3 imp_a = vec3(0.5);         // IM1: альбедо для запекания импостера
+	float imp_leaf = 1.0;
 	// VP10c: геометрическая нормаль грани (вид) — до ветвлений и discard (производные — в общем ходе)
 	vec3 n_geo = cross(dFdx(VERTEX), dFdy(VERTEX));
 	// GN1: уровень мипа текстуры силуэта (производные — до ветвлений и discard) и размер пикселя на листе (м). Мипы
@@ -209,10 +240,23 @@ void fragment() {
 	if (winter_twigs && v_on < 0.5) {
 		// голая веточка
 		vec4 tw = texture(twig_tex, UV);
-		if (tw.a < cut || v_leaf > twig_keep) {
+		if (v_leaf > twig_keep) {
 			discard;
 		}
+#ifdef TERRA_AA1
+		// 14.11: аналитический край (AA1) — вблизи, дальше прежний порог (как у листа)
+		ALPHA = mix(tw.a, step(cut, tw.a), aa_far(lod_a));
+		ALPHA_SCISSOR_THRESHOLD = cut;
+		ALPHA_FRINGE_COORDINATE = UV * vec2(textureSize(twig_tex, 0));
+		ALPHA_FRINGE_FAR = vec2(0.0);
+#else
+		if (tw.a < cut) {
+			discard;
+		}
+#endif
 		ALBEDO = twig_color * (0.8 + 0.4 * tw.r) * (0.9 + 0.2 * v_var);
+		imp_a = ALBEDO;
+		imp_leaf = 0.0;
 		ROUGHNESS = 0.9;
 		SPECULAR = 0.25;
 		AO = mix(0.5, 1.0, v_ao);
@@ -231,9 +275,20 @@ void fragment() {
 	if (fine && v_leaf < chewed && edge > 0.15 && l_noise(lq * 0.6) > 0.55) {
 		discard;    // погрыз: выемки по краю
 	}
+#ifdef TERRA_AA1
+	// 14.11: аналитический край листа (AA1): середина непрозрачна, кайма в пиксель — доля покрытия поверх. Только пока
+	// маска не сжата (лист крупнее нескольких пикселей); дальше — прежний порог (Castaño, cut): кайма по среднему мипа
+	// (селектор движка) превращала крону и луг в полупрозрачную пелену — слои смешивания без глубины, свет прозрачного
+	// прохода (прогон aa / aa_off 14.11: зелёная муть вместо листвы, люпины пропали). Селектор движка выключен.
+	ALPHA = mix(a.a, step(cut, a.a), aa_far(lod_a));
+	ALPHA_SCISSOR_THRESHOLD = cut;
+	ALPHA_FRINGE_COORDINATE = uv_px;
+	ALPHA_FRINGE_FAR = vec2(0.0);
+#else
 	if (a.a < cut) {
 		discard;
 	}
+#endif
 	vec3 tex = mix(a.rgb / 12.92, pow((a.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), a.rgb));
 	float lum = dot(tex, vec3(0.3, 0.55, 0.15));
 	vec3 base = mix(color_dead, color_dry, smoothstep(0.0, 0.45, v_health));
@@ -250,7 +305,7 @@ void fragment() {
 	base = hsv2rgb(hsv);
 	// VP10: травы — затенение по высоте мягче и плавнее (основание 0.62, S-образно)
 	bool herb = plant_lod < 0;
-	float ao = herb ? 0.62 + 0.38 * smoothstep(0.3, 1.0, v_ao) : v_ao;
+	float ao = herb ? herb_ao_base + (1.0 - herb_ao_base) * smoothstep(0.3, 1.0, v_ao) : v_ao;
 	// листья света (снаружи кроны: светлее, желтее) и тени (внутри: темнее, гуще, синее); травы — вдвое слабее
 	base *= mix(vec3(1.0), mix(vec3(0.84, 0.9, 0.93), vec3(1.14, 1.12, 0.9), smoothstep(0.3, 1.0, ao)), sun_shade * (herb ? 0.5 : 1.0));
 	vec3 c = mix(base, base * lum / 0.35, tex_tint);
@@ -282,6 +337,7 @@ void fragment() {
 		c = mix(c, snow_color.rgb, sn);
 	}
 	ALBEDO = c;
+	imp_a = c;
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
 	float gl = top_gloss * (0.8 + 0.4 * fract(v_leaf * 3.7)) * terra_look_leaf_gloss();   // VOL: в пасмурно - матовее
 	// LEAF2 (скриншот 05.11: листья «пластиковые» - снизу на фоне неба бело-голубые): лист матовее, отражение неба
@@ -291,6 +347,17 @@ void fragment() {
 	// GN1: блик листа — искры на пикселе, где лист мельче нескольких точек (жилки, изгиб под картой нормалей): матовее
 	ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, 0.88), s_aa);
 	SPECULAR *= mix(1.0, 0.75, s_aa);
+	{
+		// 14.11: мокрый лист — плёнка воды: темнее, глаже, блестит (низ листа тоже мокнет, слабее)
+		float wl = plant_wet_amount((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * (under ? 0.6 : 1.0) * (1.0 - sn);
+		vec3 wc = ALBEDO;
+		float wr = ROUGHNESS;
+		float ws = SPECULAR;
+		plant_wet(wl, 0.15, wc, wr, ws);
+		ALBEDO = wc;
+		ROUGHNESS = mix(wr, max(wr, 0.6), s_aa);     // тоньше пикселя — без искр
+		SPECULAR = ws;
+	}
 	float ao_leaf = mix(0.35, 1.0, ao);
 	AO = ao_leaf;
 	AO_LIGHT_AFFECT = 0.6;
@@ -386,5 +453,22 @@ void fragment() {
 	if (herb && herb_dbg == 9) {
 		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
 	}
+	}
+	if (v_burn > -0.8) {     // 13.11: огонь — жар перед фронтом (буреет), горение (светится), уголь
+		float bw = max(burn_b.x, 0.1);
+		float scorch = smoothstep(-0.8, 0.1, v_burn);
+		float ch = smoothstep(0.05, bw * 0.45, v_burn);
+		ALBEDO = mix(ALBEDO, ALBEDO * vec3(0.6, 0.42, 0.18), scorch * (1.0 - ch));
+		ALBEDO = mix(ALBEDO, vec3(0.025, 0.02, 0.015), ch);
+		float glow = smoothstep(-0.1, 0.12, v_burn) * (1.0 - smoothstep(bw * 0.25, bw * 0.6, v_burn));
+		EMISSION += plant_fire_col(0.3 + 0.5 * sin(burn_b.y * 9.0 + v_burn * 5.0)) * glow * 1.4;   // 13.11: 3 → 1.4 — крона была белым пятном
+	}
+	if (imp_bake > 0) {
+		EMISSION = imp_bake_emit(imp_a, FRONT_FACING ? NORMAL : -NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX, v_ao, imp_leaf, v_health);
+		ALBEDO = vec3(0.0);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		AO = 1.0;
+		BACKLIGHT = vec3(0.0);
 	}
 }

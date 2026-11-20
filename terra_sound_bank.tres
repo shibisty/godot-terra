@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="TerraSoundBank" format=3]
+
+[ext_resource type="Script" path="res://addons/terra_sound/core/terra_sound_bank.gd" id="1_lls7u"]
+
+[resource]
+script = ExtResource("1_lls7u")
+rules = [{
+"event": "rain",
+"fade": 10.0,
+"layers": [{
+"from": 0.0,
+"path": "res://sounds/rain_outdoor_loop.ogg",
+"to": 50.0,
+"volume_db": -6.0
+}, {
+"from": 50.0,
+"path": "res://sounds/rain_metal_loop.ogg",
+"to": 100.0,
+"volume_db": -4.0
+}],
+"scale": true,
+"volume_db": 0.0
+}, {
+"event": "wind",
+"fade": 4.0,
+"layers": [{
+"from": 0.0,
+"path": "res://sounds/wind_loop.ogg",
+"to": 15.0,
+"volume_db": -6.0
+}, {
+"from": 15.0,
+"path": "res://sounds/hurricane_loop.ogg",
+"to": 40.0,
+"volume_db": -3.0
+}],
+"scale": true,
+"volume_db": -4.0
+}]

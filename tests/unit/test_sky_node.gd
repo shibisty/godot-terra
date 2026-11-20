@@ -102,9 +102,37 @@ func test_time_moves_sun_and_lights() -> void:
 	_sky.update_now()
 	assert_false(_sky.light_is_sun(), "night: the moon (or nothing) lights")
 	assert_false(sl.visible, "sun light off at night")
-	assert_lt(_sky.sun_color_linear().length(), c_day.length() * 0.05, "night light much weaker")
+	assert_lt(_sky.sun_color_linear().length(), c_day.length() * 0.25, "night light much weaker (15.11: луна на землю x5)")
 	assert_lt(_sky.ambient_color_linear().length(), 0.2, "dark ambient")
 	assert_gt(e_day, 1.0, "full sun by day")
+
+
+func test_air_temp_warms_daylight() -> void:
+	_sky.time_of_day = 12.0
+	_sky.air_temp = 12.0
+	_sky.update_now()
+	var neutral := _sky.sun_color_linear()
+	var amb_n := _sky.ambient_color_linear()
+	_sky.air_temp = 37.0
+	_sky.update_now()
+	var hot := _sky.sun_color_linear()
+	assert_gt(hot.x / hot.z, neutral.x / neutral.z * 1.05, "heat: sun redder")
+	assert_gt(_sky.ambient_color_linear().x / _sky.ambient_color_linear().z, amb_n.x / amb_n.z * 1.05, "heat: ambient redder")
+	_sky.air_temp = -13.0
+	_sky.update_now()
+	assert_lt(_sky.sun_color_linear().x / _sky.sun_color_linear().z, neutral.x / neutral.z * 0.95, "cold: sun bluer")
+	_sky.temp_warmth = 0.0
+	_sky.update_now()
+	assert_near(_sky.sun_color_linear().x / _sky.sun_color_linear().z, neutral.x / neutral.z, 1e-3, "off: no shift")
+	# ночью (нет солнца) температура свет не красит
+	_sky.temp_warmth = 0.12
+	_sky.time_of_day = 23.0
+	_sky.air_temp = 12.0
+	_sky.update_now()
+	var night_n := _sky.ambient_color_linear()
+	_sky.air_temp = 37.0
+	_sky.update_now()
+	assert_near(_sky.ambient_color_linear().x / _sky.ambient_color_linear().z, night_n.x / night_n.z, 1e-3, "night: moonlight stays cold")
 
 
 func test_advance_and_midnight() -> void:

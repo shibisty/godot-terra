@@ -11,6 +11,9 @@ uniform vec3 sun_dir = vec3(0.0, 0.4, -0.9);     // к солнцу
 uniform vec3 moon_dir = vec3(0.0, -0.4, 0.9);
 uniform float sun_intensity = 18.0;
 uniform float moon_light = 0.02;
+uniform vec3 night_amb = vec3(0.0);   // 15.11: то же, но только в кубе окружения (рассеянный свет на землю), небо не светлеет
+uniform vec3 night_glow = vec3(0.0);   // 15.11: свечение ночного неба (звёзды, воздушное свечение): радиус-яркость, светит и землю (куб окружения)
+uniform float moon_halo = 0.0;        // 15.11: ореол вокруг лунного диска (рассеяние в воздухе), 0..
 uniform float px_ang = 0.0011;      // угол пикселя, рад (StormFX: поле зрения / высота кадра)
 uniform float storm = 0.0;             // 0..1: тёмный низ облаков, дымка (CloudLayers.summary)
 uniform float cloud_base = 1500.0;     // м: высота, на которой считается цвет солнца для облаков
@@ -265,6 +268,45 @@ uniform int star_cell_n = 24;
 uniform float star_gain = 1.0;         // яркость звёзд (настройка неба)
 uniform float mw_gain = 1.0;           // яркость Млечного Пути
 uniform bool catalog_ready = false;
+// метеоры (SkyMeteors.pack): xyz начала и конца пути, w — доля пути головы и яркость; x — свечение следа, y — зелень
+uniform vec4 met_a[4];
+uniform vec4 met_b[4];
+uniform vec4 met_c[4];
+uniform int met_count = 0;
+
+// 13.11: метеоры — тонкая черта по дуге большого круга от начала к голове: хвост 35 % пути, ярче к голове, голова —
+// пятно; после пролёта — слабое свечение следа на всём пути (у ярких). Ширина — пиксель (как звёзды).
+vec3 meteors(vec3 rd) {
+	vec3 acc = vec3(0.0);
+	float sig = max(px_ang, 0.0002) * 0.8;
+	for (int i = 0; i < met_count; i++) {
+		vec3 a = met_a[i].xyz;
+		vec3 b = met_b[i].xyz;
+		vec3 n = cross(a, b);
+		float sl = length(n);
+		if (sl < 1e-6) {
+			continue;
+		}
+		n /= sl;
+		float perp = asin(clamp(dot(rd, n), -1.0, 1.0));
+		if (abs(perp) > sig * 8.0 || dot(rd, a) < 0.0) {
+			continue;
+		}
+		float tot = atan(sl, dot(a, b));
+		vec3 rp = rd - n * dot(rd, n);
+		float s = atan(dot(rp, cross(n, a)), dot(rp, a)) / tot;
+		float head = met_a[i].w;
+		float tail = max(head - 0.35, 0.0);
+		float line = exp(-perp * perp / (sig * sig));
+		float along = (s >= tail && s <= head) ? pow((s - tail) / max(head - tail, 1e-4), 3.0) : 0.0;
+		float dh = (s - head) * tot;
+		float hd = exp(-(dh * dh + perp * perp) / (sig * sig * 2.25)) * 1.5;
+		float trn = (s >= 0.0 && s <= head) ? met_c[i].x * 0.12 * exp(-perp * perp / (sig * sig * 6.0)) : 0.0;
+		vec3 c = mix(vec3(0.92, 0.95, 1.0), vec3(0.72, 1.0, 0.78), met_c[i].y * smoothstep(0.3, 1.0, hd));
+		acc += c * (met_b[i].w * 4.0 * (line * along + hd) + trn);
+	}
+	return acc;
+}
 
 ivec2 star_cell(vec3 v) {
 	vec3 a = abs(v);
@@ -351,7 +393,11 @@ void sky() {
 		}
 		vec3 rd_a = vec3(rd.x, max(rd.y, 0.0005), rd.z);   // ниже горизонта - как у горизонта
 		vec3 sky_s = atmosphere(o, normalize(rd_a), l, sun_intensity, 1e9);
-		vec3 sky_m = atmosphere(o, normalize(rd_a), normalize(moon_dir), sun_intensity * moon_light * 0.02, 1e9);
+		vec3 sky_m = atmosphere(o, normalize(rd_a), normalize(moon_dir), sun_intensity * moon_light * 0.08, 1e9);   // 12.11: ×4
+		// 15.11: лунный свет в атмосфере — не солнечный: у глаза в темноте (сумеречное зрение) небо от луны — тусклое, ровное, синее,
+		// без закатной жёлто-зелёной полосы у горизонта и без прямого ореола Ми (ореол — отдельный, moon_halo)
+		float ml = dot(sky_m, vec3(0.2126, 0.7152, 0.0722));
+		sky_m = ml * vec3(0.5, 0.72, 1.0) * 1.25;
 		vec3 sky = sky_s + sky_m;
 		vec3 ld = normalize(moon_dir);
 		if (LIT(0).w > 0.5) {
@@ -401,6 +447,7 @@ void sky() {
 				col = pal_tint(col, sky_sea, sky_mix);
 			}
 		}
+		col += (cube ? night_amb : night_glow) * (1.0 + 1.5 * (1.0 - clamp(rd.y, 0.0, 1.0)));
 		COLOR = col * exposure;
 		ALPHA = cube ? 1.0 : cl.a * hi.a;     // пропускание облаков - для дисков солнца и луны в полном разрешении
 	} else {
@@ -421,11 +468,19 @@ void sky() {
 		// звёзды и Млечный Путь - в полном разрешении, за луной; под облаками гаснут по их пропусканию; днём
 		// не видны (небо ярче на порядки) - считать незачем
 		float sun_alt = normalize(sun_dir).y;
+		vec3 stars = vec3(0.0);
 		if (catalog_ready && rd.y > 0.0 && sun_alt < 0.12) {
 			float air = 1.0 / (rd.y + 0.15 * pow(max(degrees(asin(rd.y)) + 3.885, 0.01), -1.253));
 			float vis = 1.0 - smoothstep(-0.03, 0.12, sun_alt);
-			col += night_sky(rd, air) * cloud_t * vis * smoothstep(0.0, 0.03, rd.y) * exposure;
+			stars = night_sky(rd, air) * cloud_t * vis * smoothstep(0.0, 0.03, rd.y) * exposure;
 		}
+		if (met_count > 0 && rd.y > 0.0) {
+			stars += meteors(rd) * cloud_t * (1.0 - smoothstep(-0.05, 0.1, sun_alt)) * smoothstep(0.0, 0.03, rd.y) * exposure;
+		}
+		// 12.11: луна закрывает только то, что за атмосферой (звёзды), а не свет неба перед ней: свет диска
+		// добавляется к небу. Раньше диск замещал небо — днём у молодой луны рядом с солнцем был тёмный круг
+		// («на небе луна, а не солнце»)
+		float m_occ = 0.0;
 		if (dot(rd, mdir) > 0.0 && dot(q, q) < 1.3) {
 			vec4 mt = texture(moon_tex, vec2(0.5 - q.x * 0.5, 0.5 - q.y * 0.5));
 			float z = sqrt(max(1.0 - dot(q, q), 0.0));
@@ -433,7 +488,19 @@ void sky() {
 			float lit = smoothstep(-0.05, 0.12, dot(n, normalize(sun_dir)));
 			float shine = mix(0.012, 1.0, lit);
 			vec3 mcol = mt.rgb * mt.rgb * shine * 1.6;
-			col = mix(col, col * (1.0 - mt.a * cloud_t) + mcol * cloud_t, mt.a * smoothstep(-0.02, 0.01, rd.y));
+			// 13.11: днём луна освещена тем же солнцем, что и небо: её яркость — доля яркости неба за ней (бледный диск
+			// на голубом, как в жизни); без этого днём луна (+0.15) терялась на небе (~2) и не была видна вовсе
+			float day_m = smoothstep(-0.05, 0.15, sun_alt);
+			mcol += mt.rgb * lit * day_m * 0.8 * dot(col, vec3(0.2126, 0.7152, 0.0722));
+			m_occ = mt.a * smoothstep(-0.02, 0.01, rd.y);
+			col += mcol * cloud_t * m_occ;
+		}
+		col += stars * (1.0 - m_occ);
+		if (moon_halo > 0.0 && dot(rd, mdir) > 0.0) {
+			// ореол луны: узкое яркое ядро и широкое мягкое гало; облака перед ним гасят (cloud_t)
+			float ang = acos(clamp(dot(rd, mdir), -1.0, 1.0));
+			float hg = 0.5 * exp(-ang / (moon_radius * 5.0)) + 0.05 * exp(-ang / (moon_radius * 45.0));
+			col += vec3(0.62, 0.72, 1.0) * hg * moon_halo * cloud_t * smoothstep(-0.02, 0.03, rd.y) * exposure;
 		}
 		COLOR = col;
 	}

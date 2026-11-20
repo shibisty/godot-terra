@@ -12,6 +12,10 @@ global uniform sampler2D terra_cloud_shadow;
 global uniform vec4 terra_cloud_shadow_rect;
 global uniform vec4 terra_cloud_shadow_sun;
 global uniform vec4 terra_cloud_shadow_k;
+// 19.11: высоты слоя, который даёт тень: x - основание, y - верх (м над уровнем моря; y <= x - не заданы).
+// Карта - пропускание всего слоя для точки на уровне моря. Точка выше верха облаков тени не получает вовсе, внутри
+// слоя - только от части над ней (T в степени доли толщины): вершина над облаками была в тени облаков под ней.
+global uniform vec4 terra_cloud_shadow_alt;
 
 // множитель прямого света солнца в точке wp (мир) - 1 без теней
 float terra_cloud_direct(vec3 wp) {
@@ -23,12 +27,19 @@ float terra_cloud_direct(vec3 wp) {
 	vec2 uv = (xz - r.xy) / r.z;
 	vec2 e2 = min(uv, 1.0 - uv);
 	float edge = smoothstep(0.0, 0.12, min(e2.x, e2.y));
-	if (edge <= 0.0) {
+	if (edge <= 0.0 && !(terra_cloud_shadow_alt.y > terra_cloud_shadow_alt.x && wp.y > terra_cloud_shadow_alt.x)) {
 		return 1.0;
 	}
 	float T = textureLod(terra_cloud_shadow, uv, 0.0).r;
-	float f = min(T * terra_cloud_shadow_sun.z, terra_cloud_shadow_k.w);
-	return mix(1.0, f, edge * terra_cloud_shadow_sun.w);
+	float above = 1.0;          // доля слоя облаков над точкой
+	if (terra_cloud_shadow_alt.y > terra_cloud_shadow_alt.x) {
+		above = clamp((terra_cloud_shadow_alt.y - wp.y) / (terra_cloud_shadow_alt.y - terra_cloud_shadow_alt.x), 0.0, 1.0);
+		T = pow(max(T, 1e-4), above);
+	}
+	// над облаками солнце полное: общее ослабление света сцены облачностью (1 / sun_k) снимается целиком, без предела
+	float f = min(T * terra_cloud_shadow_sun.z, mix(terra_cloud_shadow_sun.z, terra_cloud_shadow_k.w, above));
+	// к краю карты - на нет; над облаками поправка нужна и за краем карты (там T = 1)
+	return mix(1.0, f, max(edge, 1.0 - above) * terra_cloud_shadow_sun.w);
 }
 
 // множитель альбедо для шейдеров без light(): wp - мир, nw - нормаль в мире

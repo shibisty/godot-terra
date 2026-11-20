@@ -12,6 +12,18 @@ render_mode cull_back, depth_draw_opaque;
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
 #include "res://addons/terra/shaders/terra_plant.gdshaderinc"
+#include "res://addons/terra/shaders/terra_weather_in.gdshaderinc"
+#include "res://addons/terra/shaders/terra_plant_imp_bake.gdshaderinc"   // IM1: запекание импостера
+
+// 13.11: упавший кусок у земли (stand_tree_break.gd): плоскость земли и сжатие — plant_ground_press
+instance uniform vec4 ground_plane : instance_index(14) = vec4(0.0);
+instance uniform vec4 ground_press : instance_index(15) = vec4(0.0);
+
+// 13.11: огонь (stand_tree_fire.gd — у своей копии материала): очаг и фронт (plant_burn_d), b — x: ширина горения, м;
+// y: время, с
+uniform vec4 burn_a = vec4(0.0);
+uniform vec4 burn_b = vec4(2.5, 0.0, 0.0, 0.0);
+varying float v_burn;
 
 uniform sampler2D bark_alb : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bark_nrm : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -73,6 +85,7 @@ varying float v_dead;
 varying float v_ao;
 varying float v_lvl;
 varying float v_soil;
+varying flat float v_rock;   // DC1.1: камень (UV.x < 0): без земли по низу, без волокон (простой трипланар)
 varying float v_up;
 varying vec3 v_rest;
 varying vec3 v_rn;
@@ -96,14 +109,17 @@ float b_noise3(vec3 p) {
 }
 
 void vertex() {
+	v_burn = plant_burn_d(VERTEX, burn_a);
 	v_h = VERTEX.y / max(0.5, plant_height);
 	v_dead = COLOR.b;
 	v_ao = COLOR.a;
 	v_lvl = COLOR.r;
-	v_r = UV.x;
+	v_rock = UV.x < -0.5 ? 1.0 : 0.0;
+	v_r = v_rock > 0.5 ? 1.0 : UV.x;
 	// корни: CUSTOM0.x — землистость (у ветвей CUSTOM0.w > 0 — опора качания)
 	v_soil = CUSTOM0.w == 0.0 ? clamp(CUSTOM0.x, 0.0, 1.0) : 0.0;
-	v_soil = max(v_soil, 1.0 - smoothstep(-0.1, 0.12, VERTEX.y));
+	// у камня земля — только у самой кромки (низ ниже земли не виден; полоса 12 см залила бы мелкий камень целиком)
+	v_soil = v_rock > 0.5 ? 0.5 * (1.0 - smoothstep(-0.03, 0.02, VERTEX.y)) : max(v_soil, 1.0 - smoothstep(-0.1, 0.12, VERTEX.y));
 	v_up = NORMAL.y;
 	v_rest = VERTEX;
 	v_rn = NORMAL;
@@ -120,7 +136,7 @@ void vertex() {
 	// поле лучами от опоры / от ствола, взятое в вершине, смотрит ровно на неё, и координата поперёк волокон
 	// вырождается в постоянную — кора на ветвях и корнях размазывалась полосами
 	vec3 up = vec3(0.0, 1.0, 0.0);
-	vec3 axp = VERTEX - NORMAL * UV.x;
+	vec3 axp = VERTEX - NORMAL * v_r;
 	if (CUSTOM0.w > 0.0) {
 		vec3 rel = axp - CUSTOM0.xyz;
 		float L = length(rel);
@@ -130,7 +146,7 @@ void vertex() {
 		float L = length(hz);
 		v_along = normalize(mix(up, hz / max(L, 1e-4), smoothstep(trunk_r * 0.8, trunk_r * 2.5, L)));
 	} else {
-		v_along = up;
+		v_along = v_rock > 0.5 ? normalize(vec3(0.62, 0.48, 0.62)) : up;
 	}
 	// VP11: параллакс коры — взгляд и солнце в осях растения (у MultiMesh в fragment() MODEL_MATRIX — без
 	// преобразования экземпляра, поэтому здесь)
@@ -143,6 +159,12 @@ void vertex() {
 	}
 	// VP10: LOD ≥ 1 и тень — без пересчёта нормали по ветру (terra_plant.gdshaderinc)
 	plant_deform_lod(VERTEX, NORMAL, COLOR, UV2, CUSTOM0, CUSTOM1, TIME * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+	if (v_rock < 0.5) {
+		if (CUSTOM0.w > 0.0) {         // 13.11: ветви и побеги — к земле у упавшего куска (ствол — нет)
+			VERTEX = plant_ground_press(VERTEX, CUSTOM1.xyz, MODEL_MATRIX, ground_plane, ground_press);
+		}
+		VERTEX = plant_actor_push(VERTEX, MODEL_MATRIX);     // 12.11: актор примиает и раздвигает (камни — нет)
+	}
 }
 
 // одна плоскость проекции: координаты точки в плоскости (pu, pv), направление волокон в ней (au, av)
@@ -160,7 +182,7 @@ vec3 bark_weights(vec3 nn, inout vec3 al) {
 	// ствола, верх ветви у стыка), проекция на главную плоскость вырождается в точку и кора размазывается полосами;
 	// по поверхности — вниз по склону (комель → корни: так кора и идёт)
 	vec3 als = al - nn * dot(al, nn);
-	al = length(als) > 0.15 ? normalize(als) : al;
+	al = v_rock > 0.5 ? al : (length(als) > 0.15 ? normalize(als) : al);   // камень — оси плоскостей постоянны
 	vec3 bw = pow(abs(nn), vec3(4.0));
 	bw /= max(1e-4, bw.x + bw.y + bw.z);
 	// плоскость, в которую волокна проецируются почти в точку, даёт полосы — её вес гасится
@@ -317,6 +339,8 @@ void bark_tube(vec3 n, vec3 ax, vec4 tb, out vec3 c, out vec3 pert, out float ro
 }
 
 void fragment() {
+	vec3 imp_a = vec3(0.5);         // IM1: альбедо для запекания импостера
+	float imp_leaf = 0.0;
 	// VP11: производные точки коры — до ветвлений (для выборок параллакса)
 	vec3 rgx = dFdx(v_rest);
 	vec3 rgy = dFdy(v_rest);
@@ -326,6 +350,7 @@ void fragment() {
 		float r = UV.x;
 		vec3 fc = mix(fungus_color * (0.8 + 0.2 * sin(r * 26.0)), fungus_edge, smoothstep(0.82, 1.0, r));
 		ALBEDO = fc;
+		imp_a = fc;
 		ROUGHNESS = 0.85;
 		AO = mix(0.5, 1.0, v_ao);
 	} else {
@@ -516,9 +541,21 @@ void fragment() {
 		}
 #endif
 		ALBEDO = c;
+		imp_a = c;
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
 		ROUGHNESS = mix(1.0, rough, cav);
 		SPECULAR = (0.5 + spec_add) * cav;
+		{
+			// 14.11: мокрая кора — пористая: темнеет сильно, плёнка в щелях и на гладком; с движком — не под крышей
+			float wl = plant_wet_amount((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * TERRA_SKY_OPEN;
+			vec3 wc = ALBEDO;
+			float wr = ROUGHNESS;
+			float ws = SPECULAR;
+			plant_wet(wl, 0.55, wc, wr, ws);
+			ALBEDO = wc;
+			ROUGHNESS = wr;
+			SPECULAR = ws;
+		}
 		AO = ao * mix(0.5, 1.0, v_ao);
 		AO_LIGHT_AFFECT = 0.4;
 		vec3 pv = (VIEW_MATRIX * MODEL_MATRIX * vec4(pert, 0.0)).xyz;
@@ -534,5 +571,25 @@ void fragment() {
 		ALBEDO *= cl.x;
 		AO = cl.y;
 		AO_LIGHT_AFFECT = cl.z;
+	}
+	if (v_burn > -0.5) {     // 13.11: огонь — кора чернеет, по трещинам тлеют угли (полоса за фронтом), потом — зола
+		float bw = max(burn_b.x, 0.1);
+		float ch = smoothstep(-0.3, bw * 0.8, v_burn);
+		ALBEDO = mix(ALBEDO, vec3(0.03, 0.025, 0.02), ch * 0.95);
+		ROUGHNESS = mix(ROUGHNESS, 1.0, ch);
+		vec3 bp = (inverse(MODEL_MATRIX) * (INV_VIEW_MATRIX * vec4(VERTEX, 1.0))).xyz;     // точка коры в осях растения
+		float n = plant_vnoise3(bp * vec3(9.0, 3.0, 9.0)) * 0.65 + plant_vnoise3(bp * 23.0) * 0.35;
+		float cr = smoothstep(0.52, 0.8, n);
+		float hot = smoothstep(0.0, 0.25, v_burn) * (1.0 - smoothstep(bw * 1.5, bw * 4.0, v_burn));
+		float fl = 0.75 + 0.25 * sin(burn_b.y * 6.0 + n * 20.0);
+		EMISSION += plant_fire_col(cr) * cr * hot * fl * 3.0;
+		ALBEDO = mix(ALBEDO, vec3(0.12, 0.115, 0.11), smoothstep(bw * 4.0, bw * 7.0, v_burn) * (1.0 - cr) * 0.4);   // зола
+	}
+	if (imp_bake > 0) {
+		EMISSION = imp_bake_emit(imp_a, NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX, v_ao, 0.0, 0.0);
+		ALBEDO = vec3(0.0);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		AO = 1.0;
 	}
 }

@@ -250,6 +250,12 @@ wins on overlaps. Layout is deterministic, built in 64 m chunks within ~6 ms per
   stock Godot (Forward+).
 * `TerraFloraTrees` settings: `canopy_light`, `canopy_sky_k`, `canopy_scatter`, `canopy_sun`, `canopy_spread`,
   `canopy_lai_k`, `canopy_size` / `canopy_texel`.
+* **Forest for rays (FL5, Mariner engine)**: `TerraFloraTrees.rt_forest` builds ray-only stand-ins (`TerraRtForest`,
+  E12 `raytracing_mode = Only`, layer `TerraRtProxy.LAYER`) from the canopy map: crown ellipsoids with opacity from LAI
+  (`1 − exp(−k/2 · LAI)` per surface, `k` = `canopy_sky_k`) and the species colour, opaque trunks; trees and pole
+  wood, no shrubs. For DDGI
+  and ray-traced sun shadows beyond the shadow cascades. `rt_covers` turns off FL2 (sun) / FL1 (sky) where rays already
+  cover them. Check: `test/rt_forest_shot.gd`.
 
 ## Sky, water and weather
 

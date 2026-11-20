@@ -103,6 +103,10 @@ const RESCAN_S := 3.0
 @export var drive_terrain := true
 @export var drive_forest := true
 @export var drive_fog := true
+## 13.11: движок Mariner (G1): карта сверху — пока мокро или идёт снег, включить Environment.overhead_map (крыши, мосты,
+## кроны укрывают: под ними сухо и без снега, OVERHEAD_COVER). Только укрытие: затенение неба картой — 0 (свет под
+## пологом — своё, FL1 / DDGI). Включала погода — она и выключает, когда высохло; включённую сценой не трогает.
+@export var drive_cover := true
 ## Пути (пусто - найти в сцене).
 @export_node_path("Node3D") var sky: NodePath:
 	set(v):
@@ -150,6 +154,7 @@ var _lf_tw := {"t": -1.0e9, "tw": 10.0}
 
 var model := WeatherModel.new()
 var state := {}                        ## последнее отданное состояние (на display_time())
+var rain_fx_level := -1.0              ## 20.11: сила дождя у камеры 0..1 (TerraRain; ≥ 0 — главнее осадков погоды для тумана)
 var preview_offset := 0.0              ## ч: «смотреть на» сейчас + столько
 var update_interval := 0.25            ## с реального времени между пересчётами
 
@@ -476,6 +481,7 @@ func update(dt := 0.0, immediate := false) -> void:
 func push(dt := 0.0, immediate := true) -> void:
 	if state.is_empty():
 		return
+	_push_air_temp()
 	if drive_sky:
 		_push_sky()
 	if drive_water:
@@ -632,6 +638,13 @@ func environment() -> Environment:
 
 ## Облака: слои по ключам на постоянных местах (ушедший - remove_layer, снос остальных на месте; новый - в конец),
 ## дымка облаков по видимости. Только если что-то заметно изменилось.
+## 15.11: температура воздуха — небу (тепло света, TerraSky.temp_warmth); отдаётся и при ручных облаках (drive_sky выкл.).
+func _push_air_temp() -> void:
+	var sk := sky_node()
+	if sk != null and "air_temp" in sk and state.has("temp"):
+		sk.set("air_temp", float(state["temp"]))
+
+
 func _push_sky() -> void:
 	var sk := sky_node()
 	if sk == null:
@@ -770,11 +783,56 @@ func _push_terrain(dt: float, immediate: bool) -> void:
 		tn.set("wetness", wet)
 	if _moved("snow", sn, 0.01):
 		tn.set("snow", sn)
+	_push_cover(wet, sn)
+	# 15.11: лужи (накопленная вода в низинах) и сила дождя сейчас (круги, стекание) - в рельеф, если он их принимает
+	if "puddle" in tn:
+		var pu := _smooth("puddle", float(state.get("puddle", 0.0)), dt, immediate)
+		if _moved("puddle", pu, 0.005):
+			tn.set("puddle", pu)
+		if "puddle_k" in tn:
+			var pk: Array = state.get("puddle_k", [])
+			if pk.size() == 3:
+				var out := []
+				var ch := false
+				for c in 3:
+					var v: Vector3 = pk[c]
+					var x := _smooth("pk%dx" % c, v.x, dt, immediate)
+					ch = _moved("pk%dx" % c, x, 0.005) or ch
+					ch = _moved("pk%dy" % c, v.y, 0.5) or ch
+					ch = _moved("pk%dz" % c, v.z, 0.01) or ch
+					out.append(Vector3(x, v.y, v.z))
+				if ch:
+					tn.set("puddle_k", out)
+		var kd := str(state["precip_kind"])
+		var rr := clampf(float(state["precip"]) / 6.0, 0.0, 1.0) if kd == "rain" or kd == "hail" else 0.0
+		rr = _smooth("rain_rate", rr, dt, immediate)
+		if _moved("rain_rate", rr, 0.01):
+			tn.set("rain_rate", rr)
 	var to := deg_to_rad(float(state["wind_dir"]) + 180.0)
 	var sw := wrapf(rad_to_deg(atan2(-cos(to), sin(to))), -180.0, 180.0)
 	if not _pushed.has("snow_wind") or absf(wrapf(sw - float(_pushed["snow_wind"]), -180.0, 180.0)) > 5.0:
 		_pushed["snow_wind"] = sw
 		tn.set("snow_wind", sw)
+
+
+var _cover_ours := false
+
+
+func _push_cover(wet: float, sn: float) -> void:
+	if not drive_cover:
+		return
+	var e := environment()
+	if e == null or not ("overhead_map_enabled" in e):      # без ссылок на классы других аддонов: свойство движка
+		return
+	var want := wet > 0.02 or sn > 0.02
+	var on := bool(e.get("overhead_map_enabled"))
+	if want and not on:
+		e.set("overhead_map_sky_occlusion", 0.0)
+		e.set("overhead_map_enabled", true)
+		_cover_ours = true
+	elif not want and on and _cover_ours:
+		e.set("overhead_map_enabled", false)
+		_cover_ours = false
 
 
 ## Растения: ветер 0..1 (22 м/с и порывы - 1).
@@ -866,6 +924,12 @@ func _push_fog(dt: float, immediate: bool) -> void:
 	if _push_local_fog(dt):
 		fd *= lerpf(1.0, 0.4, clampf(local_fog_valley, 0.0, 1.0))
 	var dens := float(_fog_base["fog_density"]) + sig_air
+	# 20.11: капли в воздухе: видимость в ливень — сотни метров (пелена), в слабый дождь — несколько километров
+	var rr := clampf(float(state["precip"]) / 6.0, 0.0, 1.0) if str(state["precip_kind"]) != "snow" else 0.0
+	if rain_fx_level >= 0.0:
+		rr = rain_fx_level
+	if rr > 0.0:
+		dens += 3.912 / lerpf(5000.0, 450.0, pow(rr, 0.8)) * smoothstep(0.0, 0.15, rr) * k
 	dens = maxf(dens, fd * lerpf(0.15, 1.0, ins))
 	dens = _smooth("fog_density", dens, dt, immediate)
 	if _moved("fog_density", dens, maxf(dens * 0.01, 1e-6)):
@@ -880,12 +944,12 @@ func _push_fog(dt: float, immediate: bool) -> void:
 		e.fog_height_density = float(_fog_base["fog_height_density"])
 		_pushed.erase("fog_height_density")
 	# в дождь, снег и туман небо у горизонта тонет в мгле (цвет тумана - от неба, TerraSky.drive_fog)
-	var murk := maxf(0.6 * smoothstep(-12000.0, -2000.0, -float(state["vis_air"])), 0.8 * fog * ins) * minf(k, 1.0)
+	var murk := maxf(maxf(0.6 * smoothstep(-12000.0, -2000.0, -float(state["vis_air"])), 0.8 * fog * ins), 0.7 * rr) * minf(k, 1.0)
 	var ska := _smooth("fog_sky", maxf(float(_fog_base["fog_sky_affect"]), murk), dt, immediate)
 	if _moved("fog_sky", ska, 0.01):
 		e.fog_sky_affect = ska
 	var p := float(state["precip"])
-	var vfd := float(_fog_base["volumetric_fog_density"]) + (0.0012 * clampf(p / 6.0, 0.0, 1.0) + 0.004 * fog * ins) * k * (1.0 - 0.6 * haze_near)
+	var vfd := float(_fog_base["volumetric_fog_density"]) + (0.0012 * clampf(p / 6.0, 0.0, 1.0) + 0.006 * rr + 0.004 * fog * ins) * k * (1.0 - 0.6 * haze_near)
 	vfd = _smooth("vfog", vfd, dt, immediate)
 	if _moved("vfog", vfd, maxf(vfd * 0.01, 1e-6)):
 		e.volumetric_fog_density = vfd

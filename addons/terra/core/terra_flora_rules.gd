@@ -86,6 +86,12 @@ var herb_vitality := [0.7, 1.0]
 var waters: Array = []
 ## Поляны (без деревьев и кустов; травы — как в поясе): [Vector3(x, z мира, радиус)] — край мягкий (от 0.7 радиуса).
 var clearings: Array = []
+## 13.11: срубленные и сломанные деревья — точки кандидатов (мир x, z), которых больше нет (дерево заменено своей сеткой:
+## пень, сломанное, падающее). В упаковке — после полян, радиус < 0 (точное совпадение места кандидата). Подпись правил
+## не меняют (иначе — перестройка карт и травы): лес следит за cut_version.
+const MAX_CUTS := 96
+var cuts: Array = []
+var cut_version := 0
 var _packed := PackedFloat32Array()
 var _sig := ""
 
@@ -279,6 +285,26 @@ func set_clearings(list: Array) -> void:
 	_sig = ""
 
 
+## Убрать кандидата яруса в точке p (мир): точное место кандидата клетки (cpu_trees "p").
+func add_cut(p: Vector2) -> void:
+	for c in cuts:
+		if (c as Vector2).distance_to(p) < 0.01:
+			return
+	cuts.append(p)
+	while cuts.size() > MAX_CUTS:
+		cuts.pop_front()
+	_packed = PackedFloat32Array()
+	cut_version += 1
+
+
+func clear_cuts() -> void:
+	if cuts.is_empty():
+		return
+	cuts.clear()
+	_packed = PackedFloat32Array()
+	cut_version += 1
+
+
 func signature() -> String:
 	if _sig == "":
 		_sig = (var_to_str(data) + str(steps) + str(waters) + str(clearings) + str(clumps)).md5_text()
@@ -327,7 +353,7 @@ func pack() -> PackedFloat32Array:
 	f.append_array([sea_level, float(data.get("alt_jitter", 0.0)), seed, 0.0 if water_biome.is_empty() else 1.0])
 	f.append_array([float(nz.get("alt", 1000.0)), float(nz.get("clear", 250.0)), float(nz.get("wet", 800.0)),
 		float(nz.get("orch", 500.0))])
-	f.append_array([float(nz.get("ga", 230.0)), float(nz.get("gb", 310.0)), float(nz.get("warm", 3000.0)), clearings.size()])
+	f.append_array([float(nz.get("ga", 230.0)), float(nz.get("gb", 310.0)), float(nz.get("warm", 3000.0)), clearings.size() + cuts.size()])
 	f.append_array([wdir.x, wdir.y, float(wm.get("k", 0.0)) / maxf(1.0, float(wm.get("range", 1.0))),
 		float(wm.get("noise", 0.0))])
 	f.append_array([steps[0], jitters[0], layer_seeds[0], clumps[CANOPY]])
@@ -361,6 +387,9 @@ func pack() -> PackedFloat32Array:
 	for c in clearings:
 		var v: Vector3 = c
 		f.append_array([v.x, v.y, v.z, 0.0])
+	for c in cuts:
+		var v: Vector2 = c
+		f.append_array([v.x, v.y, -CUT_R, 0.0])
 	_packed = f
 	return f
 
@@ -662,7 +691,13 @@ func water_depth(x: float, z: float, g: float) -> float:
 
 
 ## Поляна в точке мира q (хеш клетки h0: край — вперемешку от 0.7 радиуса).
+const CUT_R := 0.02
+
+
 func in_clearing(q: Vector2, h0: int) -> bool:
+	for c in cuts:
+		if q.distance_to(c as Vector2) < CUT_R:
+			return true
 	for c in clearings:
 		var v: Vector3 = c
 		var d := q.distance_to(Vector2(v.x, v.y))
