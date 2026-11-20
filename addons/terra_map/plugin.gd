@@ -3,16 +3,18 @@ extends EditorPlugin
 ## Главный экран «Terra» рядом с 2D / 3D / Script (отдельный плагин: у основного Terra нет своего главного экрана,
 ## иначе выделение рельефа переключало бы на этот экран). Вкладки: «Карта» (вся карта сверху —
 ## addons/terra/editor/terra_map_2d.gd), «Материалы» («Лаборатория материалов» — terra_material_panel.gd) и
-## «Растения» («Лаборатория растений» — terra_plant_panel.gd).
+## «Растения» («Лаборатория растений» — terra_plant_panel.gd) и «Камни» («Лаборатория камней» — terra_rock_panel.gd).
 
 const Map := preload("res://addons/terra/editor/terra_map_2d.gd")
 const Materials := preload("res://addons/terra/editor/terra_material_panel.gd")
 const Plants := preload("res://addons/terra/editor/terra_plant_panel.gd")
+const Rocks := preload("res://addons/terra/editor/terra_rock_panel.gd")
 
 var root: TabContainer
 var map: Control
 var materials: Control
 var plants: Control
+var rocks: Control
 
 
 func _enter_tree() -> void:
@@ -29,6 +31,9 @@ func _enter_tree() -> void:
 	plants = Plants.new()
 	plants.name = "Растения"
 	root.add_child(plants)
+	rocks = Rocks.new()
+	rocks.name = "Камни"
+	root.add_child(rocks)
 	root.current_tab = int(EditorInterface.get_editor_settings().get_project_metadata("terra", "main_tab", 0))
 	root.tab_changed.connect(func(i: int):
 		EditorInterface.get_editor_settings().set_project_metadata("terra", "main_tab", i)

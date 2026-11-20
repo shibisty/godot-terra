@@ -42,6 +42,7 @@ var albedo_array: Texture2DArray
 var normal_array: Texture2DArray
 var wang_albedo: Texture2DArray       ## TS6c: атласы материалов (слой на материал)
 var wang_normal: Texture2DArray
+var wang_offset: Texture2DArray       ## 16.11: сдвиги координат цвета для параллакса без растяжения стенок (RG8, ±16 текселей)
 var wang_layers := {}                 ## индекс поверхности → [слой, зерно раскладки, res, тайл м, глубина POM м, микро, сила нормалей]
 ## TS6c+: микроуровень материалов (камера вплотную): атласы 4×4 тайлов Ванга по 0.1 м (2048 — ~0.2 мм)
 @export_range(256, 4096) var micro_size := 2048
@@ -59,6 +60,8 @@ static var background_bake := true
 var baking := false                   ## идёт фоновое запекание материалов
 var _bake_thread: Thread = null
 static var _abort := false        ## выход из редактора: фоновые запекания бросают работу
+## Запекание материалов в фоне — по одному на весь процесс (у каждой библиотеки свой поток).
+static var _bake_gate := Mutex.new()
 static var _threads: Array = []
 var bake_done := 0                    ## фоновое запекание: готово / всего (для строки состояния)
 var bake_total := 0
@@ -98,6 +101,16 @@ func count() -> int:
 ## Собрать массивы текстур. Без terracore и своих текстур — textured = false (шейдер берёт цвета).
 ## wait_materials = false: материалы лаборатории, которых нет в кэше, запекаются в фоне (сначала — процедурные /
 ## средний цвет), по готовности — пересборка и materials_ready (рельеф не ждёт минутами на первом запуске).
+## Библиотеку сняли с рельефа (заменили другой): фоновое запекание останавливается после текущего материала —
+## иначе оно минутами печёт то, что никто не покажет, и держит гигабайты рабочей памяти (17.11). Снимает тот, кто
+## снова ставит библиотеку на рельеф (TerraTerrain.surface_library).
+var retired := false
+
+
+func retire() -> void:
+	retired = true
+
+
 func build(wait_materials := true) -> void:
 	var t0 := Time.get_ticks_msec()
 	var n := count()
@@ -136,7 +149,7 @@ func build(wait_materials := true) -> void:
 	if not background_bake:
 		wait_materials = true          # фон выключен (тесты, снимки без окна) — запекание здесь же
 	if not wait_materials and (not wtodo.is_empty() or not dtodo.is_empty()):
-		if not baking:
+		if not baking and not retired:
 			# свой поток, не общий пул: запекание длится долго и не должно занимать потоки подгрузки рельефа
 			baking = true
 			var lib := self
@@ -156,13 +169,23 @@ func build(wait_materials := true) -> void:
 				for id in wtodo:
 					if TerraSurfaceLibrary._abort:
 						return
-					lib._gen_wang(id, recs[id])   # каждое запекание само параллельно по тайлам
+					if lib.retired:
+						break
+					TerraSurfaceLibrary._bake_gate.lock()      # по одному материалу на процесс: две библиотеки разом — нехватка ОЗУ (17.11)
+					if not TerraSurfaceLibrary._abort and not lib.retired:
+						lib._gen_wang(id, recs[id])   # каждое запекание само параллельно по тайлам
+					TerraSurfaceLibrary._bake_gate.unlock()
 					k += 1
 					lib.call_deferred("_material_step", id, k, total, tb)
 				for id in dtodo:
 					if TerraSurfaceLibrary._abort:
 						return
-					lib._gen_detail(id, drecs[id][0], drecs[id][1])
+					if lib.retired:
+						break
+					TerraSurfaceLibrary._bake_gate.lock()
+					if not TerraSurfaceLibrary._abort and not lib.retired:
+						lib._gen_detail(id, drecs[id][0], drecs[id][1])
+					TerraSurfaceLibrary._bake_gate.unlock()
 					k += 1
 					lib.call_deferred("_material_step", id, k, total, tb)
 				lib.call_deferred("_materials_done"), Thread.PRIORITY_LOW)
@@ -172,6 +195,7 @@ func build(wait_materials := true) -> void:
 	wang_layers.clear()
 	var walb: Array[Image] = []
 	var wnrm: Array[Image] = []
+	var woff: Array = []
 	var malb: Array[Image] = []
 	var mnrm: Array[Image] = []
 	var wseen := {}
@@ -188,11 +212,14 @@ func build(wait_materials := true) -> void:
 			wseen[s.lab_material()] = walb.size()
 			walb.append(w[0])
 			wnrm.append(w[1])
+			woff.append(w[10] if w.size() > 10 else null)
 			malb.append(w[6]["albedo"])
 			mnrm.append(w[6]["normal"])
-		wang_layers[i] = [wseen[s.lab_material()], w[2], w[3], w[4], w[7], w[6], w[8] if w.size() > 8 else 1.0]
+		wang_layers[i] = [wseen[s.lab_material()], w[2], w[3], w[4], w[7], w[6], w[8] if w.size() > 8 else 1.0,
+			float(w[9]) if w.size() > 9 else 0.0]
 	wang_albedo = null
 	wang_normal = null
+	wang_offset = null
 	micro_albedo = null
 	micro_normal = null
 	_same_format(walb, wnrm)
@@ -202,6 +229,20 @@ func build(wait_materials := true) -> void:
 		wang_albedo.create_from_images(walb)
 		wang_normal = Texture2DArray.new()
 		wang_normal.create_from_images(wnrm)
+		# сдвиги: у всех слоёв один размер; где карты нет (старое ядро) — нейтральная (сдвиг 0)
+		var wo: Array[Image] = []
+		var wn := walb[0].get_width()
+		for k in woff.size():
+			var oi: Image = woff[k]
+			if oi == null or oi.get_width() != wn:
+				oi = Image.create(wn, wn, false, Image.FORMAT_RG8)
+				oi.fill(Color(0.5, 0.5, 0.0))
+				oi.generate_mipmaps()
+				if compress_materials:
+					oi.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_GENERIC)
+			wo.append(oi)
+		wang_offset = Texture2DArray.new()
+		wang_offset.create_from_images(wo)
 		micro_albedo = Texture2DArray.new()
 		micro_albedo.create_from_images(malb)
 		micro_normal = Texture2DArray.new()
@@ -270,7 +311,7 @@ func _material_step(id: String, k: int, total: int, tb: int) -> void:
 
 func _flush_step() -> void:
 	_step_pending = false
-	if not baking:
+	if not baking or retired:
 		return              # всё готово — собрал _materials_done
 	_last_step_ms = Time.get_ticks_msec()
 	build(false)           # идёт запекание — только сборка готового, без нового запуска
@@ -282,6 +323,8 @@ func _materials_done() -> void:
 		_bake_thread.wait_to_finish()
 		_bake_thread = null
 	baking = false
+	if retired:
+		return          # библиотеку заменили: недопечённое ей не нужно, пересобирать нечего
 	build(true)
 	materials_ready.emit()
 
@@ -458,8 +501,60 @@ func _mem_key(id: String) -> String:
 	return "wang:" + _disk_key(id, TerraMaterialLab.recipe(id))
 
 
+## 14.11: средний квадрат наклона нормалей плитки, E[(2x − 1)² + (2y − 1)²] по атласу нормалей (R, G), каждый 8-й
+## пиксель: шейдер возвращает вдали свет, потерянный усреднением наклона в мип-картах (surf_g.y, bump_keep).
+static func normal_variance(nr: Image) -> float:
+	if nr == null or nr.is_empty():
+		return 0.0
+	var img := nr
+	if img.is_compressed() or img.has_mipmaps():
+		img = nr.duplicate() as Image
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	var d := img.get_data()
+	var w := img.get_width()
+	var h := img.get_height()
+	var s := 0.0
+	var n := 0
+	for y in range(0, h, 8):
+		var row := y * w * 4
+		for x in range(0, w, 8):
+			var px := float(d[row + x * 4]) / 127.5 - 1.0
+			var pz := float(d[row + x * 4 + 1]) / 127.5 - 1.0
+			s += px * px + pz * pz
+			n += 1
+	return s / maxf(1.0, float(n))
+
+
 ## Атлас лаборатории → [albedo (цвет + высота), normal_r (B — шероховатость, A — AO)] с mip-картами
 ## (и сжатием DXT5, если compress).
+## 16.11: карта сдвигов координат цвета по высоте атласа (A альбедо): стенки камней в параллаксе получают свои тексели,
+## а не растянутые полосы. height_texels — размах высот параллакса в текселях атласа. Нет функции в ядре — null.
+static func _offset_image(albedo: Image, height_texels: float, compress := false) -> Image:
+	var core := TerraNative.core()
+	if core == null or not core.has_method("stretch_offsets") or albedo == null:
+		return null
+	var a := albedo
+	if a.get_format() != Image.FORMAT_RGBA8:
+		a = albedo.duplicate()
+		a.convert(Image.FORMAT_RGBA8)
+	var n := a.get_width()
+	var d: PackedByteArray = a.get_data()
+	if a.has_mipmaps():
+		d = d.slice(0, n * n * 4)
+	var o: PackedByteArray = core.call("stretch_offsets", d, n, 4, TerraMaterialLab.GUTTER, height_texels, 12.0)
+	if o.size() != n * n * 2:
+		return null
+	var im := Image.create_from_data(n, n, false, Image.FORMAT_RG8, o)
+	im.generate_mipmaps()
+	if compress:
+		im.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_GENERIC)      # RG → RGTC: 1 байт на тексель вместо 2
+	return im
+
+
 static func _atlas_pair(lab: TerraMaterialLab, compress := false) -> Array:
 	var a := lab.atlas("albedo")
 	var nr := lab.atlas("normal")
@@ -483,7 +578,7 @@ static func _atlas_pair(lab: TerraMaterialLab, compress := false) -> Array:
 
 
 const CACHE_DIR := "user://terra_cache"
-const CACHE_VER := 3
+const CACHE_VER := 5
 
 
 func _disk_key(id: String, rec: Dictionary) -> String:
@@ -509,6 +604,7 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 		var inr := ResourceLoader.load(dk + "_n.res") as Image
 		var ma := ResourceLoader.load(dk + "_ma.res") as Image
 		var mn := ResourceLoader.load(dk + "_mn.res") as Image
+		var io := ResourceLoader.load(dk + "_o.res") as Image if FileAccess.file_exists(dk + "_o.res") else null
 		if meta is Dictionary and ia != null and inr != null:
 			var micro0 := {}
 			if ma != null and mn != null:
@@ -516,7 +612,8 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 					"tile_m": float(meta["micro_tile"]), "strength": float(mm.get("strength", 1.0))}
 			_cache_mutex.lock()
 			_cache[("wang:" + _disk_key(id, rec))] = [ia, inr, int(meta["seed"]), int(meta["res"]), float(meta["tile_m"]),
-				Color.html(str(meta["mean"])), micro0, (float(meta.get("a_hi", 0.03)) - float(meta.get("a_lo", -0.02))) * pom_k, bump]
+				Color.html(str(meta["mean"])), micro0, (float(meta.get("a_hi", 0.03)) - float(meta.get("a_lo", -0.02))) * pom_k, bump,
+				float(meta["nvar"]) if meta.has("nvar") else normal_variance(inr), io]
 			_cache_mutex.unlock()
 			return
 	var lab := TerraMaterialLab.new()
@@ -524,6 +621,9 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 	if not lab.bake(rec, cell - 2 * TerraMaterialLab.GUTTER):
 		return
 	# лаборатория: B — AO, A — шероховатость; массив поверхностей: B — шероховатость, A — AO
+	var nvar := normal_variance(lab.atlas("normal"))
+	var rr0 := lab.relief_range()
+	var off_img := _offset_image(lab.atlas("albedo"), (rr0.y - rr0.x) * pom_k / maxf(lab.tile_m / float(maxi(lab.res, 1)), 1e-6), compress_materials)
 	var pr := _atlas_pair(lab, compress_materials)
 	# микроуровень (камера вплотную)
 	var mr := TerraMaterialLab.micro_recipe(rec)
@@ -537,9 +637,11 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 	_cache_mutex.lock()
 	var rr := lab.relief_range()
 	var pom := (rr.y - rr.x) * pom_k      # глубина POM — настоящий размах высот (A альбедо нормирован на него)
-	_cache[("wang:" + _disk_key(id, rec))] = [pr[0], pr[1], lab.seed, lab.res, lab.tile_m, mean, micro, pom, bump]
+	_cache[("wang:" + _disk_key(id, rec))] = [pr[0], pr[1], lab.seed, lab.res, lab.tile_m, mean, micro, pom, bump, nvar, off_img]
 	_cache_mutex.unlock()
 	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	if off_img != null:
+		ResourceSaver.save(off_img, dk + "_o.res")
 	ResourceSaver.save(pr[0], dk + "_a.res")
 	ResourceSaver.save(pr[1], dk + "_n.res")
 	if not micro.is_empty():
@@ -548,7 +650,8 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 	var f := FileAccess.open(dk + ".json", FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"seed": lab.seed, "res": lab.res, "tile_m": lab.tile_m, "mean": mean.to_html(false),
-			"micro_seed": mlab.seed, "micro_res": mlab.res, "micro_tile": mlab.tile_m, "a_lo": rr.x, "a_hi": rr.y}))
+			"micro_seed": mlab.seed, "micro_res": mlab.res, "micro_tile": mlab.tile_m, "a_lo": rr.x, "a_hi": rr.y,
+			"nvar": nvar}))
 		f.close()
 
 
@@ -683,6 +786,6 @@ func shader_params() -> Dictionary:
 	var gg := PackedVector4Array()
 	for i in MAX_SURFACES:
 		var s2: TerraSurfaceType = surfaces[i] if i < count() else null
-		gg.append(Vector4(s2.transition() if s2 != null else 0.8, 0, 0, 0))
+		gg.append(Vector4(s2.transition() if s2 != null else 0.8, float(wang_layers[i][7]) if wang_layers.has(i) else 0.0, 0, 0))
 	return {"a": a, "b": b, "c": c, "d": dd, "e": ee, "f": ff, "g": gg,
 		"auto": PackedInt32Array([auto_grass, auto_soil, auto_rock, auto_snow, auto_sand])}

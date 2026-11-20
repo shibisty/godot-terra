@@ -466,6 +466,7 @@
 			]
 		},
 		"soil_loam": {
+			"micro": {"tile_m": 0.25, "strength": 1.0, "contrast": 2.2, "cavity_dark": 0.4, "height_range": [-0.003, 0.006], "layers": [{"id": "micro_noise", "op": "noise", "scale": 0.012, "amp": 0.0005, "octaves": 3, "gain": 0.55}, {"id": "micro_gravel", "op": "scatter", "shape": "pebble", "scale": 0.003, "spread": 0.6, "amp": 0.002, "density": 2500, "aspect": 1.4, "sink": 0.4}, {"id": "micro_sand", "op": "scatter", "shape": "grain", "scale": 0.0016, "spread": 0.5, "density": 20000, "amp": 0.001, "sink": 0.4}, {"id": "micro_grain", "op": "grain", "scale": 0.0008, "spread": 0.6, "density": 0.5}], "comment": "18.11: свой микроуровень земли — зерно 1–6 мм (тайл 25 см, 0.5 мм на тексель): между средним уровнем (тексель 3 мм) и прежним зерном 0.35 мм детали не было, вплотную грунт был размытым рядом с камнями-сетками"},
 			"name": "Земля (суглинок)",
 			"transition": 0.8,
 			"tile_m": 2.0,
@@ -598,6 +599,346 @@
 					"patchiness": 0.6
 				}
 			]
+		},
+		"soil_bare": {
+			"micro": {"tile_m": 0.25, "strength": 1.0, "contrast": 2.2, "cavity_dark": 0.4, "height_range": [-0.003, 0.006], "layers": [{"id": "micro_noise", "op": "noise", "scale": 0.012, "amp": 0.0005, "octaves": 3, "gain": 0.55}, {"id": "micro_gravel", "op": "scatter", "shape": "pebble", "scale": 0.003, "spread": 0.6, "amp": 0.002, "density": 2500, "aspect": 1.4, "sink": 0.4}, {"id": "micro_sand", "op": "scatter", "shape": "grain", "scale": 0.0016, "spread": 0.5, "density": 20000, "amp": 0.001, "sink": 0.4}, {"id": "micro_grain", "op": "grain", "scale": 0.0008, "spread": 0.6, "density": 0.5}], "comment": "18.11: свой микроуровень земли — зерно 1–6 мм (тайл 25 см, 0.5 мм на тексель): между средним уровнем (тексель 3 мм) и прежним зерном 0.35 мм детали не было, вплотную грунт был размытым рядом с камнями-сетками"},
+			"name": "Земля сухая, чистая (стенд «Фудзи 2»)",
+			"transition": 0.8,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 92,
+			"natural_order": true,
+			"height_range": [
+				-0.04,
+				0.09
+			],
+			"gradient": [
+				[
+					0,
+					"#45392f"
+				],
+				[
+					0.45,
+					"#665647"
+				],
+				[
+					0.85,
+					"#8b7865"
+				],
+				[
+					1,
+					"#a28d76"
+				]
+			],
+			"wetness": 0.0,
+			"wet_patch": 0.0,
+			"wet_scale": 0.45,
+			"variation": 0.0,
+			"var_scale": 0.4,
+			"cavity_dark": 0.45,
+			"roughness": 0.88,
+			"details": [],
+			"layers": [
+				{
+					"id": "clods",
+					"op": "crumble",
+					"scale": 0.065,
+					"amp": 0.03,
+					"octaves": 3,
+					"density": 0.65,
+					"edge": 0.25,
+					"softness": 0.5,
+					"soft_var": 0.6,
+					"patchiness": 0.2,
+					"patch_scale": 0.35,
+					"cluster": 0.2,
+					"clump": 0.1
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.015,
+					"amp": 0.01,
+					"octaves": 3,
+					"density": 0.9,
+					"edge": 0.35,
+					"softness": 0.4,
+					"soft_var": 0.5,
+					"patchiness": 0.2,
+					"patch_scale": 0.25,
+					"cluster": 0.2
+				},
+				{
+					"id": "pebbles",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.01,
+					"spread": 0.7,
+					"amp": 0.0138,
+					"density": 35,
+					"aspect": 1.4,
+					"sink": 0.45,
+					"patchiness": 0.2,
+					"color": "#6a5d4e",
+					"color_var": 0.4
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0016,
+					"spread": 0.5,
+					"density": 2000,
+					"amp": 0.001,
+					"sink": 0.4,
+					"patchiness": 0.2,
+					"color": "#7d6650",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.012,
+					"strength": 0.5,
+					"patchiness": 0.2
+				}
+			],
+			"comment": "14.11: суглинок без запечённого: мокрость 0 и без мокрых пятен, без веточек и слоя деталей; без крупного (пятна тона, общий бугор, пятна густоты комьев) — в плитке только мелочь, крупное — поля мира (tone_scales ландшафта). Мокрость, следы, мусор — не в материале, а поверх."
+		},
+		"soil_fine": {
+			"micro": {"tile_m": 0.25, "strength": 1.0, "contrast": 2.2, "cavity_dark": 0.4, "height_range": [-0.003, 0.006], "layers": [{"id": "micro_noise", "op": "noise", "scale": 0.012, "amp": 0.0005, "octaves": 3, "gain": 0.55}, {"id": "micro_gravel", "op": "scatter", "shape": "pebble", "scale": 0.003, "spread": 0.6, "amp": 0.002, "density": 2500, "aspect": 1.4, "sink": 0.4}, {"id": "micro_sand", "op": "scatter", "shape": "grain", "scale": 0.0016, "spread": 0.5, "density": 20000, "amp": 0.001, "sink": 0.4}, {"id": "micro_grain", "op": "grain", "scale": 0.0008, "spread": 0.6, "density": 0.5}], "comment": "18.11: свой микроуровень земли — зерно 1–6 мм (тайл 25 см, 0.5 мм на тексель): между средним уровнем (тексель 3 мм) и прежним зерном 0.35 мм детали не было, вплотную грунт был размытым рядом с камнями-сетками"},
+			"name": "Земля сухая: мелкая, корка (ложбины)",
+			"transition": 0.8,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 93,
+			"natural_order": true,
+			"height_range": [
+				-0.015,
+				0.02
+			],
+			"gradient": [
+				[
+					0,
+					"#4d4239"
+				],
+				[
+					0.45,
+					"#706254"
+				],
+				[
+					0.85,
+					"#928272"
+				],
+				[
+					1,
+					"#a69686"
+				]
+			],
+			"wetness": 0.0,
+			"wet_patch": 0.0,
+			"wet_scale": 0.45,
+			"variation": 0.0,
+			"var_scale": 0.4,
+			"cavity_dark": 0.45,
+			"roughness": 0.9,
+			"details": [],
+			"layers": [
+				{
+					"id": "fine_cracks",
+					"op": "cracks",
+					"scale": 0.035,
+					"amp": 0.0028,
+					"width": 0.0018,
+					"curl": 0.0004,
+					"color": "#4a3a2c"
+				},
+				{
+					"id": "plates",
+					"op": "noise",
+					"scale": 0.04,
+					"amp": 0.0018,
+					"octaves": 2,
+					"patchiness": 0.2
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.015,
+					"amp": 0.003,
+					"octaves": 3,
+					"density": 0.45,
+					"edge": 0.5,
+					"softness": 0.25,
+					"soft_var": 0.5,
+					"patchiness": 0.2,
+					"patch_scale": 0.25,
+					"cluster": 0.2
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0016,
+					"spread": 0.5,
+					"density": 2000,
+					"amp": 0.001,
+					"sink": 0.4,
+					"patchiness": 0.2,
+					"color": "#7d6650",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.005,
+					"strength": 0.3,
+					"patchiness": 0.2
+				}
+			],
+			"comment": "14.11: вариант чистой сухой земли для ложбин (намытая мелкая фракция): корка с тонкими трещинами, редкая крошка; без крупного в плитке."
+		},
+		"soil_stony": {
+			"micro": {"tile_m": 0.25, "strength": 1.0, "contrast": 2.2, "cavity_dark": 0.4, "height_range": [-0.003, 0.006], "layers": [{"id": "micro_noise", "op": "noise", "scale": 0.012, "amp": 0.0005, "octaves": 3, "gain": 0.55}, {"id": "micro_gravel", "op": "scatter", "shape": "pebble", "scale": 0.003, "spread": 0.6, "amp": 0.002, "density": 2500, "aspect": 1.4, "sink": 0.4}, {"id": "micro_sand", "op": "scatter", "shape": "grain", "scale": 0.0016, "spread": 0.5, "density": 20000, "amp": 0.001, "sink": 0.4}, {"id": "micro_grain", "op": "grain", "scale": 0.0008, "spread": 0.6, "density": 0.5}], "comment": "18.11: свой микроуровень земли — зерно 1–6 мм (тайл 25 см, 0.5 мм на тексель): между средним уровнем (тексель 3 мм) и прежним зерном 0.35 мм детали не было, вплотную грунт был размытым рядом с камнями-сетками"},
+			"name": "Земля сухая: каменистая (склоны, гребни)",
+			"transition": 0.8,
+			"tile_m": 2.0,
+			"res": 512,
+			"seed": 94,
+			"natural_order": true,
+			"height_range": [
+				-0.04,
+				0.16
+			],
+			"gradient": [
+				[
+					0,
+					"#3e342c"
+				],
+				[
+					0.45,
+					"#5e5043"
+				],
+				[
+					0.85,
+					"#83715f"
+				],
+				[
+					1,
+					"#9a8671"
+				]
+			],
+			"wetness": 0.0,
+			"wet_patch": 0.0,
+			"wet_scale": 0.45,
+			"variation": 0.0,
+			"var_scale": 0.4,
+			"cavity_dark": 0.45,
+			"roughness": 0.86,
+			"details": [],
+			"layers": [
+				{
+					"id": "clods",
+					"op": "crumble",
+					"scale": 0.065,
+					"amp": 0.03,
+					"octaves": 3,
+					"density": 0.65,
+					"edge": 0.25,
+					"softness": 0.5,
+					"soft_var": 0.6,
+					"patchiness": 0.2,
+					"patch_scale": 0.35,
+					"cluster": 0.2,
+					"clump": 0.1
+				},
+				{
+					"id": "crumbs",
+					"op": "crumble",
+					"scale": 0.015,
+					"amp": 0.01,
+					"octaves": 3,
+					"density": 0.9,
+					"edge": 0.35,
+					"softness": 0.4,
+					"soft_var": 0.5,
+					"patchiness": 0.2,
+					"patch_scale": 0.25,
+					"cluster": 0.2
+				},
+				{
+					"id": "stones",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.035,
+					"spread": 0.65,
+					"amp": 0.055,
+					"density": 17,
+					"aspect": 1.5,
+					"sink": 0.4,
+					"softness": 0.15,
+					"patchiness": 0.2,
+					"color": "#675c50",
+					"color_var": 0.5,
+					"rough": 0.55
+				},
+				{
+					"id": "pebbles",
+					"op": "scatter",
+					"shape": "pebble",
+					"scale": 0.012,
+					"spread": 0.7,
+					"amp": 0.0184,
+					"density": 90,
+					"aspect": 1.4,
+					"sink": 0.45,
+					"patchiness": 0.2,
+					"color": "#6a5d4e",
+					"color_var": 0.4
+				},
+				{
+					"id": "sand",
+					"op": "scatter",
+					"shape": "grain",
+					"scale": 0.0016,
+					"spread": 0.5,
+					"density": 2000,
+					"amp": 0.001,
+					"sink": 0.4,
+					"patchiness": 0.2,
+					"color": "#7d6650",
+					"color_var": 0.25
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				},
+				{
+					"id": "round",
+					"op": "round",
+					"radius": 0.012,
+					"strength": 0.5,
+					"patchiness": 0.2
+				}
+			],
+			"comment": "14.11: вариант чистой сухой земли для склонов и гребней (мелкое смыто): камни и галька в комковатой земле; без крупного в плитке."
 		},
 		"chernozem": {
 			"extends": "soil_loam",
@@ -4671,6 +5012,241 @@
 					"gain": 0.3,
 					"color": "#9a7256",
 					"rough": 0.75
+				}
+			]
+		},
+		"rock_scoria": {
+			"name": "Скория (пористая вулканическая лава)",
+			"transition": 0.1,
+			"tile_m": 0.3,
+			"res": 768,
+			"seed": 201,
+			"natural_order": true,
+			"height_range": [
+				-0.012,
+				0.012
+			],
+			"gradient": [
+				[
+					0,
+					"#0c0c0c"
+				],
+				[
+					0.5,
+					"#242221"
+				],
+				[
+					1,
+					"#4b4744"
+				]
+			],
+			"variation": 0.06,
+			"var_scale": 0.12,
+			"cavity_dark": 0.6,
+			"roughness": 0.82,
+			"details": [],
+			"layers": [
+				{
+					"id": "macro",
+					"op": "noise",
+					"scale": 0.08,
+					"amp": 0.004,
+					"octaves": 4,
+					"gain": 0.55
+				},
+				{
+					"id": "pits_l",
+					"op": "scatter",
+					"shape": "pit",
+					"scale": 0.0065,
+					"spread": 0.45,
+					"amp": 0.006,
+					"density": 5000,
+					"sink": 0.1,
+					"softness": 0.1,
+					"patchiness": 0.5,
+					"patch_scale": 0.12,
+					"color": "#7a7570",
+					"color_var": 0.35,
+					"rough": 0.9
+				},
+				{
+					"id": "pits_m",
+					"op": "scatter",
+					"shape": "pit",
+					"scale": 0.003,
+					"spread": 0.4,
+					"amp": 0.0025,
+					"density": 30000,
+					"sink": 0.1,
+					"softness": 0.1,
+					"patchiness": 0.5,
+					"patch_scale": 0.08,
+					"color": "#5c5854",
+					"color_var": 0.3,
+					"rough": 0.9
+				},
+				{
+					"id": "pits_f",
+					"op": "scatter",
+					"shape": "pit",
+					"scale": 0.0013,
+					"spread": 0.4,
+					"amp": 0.0009,
+					"density": 160000,
+					"sink": 0.1,
+					"softness": 0.2,
+					"patchiness": 0.4,
+					"patch_scale": 0.06
+				},
+				{
+					"id": "grain",
+					"op": "grain",
+					"scale": 0.0006,
+					"spread": 0.6,
+					"density": 0.5
+				}
+			]
+		},
+		"rock_clinker": {
+			"extends": "rock_scoria",
+			"name": "Аа-клинкер (шероховатая глыбовая лава)",
+			"seed": 202,
+			"height_range": [
+				-0.03,
+				0.03
+			],
+			"gradient": [
+				[
+					0,
+					"#171413"
+				],
+				[
+					0.5,
+					"#3a3532"
+				],
+				[
+					1,
+					"#6b635c"
+				]
+			],
+			"cavity_dark": 0.75,
+			"roughness": 0.88,
+			"layers": [
+				{
+					"id": "macro",
+					"scale": 0.1,
+					"amp": 0.008
+				},
+				{
+					"id": "clumps",
+					"op": "crumble",
+					"scale": 0.022,
+					"amp": 0.012,
+					"octaves": 3,
+					"density": 0.9,
+					"edge": 0.6,
+					"softness": 0.2,
+					"soft_var": 0.5,
+					"patchiness": 0.4,
+					"patch_scale": 0.12,
+					"cluster": 0.4,
+					"sign": 0,
+					"color": "#5a524b",
+					"color_var": 0.3
+				},
+				{
+					"id": "chips",
+					"op": "crumble",
+					"scale": 0.007,
+					"amp": 0.003,
+					"octaves": 2,
+					"density": 0.8,
+					"edge": 0.7,
+					"softness": 0.15,
+					"patchiness": 0.3,
+					"sign": 0
+				},
+				{
+					"id": "pits_l",
+					"density": 700,
+					"amp": 0.004
+				},
+				{
+					"id": "pits_m",
+					"density": 6000
+				},
+				{
+					"id": "pits_f",
+					"density": 40000
+				}
+			]
+		},
+		"rock_dense_lava": {
+			"extends": "rock_scoria",
+			"name": "Плотная лава с окислами (трещины, рыжие жилы)",
+			"seed": 203,
+			"height_range": [
+				-0.008,
+				0.008
+			],
+			"gradient": [
+				[
+					0,
+					"#0f1114"
+				],
+				[
+					0.5,
+					"#272b31"
+				],
+				[
+					1,
+					"#4c525a"
+				]
+			],
+			"cavity_dark": 0.5,
+			"roughness": 0.78,
+			"layers": [
+				{
+					"id": "macro",
+					"scale": 0.12,
+					"amp": 0.004
+				},
+				{
+					"id": "chips",
+					"op": "crumble",
+					"scale": 0.025,
+					"amp": 0.003,
+					"octaves": 3,
+					"density": 0.7,
+					"edge": 0.7,
+					"softness": 0.15,
+					"soft_var": 0.4,
+					"patchiness": 0.3,
+					"sign": 0
+				},
+				{
+					"id": "oxide",
+					"op": "cracks",
+					"scale": 0.22,
+					"amp": 0.0014,
+					"width": 0.0016,
+					"curl": 0.0,
+					"color": "#a85a22"
+				},
+				{
+					"id": "pits_l",
+					"density": 350,
+					"amp": 0.003,
+					"color": "#3a3f46"
+				},
+				{
+					"id": "pits_m",
+					"density": 2500
+				},
+				{
+					"id": "pits_f",
+					"density": 20000
 				}
 			]
 		}

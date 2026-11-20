@@ -83,6 +83,7 @@ const int WIN = 3;
 const float SLOT = 256.0;
 
 #define FL(i) rules.r[i]
+// 13.11: срубленные деревья (cuts) — в полянах
 #include "terra_flora.glsl.inc"
 
 uint hh(uint x) {

@@ -22,6 +22,7 @@ var landscapes := {}
 var brushes := {}        ## TS3+: пресеты кисти рельефа (brushes.json)
 var materials := {}      ## TS6c: рецепты «Лаборатории материалов» (materials.json)
 var roads := {}          ## TS11: виды дорог (roads.json): профиль, материал, старение
+var rocks := {}          ## RK1: породы камней (rocks.json): признаки генератора и материал
 var plants := {}         ## FL: виды и породы растений (plants.json): признаки для генератора
 var flora := {}          ## VP8: правила флоры мира (flora.json): пояса и состав (читает TerraFloraRules)
 var sources := {}        ## "вид:id" → файл
@@ -73,6 +74,8 @@ func load_file(path: String) -> bool:
 			target = roads
 		"plants":
 			target = plants
+		"rocks":
+			target = rocks
 		"flora":
 			target = flora
 		_:
@@ -140,6 +143,8 @@ func _table(kind: String) -> Dictionary:
 			return roads
 		"plants":
 			return plants
+		"rocks":
+			return rocks
 	return landscapes
 
 
@@ -188,6 +193,15 @@ func plant_list() -> Array:
 		var ga: int = order.get(a[2], 99)
 		var gb: int = order.get(b[2], 99)
 		return ga < gb if ga != gb else int(idx[a[0]]) < int(idx[b[0]]))
+	return out
+
+
+## [[id, имя, группа], …] пород камней — в порядке файла.
+func rock_list() -> Array:
+	var out := []
+	for id in rocks:
+		var r := resolved("rocks", id)
+		out.append([id, str(r.get("name", id)), str(r.get("group", ""))])
 	return out
 
 
@@ -400,7 +414,7 @@ func build(landscape_id: String) -> Dictionary:
 	lib.auto_grass = sid.get("turf", 0)
 	lib.auto_soil = sid.get("soil", 0)
 	lib.auto_rock = sid.get("granite", sid.get("limestone", sid.get("shale", 0)))
-	lib.auto_snow = sid.get("snow", 0)
+	lib.auto_snow = sid.get("snow", -1)      # 14.11: нет поверхности «снег» — снега-слоя нет (0 делал снегом первую поверхность: «Фудзи 2» весь белый)
 	lib.auto_sand = sid.get("beach_sand", sid.get("gravel", 0))
 	zs.resource_name = str(L.get("name", landscape_id))
 	return {"library": lib, "zone_set": zs, "climate": L.get("climate", {}), "water_level": L.get("water_level"),

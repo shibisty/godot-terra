@@ -37,6 +37,9 @@ float vox_mask(vec2 p) {
 	return 0.0;
 }
 
+uniform vec4 detail_hole = vec4(0.0);     // зона плотной сетки (см. terra_terrain.gdshader): тень там даёт она сама
+varying vec2 v_sp;
+
 void vertex() {
 	int lv = int(INSTANCE_CUSTOM.x + 0.5);
 	float node_size = MODEL_MATRIX[0][0];
@@ -73,8 +76,12 @@ void vertex() {
 		}
 	}
 	VERTEX = v;
+	v_sp = p;
 }
 
 void fragment() {
+	if (detail_hole.w > 0.5 && max(abs(v_sp.x - detail_hole.x), abs(v_sp.y - detail_hole.y)) < detail_hole.z) {
+		discard;
+	}
 	ALBEDO = vec3(0.0);
 }

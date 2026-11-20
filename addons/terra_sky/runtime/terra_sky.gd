@@ -151,6 +151,28 @@ const QUALITY_STEPS := [32, 48, 64, 80]
 @export_range(0.0, 16.0, 0.01) var sun_energy := 1.9
 ## Сила лунного света в полнолуние.
 @export_range(0.0, 1.0, 0.001) var moon_energy := 0.012
+## 12.11: ночь видна (как глаз, привыкший к темноте): множитель лунного света, лунного неба и ночного рассеянного света
+## (1 — как было: ночью не видно ничего, кроме звёзд)
+@export_range(0.0, 20.0, 0.1) var night_gain := 8.0   # 13.11: 4 → 8 (с поляны в полнолуние земля всё ещё чёрная)
+## 15.11: ночное небо светится (звёзды, воздушное свечение): общий свет неба без луны; он же — рассеянный свет на земле (куб окружения).
+## 0 — как раньше: в новолуние земля чёрная.
+@export_range(0.0, 0.1, 0.001) var night_glow := 0.005
+## 15.11: то же свечение, но только для освещения земли (куб окружения; небо от него не светлеет): ночью земля читается, как у глаза в темноте.
+@export_range(0.0, 2.0, 0.005) var night_ambient := 0.1
+## 15.11: яркость неба от луны (рассеяние), доля от прежней: небо тёмно-синее, а не светлее земли (иначе автоэкспозиция по небу душит землю).
+@export_range(0.0, 1.0, 0.01) var moon_sky_k := 0.4
+## 15.11: объёмный лунный свет — плотность местной ночной дымки (FogVolume вокруг камеры: слой у земли, а не туман до горизонта —
+## иначе дальний рельеф светлеет «молоком»). Свет луны с тенями рисует в нём столбы. Экранных лучей у луны нет. 0 — без дымки.
+@export_range(0.0, 0.05, 0.0005) var moon_vol_density := 0.003
+## 15.11: размеры дымки вокруг камеры (м): сторона квадрата и высота слоя над глазом.
+@export_range(20.0, 1000.0, 10.0) var moon_fog_extent := 200.0
+@export_range(4.0, 200.0, 1.0) var moon_fog_height := 24.0
+## 15.11: сила лунного света в объёмном тумане Godot (light_volumetric_fog_energy луны).
+@export_range(0.0, 16.0, 0.1) var moon_fog_energy := 1.5
+## 15.11: ореол вокруг луны (рассеяние в воздухе), доля от фазы; 0 — только диск.
+@export_range(0.0, 4.0, 0.05) var moon_halo := 0.5
+## 15.11: прямой лунный свет на землю — множитель к moon_energy * night_gain (небо и облака не светлеют; только свет и тени).
+@export_range(1.0, 20.0, 0.1) var moon_ground_gain := 4.0
 ## Ночью экспозиция окружения выше (как Mariner без автоэкспозиции; с ExposureEffect - выкл.).
 @export var drive_exposure := false
 ## Цвет тумана окружения - по свету неба (днём fog_day_color, ночью темно, облачность - серее; как StormFX).
@@ -159,8 +181,25 @@ const QUALITY_STEPS := [32, 48, 64, 80]
 @export_range(0.0, 4.0, 0.01) var star_gain := 1.0
 @export_range(0.0, 4.0, 0.01) var mw_gain := 1.0
 ## Диск солнца в настоящих (0.53°): небо и блик на воде одним числом.
+## 15.11: тепло света по температуре воздуха (погода отдаёт air_temp): 12 °C — нейтрально, жарче — к красному, холоднее — к синему
+## (доля сдвига цвета на 25 °C; 0 — выключено). Касается солнца и рассеянного света днём; луна и ночь не трогаются.
+@export_range(0.0, 0.3, 0.005) var temp_warmth := 0.12
+var air_temp := 12.0
+## Объёмный лунный свет сейчас (добавка к плотности объёмного тумана; считает _update_light, читает погода).
+var _ap0 := -1.0
+var _vai0 := -1.0
+## 15.11: доля ambient-подмеса объёмного тумана, остающаяся ночью.
+@export_range(0.0, 1.0, 0.01) var night_fog_ambient := 0.2
+## 15.11: доля воздушной перспективы, остающаяся ночью (0 - выкл).
+@export_range(0.0, 1.0, 0.01) var night_aerial := 0.1
+var moon_vol := 0.0
 @export_range(0.5, 6.0, 0.1) var sun_size := 2.0
 @export_range(0.5, 6.0, 0.1) var moon_size := 2.0
+## Метеоры (13.11): спорадические — столько за тёмную ночь (игровое время); потоки (Персеиды, Геминиды, Квадрантиды) —
+## по календарю и высоте радианта, в той же доле от своего ZHR (пик Персеид — около 15 за ночь при 2).
+@export var meteors := true
+@export_range(0.0, 50.0, 0.1) var meteors_per_night := 2.0
+@export_range(0.0, 4.0, 0.01) var shower_gain := 1.0
 ## Линии созвездий и имена ярких звёзд (StarChart).
 @export var show_constellations := false
 @export var show_star_names := false
@@ -204,6 +243,9 @@ var amb_col_lin := Vector3(0.5, 0.55, 0.6) ## рассеянный свет не
 var sky_summary := {"cover": 0.0, "sun_k": 1.0, "storm": 0.0}
 var frame_ms := 0.0
 
+const SkyMeteors := preload("res://addons/terra_sky/core/sky_meteors.gd")
+var _meteors: Array = []                   ## летящие метеоры (SkyMeteors.spawn)
+var _met_rng := RandomNumberGenerator.new()
 var _drift: Array = []                     ## снос слоёв ветром, м (по индексу слоя)
 var _time_s := 0.0                         ## часы облаков (деталь, мерцание звёзд)
 var _dirty := true
@@ -531,6 +573,53 @@ func star_basis() -> Basis:
 	return Celestial.eq_to_world(latitude, Celestial.lst(jd, longitude), jd)
 
 
+## Метеоры: новые — по часовому числу (спорадические и потоки) за игровое время шага, только в темноте (солнце ниже
+## -10°); летящие — в реальном времени (след длится доли секунды при любой скорости часов).
+func _meteors_step(delta: float) -> void:
+	for i in range(_meteors.size() - 1, -1, -1):
+		if not SkyMeteors.step(_meteors[i], delta):
+			_meteors.remove_at(i)
+	if not meteors or paused or _meteors.size() >= SkyMeteors.MAX:
+		return
+	var dh := delta * time_scale / 3600.0
+	if dh <= 0.0 or sun_direction().y > sin(deg_to_rad(-10.0)):
+		return
+	var rates := SkyMeteors.hourly(meteors_per_night, float(day_of_year) + time_of_day / 24.0, star_basis(), shower_gain)
+	for id in rates:
+		if _met_rng.randf() < float(rates[id]) * dh:
+			spawn_meteor(id)
+
+
+## Метеор сейчас (стенд, снимки, тесты): shower — "" (спорадический) или id потока (SkyMeteors.SHOWERS). {} — радиант
+## потока под горизонтом.
+func spawn_meteor(shower := "") -> Dictionary:
+	var rad := Vector3.ZERO
+	if shower != "":
+		var sh: Dictionary = SkyMeteors.SHOWERS.get(shower, {})
+		if sh.is_empty():
+			return {}
+		rad = (star_basis() * SkyMeteors.radiant_eq(sh, float(day_of_year) + time_of_day / 24.0)).normalized()
+	var m := SkyMeteors.spawn(_met_rng, shower, rad)
+	if not m.is_empty():
+		if _meteors.size() >= SkyMeteors.MAX:
+			_meteors.pop_front()
+		_meteors.append(m)
+	return m
+
+
+## Летящие метеоры (копия списка).
+func active_meteors() -> Array:
+	return _meteors.duplicate()
+
+
+## Направление на радиант потока сейчас (мир).
+func radiant_direction(shower: String) -> Vector3:
+	var sh: Dictionary = SkyMeteors.SHOWERS.get(shower, {})
+	if sh.is_empty():
+		return Vector3.ZERO
+	return (star_basis() * SkyMeteors.radiant_eq(sh, float(day_of_year) + time_of_day / 24.0)).normalized()
+
+
 ## Возраст луны, доли синодического месяца (0 - новолуние, 0.5 - полнолуние).
 func moon_phase() -> float:
 	return Celestial.moon_age(julian(time_of_day))
@@ -784,6 +873,7 @@ func _process(delta: float) -> void:
 	var ed := Engine.is_editor_hint()
 	if not ed:
 		advance(delta)
+		_meteors_step(delta)
 	if not paused and _clouds_shown():
 		_time_s += delta
 		for i in cloud_layers.size():
@@ -802,6 +892,15 @@ func update_now() -> void:
 	_packed_march = CloudLayers.pack_march(cloud_layers, _drift)
 	_packed_high = CloudLayers.pack_high(cloud_layers, _drift)
 	sky_summary = CloudLayers.summary(cloud_layers) if shown else {"cover": 0.0, "sun_k": 1.0, "storm": 0.0}
+	# 19.11: камера выше облаков — солнце облаками не ослаблено (доля слоя над камерой: на верхней границе и выше — 0).
+	# Раньше свет сцены на вершине над облаками был приглушён так же, как под ними.
+	var span := cloud_span()
+	if span.y > span.x:
+		var cam := camera()
+		if cam != null:
+			var above := clampf((span.y - cam.global_position.y) / (span.y - span.x), 0.0, 1.0)
+			above = snappedf(above, 0.02)          # небо пересчитывается при смене — шагами
+			sky_summary["sun_k"] = lerpf(1.0, float(sky_summary["sun_k"]), above)
 	var cov: float = sky_summary["cover"]
 	var st: float = sky_summary["storm"]
 	var sd := sun_direction()
@@ -830,6 +929,11 @@ func update_now() -> void:
 	# звёзды и Млечный Путь: мир -> экваториальные (обратный поворот к star_basis)
 	m.set_shader_parameter("world_to_eq", star_basis().inverse())
 	m.set_shader_parameter("star_gain", star_gain)
+	var mp := SkyMeteors.pack(_meteors)
+	m.set_shader_parameter("met_a", mp[0])
+	m.set_shader_parameter("met_b", mp[1])
+	m.set_shader_parameter("met_c", mp[2])
+	m.set_shader_parameter("met_count", mp[3])
 	m.set_shader_parameter("mw_gain", mw_gain)
 	m.set_shader_parameter("sun_radius", 0.00465 * sun_size)
 	m.set_shader_parameter("moon_radius", 0.0045 * moon_size)
@@ -908,6 +1012,10 @@ func _update_cloud_shadow(sd: Vector3, shown: bool) -> void:
 	var dl := sun_col_lin.dot(Vector3(0.2126, 0.7152, 0.0722))
 	var al := amb_col_lin.dot(Vector3(0.2126, 0.7152, 0.0722))
 	RenderingServer.global_shader_parameter_set(&"terra_cloud_shadow_k", Vector4(dl, al, sd.y, minf(1.0 / maxf(sun_k, 0.05), 3.0)))
+	# 19.11: высоты облаков, дающих тень: точка выше их верха тени не получает
+	var span := cloud_span()
+	if ProjectSettings.has_setting("shader_globals/terra_cloud_shadow_alt"):
+		RenderingServer.global_shader_parameter_set(&"terra_cloud_shadow_alt", Vector4(span.x, span.y, 0, 0) if span.y > span.x else Vector4.ZERO)
 	cloud_shadow_gpu = {"tex": clouds.shadow_texture.texture_rd_rid, "rect": clouds.shadow_rect,
 		"sun": Vector4(sd.x / ly, sd.z / ly, 1.0 / maxf(sun_k, 0.05), w), "cap": minf(1.0 / maxf(sun_k, 0.05), 3.0)}
 
@@ -928,6 +1036,18 @@ func _update_canopy_sun(sd: Vector3) -> void:
 	if _sun_light != null:
 		dist = _sun_light.directional_shadow_max_distance
 	RenderingServer.global_shader_parameter_set(&"terra_canopy_sun", Vector4(sd.x / ly, sd.z / ly, r, 0.8 * dist))
+
+
+## Высоты облаков, которые рисуются объёмом и дают тень: (нижнее основание, верхний верх), м; нет таких — (0, 0).
+func cloud_span() -> Vector2:
+	var cb := INF
+	var ct := -INF
+	for l in cloud_layers:
+		if CloudLayers.is_high(str(l.get("genus", ""))) or float(l.get("coverage", 0.0)) <= 0.001 or float(l.get("density", 1.0)) <= 0.0:
+			continue
+		cb = minf(cb, float(l["base"]))
+		ct = maxf(ct, float(CloudLayers.render_params(l)["top"]))
+	return Vector2(cb, ct) if ct > cb else Vector2.ZERO
 
 
 func _lowest_base() -> float:
@@ -951,9 +1071,14 @@ func _update_light(sd: Vector3, md: Vector3, cov: float, st: float) -> void:
 	var sun_e := sun_energy * day * cloud_k
 	# луна: в ~400 тыс. раз слабее солнца; освещённая доля диска - по фазе
 	var illum := 0.5 * (1.0 - cos(TAU * moon_phase()))
-	sky_mat.set_shader_parameter("moon_light", 0.02 * maxf(illum, 0.04))
-	var moon_e := moon_energy * illum * (1.0 - day) * smoothstep(-0.05, 0.1, md.y) * lerpf(1.0, 0.2, cov)
+	sky_mat.set_shader_parameter("moon_light", 0.02 * maxf(illum, 0.04) * night_gain * moon_sky_k)
+	var moon_e := moon_energy * night_gain * illum * (1.0 - day) * smoothstep(-0.05, 0.1, md.y) * lerpf(1.0, 0.2, cov)
 	_light_is_sun = sun_e >= moon_e
+	moon_vol = moon_vol_density * illum * (1.0 - day) * smoothstep(-0.05, 0.1, md.y) * lerpf(1.0, 0.3, cov)
+	_update_moon_fog()
+	sky_mat.set_shader_parameter("night_amb", Vector3(0.55, 0.75, 1.0) * night_ambient * (1.0 - day) * lerpf(1.0, 0.5, cov))
+	sky_mat.set_shader_parameter("night_glow", Vector3(0.55, 0.75, 1.0) * night_glow * (1.0 - day) * lerpf(1.0, 0.5, cov))
+	sky_mat.set_shader_parameter("moon_halo", moon_halo * illum * (1.0 - day) * smoothstep(-0.05, 0.1, md.y) * lerpf(1.0, 0.3, cov))
 	var pal := palette.evaluate(rad_to_deg(asin(clampf(alt, -1.0, 1.0))), cov, st)
 	var pmix: float = pal["mix"]
 	sky_mat.set_shader_parameter("sky_mix", pmix)
@@ -969,8 +1094,11 @@ func _update_light(sd: Vector3, md: Vector3, cov: float, st: float) -> void:
 		energy = sun_e
 	else:
 		col = Color(0.6, 0.68, 0.85)
-		energy = moon_e
+		energy = moon_e * moon_ground_gain
 	col = SkyPalette.tint(col, pal["sun"], pmix)
+	var warm := clampf((air_temp - 12.0) / 25.0, -1.0, 1.0) * temp_warmth * day
+	var warm_k := Color(1.0 + warm, 1.0, 1.0 - warm * 1.2)
+	col = Color(col.r * warm_k.r, col.g, col.b * warm_k.b)
 	if _sun_light != null:
 		# VOL2: в пасмурно тени шире и мягче (угловой размер источника - до 6 градусов: свет от яркой части пелены)
 		if _sun_ang0 < 0.0:
@@ -985,6 +1113,7 @@ func _update_light(sd: Vector3, md: Vector3, cov: float, st: float) -> void:
 	if _moon_light != null and _moon_light != _sun_light:
 		_orient(_moon_light, md)
 		_moon_light.visible = not _light_is_sun
+		_moon_light.light_volumetric_fog_energy = moon_fog_energy
 		if not _light_is_sun:
 			_moon_light.light_color = col
 			_moon_light.light_energy = energy
@@ -992,13 +1121,51 @@ func _update_light(sd: Vector3, md: Vector3, cov: float, st: float) -> void:
 		if drive_exposure:
 			_env.tonemap_exposure = lerpf(1.7, 1.0, day)
 		if drive_fog:
-			var fc := fog_day_color.lerp(Color(0.42, 0.46, 0.5), maxf(st, cov * 0.5)) * lerpf(0.01 + 0.02 * illum, 1.0, day)
+			var fc := fog_day_color.lerp(Color(0.42, 0.46, 0.5), maxf(st, cov * 0.5)) * lerpf(0.002 + 0.004 * illum, 1.0, day)
 			_env.fog_light_color = SkyPalette.tint(fc, pal["hor"], pmix) * float(pal["val"])
+			# 15.11: воздушная перспектива Godot берёт радиацию кубкарты (там ночной ambient в разы ярче видимого неба) -
+			# ночью гасим её, иначе дальний хребет светлее неба и «как снег»
+			if _ap0 < 0.0:
+				_ap0 = _env.fog_aerial_perspective
+			_env.fog_aerial_perspective = _ap0 * lerpf(night_aerial, 1.0, day)
+			# 15.11: объёмный туман ночью — подмешанный ambient (кубкарта) тоже светит дальний рельеф «молоком»
+			if _vai0 < 0.0:
+				_vai0 = _env.volumetric_fog_ambient_inject
+			_env.volumetric_fog_ambient_inject = _vai0 * lerpf(night_fog_ambient, 1.0, day)
 	var sc := col * energy
 	sun_col_lin = Vector3(sc.r, sc.g, sc.b)
-	var amb := Color(0.5, 0.58, 0.68).lerp(Color(0.46, 0.49, 0.53), cov) * lerpf(0.006 + 0.012 * illum, 0.75, day) * lerpf(1.0, 0.7, st)
+	var amb := Color(0.5, 0.58, 0.68).lerp(Color(0.46, 0.49, 0.53), cov) * lerpf((0.006 + 0.012 * illum) * night_gain, 0.75, day) * lerpf(1.0, 0.7, st)
 	amb = SkyPalette.tint(amb, (pal["zen"] + pal["hor"]) * 0.5, pmix) * float(pal["val"])
+	amb = Color(amb.r * warm_k.r, amb.g, amb.b * warm_k.b)
 	amb_col_lin = Vector3(amb.r, amb.g, amb.b)
+
+
+
+var _moon_fog: FogVolume
+var _moon_fog_mat: FogMaterial
+
+
+## 15.11: местная лунная дымка - FogVolume (коробка) вокруг камеры с плотностью moon_vol; без глобальной добавки к туману окружения.
+func _update_moon_fog() -> void:
+	if not is_inside_tree() or Engine.is_editor_hint():
+		return
+	if _moon_fog == null:
+		_moon_fog = FogVolume.new()
+		_moon_fog.name = "MoonFog"
+		_moon_fog.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+		_moon_fog_mat = FogMaterial.new()
+		_moon_fog_mat.albedo = Color(0.8, 0.88, 1.0)
+		_moon_fog_mat.edge_fade = 0.25
+		_moon_fog.material = _moon_fog_mat
+		add_child(_moon_fog, false, Node.INTERNAL_MODE_FRONT)
+	_moon_fog.visible = moon_vol > 1e-5
+	if not _moon_fog.visible:
+		return
+	_moon_fog_mat.density = moon_vol
+	_moon_fog.size = Vector3(moon_fog_extent, moon_fog_height, moon_fog_extent)
+	var cam := camera()
+	if cam != null:
+		_moon_fog.global_transform = Transform3D(Basis.IDENTITY, cam.global_position + Vector3(0.0, moon_fog_height * 0.5 - 1.7, 0.0))
 
 
 static func _orient(l: DirectionalLight3D, to_light: Vector3) -> void:

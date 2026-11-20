@@ -9,6 +9,7 @@
 #include "relief_image.h"
 #include "material_lab.h"
 #include "plant_lab.h"
+#include "rock_lab.h"
 #include "plant_voxels.h"
 #include "card_shape.h"
 #include "volume.h"
@@ -68,10 +69,12 @@ void TerraCore::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("material_compose", "tiles", "res", "gutter", "ix0", "iz0", "cells_x", "cells_z", "step", "seed", "mode", "sun_az", "sun_el"), &TerraCore::material_compose);
 	ClassDB::bind_method(D_METHOD("material_view", "meso", "micro", "params"), &TerraCore::material_view);
 	ClassDB::bind_method(D_METHOD("rgba_swap_ba", "rgba"), &TerraCore::rgba_swap_ba);
+	ClassDB::bind_method(D_METHOD("stretch_offsets", "rgba", "size", "cells", "gutter", "height_texels", "reach"), &TerraCore::stretch_offsets);
 	ClassDB::bind_method(D_METHOD("texture_stats", "data", "w", "h", "params"), &TerraCore::texture_stats);
 	ClassDB::bind_method(D_METHOD("material_probe", "recipe", "params"), &TerraCore::material_probe);
 	ClassDB::bind_method(D_METHOD("material_probe_batch", "recipes", "params"), &TerraCore::material_probe_batch);
 	ClassDB::bind_method(D_METHOD("plant_generate", "params"), &TerraCore::plant_generate);
+	ClassDB::bind_method(D_METHOD("rock_generate", "params"), &TerraCore::rock_generate);
 	ClassDB::bind_method(D_METHOD("plant_voxelize", "params"), &TerraCore::plant_voxelize);
 	ClassDB::bind_method(D_METHOD("plant_needle_card", "w", "h", "needles", "spread", "sprays", "color", "seed"), &TerraCore::plant_needle_card);
 	ClassDB::bind_method(D_METHOD("plant_leaf_card", "w", "h", "cluster", "aspect", "tip", "serration", "color", "seed"),
@@ -1297,6 +1300,117 @@ Array TerraCore::material_probe_batch(const Array &recipes, const Dictionary &pa
 	return res;
 }
 
+// Сдвиги координат цвета для параллакса без растяжения на стенках (идея: Zirr, Ritschel «Distortion-free displacement
+// mapping», HPG 2019 — поле поправок, выравнивающее плотность текселей по смещённой поверхности; реализация своя).
+// rgba — атлас size×size (A — высота 0..1), cells×cells клеток с полем gutter; height_texels — размах высот в текселях.
+// В каждой клетке ищется c(u) (2 числа на тексель): разность c на ребре сетки ≈ (A − I)·e, A = I + (√(1+|g|²) − 1)·ĝĝᵀ
+// (g — уклон высоты в текселях: вдоль уклона поверхность длиннее в √(1+|g|²) раз), плюс прижим к нулю с длиной reach
+// текселей (сдвиг местный: цвет не уезжает от своей формы дальше стенки) — экранированное уравнение Пуассона,
+// SOR. На краю клетки и в поле c = 0 (стыки тайлов Ванга не трогаются). Выход — RG8 size×size: (c / 32 + 0.5)·255,
+// то есть ±16 текселей.
+PackedByteArray TerraCore::stretch_offsets(const PackedByteArray &rgba, int size, int cells, int gutter, double height_texels, double reach) const {
+	PackedByteArray out;
+	ERR_FAIL_COND_V(size < 8 || cells < 1 || size % cells != 0 || rgba.size() != (int64_t)size * size * 4, out);
+	out.resize((int64_t)size * size * 2);
+	uint8_t *dst = out.ptrw();
+	std::memset(dst, 128, (size_t)size * size * 2);
+	const int cs = size / cells;
+	if (height_texels <= 0.0 || cs - 2 * gutter < 4) {
+		return out;
+	}
+	const uint8_t *src = rgba.ptr();
+	const float lam = (float)(1.0 / std::max(1.0, reach * reach));
+	const float ht = (float)height_texels;
+	std::atomic<int> next{ 0 };
+	const int total = cells * cells;
+	auto work = [&]() {
+		std::vector<float> H((size_t)cs * cs), bx, by, cx, cy;
+		// правые части: на рёбрах по x (bx*: цель разности c по x для обеих компонент), по y
+		std::vector<float> ex0((size_t)cs * cs), ex1((size_t)cs * cs), ey0((size_t)cs * cs), ey1((size_t)cs * cs);
+		cx.assign((size_t)cs * cs, 0.0f);
+		cy.assign((size_t)cs * cs, 0.0f);
+		for (;;) {
+			const int q = next.fetch_add(1);
+			if (q >= total) {
+				break;
+			}
+			const int ox = (q % cells) * cs, oz = (q / cells) * cs;
+			for (int j = 0; j < cs; j++) {
+				for (int i = 0; i < cs; i++) {
+					H[(size_t)j * cs + i] = src[((size_t)(oz + j) * size + ox + i) * 4 + 3] * (ht / 255.0f);
+				}
+			}
+			auto h = [&](int i, int j) {
+				i = std::min(std::max(i, 0), cs - 1);
+				j = std::min(std::max(j, 0), cs - 1);
+				return H[(size_t)j * cs + i];
+			};
+			for (int j = 0; j < cs; j++) {
+				for (int i = 0; i < cs; i++) {
+					const size_t k = (size_t)j * cs + i;
+					{ // ребро (i, j) → (i + 1, j)
+						const float gx = h(i + 1, j) - h(i, j);
+						const float gy = 0.25f * (h(i, j + 1) - h(i, j - 1) + h(i + 1, j + 1) - h(i + 1, j - 1));
+						const float g2 = gx * gx + gy * gy;
+						const float s = g2 > 1e-12f ? (std::sqrt(1.0f + g2) - 1.0f) / g2 : 0.0f;
+						ex0[k] = s * gx * gx;
+						ex1[k] = s * gx * gy;
+					}
+					{ // ребро (i, j) → (i, j + 1)
+						const float gy = h(i, j + 1) - h(i, j);
+						const float gx = 0.25f * (h(i + 1, j) - h(i - 1, j) + h(i + 1, j + 1) - h(i - 1, j + 1));
+						const float g2 = gx * gx + gy * gy;
+						const float s = g2 > 1e-12f ? (std::sqrt(1.0f + g2) - 1.0f) / g2 : 0.0f;
+						ey0[k] = s * gx * gy;
+						ey1[k] = s * gy * gy;
+					}
+				}
+			}
+			std::fill(cx.begin(), cx.end(), 0.0f);
+			std::fill(cy.begin(), cy.end(), 0.0f);
+			const int lo = std::max(gutter, 1), hi = cs - std::max(gutter, 1);
+			const float om = 1.89f, dinv = 1.0f / (4.0f + lam);
+			for (int it = 0; it < 40; it++) {
+				for (int pass = 0; pass < 2; pass++) {
+					for (int j = lo; j < hi; j++) {
+						for (int i = lo + ((j + pass + lo) & 1); i < hi; i += 2) {
+							const size_t k = (size_t)j * cs + i;
+							// Σ по 4 рёбрам: (c_сосед − c − цель_вдоль_ребра) = 0, минус λc
+							const float rx = cx[k - 1] + ex0[k - 1] + cx[k + 1] - ex0[k] + cx[k - cs] + ey0[k - cs] + cx[k + cs] - ey0[k];
+							const float ry = cy[k - 1] + ex1[k - 1] + cy[k + 1] - ex1[k] + cy[k - cs] + ey1[k - cs] + cy[k + cs] - ey1[k];
+							cx[k] += om * (rx * dinv - cx[k]);
+							cy[k] += om * (ry * dinv - cy[k]);
+						}
+					}
+				}
+			}
+			for (int j = lo; j < hi; j++) {
+				for (int i = lo; i < hi; i++) {
+					const size_t k = (size_t)j * cs + i;
+					uint8_t *d = dst + ((size_t)(oz + j) * size + ox + i) * 2;
+					d[0] = (uint8_t)std::lround(std::min(std::max(cx[k] / 32.0f + 0.5f, 0.0f), 1.0f) * 255.0f);
+					d[1] = (uint8_t)std::lround(std::min(std::max(cy[k] / 32.0f + 0.5f, 0.0f), 1.0f) * 255.0f);
+				}
+			}
+		}
+	};
+	// не больше 4 потоков: на поток ~7 массивов клетки (4096 → 28 МБ), а запекание идёт в фоне рядом со сборкой сцены
+	const unsigned hw = std::max(1u, std::min(4u, std::thread::hardware_concurrency()));
+	const unsigned nt = (unsigned)std::min<int>((int)hw, total);
+	if (nt <= 1) {
+		work();
+	} else {
+		std::vector<std::thread> pool;
+		for (unsigned t = 0; t < nt; t++) {
+			pool.emplace_back(work);
+		}
+		for (auto &th : pool) {
+			th.join();
+		}
+	}
+	return out;
+}
+
 PackedByteArray TerraCore::rgba_swap_ba(const PackedByteArray &rgba) const {
 	PackedByteArray out = rgba;
 	uint8_t *o = out.ptrw();
@@ -2072,6 +2186,87 @@ Dictionary TerraCore::sdf_mesh_lines(const Array &lines, const Dictionary &q) co
 	out["c3"] = f32(m.c3);
 	out["idx"] = idx;
 	out["blocks"] = m.blocks;
+	out["ms"] = m.ms;
+	return out;
+}
+
+Dictionary TerraCore::rock_generate(const Dictionary &q) const {
+	terra::RockParams p;
+	p.seed = (uint32_t)(int64_t)q.get("seed", 1);
+	p.size = std::max(0.005f, dget(q, "size", p.size));
+	if (q.has("axes")) {
+		const Array a = q["axes"];
+		for (int i = 0; i < 3 && i < a.size(); i++) p.axes[i] = (float)(double)a[i];
+	}
+	p.axes_var = dget(q, "axes_var", p.axes_var);
+	p.disp = dget(q, "disp", p.disp);
+	p.disp_scale = dget(q, "disp_scale", p.disp_scale);
+	p.disp_oct = std::clamp((int)q.get("disp_oct", p.disp_oct), 1, 8);
+	p.disp_gain = dget(q, "disp_gain", p.disp_gain);
+	p.ridged = dget(q, "ridged", p.ridged);
+	p.cuts = std::clamp((int)q.get("cuts", p.cuts), 0, 24);
+	p.cut_k = dget(q, "cut_k", p.cut_k);
+	p.cut_min = dget(q, "cut_min", p.cut_min);
+	p.cut_max = dget(q, "cut_max", p.cut_max);
+	p.cut_flat = dget(q, "cut_flat", p.cut_flat);
+	if (q.has("layer_axis")) {
+		const Array a = q["layer_axis"];
+		for (int i = 0; i < 3 && i < a.size(); i++) p.layer_axis[i] = (float)(double)a[i];
+	}
+	p.pore_k = dget(q, "pore_k", p.pore_k);
+	p.pore_zone = dget(q, "pore_zone", p.pore_zone);
+	p.pore_zone_scale = dget(q, "pore_zone_scale", p.pore_zone_scale);
+	p.pore_stretch = dget(q, "pore_stretch", p.pore_stretch);
+	p.knob_cell = dget(q, "knob_cell", p.knob_cell);
+	p.knob_rmin = dget(q, "knob_rmin", p.knob_rmin);
+	p.knob_rmax = dget(q, "knob_rmax", p.knob_rmax);
+	p.knob_dens = dget(q, "knob_dens", p.knob_dens);
+	p.knob_k = dget(q, "knob_k", p.knob_k);
+	p.knob_levels = std::clamp((int)q.get("knob_levels", p.knob_levels), 1, 3);
+	p.knob_wobble = dget(q, "knob_wobble", p.knob_wobble);
+	p.rough_amp = dget(q, "rough_amp", p.rough_amp);
+	p.rough_scale = dget(q, "rough_scale", p.rough_scale);
+	p.res = std::clamp(dget(q, "res", p.res), 24.0f, 220.0f);
+	p.min_pore_cells = dget(q, "min_pore_cells", p.min_pore_cells);
+	const Array pores = q.get("pores", Array());
+	for (int i = 0; i < pores.size() && i < 6; i++) {
+		const Dictionary d = pores[i];
+		terra::RockPore r;
+		r.cell = std::max(0.0005f, dget(d, "cell", r.cell));
+		r.rmin = dget(d, "rmin", r.rmin);
+		r.rmax = dget(d, "rmax", r.rmax);
+		r.dens = dget(d, "dens", r.dens);
+		r.seed = (uint32_t)(int64_t)d.get("seed", (int64_t)(i * 13 + 3));
+		p.pores.push_back(r);
+	}
+	const terra::RockMesh m = terra::rock_generate(p);
+	Dictionary out;
+	const int nv = (int)m.pos.size() / 3;
+	PackedVector3Array pos, nrm;
+	PackedColorArray col;
+	pos.resize(nv);
+	nrm.resize(nv);
+	col.resize(nv);
+	for (int i = 0; i < nv; i++) {
+		pos.set(i, Vector3(m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]));
+		nrm.set(i, Vector3(m.nrm[i * 3], m.nrm[i * 3 + 1], m.nrm[i * 3 + 2]));
+		col.set(i, Color(m.col[i * 4], m.col[i * 4 + 1], m.col[i * 4 + 2], m.col[i * 4 + 3]));
+	}
+	PackedInt32Array idx;
+	idx.resize((int64_t)m.idx.size());
+	if (!m.idx.empty()) {
+		memcpy(idx.ptrw(), m.idx.data(), m.idx.size() * sizeof(int32_t));
+	}
+	out["pos"] = pos;
+	out["nrm"] = nrm;
+	out["col"] = col;
+	out["idx"] = idx;
+	out["bmin"] = Vector3(m.bmin[0], m.bmin[1], m.bmin[2]);
+	out["bmax"] = Vector3(m.bmax[0], m.bmax[1], m.bmax[2]);
+	out["cell"] = m.cell;
+	out["grid"] = m.grid;
+	out["pores_used"] = m.pores_used;
+	out["pores_skipped"] = m.pores_skipped;
 	out["ms"] = m.ms;
 	return out;
 }

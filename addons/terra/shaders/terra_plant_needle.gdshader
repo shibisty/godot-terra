@@ -11,6 +11,7 @@ render_mode cull_disabled, depth_draw_opaque, world_vertex_coords;
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
 #include "res://addons/terra/shaders/terra_plant.gdshaderinc"
+#include "res://addons/terra/shaders/terra_plant_imp_bake.gdshaderinc"   // IM1: запекание импостера
 
 uniform vec3 color_live : source_color = vec3(0.37, 0.5, 0.19);
 uniform vec3 color_dry : source_color = vec3(0.77, 0.6, 0.18);
@@ -100,6 +101,8 @@ vec3 hsv2rgb(vec3 c) {
 }
 
 void fragment() {
+	vec3 imp_a = vec3(0.5);         // IM1: альбедо для запекания импостера
+	float imp_leaf = 1.0;
 	// дальше near_cut — карточки: размытая граница (шум по экрану), у карточек — та же, наоборот
 	float dist = length(v_world - CAMERA_POSITION_WORLD);
 	float dz = fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453);
@@ -133,10 +136,23 @@ void fragment() {
 		c = mix(c, snow_color.rgb, sn);
 	}
 	ALBEDO = c;
+	imp_a = c;
+	imp_leaf = 1.0 - step(0.5, v_twig);
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
 	// хвоинка тоньше пикселя уже в паре метров: блик — мельтешащая серая пыль; шероховатее карточек
 	ROUGHNESS = mix(v_twig > 0.5 ? 0.85 : mix(0.8, 0.55, top_gloss), 0.62, sn);
 	SPECULAR = 0.3 * terra_look_leaf_gloss();      // VOL: в пасмурно - матовее
+	{
+		// 14.11: мокрая хвоя — темнее и глаже (тонкая: блик не до зеркала)
+		float wl = plant_wet_amount((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * (1.0 - sn);
+		vec3 wc = ALBEDO;
+		float wr = ROUGHNESS;
+		float ws = SPECULAR;
+		plant_wet(wl, 0.2, wc, wr, ws);
+		ALBEDO = wc;
+		ROUGHNESS = max(wr, 0.32);
+		SPECULAR = ws;
+	}
 	// VOL: тень внутри кроны и свет неба сверху - на окружающий; на прямой - глубина в кроне (как было)
 	vec2 la = terra_look_leaf_ao(v_ao, v_nhf, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
 	AO = la.x;
@@ -148,5 +164,13 @@ void fragment() {
 		ALBEDO *= cl.x;
 		AO = cl.y;
 		AO_LIGHT_AFFECT = cl.z;
+	}
+	if (imp_bake > 0) {
+		EMISSION = imp_bake_emit(imp_a, NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX, v_ao, imp_leaf, v_health);
+		ALBEDO = vec3(0.0);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		AO = 1.0;
+		BACKLIGHT = vec3(0.0);
 	}
 }

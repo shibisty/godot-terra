@@ -19,6 +19,9 @@
 			"normal_strength": 1.0,
 			"vegetation": 0.55
 		},
+		"soil_bare": {"material": "soil_bare", "name": "Земля сухая, чистая", "recipe": "soil", "scale_m": 3.0, "color": [0.283, 0.236, 0.194], "porosity": 0.7, "height_contrast": 0.8, "normal_strength": 1.0, "vegetation": 0.0, "macro_variation": 0.7},
+		"soil_fine": {"material": "soil_fine", "name": "Земля сухая: мелкая, корка", "recipe": "soil", "scale_m": 3.0, "color": [0.349, 0.302, 0.255], "porosity": 0.6, "height_contrast": 0.6, "normal_strength": 1.0, "vegetation": 0.0, "macro_variation": 0.7},
+		"soil_stony": {"material": "soil_stony", "name": "Земля сухая: каменистая", "recipe": "soil", "scale_m": 3.0, "color": [0.258, 0.216, 0.179], "porosity": 0.55, "height_contrast": 1.4, "normal_strength": 1.1, "vegetation": 0.0, "macro_variation": 0.7},
 		"chernozem": {
 			"extends": "soil",
 			"material": "chernozem",

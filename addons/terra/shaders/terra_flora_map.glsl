@@ -31,6 +31,7 @@ layout(rgba8, set = 0, binding = 4) uniform restrict writeonly image2D outp;
 layout(rgba8, set = 0, binding = 5) uniform restrict writeonly image2D outg;   // VP9: покров земли
 
 #define FL(i) rules.r[i]
+// 13.11: срубленные деревья (cuts) — в полянах
 #include "terra_flora.glsl.inc"
 
 const int WIN = 3;

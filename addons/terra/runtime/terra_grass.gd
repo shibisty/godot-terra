@@ -1299,6 +1299,7 @@ func _rt_run(params: PackedByteArray, disp: PackedInt32Array, hrid: RID, want_rb
 		_gen_hrid = h
 	_rd.buffer_update(_b["params"], 0, params.size(), params)
 	_rd.buffer_clear(_b["counts"], 0, maxi(16, _ngroups * 4))
+	TerraEngine.gpu_mark(_rd, "трава: генерация", true)
 	var cl := _rd.compute_list_begin()
 	_rd.compute_list_bind_compute_pipeline(cl, _pl_gen)
 	_rd.compute_list_bind_uniform_set(cl, _gen_set, 0)
@@ -1315,6 +1316,7 @@ func _rt_run(params: PackedByteArray, disp: PackedInt32Array, hrid: RID, want_rb
 		_rd.compute_list_set_push_constant(cl, e[1], (e[1] as PackedByteArray).size())
 		_rd.compute_list_dispatch(cl, e[2], 1, 1)
 	_rd.compute_list_end()
+	TerraEngine.gpu_mark(_rd, "трава: генерация", false)
 	if want_rb:
 		_rd.buffer_get_data_async(_b["counts"], _on_counts, 0, _ngroups * 4)
 

@@ -47,6 +47,16 @@ var _thread: Thread = null
 var _quit := false
 var _epoch := 0                  ## растёт на каждой правке; задание помнит свой — устаревшие поля не кладутся
 var _inval := {}                 ## ключ тайла → эпоха последнего сброса
+## 13.11: кэш полей ограничен — тайл 257² × 12 полей ≈ 3.2 МБ; без вытеснения рос на 30–90 тайлов с каждым новым
+## местом (набор снимков cover — до 3.9 ГБ и падение без памяти). Вытесняются давно не спрошенные (сначала —
+## старше idle_ms), пока тайлов больше max_tiles; нужные снова — пересчитываются в потоке.
+var max_tiles := 140
+var idle_ms := 8000
+var _touch := {}                 ## ключ тайла → мс последнего обращения
+var _trim_t := 0
+var evicted := 0                 ## всего вытеснено (тесты, отладка)
+const MAX_QUEUE := 24
+var dropped := 0                 ## заданий выброшено из очереди (устарели)
 
 
 func _init(p_world: TerraWorld = null) -> void:
@@ -138,16 +148,43 @@ func set_params(d: Dictionary) -> void:
 func clear() -> void:
 	_mutex.lock()
 	_cache.clear()
+	_touch.clear()
 	_queue.clear()
 	_queued.clear()
 	_mutex.unlock()
 
 
 func get_fields(level: int, x: int, z: int) -> Variant:
+	var k := TerraWorld.make_key(level, x, z)
 	_mutex.lock()
-	var f = _cache.get(TerraWorld.make_key(level, x, z))
+	var f = _cache.get(k)
+	if f != null:
+		_touch[k] = Time.get_ticks_msec()
 	_mutex.unlock()
 	return f
+
+
+## Вытеснить давно не спрошенные тайлы, пока их больше max_tiles (не чаще раза в секунду; главный поток — из request).
+func trim(force := false) -> void:
+	var now := Time.get_ticks_msec()
+	if not force and now - _trim_t < 1000:
+		return
+	_trim_t = now
+	_mutex.lock()
+	if _cache.size() > max_tiles:
+		var ks := _cache.keys()
+		ks.sort_custom(func(a, b): return int(_touch.get(a, 0)) < int(_touch.get(b, 0)))
+		var over := _cache.size() - max_tiles
+		for k in ks:
+			if over <= 0:
+				break
+			if not force and now - int(_touch.get(k, 0)) < idle_ms:
+				break                     # остальные — свежее: все нужны (кэш больше предела — пусть)
+			_cache.erase(k)
+			_touch.erase(k)
+			evicted += 1
+			over -= 1
+	_mutex.unlock()
 
 
 func _block_of(x: int, z: int) -> Vector2i:
@@ -156,6 +193,7 @@ func _block_of(x: int, z: int) -> Vector2i:
 
 ## Поставить в очередь расчёт блока с тайлом (level, x, z). Главный поток.
 func request(level: int, x: int, z: int) -> void:
+	trim()
 	var b := _block_of(x, z)
 	var bk := TerraWorld.make_key(level, b.x, b.y)
 	_mutex.lock()
@@ -167,6 +205,12 @@ func request(level: int, x: int, z: int) -> void:
 	_mutex.lock()
 	_queued[bk] = true
 	_queue.append([bk, level, b.x, b.y, snap, _epoch])
+	# 13.11: очередь — не длиннее MAX_QUEUE: самые старые запросы (камера уже ушла) — прочь; снимок высот задания держит
+	# в памяти и выгруженные тайлы. Нужные снова — запросятся заново.
+	while _queue.size() > MAX_QUEUE:
+		var old: Array = _queue.pop_front()
+		_queued.erase(old[0])
+		dropped += 1
 	_mutex.unlock()
 	if _thread == null:
 		_quit = false
@@ -245,6 +289,7 @@ func _store(r: Array) -> void:
 		if int(_inval.get(keys[i], -1)) > ep:
 			continue          # рельеф менялся после снимка — эти поля устарели
 		_cache[keys[i]] = fl[i]
+		_touch[keys[i]] = Time.get_ticks_msec()
 		stored.append(keys[i])
 	_queued.erase(r[2])
 	_mutex.unlock()
@@ -286,6 +331,7 @@ func _compute(level: int, b: Vector2i, snap: Dictionary, with_floor := true, epo
 				for i in (r[0] as Array).size():
 					if int(_inval.get(r[0][i], -1)) <= epoch:
 						_cache[r[0][i]] = r[1][i]
+						_touch[r[0][i]] = Time.get_ticks_msec()
 				_mutex.unlock()
 				cf = get_fields(cl, c.x, c.y)
 			if cf != null and (cf as Array).size() > F_LAKE:
@@ -368,5 +414,6 @@ func _on_tile_changed(t: TerraTile) -> void:
 		for dx in range(-mg, mg + 1):
 			var k := TerraWorld.make_key(t.level, t.coord.x + dx, t.coord.y + dz)
 			_cache.erase(k)
+			_touch.erase(k)
 			_inval[k] = _epoch
 	_mutex.unlock()

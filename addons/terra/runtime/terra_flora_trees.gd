@@ -25,6 +25,9 @@ extends Node3D
 ## VOX_START_K по виду; круглые пятна), вдали грубее (far_coarse); тень сеткой — только у ближних, мелкие — ближе
 ## (shadow_k, sh_mesh_k); травы под пологом — карта полога (TerraPlantLab.set_herb_canopy).
 
+## IM2: явная загрузка (новый class_name не виден до обновления кэша классов редактором)
+const _Cards := preload("res://addons/terra/core/terra_plant_cards.gd")
+
 const _GEN := preload("res://addons/terra/shaders/terra_flora_gen.glsl")
 const _SCATTER := preload("res://addons/terra/shaders/terra_grass_scatter.glsl")
 const _MAP := preload("res://addons/terra/shaders/terra_flora_map.glsl")
@@ -100,6 +103,19 @@ const SHADOW_K_VP9 := [1.0, 0.5, 0.2, 0.12]
 		_regen = true
 		if v:
 			_queue_voxels()
+## IM1 (11.11): средние деревья (сетка LOD 2: 45–140 пикс.) и их тень сеткой — импостером (TerraPlantImpostor):
+## атлас видов полусферы на вариант, запекается на GPU (TerraImpostorBaker), кэш на диске. Выкл — сетка LOD 2.
+@export var impostors := true:
+	set(v):
+		impostors = v
+		_dirty_tables()
+		if v:
+			_queue_impostors()
+## IM2: деревья LOD 1 (140–400 пикс.) — карточками главных ветвей (_Cards); выкл — сетка LOD 1.
+@export var impostor_cards := true:
+	set(v):
+		impostor_cards = v
+		_dirty_tables()
 ## Пиксели порогов и вокселя — у вида этой высоты (1080: в 2K и 4K — те же дальности и та же геометрия, что в 1080p;
 ## 0 — настоящие пиксели окна).
 @export var ref_height := 1080.0:
@@ -192,6 +208,19 @@ const SHADOW_K_VP9 := [1.0, 0.5, 0.2, 0.12]
 	set(v):
 		ground_patches = v
 		_map_sig = ""
+## Покров земли вблизи (11.11, по кадрам ПК: «под ногами земля неестественная»): ячейка карты — 48 м, вблизи тон
+## гасит рисунок почвы и подстилки; тон — от ¼ этой дальности (м) до полного на ней. Вид сверху (камера выше) — полный.
+@export_range(0.0, 400.0, 5.0) var ground_tint_near := 60.0:
+	set(v):
+		ground_tint_near = v
+		_map_sig = ""
+## 14.11: земля под травами — рассеянный свет × (1 − herb_ground_ao · покров трав по карте покрова): тёмное основание
+## под пучками в тени полога (terra_terrain.gdshader herb_ground_ao). 0 — выкл.
+@export_range(0.0, 0.9, 0.05) var herb_ground_ao := 0.5:
+	set(v):
+		herb_ground_ao = v
+		if _map_mat != null:
+			_map_mat.set_shader_parameter("herb_ground_ao", v)
 ## VP9: отбор закрытых (Hi-Z) — видимые группы каждый кадр по пирамиде глубины прошлого кадра (HiZEffect в
 ## компоновщике окружения; нет — без отбора); тени — без него. Генерация — как была (раз в MOVE_EPS / TURN_EPS).
 @export var hiz := true:
@@ -211,6 +240,12 @@ const SHADOW_K_VP9 := [1.0, 0.5, 0.2, 0.12]
 ## крона у глаза прошлого кадра при ходе вперёд уже позади (бегом 1 м за кадр при 5 кадрах/с), закрытое ими видно.
 @export var hiz_near := 2.0
 @export var hiz_near_move := 4.0
+## IM0 (замер для импостеров): разбор закрытости деревьев в проходе Hi-Z (terra_flora_hiz.glsl: occ_frac) — только для
+## замеров (hiz_occ_reset / hiz_occ_read), в игре выкл.
+var hiz_occ_diag := false
+## IM0b (замер): средние деревья (сетки LOD 0–2, воксели 0–1), закрытые не меньше этой доли, не рисуются — верхняя
+## граница выигрыша их удешевления; 0 — выкл (в игре всегда 0).
+var hiz_occ_drop := 0.0
 ## VP11: параллакс коры с самозатенением (SPOM) на сетках LOD 0 вблизи (кора стволов): x — дальность, м (0 — выкл.),
 ## y — сила самозатенения 0..1 (0 — только параллакс), z — шагов поиска, w — доля прямого солнца (приближение без E16:
 ## на стоковом Godot темнее доля цвета; на сборке Mariner — тень солнца). Солнце — sun, иначе первый видимый
@@ -362,7 +397,7 @@ func _setup() -> void:
 			var young := bool(v.get("young", false))
 			var kind := 3 if sp["form"] == "debris" else (2 if sp["form"] == "shrub" else (1 if young else 0))
 			_sv.append({"sp": si, "id": sp["id"], "vi": vi, "age": float(v["age"]), "vitality": float(v["vitality"]),
-				"seed": int(v["seed"]), "state": "wait", "vox": "none", "H": 10.0, "trunk_r": 0.2, "crown_r": 2.0,
+				"seed": int(v["seed"]), "state": "wait", "vox": "none", "imp": "none", "imc": "none", "H": 10.0, "trunk_r": 0.2, "crown_r": 2.0,
 				"meshes": [null, null, null], "surfaces": [0, 0, 0], "tris": [0, 0, 0], "cards": [0.0, 0.0, 0.0], "cells": [0.0, 0.0, 0.0, 0.0, 0.0],
 				"vfirst": -1, "vshadow": -1, "vlevels": [], "bytes": 0, "vbytes": 0, "young": young, "kind": kind,
 				"debris": str(sp.get("debris", "")), "bound": Vector2(5.0, 12.0), "place": Vector4(0.0, 0.2, 0.0, END_K[kind])})
@@ -544,6 +579,209 @@ func _variant_ready(i: int, raw0: Dictionary) -> void:
 	_clear_collision()          # стволы — заново (у клеток, собранных раньше, этого варианта не было)
 	if voxels:
 		_start_voxels(i)
+	if impostors:
+		_start_impostor(i)
+		_start_cards(i)
+	_mark_wall()
+
+
+# ---------------- IM1: импостеры ----------------
+
+var _imp_baker: TerraImpostorBaker
+var _imp_jobs := {}            ## номер задачи запекания → [вариант, ключ кэша]
+var _imc_wait: Array = []          ## IM2: варианты в очереди карточек [номер, ключ кэша, ключи]
+var _imc_inflight := 0
+var _win_check_ms := 0
+
+
+func _queue_impostors() -> void:
+	for i in _sv.size():
+		if _sv[i]["state"] == "ready":
+			_start_impostor(i)
+			_start_cards(i)
+
+
+## Импостер варианта: из памяти, с диска или в очередь запекания (деревья, жердняк, кусты; не камни и валежник).
+func _start_impostor(i: int) -> void:
+	var e: Dictionary = _sv[i]
+	if e["imp"] != "none":
+		return
+	var m0: Mesh = e["meshes"][0]
+	# без RenderingDevice (headless, Compatibility) запекать нечем — сетка LOD 2
+	if m0 == null or int(e["kind"]) == 3 or e["meshes"][2] == null or RenderingServer.get_rendering_device() == null:
+		e["imp"] = "no"
+		return
+	var mats := []
+	for s in m0.get_surface_count():
+		mats.append(m0.surface_get_material(s))
+	var keys := TerraPlantImpostor.keys_for(mats)
+	var ck := TerraPlantImpostor.cache_key(_ckey(e, 0), keys)
+	var cv = TerraPlantLab.cache_load("imp", ck)
+	if cv is Dictionary and (cv as Dictionary).has("t0"):
+		var baked := {"t0": [], "t1": [], "sphere": cv["sphere"], "keys": cv["keys"]}
+		for a in cv["t0"]:
+			baked["t0"].append(TerraPlantLab._img_unpack(a))
+		for a in cv["t1"]:
+			baked["t1"].append(TerraPlantLab._img_unpack(a))
+		if not (baked["t0"] as Array).has(null) and not (baked["t1"] as Array).has(null):
+			_impostor_ready(i, baked)
+			return
+	if not is_inside_tree():
+		return
+	if _imp_baker == null:
+		_imp_baker = TerraImpostorBaker.new()
+		_imp_baker.name = "ImpostorBaker"
+		add_child(_imp_baker, false, Node.INTERNAL_MODE_BACK)
+		_imp_baker.baked.connect(_on_impostor_baked)
+	e["imp"] = "building"
+	_imp_jobs[_imp_baker.bake(m0, keys)] = [i, ck]
+
+
+## IM2: карточки ветвей вместо сетки LOD 1 (_Cards): из кэша на диске или в очередь запекания.
+func _start_cards(i: int) -> void:
+	var e: Dictionary = _sv[i]
+	if e.get("imc", "none") != "none":
+		return
+	var m0: Mesh = e["meshes"][0]
+	if m0 == null or int(e["kind"]) == 3 or e["meshes"][1] == null or RenderingServer.get_rendering_device() == null:
+		e["imc"] = "no"
+		return
+	var mats := []
+	for s in m0.get_surface_count():
+		mats.append(m0.surface_get_material(s))
+	var keys := TerraPlantImpostor.keys_for(mats)
+	var ck := "%s|cards%d|%d" % [TerraPlantImpostor.cache_key(_ckey(e, 0), keys), _Cards.VERSION, _Cards.SIZE]
+	var cv = TerraPlantLab.cache_load("impc", ck)
+	if cv is Dictionary and (cv as Dictionary).has("t0") and (cv as Dictionary).has("mesh"):
+		var baked := {"t0": [], "t1": [], "keys": cv["keys"], "mesh": cv["mesh"]}
+		for a in cv["t0"]:
+			baked["t0"].append(TerraPlantLab._img_unpack(a))
+		for a in cv["t1"]:
+			baked["t1"].append(TerraPlantLab._img_unpack(a))
+		if not (baked["t0"] as Array).has(null) and not (baked["t1"] as Array).has(null):
+			_cards_ready(i, baked)
+			return
+	if not is_inside_tree():
+		return
+	# в очередь: кусты и сетки запекания — по одному варианту за раз (12.11: подготовка всех вариантов сразу съела
+	# память стенда)
+	e["imc"] = "building"
+	_imc_wait.append([i, ck, keys])
+
+
+## IM2: следующий вариант из очереди карточек — когда запекается не больше одного.
+func _pump_cards() -> void:
+	while _imc_inflight < 1 and not _imc_wait.is_empty():
+		var jb: Array = _imc_wait.pop_front()
+		var i: int = jb[0]
+		if i >= _sv.size():
+			continue
+		var e: Dictionary = _sv[i]
+		if e.get("imc") != "building" or e["meshes"][0] == null:
+			continue
+		var prep: Dictionary = _Cards.prepare(e["meshes"][0])
+		if prep.is_empty():
+			e["imc"] = "no"
+			_mark_wall()
+			continue
+		if _imp_baker == null:
+			_imp_baker = TerraImpostorBaker.new()
+			_imp_baker.name = "ImpostorBaker"
+			add_child(_imp_baker, false, Node.INTERNAL_MODE_BACK)
+			_imp_baker.baked.connect(_on_impostor_baked)
+		_imc_inflight += 1
+		_imp_jobs[_imp_baker.bake_items(prep["items"], prep["cam"], _Cards.SIZE, jb[2])] = [i, jb[1], prep["mesh"]]
+
+
+## Время года ушло за окно ключей импостеров / карточек (season_window) — перегрузить из кэша на диске (до 4 вариантов
+## за кадр).
+func _season_windows() -> void:
+	var t := Time.get_ticks_msec()
+	if t - _win_check_ms < 1000:
+		return
+	_win_check_ms = t
+	var s := _season()
+	var n := 0
+	for i in _sv.size():
+		var e: Dictionary = _sv[i]
+		if e.get("imp") == "ready" and (e.get("imp_keys", []) as Array).size() > 2 \
+				and TerraPlantImpostor.season_window(e["imp_keys"], s) != e.get("imp_win"):
+			e["imp"] = "none"
+			_start_impostor(i)
+			n += 1
+		if e.get("imc") == "ready" and (e.get("imc_keys", []) as Array).size() > 2 \
+				and TerraPlantImpostor.season_window(e["imc_keys"], s) != e.get("imc_win"):
+			e["imc"] = "none"
+			_start_cards(i)
+			n += 1
+		if n >= 4:
+			_win_check_ms = 0
+			return
+
+
+func _cards_ready(i: int, baked: Dictionary) -> void:
+	var e: Dictionary = _sv[i]
+	var m0: Mesh = e["meshes"][0]
+	baked["sphere"] = TerraPlantImpostor.sphere_of(m0)
+	var win := TerraPlantImpostor.season_window(baked["keys"], _season())
+	e["imc_keys"] = baked["keys"]
+	e["imc_win"] = win
+	var built := TerraPlantImpostor.build(baked, true, win)
+	if built.is_empty():
+		e["imc"] = "no"
+		_mark_wall()
+		return
+	var mats := []
+	for s in m0.get_surface_count():
+		mats.append(m0.surface_get_material(s))
+	e["imc_mesh"] = _Cards.mesh_from(baked["mesh"])
+	e["imc_mat"] = _Cards.material(built, mats)
+	e["imc"] = "ready"
+	_dirty_tables()
+	_mark_wall()
+
+
+func _on_impostor_baked(id: int, res: Dictionary) -> void:
+	var job: Array = _imp_jobs.get(id, [])
+	_imp_jobs.erase(id)
+	if job.is_empty() or int(job[0]) >= _sv.size():
+		return
+	var cards := job.size() > 2
+	var pk := {"t0": [], "t1": [], "sphere": res["sphere"], "keys": res["keys"]}
+	for img in res["t0"]:
+		pk["t0"].append(TerraPlantLab._img_pack(img))
+	for img in res["t1"]:
+		pk["t1"].append(TerraPlantLab._img_pack(img))
+	if cards:
+		pk["mesh"] = job[2]
+		res["mesh"] = job[2]
+	TerraPlantLab.cache_save("impc" if cards else "imp", job[1], pk)
+	if cards:
+		_imc_inflight = maxi(0, _imc_inflight - 1)
+		_cards_ready(int(job[0]), res)
+	else:
+		_impostor_ready(int(job[0]), res)
+
+
+func _impostor_ready(i: int, baked: Dictionary) -> void:
+	var e: Dictionary = _sv[i]
+	var win := TerraPlantImpostor.season_window(baked["keys"], _season())
+	e["imp_keys"] = baked["keys"]
+	e["imp_win"] = win
+	var built := TerraPlantImpostor.build(baked, true, win)
+	if built.is_empty():
+		e["imp"] = "no"
+		_mark_wall()
+		return
+	var m0: Mesh = e["meshes"][0]
+	var mats := []
+	for s in m0.get_surface_count():
+		mats.append(m0.surface_get_material(s))
+	e["imp_mesh"] = TerraPlantImpostor.quad_mesh(built["sphere"])
+	e["imp_mat"] = TerraPlantImpostor.material(built, mats)
+	e["ibytes"] = int(built["bytes"])
+	e["imp"] = "ready"
+	_dirty_tables()
 	_mark_wall()
 
 
@@ -677,12 +915,14 @@ func _mark_wall() -> void:
 ## при подходящих вокселях): {meshes — вариантов без сеток, voxels — готовых вариантов без вокселей (воксели вкл.),
 ## tasks — задач в потоках}. Воксели, поставленные позже (_queue_voxels: включили воксели), — тоже задачи.
 func build_pending() -> Dictionary:
-	var out := {"meshes": 0, "voxels": 0, "tasks": _tasks.size()}
+	var out := {"meshes": 0, "voxels": 0, "impostors": 0, "tasks": _tasks.size()}
 	for e in _sv:
 		if e["state"] == "wait" or e["state"] == "building":
 			out["meshes"] += 1
 		elif voxels and e["state"] == "ready" and (e["vox"] == "none" or e["vox"] == "building"):
 			out["voxels"] += 1
+		if impostors and e["state"] == "ready" and (e.get("imp", "") == "building" or e.get("imc", "") == "building"):
+			out["impostors"] += 1
 	return out
 
 
@@ -691,6 +931,8 @@ func _all_ready() -> bool:
 		if e["state"] == "wait" or e["state"] == "building":
 			return false
 		if voxels and e["state"] == "ready" and (e["vox"] == "none" or e["vox"] == "building"):
+			return false
+		if impostors and e["state"] == "ready" and (e.get("imp", "") == "building" or e.get("imc", "") == "building"):
 			return false
 	return true
 
@@ -704,6 +946,7 @@ func _dirty_tables() -> void:
 
 var _tables_dirty := true
 var _rules_sig := ""
+var _cut_ver := 0
 
 
 ## Готово ли: сетки (и воксели, если включены) всех вариантов, первая генерация и ёмкости групп устоялись.
@@ -723,6 +966,9 @@ func _process(_dt: float) -> void:
 	if rules == null or not is_inside_tree():
 		return
 	_poll_tasks()
+	if impostors:
+		_pump_cards()
+		_season_windows()
 	var cam := _camera()
 	if cam == null:
 		return
@@ -931,6 +1177,10 @@ func _slot_reach(e: Dictionary, slot: int) -> float:
 func _slot_res(e: Dictionary, slot: int) -> Array:
 	if e["state"] != "ready":
 		return []
+	if (slot == 2 or slot == SH_MESH) and impostors and e.get("imp") == "ready":
+		return [e["imp_mesh"], e["imp_mat"]]          # IM1: импостер вместо сетки LOD 2 (и её тени)
+	if slot == 1 and impostors and impostor_cards and e.get("imc") == "ready":
+		return [e["imc_mesh"], e["imc_mat"]]          # IM2: карточки ветвей вместо сетки LOD 1
 	if slot <= 2:
 		return [e["meshes"][slot], null] if e["meshes"][slot] != null else []
 	if slot == SH_MESH:
@@ -961,8 +1211,9 @@ func _gpu_update(cam: Camera3D, cxf: Transform3D) -> void:
 			return
 		gh = t.renderer.gpu
 		hrid = (gh.get_texture() as Texture2DArrayRD).texture_rd_rid
-	if rules.signature() != _rules_sig:
+	if rules.signature() != _rules_sig or rules.cut_version != _cut_ver:
 		_rules_sig = rules.signature()
+		_cut_ver = rules.cut_version
 		_tables_dirty = true
 		_regen = true
 	if _tables_dirty:
@@ -1093,6 +1344,7 @@ func _free_rd() -> void:
 	_pl_cmip = RID()
 	_cmap_sig = ""
 	_cmap_cells_size = 0
+	_rtf_gen += 1          # FL5: ответ чтения буфера клеток после освобождения — не применять
 	if _map_wrap != null:
 		_map_wrap.texture_rd_rid = RID()
 		_map_rect = Vector4.ZERO
@@ -1283,11 +1535,14 @@ func _rt_layout(data: Dictionary, scat: Array) -> void:
 	var vis := PackedByteArray()
 	vis.resize(maxi(16, int(data["ngroups"]) * 4))
 	_rt_buf("vis", vis)
+	var occ := PackedByteArray()
+	occ.resize(HIZ_OCC_N * 4)
+	_rt_buf("hiz_occ", occ)
 	_hiz_groups = []
 	for g in scat:
 		if int(g["slot"]) < SH_MESH:
 			_hiz_groups.append({"gi": int(g["gi"]), "base": int(g["base"]), "cap": int(g["cap"]), "surfaces": int(g["surfaces"]),
-				"sv": int(g["gi"]) / SLOTS, "buf": g["buf"], "cmd": g["cmd"]})
+				"slot": int(g["slot"]), "sv": int(g["gi"]) / SLOTS, "buf": g["buf"], "cmd": g["cmd"]})
 	_hiz_dirty = true
 
 
@@ -1443,6 +1698,7 @@ func _rt_run(params: PackedByteArray, disp: PackedInt32Array, hrid: RID) -> void
 		_gen_hrid = h
 	_rd.buffer_update(_b["params"], 0, params.size(), params)
 	_rd.buffer_clear(_b["counts"], 0, maxi(16, _ngroups * 4))
+	TerraEngine.gpu_mark(_rd, "деревья: генерация", true)
 	var cl := _rd.compute_list_begin()
 	_rd.compute_list_bind_compute_pipeline(cl, _pl_gen)
 	_rd.compute_list_bind_uniform_set(cl, _gen_set, 0)
@@ -1459,6 +1715,7 @@ func _rt_run(params: PackedByteArray, disp: PackedInt32Array, hrid: RID) -> void
 		_rd.compute_list_set_push_constant(cl, e[1], (e[1] as PackedByteArray).size())
 		_rd.compute_list_dispatch(cl, e[2], 1, 1)
 	_rd.compute_list_end()
+	TerraEngine.gpu_mark(_rd, "деревья: генерация", false)
 	_rd.buffer_get_data_async(_b["counts"], _on_counts, 0, maxi(4, _ngroups * 4))
 
 
@@ -1821,9 +2078,10 @@ func _rt_hiz(cam_w: Transform3D, node_xf: Transform3D, want: bool, near: float) 
 	# VP10: ближний заслон (м от глаза кадра пирамиды): hiz_near + hiz_near_move × сдвиг камеры с того кадра → обратный Z
 	# (raw = P32 / D − P22: проекция кадра — с поправкой Godot)
 	var dn := hiz_near + hiz_near_move * hc.origin.distance_to(cam_w.origin)
-	f.append_array([HIZ_DEPTH_B, pr.w.z / maxf(0.05, dn) - pr.z.z, 0.0, 0.0])
+	f.append_array([HIZ_DEPTH_B, pr.w.z / maxf(0.05, dn) - pr.z.z, 1.0 if hiz_occ_diag else 0.0, hiz_occ_drop])
 	var pb := f.to_byte_array()
 	_rd.buffer_update(_b["hiz_params"], 0, pb.size(), pb)
+	TerraEngine.gpu_mark(_rd, "деревья: отбор Hi-Z", true)
 	var cl := _rd.compute_list_begin()
 	_rd.compute_list_bind_compute_pipeline(cl, _pl_hiz)
 	_rd.compute_list_bind_uniform_set(cl, _hiz_set0, 0)
@@ -1838,6 +2096,7 @@ func _rt_hiz(cam_w: Transform3D, node_xf: Transform3D, want: bool, near: float) 
 		_rd.compute_list_dispatch(cl, HIZ_PER, 1, 1)
 		n += 1
 	_rd.compute_list_end()
+	TerraEngine.gpu_mark(_rd, "деревья: отбор Hi-Z", false)
 	hiz_stats["dispatches"] = n
 
 
@@ -1870,7 +2129,8 @@ func _hiz_build_sets() -> void:
 		if (us as RID).is_valid() and _rd.uniform_set_is_valid(us):
 			_rd.free_rid(us)
 	_hiz_sets = []
-	if not (_b.get("sv", RID()) as RID).is_valid() or not (_b.get("staging", RID()) as RID).is_valid():
+	if not (_b.get("sv", RID()) as RID).is_valid() or not (_b.get("staging", RID()) as RID).is_valid() \
+			or not (_b.get("hiz_occ", RID()) as RID).is_valid():
 		return
 	var nb := ceili(_hiz_groups.size() / float(HIZ_PER))
 	var tb := PackedInt32Array()
@@ -1884,6 +2144,7 @@ func _hiz_build_sets() -> void:
 		tb[i * 8 + 3] = g["surfaces"]
 		tb[i * 8 + 4] = g["sv"]
 		tb[i * 8 + 5] = 1
+		tb[i * 8 + 6] = int(g.get("slot", 0))
 	_rt_buf("hiz_batch", tb.to_byte_array())
 	for bi in nb:
 		var us := [_su(0, _b["counts"]), _su(1, _b["staging"]), _su(2, _b["sv"]), _su(3, _b["hiz_batch"]), _su(4, _b["vis"])]
@@ -1895,7 +2156,45 @@ func _hiz_build_sets() -> void:
 			var i := bi * HIZ_PER + k
 			var g: Dictionary = _hiz_groups[i] if i < _hiz_groups.size() else {}
 			us.append(_su(13 + k, g["cmd"] if not g.is_empty() else _b["hiz_batch"]))
+		us.append(_su(21, _b["hiz_occ"]))
 		_hiz_sets.append(_rd.uniform_set_create(us, _sh_hiz, 1))
+
+
+## IM0: счётчиков разбора закрытости (terra_flora_hiz.glsl, occ): 8 представлений × 12 + 8 сумм пикс. + 8 сумм долей
+const HIZ_OCC_N := 112
+
+
+## IM0 (замеры): обнулить счётчики разбора закрытости — СИНХРОННО.
+func hiz_occ_reset() -> void:
+	if _rd == null or not (_b.get("hiz_occ", RID()) as RID).is_valid():
+		return
+	RenderingServer.call_on_render_thread(func(): _rd.buffer_clear(_b["hiz_occ"], 0, HIZ_OCC_N * 4))
+	RenderingServer.force_sync()
+
+
+## IM0 (замеры): счётчики с прошлого hiz_occ_reset — СИНХРОННО. → {slot: {"bins": [10 десятков %], "unk", "culled",
+## "px" (средний радиус на экране видимых, пикс.), "frac" (средняя закрытость измеренных)}} по представлениям 0–7
+## (LOD 0–2, воксели 0–4); пусто — нет данных.
+func hiz_occ_read() -> Dictionary:
+	var out := {}
+	if _rd == null or not (_b.get("hiz_occ", RID()) as RID).is_valid():
+		return out
+	var res := [PackedByteArray()]
+	RenderingServer.call_on_render_thread(func(): res[0] = _rd.buffer_get_data(_b["hiz_occ"]))
+	RenderingServer.force_sync()
+	var c := (res[0] as PackedByteArray).to_int32_array()
+	if c.size() < HIZ_OCC_N:
+		return out
+	for sl in 8:
+		var bins := []
+		var meas := 0
+		for b in 10:
+			bins.append(c[sl * 12 + b])
+			meas += c[sl * 12 + b]
+		var vis := meas + c[sl * 12 + 10]
+		out[sl] = {"bins": bins, "unk": c[sl * 12 + 10], "culled": c[sl * 12 + 11],
+			"px": float(c[96 + sl]) / maxf(1.0, vis), "frac": float(c[104 + sl]) / 1000.0 / maxf(1.0, meas)}
+	return out
 
 
 ## Тесты и замеры: деревья и настоящие треугольники видимых групп до и после отбора Hi-Z — СИНХРОННО (останавливает
@@ -2177,8 +2476,8 @@ func _map_update(gh: TerraGpuHeights, hrid: RID, org: Vector3, cp: Vector3) -> v
 	if not _all_ready():
 		return
 	var half := map_size * map_texel * 0.5
-	var sig := "%s|%.2f|%.2f|%.2f|%d|%s|%.2f|%.2f" % [rules.signature(), _season(), far_tint_k, far_tint_strength, map_size,
-		far_tint, ground_tint, ground_patches]
+	var sig := "%s|%.2f|%.2f|%.2f|%d|%s|%.2f|%.2f|%.0f" % [rules.signature(), _season(), far_tint_k, far_tint_strength, map_size,
+		far_tint, ground_tint, ground_patches, ground_tint_near]
 	var now := Time.get_ticks_msec()
 	var blits_new := gh != null and gh.blits != _map_blits and now - _map_t > 2000
 	if sig == _map_sig and _map_c.distance_to(Vector2(cp.x, cp.z)) < half * 0.25 and not blits_new and mat == _map_mat:
@@ -2232,7 +2531,8 @@ func _map_update(gh: TerraGpuHeights, hrid: RID, org: Vector3, cp: Vector3) -> v
 	mat.set_shader_parameter("flora_ground", _ground_wrap)
 	mat.set_shader_parameter("flora_map_rect", Vector4(x0, z0, map_size * map_texel, 1.0))
 	mat.set_shader_parameter("flora_fade", Vector4(r0 * 0.55, r0, far_tint_strength if far_tint else 0.0, 0.92))
-	mat.set_shader_parameter("flora_ground_k", Vector4(1.0 if ground_tint > 0.0 else 0.0, ground_tint, ground_patches, 0.0))
+	mat.set_shader_parameter("flora_ground_k", Vector4(1.0 if ground_tint > 0.0 else 0.0, ground_tint, ground_patches, ground_tint_near))
+	mat.set_shader_parameter("herb_ground_ao", herb_ground_ao)
 	_map_mat = mat
 	_map_rect = Vector4(x0, z0, map_size * map_texel, 1.0)
 	_herb_canopy_push()
@@ -2475,7 +2775,8 @@ func _cpu_build(k: Vector2i, cp: Vector3) -> void:
 
 # ======================= коллизия стволов =======================
 
-## Клетки 32 м вокруг камеры (оси узла): StaticBody3D — стволы деревьев ярусов canopy и pole (цилиндры: радиус ствола
+## Клетки 32 м вокруг камеры (оси узла): StaticBody3D — стволы деревьев ярусов canopy, pole и under (12.11: подрост —
+## тоже, кусты — нет; цилиндры: радиус ствола (не тоньше 4.5 см)
 ## × размер, высота 4 м), VP9: валежник (капсула вдоль ствола), пни, сухостой (цилиндр), валуны (цилиндр по размаху) —
 ## по одной клетке за кадр.
 func _collision_update(cp: Vector3) -> void:
@@ -2517,7 +2818,7 @@ func _coll_build(k: Vector2i) -> void:
 		body = StaticBody3D.new()
 		body.name = "trunks_%d_%d" % [k.x, k.y]
 		var ls0 := []
-		for l in [TerraFloraRules.CANOPY, TerraFloraRules.POLE, TerraFloraRules.DEBRIS]:
+		for l in [TerraFloraRules.CANOPY, TerraFloraRules.POLE, TerraFloraRules.UNDER, TerraFloraRules.DEBRIS]:
 			if (layer_mask >> l) & 1 == 1:
 				ls0.append(l)
 		body.set_meta(&"todo", ls0)
@@ -2533,7 +2834,9 @@ func _coll_build(k: Vector2i) -> void:
 	body.set_meta(&"todo", todo_l)
 	body.set_meta(&"layers_left", todo_l.size())
 	var n := int(body.get_meta(&"trunks", 0))
+	var kept: Array = body.get_meta(&"trees", [])
 	for t in cpu_trees(Rect2(k.x * COLL_CELL, k.y * COLL_CELL, COLL_CELL, COLL_CELL), ls):
+		kept.append(t)
 		var e: Dictionary = _sv[t["sv"]]
 		var sc := float(t["s"])
 		var r := float(e["trunk_r"]) * sc
@@ -2566,9 +2869,12 @@ func _coll_build(k: Vector2i) -> void:
 				cs.shape = cyl
 				cs.position = base + Vector3(0.0, 0.5 * hgt, 0.0)
 			_:
-				if r < 0.05:
+				# 12.11: кусты — не стена (раздвигаются шейдером, terra_actor); тонкие деревца и подрост — тоже стволы
+				# (раньше тоньше 5 см — без коллизии: сквозь молодые деревья проходили)
+				if int(e["kind"]) == 2:
 					cs.free()
 					continue
+				r = maxf(r, 0.045)
 				var cyl := CylinderShape3D.new()
 				cyl.radius = r
 				cyl.height = 4.0
@@ -2577,6 +2883,51 @@ func _coll_build(k: Vector2i) -> void:
 		body.add_child(cs)
 		n += 1
 	body.set_meta(&"trunks", n)
+	body.set_meta(&"trees", kept)
+
+
+## 13.11: деревья (как cpu_trees, все древесные ярусы) в прямоугольнике мира — из клеток коллизии у камеры, без
+## пересчёта правил (прицел излома спрашивает часто); клеток ещё нет — их деревьев нет.
+func trees_cached(rect_w: Rect2) -> Array:
+	var out := []
+	for k in _coll:
+		var b: Node = _coll[k]
+		if b == null or not is_instance_valid(b):
+			continue
+		var cell := Rect2(k.x * COLL_CELL, k.y * COLL_CELL, COLL_CELL, COLL_CELL)
+		if not cell.intersects(rect_w):
+			continue
+		for t in b.get_meta(&"trees", []):
+			if rect_w.has_point(t["p"]):
+				out.append(t)
+	return out
+
+
+## 13.11: вариант (вид × вариант правил) по номеру sv из cpu_trees: сетки LOD 0–2 ("meshes"), H, trunk_r, kind...
+func variant(sv: int) -> Dictionary:
+	return _sv[sv] if sv >= 0 and sv < _sv.size() else {}
+
+
+## 13.11: убрать дерево t (из cpu_trees) из леса — его место займёт своя сетка (сломанное, пень): кандидат правил
+## вычеркнут (GPU — со следующего прохода, ЦП — сразу), клетку коллизии — заново, куски ЦП — заново.
+func cut_tree(t: Dictionary) -> void:
+	rules.add_cut(t["p"])
+	var p: Vector2 = t["p"]
+	var k := Vector2i(floori(p.x / COLL_CELL), floori(p.y / COLL_CELL))
+	var b: Node = _coll.get(k)
+	if b != null:
+		if is_instance_valid(b):
+			b.free()
+		_coll.erase(k)
+	_cpu_version += 1
+	_regen = true
+
+
+## 13.11: мировое положение дерева t из cpu_trees (основание, поворот, наклон и размер) — как у экземпляра на GPU.
+func tree_transform(t: Dictionary) -> Transform3D:
+	var org := _origin()
+	var p: Vector2 = t["p"]
+	return global_transform * Transform3D(t["basis"], Vector3(p.x - org.x, float(t["y"]) - org.y, p.y - org.z))
 
 
 func _clear_collision() -> void:
@@ -2751,6 +3102,26 @@ func _update_stats() -> void:
 @export var canopy_size := 1024
 @export var canopy_texel := 1.0
 
+## FL5: лес в RT-сцене (движок Mariner, E12): кроны-эллипсоиды и стволы окна карты полога — только для лучей
+## (TerraRtForest, слой TerraRtProxy.LAYER). Для DDGI и трассированных теней солнца; строится по той же карте полога
+## (считается и без canopy_light), при каждом её пересчёте.
+@export var rt_forest := false:
+	set(v):
+		rt_forest = v
+		if not v:
+			_rtf_clear()
+		_cmap_sig = ""
+## Что лучи уже считают лесом сами (когда RT-лес построен), FL1 / FL2 тогда это не повторяют (иначе двойное
+## затемнение): 1 — тень солнца (трассированные тени: FL2 «тени деревьев вдали» выкл.), 2 — небо (DDGI: гашение неба
+## под пологом FL1 выкл. — DDGI затеняет рассеянный свет сам, а AO материала умножает и его).
+@export_flags("Sun (RT shadows)", "Sky (DDGI)") var rt_covers := 0:
+	set(v):
+		rt_covers = v
+		_canopy_globals()
+var rt_forest_node: TerraRtForest = null
+var _rtf_gen := 0
+var _rtf_meta := {}
+
 ## LAI кроны: по густоте листвы вида (площадь карточек LOD 0 на площадь проекции кроны, x) относительно обычной
 ## широколиственной (x ≈ LAI_REF_X — «рябина», «ива», «сакура»): LAI = LAI_REF · √(x / LAI_REF_X), в пределах
 ## LAI_MIN..LAI_MAX (сосна ~3, береза ~4, ель, ясень — 7). Площадь карточек сама по себе — не площадь листьев (карточки
@@ -2862,6 +3233,14 @@ func _canopy_has_globals() -> bool:
 
 ## Глобальные униформы карты: окно в м сцены (оси узла — без поворота), гашение неба, сила тени, предел, ширина —
 ## только изменившиеся.
+## terra_canopy_k: гашение неба, сила тени солнца, рассеяние, ширина. FL5: что уже дают лучи с лесом для лучей
+## (построен, rt_covers) — 0: иначе двойное затемнение.
+func canopy_k() -> Vector4:
+	var rt_ok := rt_forest_node != null and rt_forest_node.is_built() and _rtf_want()
+	return Vector4(0.0 if rt_ok and (rt_covers & 2) != 0 else canopy_sky_k,
+		0.0 if rt_ok and (rt_covers & 1) != 0 else canopy_sun, canopy_scatter, canopy_spread)
+
+
 func _canopy_globals(force_map := false) -> void:
 	if not _canopy_has_globals() or not is_inside_tree():
 		return
@@ -2870,7 +3249,7 @@ func _canopy_globals(force_map := false) -> void:
 		return
 	var o := global_transform.origin
 	var r := Vector4(_cmap_rect.x + o.x, _cmap_rect.y + o.z, _cmap_rect.z, 0.0)
-	var k := Vector4(canopy_sky_k, canopy_sun, canopy_scatter, canopy_spread)
+	var k := canopy_k()
 	if force_map or _cmap_pushed.is_empty():
 		RenderingServer.global_shader_parameter_set(&"terra_canopy_map", _cmap_wrap)
 	if _cmap_pushed.get("r") != r:
@@ -2883,16 +3262,21 @@ func _canopy_globals(force_map := false) -> void:
 ## Карта полога вокруг камеры: заново, когда камера ушла на четверть окна, сменились правила, время года, густота
 ## ярусов, готовые варианты, сила LAI, или залиты новые слои высот (не чаще раза в 2 с).
 func _canopy_update(gh: TerraGpuHeights, hrid: RID, org: Vector3, cp: Vector3) -> void:
-	if not canopy_light or not _pl_cmap.is_valid() or not _canopy_has_globals():
+	var want_rt := _rtf_want()
+	if rt_forest_node != null:
+		rt_forest_node.follow(org)
+	if not (canopy_light or want_rt) or not _pl_cmap.is_valid() or not _canopy_has_globals():
 		if _cmap_rect.w > 0.5 or not canopy_light:
 			_canopy_off()
+		if not want_rt:
+			_rtf_clear()
 		return
 	var half := canopy_size * canopy_texel * 0.5
 	var ct := _crown_table()
 	if int(ct["n"]) == 0:
 		return
-	var sig := "%s|%.3f|%s|%d|%.2f|%.3f|%d|%.2f" % [rules.signature(), _season(), str(layer_density), canopy_size,
-		canopy_texel, canopy_lai_k, int(ct["n"]), float(ct["lai"])]
+	var sig := "%s|%.3f|%s|%d|%.2f|%.3f|%d|%.2f|%d|%d" % [rules.signature(), _season(), str(layer_density), canopy_size,
+		canopy_texel, canopy_lai_k, int(ct["n"]), float(ct["lai"]), int(canopy_light), int(want_rt) * (1 + int(canopy_sky_k * 100.0))]
 	var now := Time.get_ticks_msec()
 	var blits_new := gh != null and gh.blits != _cmap_blits and now - _cmap_t > 2000
 	if sig == _cmap_sig and _cmap_c.distance_to(Vector2(cp.x, cp.z)) < half * 0.25 and not blits_new:
@@ -2951,18 +3335,27 @@ func _canopy_update(gh: TerraGpuHeights, hrid: RID, org: Vector3, cp: Vector3) -
 	var params := f.to_byte_array()
 	params.append_array(ints.to_byte_array())
 	params.append_array(tail.to_byte_array())
+	var read_gen := -1
+	if want_rt:
+		_rtf_gen += 1
+		read_gen = _rtf_gen
+		_rtf_meta = {"gen": read_gen, "cells": cells, "coff": coff, "org": org}
 	RenderingServer.call_on_render_thread(_rt_canopy.bind(params, (ct["f"] as PackedFloat32Array).to_byte_array(), hrid,
-		cells, total))
+		cells, total, read_gen))
 	if _cmap_wrap == null:
 		_cmap_wrap = Texture2DRD.new()
 	RenderingServer.force_sync()
 	_cmap_wrap.texture_rd_rid = _cmap_tex
 	_cmap_rect = Vector4(x0, z0, canopy_size * canopy_texel, 1.0)
 	canopy_runs += 1
-	_canopy_globals(true)
+	if canopy_light:
+		_canopy_globals(true)
+	else:
+		_canopy_off()          # карта только для RT-леса
 
 
-func _rt_canopy(params: PackedByteArray, crowns: PackedByteArray, hrid: RID, cells: Array, total: int) -> void:
+func _rt_canopy(params: PackedByteArray, crowns: PackedByteArray, hrid: RID, cells: Array, total: int,
+		read_gen := -1) -> void:
 	if _rd == null or not _pl_cmap.is_valid() or not (_b.get("rules", RID()) as RID).is_valid() \
 			or not (_b.get("spv", RID()) as RID).is_valid():
 		return
@@ -3054,3 +3447,45 @@ func _rt_canopy(params: PackedByteArray, crowns: PackedByteArray, hrid: RID, cel
 	_rd.free_rid(us)
 	for ms in sets:
 		_rd.free_rid(ms)
+	# FL5: буфер клеток — RT-лесу (асинхронно: ответ приходит на потоке рендера через кадр-два)
+	if read_gen >= 0:
+		_rd.buffer_get_data_async(_b["cmap_cells"], _rtf_read.bind(read_gen), 0, maxi(total, 1) * 32)
+
+
+# ---------------- FL5: лес в RT-сцене ----------------
+
+func _rtf_want() -> bool:
+	return rt_forest and TerraRtForest.supported() and is_inside_tree()
+
+
+func _rtf_clear() -> void:
+	_rtf_gen += 1
+	if rt_forest_node != null:
+		rt_forest_node.queue_free()
+		rt_forest_node = null
+		_canopy_globals()
+
+
+## Ответ асинхронного чтения буфера клеток (поток рендера) — на главный поток.
+func _rtf_read(data: PackedByteArray, gen: int) -> void:
+	_rtf_ready.call_deferred(data, gen)
+
+
+func _rtf_ready(data: PackedByteArray, gen: int) -> void:
+	if gen != _rtf_gen or int(_rtf_meta.get("gen", -1)) != gen or not _rtf_want():
+		return
+	# вариант → радиус кроны в карте и радиус ствола при размере 1, цвет кроны вдали (время года)
+	var vinfo := []
+	for e in _sv:
+		if e["state"] != "ready":
+			vinfo.append({})
+			continue
+		vinfo.append({"r": float(e.get("crown_r", 0.0)) * CROWN_R_K, "trunk": float(e.get("trunk_r", 0.0)),
+			"color": _crown_color(e) / 0.55})          # без самозатенения кроны растра вдали
+	if rt_forest_node == null:
+		rt_forest_node = TerraRtForest.new()
+		add_child(rt_forest_node, false, Node.INTERNAL_MODE_BACK)
+	rt_forest_node.k_extinction = maxf(canopy_sky_k, 0.05)
+	rt_forest_node.build(data.to_float32_array(), _rtf_meta["cells"], _rtf_meta["coff"], vinfo, _rtf_meta["org"])
+	rt_forest_node.follow(_origin())
+	_canopy_globals()

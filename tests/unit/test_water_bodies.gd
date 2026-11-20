@@ -138,6 +138,44 @@ func test_priority_flood_and_puddles() -> void:
 	assert_eq(big.size(), 4, "with a larger depth limit the pit is a puddle too")
 
 
+func test_flow_accum_and_rain_puddles() -> void:
+	var g := _grid(dimples, -15.0, -15.0, 0.25, 121)
+	var fl := TerraWaterFlood.flow_accum(g.h, g.nx, g.nz, g.step)
+	var acc: PackedFloat32Array = fl["acc"]
+	var sink: PackedByteArray = fl["sink"]
+	var tot := 0.0
+	for k in acc.size():
+		if sink[k] != 0:
+			tot += acc[k]
+	assert_near(tot, g.nx * g.nz * g.step * g.step, 0.01, "all rain ends in a sink (conservation)")
+	var rl := TerraWaterFlood.puddles_rain(g.h, g.nx, g.nz, g.step, 0.02, 5.0, 200.0, 0.0, 0.8, fl)
+	assert_eq(rl.size(), 0, "no rain - no puddles")
+	var a := TerraWaterFlood.puddles_rain(g.h, g.nx, g.nz, g.step, 0.02, 5.0, 200.0, 0.004, 0.8, fl)
+	var b := TerraWaterFlood.puddles_rain(g.h, g.nx, g.nz, g.step, 0.02, 5.0, 200.0, 0.03, 0.8, fl)
+	assert_gt(a.size(), 0, "light rain fills something")
+	assert_gt(b.size(), 0, "heavy rain fills something")
+	var va := 0.0
+	var vb := 0.0
+	for d in a:
+		va += float(d["vf"])
+		assert_gt(float(d["catch"]), 0.0, "catchment")
+	for d in b:
+		vb += float(d["vf"])
+	assert_gt(vb, va, "more rain - fuller puddles")
+	var full := true
+	for d in b:
+		full = full and float(d["vf"]) >= 0.999
+	var lvl_a := 0.0
+	var lvl_b := 0.0
+	for d in a:
+		lvl_a += float(d["depth"])
+	for d in b:
+		lvl_b += float(d["depth"])
+	assert_gt(lvl_b, lvl_a, "deeper water after more rain")
+	var bl := TerraWaterFlood.box_blur(g.h, g.nx, g.nz, 3)
+	assert_eq(bl.size(), g.h.size(), "blur size")
+
+
 func test_mesh_arrays_cover_mask() -> void:
 	var g := _grid(crater, -100.0, -100.0, 4.0, 51)
 	var m := TerraWaterFlood.flood(g.h, g.nx, g.nz, g.cell_of(0, 0), 1.0)
@@ -414,3 +452,29 @@ func test_dock_bodies_section() -> void:
 	d.queue_free()
 	root.queue_free()
 	await frames(2)
+
+
+func test_rain_puddles_by_soil_class() -> void:
+	var g := _grid(dimples, -15.0, -15.0, 0.25, 121)
+	var fl := TerraWaterFlood.flow_accum(g.h, g.nx, g.nz, g.step)
+	var pk := [Vector3(0.8, 140.0, 0.5), Vector3(0.5, 60.0, 0.2), Vector3(0.05, 0.0, 0.0)]
+	var tight := TerraWaterFlood.puddles_rain(g.h, g.nx, g.nz, g.step, 0.02, 5.0, 200.0, 0.025, 0.8, fl, pk,
+			func(_p: Vector2) -> float: return 0.0, g.x0, g.z0)
+	var open := TerraWaterFlood.puddles_rain(g.h, g.nx, g.nz, g.step, 0.02, 5.0, 200.0, 0.025, 0.8, fl, pk,
+			func(_p: Vector2) -> float: return 1.0, g.x0, g.z0)
+	assert_gt(tight.size(), 0, "tight soil: puddles stand")
+	var vt := 0.0
+	var vo := 0.0
+	for d in tight:
+		vt += float(d["vf"])
+		assert_near(float(d["bloom"]), 0.5, 1e-5, "bloom of the tight-soil class")
+		assert_near(float(d["age"]), 140.0, 1e-3, "age of the tight-soil class")
+	for d in open:
+		vo += float(d["vf"])
+	assert_gt(vt, vo, "water stays on tight soil and goes into open soil")
+	var q := PackedVector2Array()
+	q.resize(g.nx * g.nz)
+	var m := TerraWaterFlood.flood(g.h, g.nx, g.nz, g.cell_of(9.0, -8.0), -0.5)
+	var arr := TerraWaterFlood.mesh_arrays(g, m, 0.0, PackedFloat32Array(), q)
+	if arr.size() == Mesh.ARRAY_MAX and arr[Mesh.ARRAY_VERTEX] != null:
+		assert_eq((arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size(), (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), "quality UV per vertex")

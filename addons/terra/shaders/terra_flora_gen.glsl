@@ -65,6 +65,7 @@ layout(push_constant, std430) uniform PC {
 
 #define FL(i) rules.r[i]
 #define FL_LAYER_K(l) ((l) < 4 ? P.lk0[l] : P.lk1.x)
+// 13.11: срубленные деревья (cuts) — в полянах
 #include "terra_flora.glsl.inc"
 
 const float NONE = -1.0e30;

@@ -18,11 +18,36 @@ extends Node3D
 @export var cast_shadows := true
 ## O2: тень рельефа — отдельной лёгкой сеткой (только вблизи, без материала). Выкл — тень даёт сам рельеф (дорого).
 @export var shadow_proxy := true
+## 18.11, плотная сетка ближней зоны: половина стороны квадрата вокруг камеры, м (целое; 0 — выключена), и шаг вершин,
+## м (делитель метра: 0.01 / 0.02 / 0.04 / 0.05). Внутри зоны основная сетка не рисуется; вершины плотной смещаются по
+## высоте материала (настоящая геометрия бугров вместо параллакса; к краю зоны смещение гаснет, остаётся параллакс).
+@export var detail_half := 0.0
+@export var detail_step := 0.02
+var _dmi: MeshInstance3D
+var _dkey := ""
 ## Дальность тени рельефа, м (0 — по наибольшей дальности теней DirectionalLight3D сцены × 1.2, не меньше 100 м).
 @export var shadow_distance := 0.0
 @export var snowline := 2200.0
+## 14.11: вариация тона по масштабам (terra_terrain.gdshader tone_scales: ~600 м, ~77 м, ~9 м, ~1 м), оттенка и
+## шероховатости — не повторяется по координатам; по умолчанию — один масштаб ~77 м (как было).
+@export var tone_scales := Vector4(0.0, 1.0, 0.0, 0.0)
+@export_range(0.0, 0.5, 0.01) var tone_hue := 0.0
+@export_range(0.0, 1.0, 0.01) var tone_rough := 0.0
+## 15.11: рытвины по линии стока на склонах (terra_terrain.gdshader rill): x — сила (0 — нет), y — расстояние между
+## руслами, м, z — глубина, м, w — дальность, м; rill_slope — уклон (1 − n.y: 0.04 ≈ 16°, 0.2 ≈ 37°), с которого появляются / в полную силу.
+@export var rills := Vector4(0.0, 0.35, 0.06, 70.0)
+@export var rill_slope := Vector2(0.04, 0.2)
+## 15.11: цветокоррекция земли (terra_terrain.gdshader ground_grade): x — насыщенность, y — яркость, z — тепло (+ / −), w — не занято.
+@export var ground_grade := Vector4(1.0, 1.0, 0.0, 0.0)
 ## TS6: влажность (дождь) 0..1 — темнеет по пористости, блеск, лужи в низинах текстуры на ровном.
 @export_range(0.0, 1.0, 0.01) var wetness := 0.0
+## 15.11: лужи и сила дождя сейчас (см. TerraTerrain.puddle / rain_rate)
+var puddle := 0.0
+var rain_rate := 0.0
+var puddle_shader := 0.0
+var dbg_wet := 0.0
+var wet_map: Texture2D = null
+var wet_map_rect := Vector4.ZERO
 ## Смешивание поверхностей в переходах (TerraTerrain.blend_*): способ, резкость, рваность края шумом.
 var blend_mode := 0
 var blend_contrast := 1.0
@@ -238,6 +263,9 @@ func set_surfaces(lib: TerraSurfaceLibrary) -> void:
 	if lib.wang_albedo != null:
 		material.set_shader_parameter("surf_walb", lib.wang_albedo)
 		material.set_shader_parameter("surf_wnrm", lib.wang_normal)
+		if lib.wang_offset != null:
+			material.set_shader_parameter("surf_woff", lib.wang_offset)
+			material.set_shader_parameter("pom_unstretch", 1.0)
 	if lib.micro_albedo != null:
 		material.set_shader_parameter("surf_malb", lib.micro_albedo)
 		material.set_shader_parameter("surf_mnrm", lib.micro_normal)
@@ -259,9 +287,13 @@ var parallax_distance := 5.0:
 var parallax_shadow := 0.0
 var parallax_steps := 24
 var parallax_shadow_steps := 8
+## 15.11: затенение рассеянного света рельефом материала (щели, подножия камней и комьев): сила 0..1 (0 — нет)
+var parallax_ao := 0.0
 var parallax_sun_share := 0.55
 var sun: DirectionalLight3D
 var _sun_find_t := -100000
+var _moon_find_t := -100000
+var _moon_lit: DirectionalLight3D
 
 
 ## Солнце для самозатенения и его параметры в материал (направление — в осях рельефа, округлено: без записи каждый кадр).
@@ -269,18 +301,27 @@ func _pom_params() -> void:
 	_p(material, "pom_steps", parallax_steps)
 	_p(material, "pom_shadow", parallax_shadow)
 	_p(material, "pom_shadow_steps", parallax_shadow_steps)
+	_p(material, "pom_ao", parallax_ao)
 	if parallax_shadow <= 0.0 or parallax_distance <= 0.0:
 		return
 	if (sun == null or not is_instance_valid(sun)) and is_inside_tree() and Time.get_ticks_msec() - _sun_find_t > 2000:
 		_sun_find_t = Time.get_ticks_msec()
 		var root: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 		sun = TerraEngine.find_sun(root)
+	# 15.11: свет самозатенения — солнце, а когда оно погасло (ночь) — другой видимый направленный свет (луна)
+	var lit: DirectionalLight3D = sun
+	if (lit == null or not is_instance_valid(lit) or not lit.is_visible_in_tree()) and is_inside_tree():
+		if Time.get_ticks_msec() - _moon_find_t > 1000:
+			_moon_find_t = Time.get_ticks_msec()
+			var root2: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+			_moon_lit = TerraEngine.find_sun(root2)
+		lit = _moon_lit
 	var v := Vector4(0.0, 1.0, 0.0, 0.0)
-	if sun != null and is_instance_valid(sun) and sun.is_inside_tree():
-		var d := TerraEngine.to_sun(sun)
+	if lit != null and is_instance_valid(lit) and lit.is_inside_tree():
+		var d := TerraEngine.to_sun(lit)
 		if is_inside_tree():
 			d = (global_transform.basis.inverse() * d).normalized()
-		var share := parallax_sun_share * smoothstep(-0.05, 0.08, d.y) if sun.is_visible_in_tree() else 0.0
+		var share := parallax_sun_share * smoothstep(-0.05, 0.08, d.y) if lit.is_visible_in_tree() else 0.0
 		v = Vector4(snappedf(d.x, 1e-3), snappedf(d.y, 1e-3), snappedf(d.z, 1e-3), snappedf(share, 1e-3))
 	_p(material, "pom_sun", v)
 
@@ -359,6 +400,67 @@ func _control_source(t: TerraTile) -> PackedFloat32Array:
 	if t.control.size() != t.n * t.n:
 		return PackedFloat32Array()
 	return TerraControl.to_float(t.control)
+
+
+func _update_detail(cp: Vector3) -> void:
+	var half := floorf(detail_half)
+	if half < 1.0 or detail_step <= 0.0 or parallax_distance <= 0.0:
+		if _dmi != null and _dmi.visible:
+			_dmi.visible = false
+		_p2("detail_hole", Vector4())
+		return
+	if _dmi == null:
+		_dmi = MeshInstance3D.new()
+		_dmi.name = "TerrainDetail"
+		_dmi.material_override = material
+		_dmi.extra_cull_margin = 64.0
+		TerraEngine.rt_exclude(_dmi)
+		add_child(_dmi)
+	var key := "%.0f|%.4f" % [half, detail_step]
+	if key != _dkey:
+		_dkey = key
+		_dmi.mesh = detail_mesh(half, detail_step)
+		_dmi.set_instance_shader_parameter(&"detail_patch", Vector2(half, detail_step))
+	var c := Vector2(roundf(cp.x), roundf(cp.z))      # центр — на целом метре: вершины не «плывут», край — по ячейкам рельефа
+	var pos := Vector3(c.x, 0.0, c.y)
+	if _dmi.position != pos:
+		_dmi.position = pos
+	if not _dmi.visible:
+		_dmi.visible = true
+	_p2("detail_hole", Vector4(c.x, c.y, half, 1.0))
+
+
+## Плоская сетка зоны: квадрат ±half с шагом step (высоту и смещение даёт вершинный шейдер рельефа).
+static func detail_mesh(half: float, step: float) -> ArrayMesh:
+	var n := maxi(1, int(roundf(2.0 * half / step)))
+	var verts := PackedVector3Array()
+	verts.resize((n + 1) * (n + 1))
+	var k := 2.0 * half / float(n)
+	for j in n + 1:
+		for i in n + 1:
+			verts[j * (n + 1) + i] = Vector3(-half + i * k, 0.0, -half + j * k)
+	var idx := PackedInt32Array()
+	idx.resize(n * n * 6)
+	var w := 0
+	for j in n:
+		for i in n:
+			var a := j * (n + 1) + i
+			var b := a + 1
+			var c := a + n + 1
+			var d := c + 1
+			if (i + j) % 2 == 0:
+				idx[w] = a; idx[w + 1] = b; idx[w + 2] = d; idx[w + 3] = a; idx[w + 4] = d; idx[w + 5] = c
+			else:
+				idx[w] = a; idx[w + 1] = b; idx[w + 2] = c; idx[w + 3] = b; idx[w + 4] = d; idx[w + 5] = c
+			w += 6
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.custom_aabb = AABB(Vector3(-half, -20000, -half), Vector3(2.0 * half, 40000, 2.0 * half))
+	return m
 
 
 static func grid_mesh(g: int) -> ArrayMesh:
@@ -680,11 +782,24 @@ func update_now() -> void:
 	else:
 		_p(material, "overlay_level", -1)
 	_p2("terra_cam", Vector4(cp.x, cp.y, cp.z, cam_h))
+	_update_detail(cp)
 	_p(material, "terra_origin_mod", Vector2(fposmod(ox, 8192.0), fposmod(oz, 8192.0)))
 	_p(material, "origin_y", oy)
 	_p(material, "show_lod", show_lod)
 	_p(material, "snowline", snowline)
+	_p(material, "tone_scales", tone_scales)
+	_p(material, "tone_hue", tone_hue)
+	_p(material, "tone_rough", tone_rough)
+	_p(material, "rill", rills)
+	_p(material, "rill_slope", rill_slope)
+	_p(material, "ground_grade", ground_grade)
 	_p(material, "wetness", wetness)
+	_p(material, "puddle", puddle)
+	_p(material, "rain_rate", rain_rate)
+	_p(material, "puddle_shader", puddle_shader)
+	_p(material, "dbg_wet", dbg_wet)
+	_p(material, "wet_map", wet_map)
+	_p(material, "wet_map_rect", wet_map_rect)
 	_p(material, "blend_mode", blend_mode)
 	_p(material, "blend_contrast", blend_contrast)
 	_p(material, "blend_noise", blend_noise)
@@ -727,7 +842,14 @@ func _fill(buf: PackedFloat32Array) -> void:
 	rs_writes += 1
 	if n > _cap or n < _cap / 4:
 		_cap = maxi(64, nearest_po2(n))
-		_mm.instance_count = _cap
+	# 18.11: буфер экземпляров выделяется заново при каждой смене набора узлов. Движок считает векторы движения
+	# экземпляров MultiMesh по номеру ячейки: «прошлое положение» узла — то, что лежало в его ячейке кадр назад.
+	# Набор узлов CDLOD при смене перенумеровывается, и на этом кадре рельеф получал векторы движения от чужих
+	# узлов (сотни метров): DLSS / FSR2 / TAA тянули историю не оттуда — вспышки цвета неба полосами по границам
+	# узлов и мерцание дали на ходу (замер soil_far: только со сглаживанием по времени, на одних и тех же кадрах).
+	# После выделения заново первая запись буфера заполняет и «текущую», и «прошлую» половину: узлы неподвижны.
+	_mm.instance_count = 0         # то же число экземпляров движок заново не выделяет — через ноль
+	_mm.instance_count = _cap
 	buf.resize(_cap * 16)          # хвост нулями (невидимые экземпляры)
 	RenderingServer.multimesh_set_buffer(_mm.get_rid(), buf)
 	_mm.visible_instance_count = n

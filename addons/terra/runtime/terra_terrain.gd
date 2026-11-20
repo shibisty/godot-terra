@@ -27,6 +27,12 @@ extends Node3D
 		parallax_distance = v
 		if renderer:
 			renderer.parallax_distance = v
+## 15.11: затенение рассеянного света рельефом материала (щели, подножия камней), 0..1; нужен параллакс (parallax_distance).
+@export_range(0.0, 1.0, 0.05) var parallax_ao := 0.0:
+	set(v):
+		parallax_ao = v
+		if renderer != null:
+			renderer.parallax_ao = v
 ## VP11: самозатенение параллакса от солнца 0..1 (0 — нет): щели материала темнеют с теневой стороны (на сборке
 ## Mariner — точно, через тень солнца E16; на стоковом Godot — приближение по доле солнца).
 @export_range(0.0, 1.0, 0.05) var parallax_shadow := 0.0:
@@ -56,21 +62,80 @@ extends Node3D
 ## Библиотека типов поверхностей (id в control map = индекс). Пусто — встроенная (9 процедурных).
 @export var surface_library: TerraSurfaceLibrary:
 	set(v):
+		if surface_library != null and surface_library != v:
+			surface_library.retire()
 		surface_library = v
+		if v != null:
+			v.retired = false
 		if renderer:
 			renderer.surfaces = v if v != null else TerraSurfaceLibrary.default_library()
 ## Влажность после дождя 0..1 (темнеет по пористости, блеск, лужи).
+## Движок Mariner (G4): то же значение — в Environment.wetness (WETNESS в шейдерах): мокнет всё под открытым небом —
+## рельеф, растения, BaseMaterial3D судна и построек; под укрытием сверху (G1) сухо (terra_weather_in.gdshaderinc).
 @export_range(0.0, 1.0, 0.01) var wetness := 0.0:
 	set(v):
 		wetness = v
 		if renderer:
 			renderer.wetness = v
+		_env_weather()
+## 15.11: вода в низинах (лужи) 0..1: заполняет низины материала на ровном, зеркальная, с кругами от капель (погода копит
+## её от ливней, уходит медленнее плёнки мокрости).
+@export_range(0.0, 1.0, 0.01) var puddle := 0.0:
+	set(v):
+		puddle = v
+		if renderer:
+			renderer.puddle = v
+## 15.11: лужи рисует шейдер рельефа (по высоте материала, мелкие, между камнями) — вместе с водой аддона (TerraPuddles) или вместо неё.
+@export var puddle_shader := false:
+	set(v):
+		puddle_shader = v
+		if renderer:
+			renderer.puddle_shader = 1.0 if v else 0.0
+## 15.11: карта влаги окрестности (TerraPuddles её строит: R сток, G вода аддона, B мокрый край, A ложбина) и её участок в осях
+## рельефа (x0, z0, ширина, глубина): шейдерные лужи копятся там, где вода сходится, и не рисуются под водой аддона.
+## 15.11: вода на земле по трём классам грунта (плотный, средний, пористый): Vector3(слой 0..1, возраст ч, цветение 0..1) —
+## из модели погоды (TerraWeather); вода аддона (TerraPuddles) берёт класс по porosity_at.
+var puddle_k: Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+
+
+## Пористость грунта в точке _p = (x, z) (оси рельефа) 0..1: 0 — плотный (глина, скала: вода стоит), 1 — пористый (песок, пепел: уходит).
+## Пока — среднее по поверхностям библиотеки (грунт Фудзи 2 — один материал); по зонам и материалу под лужей — с G-буфером
+## класса поверхности (в очереди).
+func porosity_at(_p: Vector2) -> float:
+	var lib := surface_library
+	if lib == null or lib.surfaces.is_empty():
+		return 0.5
+	var sum := 0.0
+	for sf in lib.surfaces:
+		sum += float(sf.porosity)
+	return clampf(sum / lib.surfaces.size(), 0.0, 1.0)
+
+
+var wet_map: Texture2D = null
+var wet_map_rect := Vector4.ZERO
+
+
+func set_wet_map(tex: Texture2D, rect: Vector4) -> void:
+	wet_map = tex
+	wet_map_rect = rect
+	if renderer:
+		renderer.wet_map = tex
+		renderer.wet_map_rect = rect
+
+
+## 15.11: сила дождя сейчас 0..1 (круги на лужах, струйки по наклону); после дождя спадает вместе со стеканием.
+@export_range(0.0, 1.0, 0.01) var rain_rate := 0.0:
+	set(v):
+		rain_rate = v
+		if renderer:
+			renderer.rain_rate = v
 ## Снег-погода 0..1 — слоем поверх всех материалов (рельеф, деревья, дороги; TerraSnow): 0 — нет, 1 — сплошной покров
 ## (на крутом материал всё равно проступает). Снег из правил (снеговая линия), зон и задачи «снег» — сверх этого.
 @export_range(0.0, 1.0, 0.01) var snow := 0.0:
 	set(v):
 		snow = v
 		TerraSnow.set_weather(v, snow_wind)
+		_env_weather()
 ## Ветер для снега, ° (рябь, заструги — поперёк).
 @export_range(-180.0, 180.0, 1.0) var snow_wind := 0.0:
 	set(v):
@@ -222,6 +287,12 @@ func _reload() -> void:
 	renderer.show_lod = show_lod
 	renderer.surfaces = surface_library if surface_library != null else TerraSurfaceLibrary.default_library()
 	renderer.wetness = wetness
+	renderer.puddle = puddle
+	renderer.rain_rate = rain_rate
+	renderer.puddle_shader = 1.0 if puddle_shader else 0.0
+	renderer.wet_map = wet_map
+	renderer.wet_map_rect = wet_map_rect
+	_env_weather()
 	_blend_push()
 	renderer.water_level = water_level
 	if water_map_tile.is_valid():
@@ -230,6 +301,7 @@ func _reload() -> void:
 	renderer.planet_radius = planet_radius()
 	renderer.parallax_distance = parallax_distance
 	renderer.parallax_shadow = parallax_shadow
+	renderer.parallax_ao = parallax_ao
 	_apply_zones()
 	_apply_debug_field()
 	if collision_in_game and not Engine.is_editor_hint():
@@ -254,6 +326,29 @@ func _apply_rt_proxy() -> void:
 		remove_child(proxy)
 		proxy.queue_free()
 		proxy = null
+
+
+## 19.11: цвет заместителя рельефа для лучей — средний цвет поверхностей библиотеки, а не постоянный серо-зелёный
+## (0.32, 0.33, 0.27). От него сетка DDGI считает свет, отражённый рельефом: на тёмном вулканическом грунте
+## (альбедо ~0.1) постоянный цвет давал отскок втрое ярче и другого оттенка, чем экранные зонды, которые берут
+## настоящий цвет кадра, — вблизи (зонды) и вдали (сетка) грунт был освещён по-разному.
+func _proxy_albedo() -> void:
+	if proxy == null or proxy.material == null:
+		return
+	var lib: TerraSurfaceLibrary = renderer.surfaces if renderer else null
+	if lib == null or lib.mean_colors.is_empty():
+		return
+	var sum := Vector3.ZERO
+	var n := 0
+	for i in mini(lib.mean_colors.size(), lib.surfaces.size()):
+		var c: Color = lib.mean_colors[i]
+		sum += Vector3(c.r, c.g, c.b)
+		n += 1
+	if n == 0:
+		return
+	var a := Color(sum.x / n, sum.y / n, sum.z / n)
+	if not proxy.material.albedo_color.is_equal_approx(a):
+		proxy.material.albedo_color = a
 
 
 func _apply_debug_field() -> void:
@@ -298,6 +393,8 @@ func _process(_d: float) -> void:
 		var rd := area_rules()
 		if not TerraZones._areas_equal(rd, renderer.areas):
 			renderer.set_areas(rd)
+		_env_weather()          # окружение могло появиться (или смениться) после рельефа
+		_proxy_albedo()
 	var cam := renderer._find_camera() if renderer else null
 	if cam != _cam:
 		_cam = cam
@@ -347,7 +444,28 @@ func apply_landscape(id: String, climate := true) -> bool:
 				set(k, rd[k])
 		if renderer != null and rd.has("soil_wetness"):
 			renderer.soil_wetness = float(rd["soil_wetness"])
+	_apply_tone(r["render"])
 	return true
+
+
+## 14.11: вариация тона по масштабам из «render» ландшафта (tone_scales [600 м, 77 м, 9 м, 1 м], tone_hue, tone_rough).
+func _apply_tone(rd: Dictionary) -> void:
+	if renderer == null:
+		return
+	var ts: Array = rd.get("tone_scales", [0.0, 1.0, 0.0, 0.0])
+	if ts.size() >= 4:
+		renderer.tone_scales = Vector4(float(ts[0]), float(ts[1]), float(ts[2]), float(ts[3]))
+	renderer.tone_hue = float(rd.get("tone_hue", 0.0))
+	renderer.tone_rough = float(rd.get("tone_rough", 0.0))
+	var rl: Array = rd.get("rills", [0.0, 0.35, 0.06, 70.0])
+	if rl.size() >= 4:
+		renderer.rills = Vector4(float(rl[0]), float(rl[1]), float(rl[2]), float(rl[3]))
+	var rsl: Array = rd.get("rill_slope", [0.04, 0.2])
+	if rsl.size() >= 2:
+		renderer.rill_slope = Vector2(float(rsl[0]), float(rsl[1]))
+	var gg: Array = rd.get("ground_grade", [1.0, 1.0, 0.0, 0.0])
+	if gg.size() >= 3:
+		renderer.ground_grade = Vector4(float(gg[0]), float(gg[1]), float(gg[2]), 0.0)
 
 
 ## Текущие настройки → словарь «климат / вода / отрисовка» (для сохранения ландшафта).
@@ -358,6 +476,11 @@ func landscape_extra() -> Dictionary:
 	e["water_level"] = water_level if water_level > -10000.0 else null
 	e["render"] = {"wetness": wetness, "soil_wetness": renderer.soil_wetness if renderer != null else 0.6,
 		"snow": snow, "snow_wind": snow_wind, "snow_style": snow_style, "snow_tune": snow_tune.duplicate()}
+	if renderer != null and renderer.rills.x > 0.0:
+		e["render"]["rills"] = [renderer.rills.x, renderer.rills.y, renderer.rills.z, renderer.rills.w]
+		e["render"]["rill_slope"] = [renderer.rill_slope.x, renderer.rill_slope.y]
+	if renderer != null and renderer.ground_grade != Vector4(1.0, 1.0, 0.0, 0.0):
+		e["render"]["ground_grade"] = [renderer.ground_grade.x, renderer.ground_grade.y, renderer.ground_grade.z]
 	for k in BLEND_KEYS:
 		e["render"][k] = get(k)
 	return e
@@ -404,6 +527,20 @@ const EARTH_RADIUS := 6371000.0
 ## Радиус планеты, м (0 — плоско).
 func planet_radius() -> float:
 	return EARTH_RADIUS / planet_curvature if planet_curvature > 1e-6 else 0.0
+
+
+## Высота рельефа в ЛОКАЛЬНОЙ точке сцены (плавающее начало учтено); параметры — как у TerraWorld.height_at.
+func height_local(x: float, z: float, finest := 0, coarsest := -1, load := false) -> float:
+	if world == null:
+		return NAN
+	if origin:
+		return world.height_at(origin.world_x(x), origin.world_z(z), finest, coarsest, load) - origin.origin_y
+	return world.height_at(x, z, finest, coarsest, load)
+
+
+## Локальная точка сцены для мировых координат.
+func world_to_local(wx: float, wy: float, wz: float) -> Vector3:
+	return origin.to_local_pos(wx, wy, wz) if origin else Vector3(wx, wy, wz)
 
 
 ## Мировые координаты (float64) локальной точки сцены.
@@ -465,3 +602,25 @@ func water_level_at(wx: float, wz: float) -> float:
 		if not is_nan(v):
 			return maxf(water_level, v)
 	return water_level
+
+
+var _wet_pushed := -1.0
+
+
+## 13.11: мокрость и снег погоды — и в окружение (движок Mariner G4 / G4b: Environment.wetness / snow → WETNESS / SNOW
+## во всех материалах сцены). Рельеф с движком берёт их оттуда (вариант шейдера TERRA_G4), без движка — свои униформы.
+func _env_weather() -> void:
+	# 14.11: мокрость растений — глобальный параметр шейдеров (на любой сборке; terra_plant.gdshaderinc, terra_wet.x)
+	if ProjectSettings.has_setting("shader_globals/terra_wet") and absf(_wet_pushed - wetness) > 0.001:
+		_wet_pushed = wetness
+		RenderingServer.global_shader_parameter_set(&"terra_wet", Vector4(wetness, 1.0, 0.0, 0.0))
+	if not is_inside_tree() or not (TerraEngine.has("g4") or TerraEngine.has("g4b")):
+		return
+	var w3 := get_world_3d()
+	var env: Environment = w3.environment if w3 != null else null
+	if env == null:
+		return
+	if TerraEngine.has("g4") and absf(float(env.get("wetness")) - wetness) > 0.001:
+		env.set("wetness", wetness)
+	if TerraEngine.has("g4b") and absf(float(env.get("snow")) - snow) > 0.001:
+		env.set("snow", snow)

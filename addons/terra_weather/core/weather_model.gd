@@ -55,7 +55,7 @@ const AIRMASS := {"temp": 0.0, "dep": 7.0, "wind": 4.0, "wind_dir": 240.0, "alof
 	"vis": 40000.0, "amp": 5.0, "pressure": 0.0}
 ## Величины, которые можно закрепить вручную (overrides): ключ состояния.
 const PINNABLE := ["pressure", "temp", "dew", "rh", "wind", "wind_dir", "gust", "wind_aloft", "wind_aloft_dir", "precip",
-	"precip_kind", "visibility", "fog", "lightning", "wetness", "snow"]
+	"precip_kind", "visibility", "fog", "lightning", "wetness", "snow", "puddle", "bloom"]
 
 var seed := 1
 var latitude := 35.36
@@ -71,6 +71,7 @@ var _sgn := 1.0
 var _g_start := NAN
 var _g_wet := PackedFloat64Array()
 var _g_swe := PackedFloat64Array()
+var _g_pk := PackedFloat64Array()      ## 15.11: вода на земле, три класса грунта (плотный, средний, пористый) × (слой 0..1, возраст ч, цветение 0..1)
 
 
 ## Сбросить кэши (после правки любых настроек модели).
@@ -78,6 +79,7 @@ func invalidate() -> void:
 	_g_start = NAN
 	_g_wet = PackedFloat64Array()
 	_g_swe = PackedFloat64Array()
+	_g_pk = PackedFloat64Array()
 
 
 ## Воздушная масса с умолчаниями.
@@ -96,12 +98,27 @@ func airmass_full() -> Dictionary:
 ## (ливневая доля, мм/ч), visibility (м), vis_air (м, без приземного тумана), fog (0..1), fog_top (м над уровнем
 ## тумана), lightning (разрядов в минуту в ~30 км), cloud_layers (слои TerraSky + key), cover (0..1, для света),
 ## tiers {high, mid, low, vertical}, lcl (м, основание кучевых), coming ([{type, ru, in_h}] - что придёт в 48 ч),
-## wetness, snow (0..1, рельеф), swe (мм, снег водой).
+## wetness, snow (0..1, рельеф), puddle (0..1, вода в низинах: копится от ливня, уходит медленнее плёнки), swe (мм, снег водой).
 func state_at(t: float) -> Dictionary:
 	var s := _eval(t)
 	var g := ground_at(t)
 	s["wetness"] = float(overrides.get("wetness", g["wetness"]))
 	s["snow"] = float(overrides.get("snow", g["snow"]))
+	var pk: Array = g["puddle_k"]
+	if overrides.has("puddle") or overrides.has("bloom"):
+		pk = pk.duplicate()
+		for i in 3:
+			var v: Vector3 = pk[i]
+			if overrides.has("puddle"):
+				v.x = float(overrides["puddle"])
+			if overrides.has("bloom"):
+				v.z = float(overrides["bloom"])
+			pk[i] = v
+	s["puddle_k"] = pk
+	var mid: Vector3 = pk[1]
+	s["puddle"] = mid.x
+	s["puddle_age"] = mid.y
+	s["puddle_bloom"] = mid.z
 	s["swe"] = g["swe"]
 	return s
 
@@ -636,24 +653,84 @@ func ground_at(t: float) -> Dictionary:
 		_g_start = anchor
 		_g_wet = PackedFloat64Array([0.0])
 		_g_swe = PackedFloat64Array([0.0])
+		_g_pk = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	if t <= anchor:
-		return {"wetness": 0.0, "snow": 0.0, "swe": 0.0}
+		return _ground_zero()
 	var k := (t - anchor) / GROUND_DT
 	var k1 := ceili(k)
 	if k1 > 200000:
-		return {"wetness": 0.0, "snow": 0.0, "swe": 0.0}
+		return _ground_zero()
 	while _g_wet.size() <= k1:
 		_ground_step()
 	var k0 := floori(k)
 	var f := k - k0
 	var wet := lerpf(_g_wet[k0], _g_wet[k1], f)
 	var swe := lerpf(_g_swe[k0], _g_swe[k1], f)
-	return {"wetness": clampf(wet, 0.0, 1.0), "snow": snow_cover(swe), "swe": swe}
+	var pk := []
+	for c in 3:
+		var a0 := k0 * 9 + c * 3
+		var a1 := k1 * 9 + c * 3
+		pk.append(Vector3(clampf(lerpf(_g_pk[a0], _g_pk[a1], f), 0.0, 1.0), maxf(lerpf(_g_pk[a0 + 1], _g_pk[a1 + 1], f), 0.0),
+				clampf(lerpf(_g_pk[a0 + 2], _g_pk[a1 + 2], f), 0.0, 1.0)))
+	var pm: Vector3 = pk[1]
+	return {"wetness": clampf(wet, 0.0, 1.0), "snow": snow_cover(swe), "swe": swe, "puddle": pm.x, "puddle_k": pk}
+
+
+static func _ground_zero() -> Dictionary:
+	return {"wetness": 0.0, "snow": 0.0, "swe": 0.0, "puddle": 0.0,
+			"puddle_k": [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]}
 
 
 ## Покрытие снегом (0..1) по запасу воды в снеге (мм).
 static func snow_cover(swe: float) -> float:
 	return clampf(1.0 - exp(-maxf(swe, 0.0) / 5.0), 0.0, 1.0)
+
+
+## 15.11: впитывание осадков (мм/ч) для класса грунта (0 плотный, 1 средний, 2 пористый): осадки сверх него дают приток в лужи.
+const PERM_INFIL := [0.3, 1.0, 5.0]
+## ...и уход скопившейся лужи в грунт (доля в час): работает только для воды, что накопилась в низинах (не для моря и озёр).
+const PERM_SEEP := [0.003, 0.012, 0.06]
+## Предел возраста воды, ч (две недели): дальше она не «стареет» — пресет не меняется.
+const PUD_AGE_MAX := 336.0
+
+
+## Давление насыщенного пара, гПа (Магнус).
+static func esat(temp_c: float) -> float:
+	return 6.112 * exp(17.62 * temp_c / (243.12 + temp_c))
+
+
+## Шаг воды на земле: st (слой 0..1 от ёмкости низин, возраст стоячей воды ч, цветение 0..1) → то же через dt ч.
+## Приток: осадки + талая вода сверх впитывания грунта (мёрзлый и мокрый впитывает хуже); слой копится насыщением (≤ 1:
+## ёмкость низин конечна, лишнее стекает дальше). Потери: впитывание лужи в грунт (по классу, хуже в мокрой и мёрзлой земле)
+## и испарение (дефицит влажности воздуха при температуре, солнце, ветер: влажно и прохладно — почти не уходит). Возраст
+## растёт, пока лужа есть, ливень его обновляет. Цветение: тепло (> 10 °C), вода стоит двое суток и дольше → зеленеет (≤ 1);
+## ливень промывает, холод и высыхание гасят.
+static func puddle_step(st: Vector3, perm: int, rain: float, melt: float, temp: float, rh: float, sun: float,
+		wind: float, wet: float, dt: float) -> Vector3:
+	var pud := st.x
+	var age := st.y
+	var bloom := st.z
+	var frozen := temp < -1.0
+	var infil: float = float(PERM_INFIL[perm]) * (1.0 - 0.5 * wet) * (0.15 if frozen else 1.0)
+	var inflow := maxf(rain + melt * 0.5 - infil, 0.0)
+	pud += (1.0 - pud) * (1.0 - exp(-inflow * 0.35 * dt))
+	var vpd := clampf((1.0 - rh) * esat(temp) / esat(20.0), 0.0, 2.0)
+	var evap := 0.012 * vpd + 0.03 * sun * (0.4 + 0.6 * vpd) + 0.0025 * wind * vpd
+	if frozen:
+		evap *= 0.05
+	var seep: float = float(PERM_SEEP[perm]) * (1.0 - 0.6 * wet) * (0.1 if frozen else 1.0)
+	pud *= exp(-(seep + evap) * dt)
+	if pud < 0.02:
+		age = 0.0
+	else:
+		age = minf(age + dt, PUD_AGE_MAX) * exp(-maxf(rain - 1.0, 0.0) * 0.25 * dt)
+	var warm := clampf((temp - 10.0) / 15.0, 0.0, 1.0)
+	var ripe := smoothstep(24.0, 96.0, age)
+	var standing := smoothstep(0.05, 0.2, pud)
+	bloom += (1.0 - bloom) * (1.0 - exp(-0.02 * warm * ripe * standing * dt))
+	var loss := 0.004 + (0.03 if temp < 8.0 else 0.0) + 0.15 * maxf(rain - 1.0, 0.0) + (0.05 if pud < 0.05 else 0.0)
+	bloom *= exp(-loss * dt)
+	return Vector3(clampf(pud, 0.0, 1.0), age, clampf(bloom, 0.0, 1.0))
 
 
 func _ground_step() -> void:
@@ -681,5 +758,13 @@ func _ground_step() -> void:
 		var dry := 0.02 + 0.18 * sun + 0.012 * float(s["wind"]) + 0.006 * maxf(temp, 0.0)
 		wet *= exp(-dry * dt)
 	wet = maxf(wet, float(s["fog"]) * 0.3)
+	# вода на земле: три класса грунта (плотный / средний / пористый) — лужа берёт свой по пористости материала под ней
+	for c in 3:
+		var a := (i - 1) * 9 + c * 3
+		var st := puddle_step(Vector3(_g_pk[a], _g_pk[a + 1], _g_pk[a + 2]), c, rain, melt, temp, float(s["rh"]), sun,
+				float(s["wind"]), wet, dt)
+		_g_pk.append(st.x)
+		_g_pk.append(st.y)
+		_g_pk.append(st.z)
 	_g_wet.append(clampf(wet, 0.0, 1.0))
 	_g_swe.append(maxf(swe, 0.0))

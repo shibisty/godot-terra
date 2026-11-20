@@ -43,11 +43,14 @@ func test_build_all_landscapes() -> void:
 		assert_false(r.is_empty(), "build %s" % e[0])
 		var lib: TerraSurfaceLibrary = r["library"]
 		var zs: TerraZoneSet = r["zone_set"]
-		assert_eq(zs.layers.size(), 7, "%s: 7 layers" % e[0])
-		assert_gt(zs.zones.size(), 4, "%s: zones" % e[0])
+		# 14.11: «soil_only» (стенд «Фудзи 2») — один слой, одна зона, одна поверхность; остальные — 7 слоёв
+		var one: bool = str(e[0]) == "soil_only"
+		var nl := 1 if one else 7
+		assert_eq(zs.layers.size(), nl, "%s: %d layers" % [e[0], nl])
+		assert_gt(zs.zones.size(), 0 if one else 4, "%s: zones" % e[0])
 		assert_lt(lib.count(), 33, "%s: ≤ 32 surfaces" % e[0])
 		for z in zs.zones:
-			assert_eq(z.layer_scale.size(), 7)
+			assert_eq(z.layer_scale.size(), nl)
 			for s in z.layer_surface:
 				assert_lt(s, lib.count(), "%s/%s: surface index in library" % [e[0], z.id])
 		# параметры собираются в формат terracore

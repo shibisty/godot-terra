@@ -293,6 +293,12 @@ bool fl_in_clearing(vec2 q, uint h0) {
 	for (int i = 0; i < n; i++) {
 		vec4 c = FL(o + i);
 		float d = distance(q, c.xy);
+		if (c.z < 0.0) {             // 13.11: срубленное дерево (TerraFloraRules.cuts) — точное место кандидата
+			if (d < -c.z) {
+				return true;
+			}
+			continue;
+		}
 		if (d < c.z && fl_u01(fl_hh(h0 + 0x6c8e9cf5u)) < 1.0 - smoothstep(0.7 * c.z, c.z, d)) {
 			return true;
 		}

@@ -61,6 +61,8 @@ const PINS := [
 	["fog", "Туман", 0.0, 1.0, 0.01],
 	["lightning", "Молнии, в мин", 0.0, 10.0, 0.1],
 	["wetness", "Мокрость рельефа", 0.0, 1.0, 0.01],
+	["puddle", "Лужи", 0.0, 1.0, 0.01],
+	["bloom", "Цветение луж", 0.0, 1.0, 0.01],
 	["snow", "Снег на рельефе", 0.0, 1.0, 0.01],
 ]
 ## Поля состояния: ключ, подпись.
@@ -366,7 +368,8 @@ func _sync_readout() -> void:
 	readout["precip"].text = TerraWeather.precip_text(s)
 	readout["visibility"].text = TerraWeather.vis_text(float(s["visibility"])) + (" · туман %.2f" % float(s["fog"]) if float(s["fog"]) > 0.01 else "")
 	readout["lightning"].text = "%.1f в мин" % float(s["lightning"])
-	readout["ground"].text = "мокрость %.2f · снег %.2f" % [float(s["wetness"]), float(s["snow"])]
+	readout["ground"].text = "мокрость %.2f · лужи %.2f (стоят %.0f ч, цветение %.2f) · снег %.2f" % [float(s["wetness"]), float(s.get("puddle", 0.0)),
+		float(s.get("puddle_age", 0.0)), float(s.get("puddle_bloom", 0.0)), float(s["snow"])]
 	readout["coming"].text = weather.coming_text()
 	var lines := ["Облака (%d %% неба):" % roundi(float(s["cover"]) * 100.0)]
 	for l in s["cloud_layers"]:

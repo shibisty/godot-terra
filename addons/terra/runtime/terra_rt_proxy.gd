@@ -19,7 +19,12 @@ const LAYER := 1 << 19
 const RINGS := [[3, 1, 2], [5, 1, 2], [7, 1, 2]]
 
 @export var target: Node3D = null
-@export var sink_k := 0.25                 ## опускание сетки, доля шага её отсчётов
+@export var sink_k := 0.25                 ## опускание сетки, доля шага её отсчётов (при lowpass запас 0.04)
+## 15.11: высота узла — минимум по окну ±шаг (а не отсчёт в точке): линейная между узлами сетка нигде не выше рельефа
+## (защита от самозатенения лучей в ложбинах). Проверено на стенде «Фудзи 2»: тёмные угловатые пятна на дальней равнине
+## от него не изменились (это настоящие тени гор от трассированных теней), поэтому по умолчанию выкл. — вершины гор
+## в заместителе опускаются до уклон × шаг, тень гор занижается.
+@export var lowpass := false
 @export var rebuild_distance := 256.0      ## м: цель ушла дальше от точки постройки тайла — пересобрать (кривизна)
 
 var world: TerraWorld = null:
@@ -28,6 +33,10 @@ var origin: TerraOrigin = null
 var planet_radius := 0.0                   ## м, 0 — плоско (TerraTerrain.planet_radius())
 var material: StandardMaterial3D
 
+## 13.11: узлы ушедших тайлов — в запас (скрыты), сетка тайла — та же ArrayMesh с новой поверхностью: без новых RID
+## сеток на каждую пересборку (кэши BLAS движка). false — как было (замер rt_leak.gd).
+static var reuse := true
+var _pool: Array[MeshInstance3D] = []
 var _tiles := {}       ## ключ (уровень, x, z) → {"mi", "src", "rev", "center": Vector2 (мир)}
 var _task := -1
 var _job := {}         ## что считается: {"key", "level", "x", "z", "src", "rev", "center", "inner", ...}
@@ -56,6 +65,17 @@ func clear() -> void:
 	for k in _tiles:
 		(_tiles[k]["mi"] as Node).queue_free()
 	_tiles.clear()
+	for mi in _pool:
+		mi.queue_free()
+	_pool.clear()
+
+
+func _drop(mi: MeshInstance3D) -> void:
+	if not reuse:
+		mi.queue_free()
+		return
+	mi.visible = false
+	_pool.append(mi)
 
 
 func tile_count() -> int:
@@ -122,7 +142,7 @@ func update_now() -> void:
 		keys[w["key"]] = true
 	for k in _tiles.keys():
 		if not keys.has(k):
-			(_tiles[k]["mi"] as Node).queue_free()
+			_drop(_tiles[k]["mi"])
 			_tiles.erase(k)
 	for w in want:
 		var src := _source(int(w["level"]), int(w["x"]), int(w["z"]))
@@ -158,7 +178,8 @@ func _start(w: Dictionary, src: TerraTile, rev: int, center: Vector2) -> void:
 	_job["z0"] = world.tile_origin_x(int(w["level"]), int(w["z"]))
 	_job["oy"] = origin.origin_y if origin else 0.0
 	_job["radius"] = planet_radius
-	_job["sink"] = sink_k * float(w["stride"]) * float(_job["sp"])
+	_job["lowpass"] = lowpass
+	_job["sink"] = (0.04 if lowpass else sink_k) * float(w["stride"]) * float(_job["sp"])
 	_result = {}
 	_task = WorkerThreadPool.add_task(_build_job, false, "TerraRtProxy")
 
@@ -197,13 +218,31 @@ static func build_arrays(j: Dictionary) -> Dictionary:
 		var tz: int = j["z"]
 		bx = float((tx - ((tx >> sh) << sh)) * (n - 1)) / f
 		bz = float((tz - ((tz >> sh) << sh)) * (n - 1)) / f
+	var lowpass: bool = j.get("lowpass", false)
 	for jj in m:
 		for ii in m:
 			var h: float
 			if sh == 0:
 				h = src.heights[(jj * stride) * n + ii * stride]
+				if lowpass:
+					# минимум по окну ±stride отсчётов (в пределах тайла); NaN (дыра) остаётся дырой
+					if not is_nan(h):
+						for dj in range(maxi(jj * stride - stride, 0), mini(jj * stride + stride, n - 1) + 1):
+							for di in range(maxi(ii * stride - stride, 0), mini(ii * stride + stride, n - 1) + 1):
+								var hh := src.heights[dj * n + di]
+								if not is_nan(hh) and hh < h:
+									h = hh
 			else:
 				h = src.sample(bx + float(ii * stride) / f, bz + float(jj * stride) / f)
+				if lowpass and not is_nan(h):
+					var cx := bx + float(ii * stride) / f
+					var cz := bz + float(jj * stride) / f
+					var r := float(stride) / f
+					for dj in range(-2, 3):
+						for di in range(-2, 3):
+							var hh := src.sample(cx + r * float(di) * 0.5, cz + r * float(dj) * 0.5)
+							if not is_nan(hh) and hh < h:
+								h = hh
 			hs[jj * m + ii] = h
 	var step := float(stride) * sp
 	var verts := PackedVector3Array()
@@ -269,7 +308,7 @@ func _apply_result() -> void:
 		mi = have["mi"]
 	if idx.is_empty():
 		if mi:
-			mi.queue_free()
+			_drop(mi)
 		_tiles.erase(key)
 		return
 	var arr := []
@@ -277,7 +316,15 @@ func _apply_result() -> void:
 	arr[Mesh.ARRAY_VERTEX] = r["verts"]
 	arr[Mesh.ARRAY_NORMAL] = r["normals"]
 	arr[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
+	if mi == null and reuse and not _pool.is_empty():
+		mi = _pool.pop_back()
+		mi.visible = true
+		mi.name = "RtProxy_%d_%d_%d" % [int(j["level"]), int(j["x"]), int(j["z"])]
+	var mesh: ArrayMesh = mi.mesh as ArrayMesh if mi != null and reuse else null
+	if mesh == null:
+		mesh = ArrayMesh.new()
+	else:
+		mesh.clear_surfaces()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	mesh.surface_set_material(0, material)
 	if mi == null:

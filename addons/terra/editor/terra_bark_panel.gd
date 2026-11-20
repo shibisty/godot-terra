@@ -366,6 +366,15 @@ func _schedule() -> void:
 	_dirty = true
 
 
+## Задача превью (WorkerThreadPool) пишет в поля панели: панель не удаляется, пока задача идёт. Иначе при выходе
+## редактора задача писала в освобождённую панель — «Cannot call method 'lock' on a null value» и порча кучи
+## («corrupted size vs. prev_size»). Только при удалении: перенос дока (выход из дерева) не ждёт бейк.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
 func _tick() -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):

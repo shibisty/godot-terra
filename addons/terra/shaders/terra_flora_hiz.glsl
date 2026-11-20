@@ -11,6 +11,10 @@
 // команд (все поверхности) и в vis (сводка). Рабочая группа — одна группа деревьев (256 потоков по кругу: счётчик в
 // общей памяти, число — после барьера); пакет — до 8 групп (8 рабочих групп одного вызова: меньше вызовов с ЦП).
 // on = 0 — без отбора (камера прыгнула, пирамиды нет): всё как есть.
+// IM0 (11.11, замер для импостеров и упрощения закрытых): misc2.z = 1 — разбор закрытости (только замер, occ): у
+// каждого дерева видимой группы — доля прямоугольника его шара, закрытая ближе его ближней точки (тексели уровня на 2
+// мельче рабочего, до 8 × 8), десятками процентов по представлению (номер — в пакете), отобранные — отдельно, и
+// размер дерева на экране (радиус шара, пикс.).
 
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
@@ -22,7 +26,7 @@ layout(set = 0, binding = 0, std140) uniform Params {
 	vec4 size;       // пирамида уровня 0 (тексели ш, в), экран (пикс. ш, в)
 	vec4 misc;       // отбор вкл 1/0, шар × grow, + margin (м), глубина: a (raw = a + b · z/w; проекция кадра — с поправкой
 	                 // Godot: обратный Z 0..1, a = 0, b = 1)
-	vec4 misc2;      // глубина: b; VP10: y — глубина (обратный Z) ближнего заслона: блок, весь ближе этой глубины (заслон у
+	vec4 misc2;      // глубина: b; IM0: z — разбор закрытости вкл 1/0; VP10: y — глубина (обратный Z) ближнего заслона: блок, весь ближе этой глубины (заслон у
 	                 // самой камеры кадра пирамиды — ствол, крона, сквозь которые идём), не отбирает (камера сдвинулась —
 	                 // за ним уже видно), 0, 0
 } P;
@@ -51,6 +55,9 @@ layout(set = 1, binding = 17, std430) restrict buffer C4 { uint c[]; } c4;
 layout(set = 1, binding = 18, std430) restrict buffer C5 { uint c[]; } c5;
 layout(set = 1, binding = 19, std430) restrict buffer C6 { uint c[]; } c6;
 layout(set = 1, binding = 20, std430) restrict buffer C7 { uint c[]; } c7;
+// IM0: на представление (0..7) — 12 счётчиков: доля закрытости 0–9 (десятки %), 10 — не измерить (у глаза, у края, крупнее
+// пирамиды), 11 — отобрано; с 96 — сумма радиусов на экране (пикс.) видимых, с 104 — сумма закрытости видимых (× 1000)
+layout(set = 1, binding = 21, std430) restrict buffer Occ { uint c[]; } occ;
 
 layout(push_constant, std430) uniform PC {
 	uint batch;
@@ -161,6 +168,67 @@ bool visible(vec3 c, float r) {
 	return true;
 }
 
+// IM0: доля прямоугольника шара (там же, где visible), закрытая ближе ближней точки шара; −1 — не измерить. px — радиус
+// шара на экране (пикс.)
+float occ_frac(vec3 c, float r, out float px) {
+	px = 0.0;
+	vec3 rel = c - P.eye.xyz;
+	float zf = dot(rel, P.fwd.xyz);
+	if (zf - r <= P.eye.w + 0.05) {
+		return -1.0;
+	}
+	vec4 cc = P.vp * vec4(c, 1.0);
+	if (cc.w <= 1e-4) {
+		return -1.0;
+	}
+	vec2 ndc = cc.xy / cc.w;
+	vec4 cn = P.vp * vec4(c - P.fwd.xyz * r, 1.0);
+	float dn = P.misc.w + P.misc2.x * (cn.z / cn.w);
+	float zn = zf - r;
+	vec2 ext = abs(vec2(P.proj.x, P.proj.y)) * (r / zn);
+	px = ext.y * 0.5 * P.size.w;
+	vec2 lo = ndc - ext;
+	vec2 hi = ndc + ext;
+	if (lo.x < -1.0 || hi.x > 1.0 || lo.y < -1.0 || hi.y > 1.0) {
+		return -1.0;                 // у края экрана — часть не видна прошлому кадру
+	}
+	float va = 0.5 - P.proj.z * 0.5 * lo.y;
+	float vb = 0.5 - P.proj.z * 0.5 * hi.y;
+	vec2 u0 = vec2(lo.x * 0.5 + 0.5, min(va, vb));
+	vec2 u1 = vec2(hi.x * 0.5 + 0.5, max(va, vb));
+	vec2 p0 = u0 * P.size.zw * 0.5;
+	vec2 p1 = u1 * P.size.zw * 0.5;
+	vec2 sz = max(p1 - p0, vec2(1.0));
+	int L = max(int(ceil(log2(max(sz.x, sz.y)))) - 2, 0);
+	int nl = int(P.proj.w);
+	if (L >= nl) {
+		return -1.0;
+	}
+	ivec2 ls = max(ivec2(P.size.xy) >> L, ivec2(1));
+	ivec2 t0 = clamp(ivec2(floor(p0 / exp2(float(L)))), ivec2(0), ls - 1);
+	ivec2 t1 = clamp(ivec2(floor(p1 / exp2(float(L)))), ivec2(0), ls - 1);
+	t1 = min(t1, t0 + ivec2(7));
+	float n = 0.0;
+	float k = 0.0;
+	// вписанный круг: углы прямоугольника — не шар
+	vec2 cm = (vec2(t0 + t1) + 1.0) * 0.5;
+	vec2 rr = max((vec2(t1 - t0) + 1.0) * 0.5, vec2(0.5));
+	for (int y = t0.y; y <= t1.y; y++) {
+		for (int x = t0.x; x <= t1.x; x++) {
+			vec2 q = (vec2(x, y) + 0.5 - cm) / rr;
+			if (dot(q, q) > 1.0 && (t1.x > t0.x || t1.y > t0.y)) {
+				continue;
+			}
+			n += 1.0;
+			// обратный Z: самая дальняя точка блока ближе ближней точки шара — блок закрывает дерево
+			if (texelFetch(hiz, ivec2(x, y), L).r > dn * (1.0 + P.fwd.w)) {
+				k += 1.0;
+			}
+		}
+	}
+	return n > 0.0 ? k / n : -1.0;
+}
+
 void main() {
 	uint k = gl_WorkGroupID.x;
 	uint li = gl_LocalInvocationIndex;
@@ -191,6 +259,31 @@ void main() {
 			vec3 c = vec3(m[3], m[7], m[11]) + ay * D.z;
 			float r = D.w * max(sx, sy) * P.misc.y + P.misc.z;
 			keep = visible(c, r);
+			// IM0b (замер): misc2.w > 0 — средние (сетки LOD 0–2, воксели 0–1), закрытые не меньше этой доли, не рисуются:
+			// верхняя граница выигрыша любого их удешевления (импостер, грубее LOD)
+			if (keep && P.misc2.w > 0.0 && G2.z < 5u) {
+				float px2;
+				float fr2 = occ_frac(c, r, px2);
+				if (fr2 >= P.misc2.w) {
+					keep = false;
+				}
+			}
+			if (P.misc2.z > 0.5) {
+				uint sl = min(G2.z, 7u) * 12u;
+				if (!keep) {
+					atomicAdd(occ.c[sl + 11u], 1u);
+				} else {
+					float px;
+					float fr = occ_frac(c, r, px);
+					atomicAdd(occ.c[96u + min(G2.z, 7u)], uint(px + 0.5));
+					if (fr < 0.0) {
+						atomicAdd(occ.c[sl + 10u], 1u);
+					} else {
+						atomicAdd(occ.c[sl + min(uint(fr * 10.0), 9u)], 1u);
+						atomicAdd(occ.c[104u + min(G2.z, 7u)], uint(fr * 1000.0 + 0.5));
+					}
+				}
+			}
 		}
 		if (keep) {
 			uint o = atomicAdd(s_n, 1u);

@@ -24,6 +24,11 @@ uniform float vox_cell = 1.0;
 uniform float vox_grow = 1.25;
 // VP10: то же в проходе теней (1 — квадрат в клетку; VP9 — как vox_grow)
 uniform float vox_shadow_grow = 1.0;
+// 14.11: тень вокселей — пятнами: в проходе теней воксель отбрасывает тень целиком или не отбрасывает вовсе (с той же
+// вероятностью — его непрозрачностью; узор неподвижный, свой у дерева), а не каждый пиксель карты теней по отдельности.
+// Пропускание кроны в среднем то же, но свет под пологом — пятна солнца и тень, как в лесу, а не ровная полутень
+// (ground 14.11: земля под пологом — вся на 6 % света, без единого пятна). 0 — как было (по пикселям).
+uniform float vox_shadow_clump = 1.0;
 // узор отбрасывания меняется по кадрам (с TAA — гладко; без — неподвижный шум)
 uniform bool vox_temporal = true;
 // нормаль: разброс (длина средней < 1) — к камере (видимая часть трубки ствола или «шара» листвы смотрит на нас)
@@ -80,6 +85,7 @@ varying flat vec3 v_bl;
 varying flat vec3 v_nrm;
 varying flat float v_alpha;
 varying flat float v_seed;
+varying flat float v_shadow;   // 14.11: проход теней (тень пятнами)
 varying flat float v_ao;
 varying flat float v_rough;
 varying flat vec3 v_nhat;
@@ -130,6 +136,7 @@ void vertex() {
 	int id = int(VERTEX.z + 0.5);
 	vec2 cr = VERTEX.xy * 2.0 - 1.0;
 	v_cr = cr;
+	v_shadow = IN_SHADOW_PASS ? vox_shadow_clump : 0.0;
 	v_alpha = 0.0;
 	v_alb = vec3(0.0);
 	v_bl = vec3(0.0);
@@ -275,6 +282,9 @@ void fragment() {
 	uvec2 px = uvec2(FRAGCOORD.xy);
 	uint fr = vox_temporal ? uint(TIME * 60.0) : 0u;
 	uint s = vox_hash(px.x + vox_hash(px.y + vox_hash(uint(v_seed) + vox_hash(fr))));
+	if (v_shadow > 0.5) {
+		s = vox_hash(uint(v_seed) * 2654435769u + 40503u);
+	}
 	float a = v_alpha;
 	if (vox_round > 0.0) {
 		// толща −ln(1 − a) × 1.5 · (1 − r²/2): среднее профиля по квадрату — 2/3, × 1.5 — та же толща в среднем

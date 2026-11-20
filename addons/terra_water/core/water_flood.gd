@@ -287,6 +287,159 @@ static func puddles(h: PackedFloat32Array, nx: int, nz: int, step: float, min_de
 	return out
 
 
+## 15.11: сток по склону. Накопление по D8 (вода клетки уходит в самого низкого из 8 соседей): {acc (м² водосбора клетки
+## с ней самой), sink (1 - клетка без стока: дно впадины или край окна)}. Клетки идут от высоких к низким (куча), NaN - стена.
+static func flow_accum(h: PackedFloat32Array, nx: int, nz: int, step: float) -> Dictionary:
+	var n := nx * nz
+	var acc := PackedFloat32Array()
+	acc.resize(n)
+	acc.fill(step * step)
+	var sink := PackedByteArray()
+	sink.resize(n)
+	var heap := Heap.new()
+	for k in n:
+		if not is_nan(h[k]):
+			heap.push(-h[k], k)
+	var diag := step * 1.41421356
+	while heap.n > 0:
+		var k := heap.pop()
+		var i := k % nx
+		var j := k / nx
+		var hk := h[k]
+		var best := -1
+		var best_s := 0.0
+		for d in 8:
+			var ii: int = i + DX8[d]
+			var jj: int = j + DZ8[d]
+			if ii < 0 or jj < 0 or ii >= nx or jj >= nz:
+				continue
+			var kk := jj * nx + ii
+			var hn := h[kk]
+			if is_nan(hn) or hn >= hk:
+				continue
+			var sl := (hk - hn) / (diag if d >= 4 else step)
+			if sl > best_s:
+				best_s = sl
+				best = kk
+		if best >= 0:
+			acc[best] += acc[k]
+		else:
+			sink[k] = 1
+	return {"acc": acc, "sink": sink}
+
+
+## Квадратный размыв (скользящая сумма по строкам и столбцам), радиус r клеток; NaN - как «нет данных» (не считается).
+static func box_blur(a: PackedFloat32Array, nx: int, nz: int, r: int) -> PackedFloat32Array:
+	var tmp := PackedFloat32Array()
+	tmp.resize(nx * nz)
+	var out := PackedFloat32Array()
+	out.resize(nx * nz)
+	for j in nz:
+		for i in nx:
+			var s := 0.0
+			var c := 0
+			for di in range(maxi(i - r, 0), mini(i + r, nx - 1) + 1):
+				var v := a[j * nx + di]
+				if not is_nan(v):
+					s += v
+					c += 1
+			tmp[j * nx + i] = s / maxf(c, 1)
+	for i in nx:
+		for j in nz:
+			var s := 0.0
+			var c := 0
+			for dj in range(maxi(j - r, 0), mini(j + r, nz - 1) + 1):
+				s += tmp[dj * nx + i]
+				c += 1
+			out[j * nx + i] = s / maxf(c, 1)
+	return out
+
+
+## Уровень воды во впадине cells (клетки с h < spill), когда налито vol м³ (дно - bottom; vol >= ёмкости - spill).
+static func level_for_volume(h: PackedFloat32Array, cells: PackedInt32Array, bottom: float, spill: float, step: float,
+		vol: float) -> float:
+	var lo := bottom
+	var hi := spill
+	var da := step * step
+	for _it in 22:
+		var mid := 0.5 * (lo + hi)
+		var v := 0.0
+		for k in cells:
+			if h[k] < mid:
+				v += (mid - h[k]) * da
+		if v < vol:
+			lo = mid
+		else:
+			hi = mid
+	return 0.5 * (lo + hi)
+
+
+## Лужи от дождя с водосбором: каждая впадина набирает rain_m (м слоя дождя) * runoff * водосбор (сумма acc по её клеткам
+## без стока: сток склона к ней) м³ и вмещает ёмкость до перелива; уровень - по объёму. Большой водосбор при малой ёмкости -
+## полная лужа раньше. [{cells (мокрые), level, bottom, spill, area, depth, catch (м²), cap (м³), vf (доля объёма 0..1)}]
+## pk — вода на земле по классам грунта (плотный, средний, пористый): Vector3(слой 0..1, возраст ч, цветение 0..1) (модель
+## погоды); тогда rain_m — слой дождя при слое 1, а у каждой лужи слой, возраст и цветение — по пористости грунта под ней
+## (perm_at(Vector2 точка дна, оси рельефа) -> 0..1; сетка начинается в (x0, z0)). Без pk rain_m — налитый слой как есть.
+static func puddles_rain(h: PackedFloat32Array, nx: int, nz: int, step: float, min_depth: float, max_depth: float,
+		max_area: float, rain_m: float, runoff: float, flow: Dictionary, pk := [], perm_at := Callable(),
+		x0 := 0.0, z0 := 0.0) -> Array:
+	var out := []
+	if rain_m <= 0.0:
+		return out
+	var acc: PackedFloat32Array = flow["acc"]
+	var sink: PackedByteArray = flow["sink"]
+	var da := step * step
+	for dp in depressions(h, nx, nz, step):
+		var dd: float = dp["depth"]
+		if dd < min_depth or dd > max_depth or float(dp["area"]) > max_area:
+			continue
+		var spill: float = dp["spill"]
+		var bottom: float = dp["bottom"]
+		var cap := 0.0
+		var catch_a := 0.0
+		var cells: PackedInt32Array = dp["cells"]
+		var at_edge := false
+		for k in cells:
+			cap += maxf(spill - h[k], 0.0) * da
+			if sink[k] != 0:
+				catch_a += acc[k]
+			var ci := k % nx
+			var cj := k / nx
+			at_edge = at_edge or ci <= 1 or cj <= 1 or ci >= nx - 2 or cj >= nz - 2
+		if cap <= 0.0 or at_edge:
+			continue         # впадина у края окна обрезана окном: её глубина и перелив недостоверны (мерцали бы при сдвиге окна)
+		# вода издалека по пути впитывается: полезный водосбор не больше 10 площадей самой впадины — и не зависит от того,
+		# сколько склона вошло в окно (окно едет за камерой: лужа не должна менять уровень при сдвиге)
+		catch_a = minf(catch_a, 10.0 * float(dp["area"]))
+		var perm := 0.5
+		var age := 0.0
+		var bloom := 0.0
+		var rm := rain_m
+		if pk.size() == 3:
+			if perm_at.is_valid():
+				var dk: int = dp["deepest"]
+				perm = clampf(float(perm_at.call(Vector2(x0 + (dk % nx) * step, z0 + (dk / nx) * step))), 0.0, 1.0)
+			var t := perm * 2.0
+			var i0 := mini(int(t), 1)
+			var q: Vector3 = (pk[i0] as Vector3).lerp(pk[i0 + 1], t - i0)
+			rm = rain_m * q.x
+			age = q.y
+			bloom = q.z
+		var vf := clampf(rm * runoff * catch_a / cap, 0.0, 1.0)
+		if vf <= 0.001:
+			continue
+		var lvl := level_for_volume(h, cells, bottom, spill, step, vf * cap) if vf < 0.999 else spill
+		var wet := PackedInt32Array()
+		for k in cells:
+			if h[k] < lvl:
+				wet.append(k)
+		if wet.is_empty():
+			continue
+		out.append({"cells": wet, "level": lvl, "bottom": bottom, "spill": spill, "area": wet.size() * da,
+			"depth": lvl - bottom, "catch": catch_a, "cap": cap, "vf": vf, "perm": perm, "age": age, "bloom": bloom})
+	return out
+
+
 ## Число мокрых клеток маски.
 static func count(m: PackedByteArray) -> int:
 	var c := 0
@@ -328,7 +481,7 @@ static func extents(m: PackedByteArray, nx: int, nz: int, step: float) -> Packed
 ## клетки - levels, иначе общий), в осях рельефа. Цвет: r - глубина (уровень - рельеф, >= 0), g - пена, b - скорость,
 ## a - край (мокрая вершина на краю маски - 0, иначе 1). Возврат - Mesh.ARRAY_MAX массивов или пусто.
 static func mesh_arrays(g: TerraWaterGrid, m: PackedByteArray, level: float,
-		levels := PackedFloat32Array()) -> Array:
+		levels := PackedFloat32Array(), quality := PackedVector2Array()) -> Array:
 	var nx := g.nx
 	var nz := g.nz
 	var quad := PackedByteArray()
@@ -348,8 +501,10 @@ static func mesh_arrays(g: TerraWaterGrid, m: PackedByteArray, level: float,
 	var verts := PackedVector3Array()
 	var cols := PackedColorArray()
 	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var per := levels.size() == nx * nz
+	var perq := quality.size() == nx * nz
 	for j in nz:
 		for i in nx:
 			var k := j * nx + i
@@ -372,6 +527,7 @@ static func mesh_arrays(g: TerraWaterGrid, m: PackedByteArray, level: float,
 			verts.append(Vector3(g.x0 + i * g.step, lv, g.z0 + j * g.step))
 			cols.append(Color(maxf(dep, 0.0), 0.0, 0.0, edge))
 			norms.append(Vector3.UP)
+			uvs.append(quality[k] if perq else Vector2.ZERO)
 	for j in nz - 1:
 		for i in nx - 1:
 			var k := j * nx + i
@@ -388,5 +544,7 @@ static func mesh_arrays(g: TerraWaterGrid, m: PackedByteArray, level: float,
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = norms
 	arr[Mesh.ARRAY_COLOR] = cols
+	if perq:
+		arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_INDEX] = idx
 	return arr

@@ -54,11 +54,15 @@ public:
 			int cells_z, int step, int seed, int mode, double sun_az, double sun_el) const;
 	Dictionary material_view(const Array &meso, const Array &micro, const Dictionary &params) const;
 	PackedByteArray rgba_swap_ba(const PackedByteArray &rgba) const;
+	PackedByteArray stretch_offsets(const PackedByteArray &rgba, int size, int cells, int gutter, double height_texels, double reach) const;
 	Dictionary texture_stats(const Variant &data, int w, int h, const Dictionary &params) const;
 	Dictionary material_probe(const Dictionary &recipe, const Dictionary &params) const;
 	Array material_probe_batch(const Array &recipes, const Dictionary &params) const;
 	// FL: «Лаборатория растений» — дерево по признакам → {"bark": {...}, "leaves": {...}, "stats": {...}}
 	Dictionary plant_generate(const Dictionary &params) const;
+	// RK1: камень по признакам (rock_lab.h) → {pos, nrm: PackedVector3Array, col: PackedColorArray (глубина пор, свежий скол,
+	// пятно, открытость), idx, bmin, bmax, cell, grid, pores_used, pores_skipped, ms}
+	Dictionary rock_generate(const Dictionary &params) const;
 	// VP2v: сетка LOD 0 растения (поверхности с атласами карточек) → воксели по уровням (plant_voxels.h)
 	Dictionary plant_voxelize(const Dictionary &params) const;
 	// V0: объём материала (кора) → карты: height, h_inner, h_wood (F32), normal (RGB8), ao, cavity, rough, layer (R8),

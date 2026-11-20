@@ -29,6 +29,7 @@ native/terracore/tests/build/
 
 # Тесты, зависящие от стенда (StandGame / StandSettings / stand_menu)
 /tests/unit/test_stand.gd*
+/tests/unit/test_stand_photo.gd*
 /tests/unit/test_rt_stand.gd*
 /tests/unit/test_canopy.gd*
 /tests/unit/test_vp11.gd*

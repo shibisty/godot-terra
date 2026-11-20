@@ -201,7 +201,9 @@ func test_cheap_far_lod_vertex_pass() -> void:
 func test_herb_soft_shading_and_canopy() -> void:
 	var s := FileAccess.get_file_as_string("res://addons/terra/shaders/terra_plant_leaf.gdshader")
 	assert_true(s.contains("uniform float herb_shadow_keep") and s.contains("> herb_shadow_keep"), "herb shadow thinning")
-	assert_true(s.contains("0.62 + 0.38 * smoothstep(0.3, 1.0, v_ao)"), "softer height shading for herbs")
+	# 14.11: основание трав — настройка herb_ao_base (0.4; до 14.11 — всегда 0.62: в тени полога трава без объёма)
+	assert_true(s.contains("herb_ao_base + (1.0 - herb_ao_base) * smoothstep(0.3, 1.0, v_ao)"), "height shading for herbs")
+	assert_near(TerraPlantLab.herb_ao_base(), 0.4, 0.001, "herb base ambient")
 	assert_true(s.contains("herb_canopy_rect.w > 0.5") and s.contains("AO = ao_leaf * (1.0 - herb_canopy_ao * cov)"), "canopy occlusion")
 	if not TerraPlantLab.available():
 		skip("нет terracore")
