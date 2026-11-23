@@ -58,6 +58,7 @@ var _invert := false
 var _smooth := false
 var _base_op := 0
 var _base_strength := 0.0
+var _base_dir := 1
 var _base_surface := 0
 var _paint_t := 0.0
 var _base_hint := [1.0, 0]
@@ -96,6 +97,10 @@ func _enter_tree() -> void:
 		var pr = load("res://test/editor_profile.gd").new()
 		set_meta(&"profile", pr)
 		pr.run.call_deferred(self)   # замер ЦП редактора
+	if OS.get_environment("TERRA_BRUSHPROF") != "" and ResourceLoader.exists("res://test/brush_profile.gd"):
+		var bp = load("res://test/brush_profile.gd").new()
+		set_meta(&"brushprof", bp)
+		bp.run.call_deferred(self)   # 23.11: замер кистей (рельеф, штамп, объём)
 	if OS.get_environment("TERRA_SELFTEST") != "" and ResourceLoader.exists("res://test/editor_selftest.gd"):
 		var st = load("res://test/editor_selftest.gd").new()
 		set_meta(&"selftest", st)
@@ -816,6 +821,7 @@ func _begin(invert: bool, smooth: bool, w: PackedFloat64Array) -> void:
 	_smooth = smooth
 	_base_op = brush.op
 	_base_strength = brush.strength
+	_base_dir = brush.direction
 	_base_surface = brush.surface
 	_base_hint = [brush.hint_value, brush.hint_zone]
 	if brush.is_hint():
@@ -830,8 +836,8 @@ func _begin(invert: bool, smooth: bool, w: PackedFloat64Array) -> void:
 	elif smooth:
 		brush.op = TerraBrush.Op.SMOOTH
 		brush.strength = 0.5
-	elif invert and (brush.op == TerraBrush.Op.RAISE or brush.op == TerraBrush.Op.NOISE):
-		brush.strength = -brush.strength
+	elif invert and TerraBrush.has_direction(brush.op):
+		brush.direction = -brush.direction     # Ctrl — наоборот (вдавить / выдавить)
 	_stroking = true
 	brush.begin_stroke(w[0], w[2])
 	brush.stroke_to(w[0], w[2], 1.0 / 30.0)
@@ -843,6 +849,7 @@ func _end() -> void:
 	var snap := brush.end_stroke()
 	brush.op = _base_op
 	brush.strength = _base_strength
+	brush.direction = _base_dir
 	brush.surface = _base_surface
 	brush.hint_value = _base_hint[0]
 	brush.hint_zone = _base_hint[1]

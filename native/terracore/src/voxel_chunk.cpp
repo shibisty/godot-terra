@@ -124,7 +124,7 @@ void voxel_density_base(const std::vector<float> &heights, VoxGrid &g) {
 
 // Правка только в своих границах (AABB формы + мягкость + неровность + ячейка): вне их min / max с формой знака не
 // меняют (форма там дальше, чем поверхность), а время — пропорционально объёму правки, не числу правок × куску.
-void voxel_apply(const VoxOp &o, VoxGrid &g) {
+bool voxel_op_nodes(const VoxOp &o, const VoxGrid &g, int i0[3], int i1[3]) {
 	const int NX = g.nx + 1, NY = g.ny + 1, NZ = g.nz + 1;
 	const float m = o.smooth + 2.0f * o.rough + g.cell;
 	float lo[3], hi[3];
@@ -143,12 +143,19 @@ void voxel_apply(const VoxOp &o, VoxGrid &g) {
 	}
 	const float org[3] = { g.ox, g.oy, g.oz };
 	const int n[3] = { NX, NY, NZ };
-	int i0[3], i1[3];
 	for (int q = 0; q < 3; q++) {
 		i0[q] = std::max(0, (int)std::floor((lo[q] - org[q]) / g.cell));
 		i1[q] = std::min(n[q] - 1, (int)std::ceil((hi[q] - org[q]) / g.cell));
-		if (i0[q] > i1[q]) return;
+		if (i0[q] > i1[q]) return false;
 	}
+	return true;
+}
+
+void voxel_apply(const VoxOp &o, VoxGrid &g) {
+	const int NX = g.nx + 1, NY = g.ny + 1, NZ = g.nz + 1;
+	const float org[3] = { g.ox, g.oy, g.oz };
+	int i0[3], i1[3];
+	if (!voxel_op_nodes(o, g, i0, i1)) return;
 	auto at = [&](int i, int j, int k) -> float & { return g.d[((size_t)j * NZ + k) * NX + i]; };
 	if (o.op == 2) {
 		// сгладить: к среднему 3×3×3 (несколько проходов ~ радиус r/3), вес — к краю сферы на нет, сила smooth
@@ -331,17 +338,39 @@ bool voxel_raycast(const float *d, int nx, int ny, int nz, float cell, const flo
 }
 
 void voxel_mesh(const VoxGrid &g, VoxMesh &out) {
+	// весь кусок — один блок (размер больше куска): узлы 0..n, ячейки 0..n−1
+	voxel_mesh_block(g, std::max(g.nx, std::max(g.ny, g.nz)) + 1, 0, 0, 0, out);
+}
+
+int voxel_block_count(int cells, int B) {
+	return std::max(1, (cells + B - 1) / B);
+}
+
+void voxel_mesh_block(const VoxGrid &g, int B, int bi, int bj, int bk, VoxMesh &out, const VoxSkipTop *skip) {
 	out.pos.clear();
 	out.nrm.clear();
 	out.idx.clear();
 	const int nx = g.nx, ny = g.ny, nz = g.nz;
-	std::vector<int> cv((size_t)nx * ny * nz, -1);
-	auto cid = [&](int i, int j, int k) { return ((size_t)j * nz + k) * nx + i; };
+	const int N[3] = { nx, ny, nz };
+	const int bb[3] = { bi, bj, bk };
+	// узлы-основания рёбер блока: [b·B, b·B + B), у последнего блока по оси — до n включительно
+	int n0[3], n1[3], c0[3], c1[3];
+	for (int q = 0; q < 3; q++) {
+		n0[q] = bb[q] * B;
+		n1[q] = n0[q] + B >= N[q] ? N[q] + 1 : n0[q] + B;
+		// ячейки вершин: грани рёбер берут ячейки со сдвигом −1..0 от основания
+		c0[q] = std::max(0, n0[q] - 1);
+		c1[q] = std::min(N[q], n1[q]);
+		if (n0[q] > N[q] || c1[q] <= c0[q]) return;
+	}
+	const int sx = c1[0] - c0[0], sy = c1[1] - c0[1], sz = c1[2] - c0[2];
+	std::vector<int> cv((size_t)sx * sy * sz, -1);
+	auto cid = [&](int i, int j, int k) { return ((size_t)(j - c0[1]) * sz + (k - c0[2])) * sx + (i - c0[0]); };
 	static const int E[12][2] = { { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 0, 2 }, { 1, 3 }, { 4, 6 }, { 5, 7 }, { 0, 4 }, { 1, 5 },
 		{ 2, 6 }, { 3, 7 } };
-	for (int j = 0; j < ny; j++) {
-		for (int k = 0; k < nz; k++) {
-			for (int i = 0; i < nx; i++) {
+	for (int j = c0[1]; j < c1[1]; j++) {
+		for (int k = c0[2]; k < c1[2]; k++) {
+			for (int i = c0[0]; i < c1[0]; i++) {
 				float c[8];
 				int m = 0;
 				for (int q = 0; q < 8; q++) {
@@ -381,9 +410,9 @@ void voxel_mesh(const VoxGrid &g, VoxMesh &out) {
 		}
 	}
 	// грани: на ребре решётки со сменой знака — четырёхугольник из 4 ячеек вокруг него
-	for (int j = 0; j <= ny; j++) {
-		for (int k = 0; k <= nz; k++) {
-			for (int i = 0; i <= nx; i++) {
+	for (int j = n0[1]; j < n1[1]; j++) {
+		for (int k = n0[2]; k < n1[2]; k++) {
+			for (int i = n0[0]; i < n1[0]; i++) {
 				const float d0 = g.at(i, j, k);
 				const bool in0 = d0 > 0;
 				for (int ax = 0; ax < 3; ax++) {
@@ -409,6 +438,25 @@ void voxel_mesh(const VoxGrid &g, VoxMesh &out) {
 						}
 					}
 					if (!ok) continue;
+					if (skip && skip->heights && skip->mask) {
+						bool top = true;
+						for (int q = 0; q < 4 && top; q++) {
+							const float x = out.pos[(size_t)v[q] * 3], y = out.pos[(size_t)v[q] * 3 + 1], z = out.pos[(size_t)v[q] * 3 + 2];
+							const float fx = (x - g.ox) / g.cell, fz = (z - g.oz) / g.cell;
+							const int ci = std::clamp((int)std::floor(fx), 0, nx - 1), ck = std::clamp((int)std::floor(fz), 0, nz - 1);
+							if (skip->mask[(size_t)ck * nx + ci] >= 0.05f) {
+								top = false;
+								break;
+							}
+							const float ax = std::clamp(fx - ci, 0.0f, 1.0f), az = std::clamp(fz - ck, 0.0f, 1.0f);
+							const float *hh = skip->heights;
+							const int NX = nx + 1;
+							const float h = (hh[(size_t)ck * NX + ci] * (1 - ax) + hh[(size_t)ck * NX + ci + 1] * ax) * (1 - az) +
+									(hh[(size_t)(ck + 1) * NX + ci] * (1 - ax) + hh[(size_t)(ck + 1) * NX + ci + 1] * ax) * az;
+							if (std::fabs(h - y) >= skip->tol) top = false;     // высоты и y — в координатах решётки (origin 0)
+						}
+						if (top) continue;
+					}
 					// лицевая сторона — наружу из грунта, обход по часовой (как у Godot)
 					if (in0) {
 						out.idx.insert(out.idx.end(), { v[0], v[2], v[1], v[0], v[3], v[2] });

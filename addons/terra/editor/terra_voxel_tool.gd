@@ -7,6 +7,9 @@ extends RefCounted
 
 const CHUNK := 24.0
 const CELL := 0.25
+## 23.11: кусок растёт вниз с запасом: расширение — полная пересборка со всеми правками (замер: «держать на месте» копает
+## глубже и расширял кусок на каждом отпечатке — кадр 0,5–0,7 с)
+const EXTEND_STEP := 6.0
 
 var plugin: EditorPlugin
 var radius := 1.5
@@ -21,15 +24,28 @@ var _t_repeat := 0.0
 var _cam: Camera3D = null
 var _mouse := Vector2.ZERO
 var _seed := 1
+var last_pick_us := 0                ## 23.11: замер (test/brush_profile.gd)
+var last_dab_us := 0
+var stat_extend := 0                 ## 23.11: замер — расширений вниз, новых кусков, их время (синхронные пересборки)
+var stat_new := 0
+var stat_sync_us := 0
 
 
 func terrain() -> TerraTerrain:
 	return plugin.terrain()
 
 
+## 23.11: из реестра кусков (TerraVoxelChunk.all), а не обходом дерева рельефа.
 func chunks(t: TerraTerrain) -> Array:
 	var out := []
-	_collect(t, out)
+	if TerraVoxelChunk.all.is_empty():
+		# реестр пуст после перезагрузки скрипта (статические поля сброшены) — один раз обходом дерева
+		var found := []
+		_collect(t, found)
+		TerraVoxelChunk.all.append_array(found)
+	for ch in TerraVoxelChunk.all:
+		if is_instance_valid(ch) and ch.is_inside_tree() and t.is_ancestor_of(ch):
+			out.append(ch)
 	return out
 
 
@@ -47,6 +63,7 @@ func pick(cam: Camera3D, pos: Vector2) -> Dictionary:
 		return {}
 	var o := cam.project_ray_origin(pos)
 	var d := cam.project_ray_normal(pos)
+	var tp0 := Time.get_ticks_usec()
 	var lo: Vector3 = t.to_local(o)
 	var ld: Vector3 = (t.global_transform.basis.inverse() * d).normalized()
 	var best := {}
@@ -66,6 +83,7 @@ func pick(cam: Camera3D, pos: Vector2) -> Dictionary:
 				inside_hole = true
 		if tg < bt and not inside_hole:
 			best = {"point": g, "normal": Vector3.UP, "dir": ld}
+	last_pick_us = Time.get_ticks_usec() - tp0
 	return best
 
 
@@ -151,6 +169,7 @@ func _center() -> Vector3:
 func _dab(t: TerraTerrain) -> void:
 	if hover.is_empty():
 		return
+	var td0 := Time.get_ticks_usec()
 	var c := _center()
 	_last = hover["point"]
 	var r := radius
@@ -172,7 +191,8 @@ func _dab(t: TerraTerrain) -> void:
 		var o := {"op": TerraVoxelChunk.OPS[_mode], "shape": "sphere", "a": c - ch.position, "r": r,
 			"smooth": 0.5 if _mode == 2 else clampf(r * 0.3, 0.15, 0.8), "rough": 0.0 if _mode == 2 else rough * minf(1.0, r),
 			"rough_scale": maxf(0.4, r * 0.7), "seed": _seed}
-		ch.apply_ops([o], false)
+		ch.apply_ops([o], false, true)      # 23.11: сборка в рабочем потоке
+	last_dab_us = Time.get_ticks_usec() - td0
 
 
 ## Новый кусок в сетке CHUNK под точку c (по высоте — рельеф ± запас, и до глубины кисти).
@@ -181,9 +201,15 @@ func _new_chunk(t: TerraTerrain, ix: int, iz: int, c: Vector3, r: float) -> Terr
 		if absf(ch.position.x - ix * CHUNK) < 0.01 and absf(ch.position.z - iz * CHUNK) < 0.01:
 			# есть: глубже коробки — расширить вниз (пересборка — один раз)
 			if c.y - r - 3.0 < ch.position.y:
-				ch.extend_down(c.y - r - 3.0)
+				var te := Time.get_ticks_usec()
+				ch.extend_down(c.y - r - 3.0 - EXTEND_STEP, true)
+				stat_extend += 1
+				stat_sync_us += Time.get_ticks_usec() - te
 			return null
+	var tn := Time.get_ticks_usec()
+	stat_new += 1
 	var ch := TerraVoxelChunk.new()
+	ch.async_edit = true                   # 23.11: до входа в дерево — первая сборка уже в рабочем потоке
 	ch.name = "Voxel_%d_%d" % [ix, iz]
 	ch.cell = CELL
 	ch.size = Vector3(CHUNK + CELL, 12.0, CHUNK + CELL)    # перекрытие на ячейку с соседом — без щелей
@@ -199,9 +225,10 @@ func _new_chunk(t: TerraTerrain, ix: int, iz: int, c: Vector3, r: float) -> Terr
 	ch._terrain = t
 	ch.fit_to_terrain(8.0, 4.0)
 	if c.y - r - 3.0 < ch.position.y:
-		ch.extend_down(c.y - r - 3.0)
+		ch.extend_down(c.y - r - 3.0 - EXTEND_STEP, true)
 	else:
-		ch.rebuild()
+		ch._queue()
+	stat_sync_us += Time.get_ticks_usec() - tn
 	return ch
 
 

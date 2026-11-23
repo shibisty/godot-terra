@@ -16,6 +16,10 @@ run/main_scene="res://stand/menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
+[audio]
+
+driver/output_latency=50
+
 [display]
 
 window/stretch/mode="canvas_items"

@@ -566,26 +566,38 @@ const VOX_SLOT_PX := 128
 var _vox: Array = []                 ## TerraVoxelChunk (до 8)
 var _vox_img: Image = null
 var _vox_tex: ImageTexture = null
+var _vox_dirty := false
+var _vox_warned := false
 
 
 ## Кусок сообщает о себе (и о новой маске): дыра в рельефе по его маске «верх изменён».
 func voxel_register(ch: Node) -> void:
 	if not _vox.has(ch):
 		if _vox.size() >= VOX_SLOTS:
-			push_warning("Terra: больше %d воксельных кусков рядом — лишние без дыры в рельефе" % VOX_SLOTS)
+			if not _vox_warned:      # 23.11: раньше — на каждую пересборку куска (сотни строк в вывод при мазке)
+				_vox_warned = true
+				push_warning("Terra: больше %d воксельных кусков рядом — лишние без дыры в рельефе" % VOX_SLOTS)
 			return
 		_vox.append(ch)
-	_vox_update()
+	_vox_queue()
 
 
 func voxel_unregister(ch: Node) -> void:
 	if not _vox.has(ch):
 		return
 	_vox.erase(ch)
-	_vox_update()
+	_vox_queue()
+
+
+## 23.11: атлас дыр — раз за кадр (отпечаток задевает до 4 кусков, каждый звал полную пересборку атласа).
+func _vox_queue() -> void:
+	if not _vox_dirty:
+		_vox_dirty = true
+		_vox_update.call_deferred()
 
 
 func _vox_update() -> void:
+	_vox_dirty = false
 	if _vox_img == null:
 		_vox_img = Image.create(VOX_SLOT_PX * VOX_SLOTS, VOX_SLOT_PX, false, Image.FORMAT_R8)
 	_vox_img.fill(Color.BLACK)

@@ -37,6 +37,8 @@ var _b_freq: SpinBox
 var _b_stamp_h: SpinBox
 var _b_stamp_rot: SpinBox
 var _b_stamp_mode: OptionButton
+var _b_dir: OptionButton                  ## 23.11: выдавить / вдавить (RAISE, NOISE, STAMP, SPECTRAL)
+var _b_stamp_zero: OptionButton           ## 23.11: своя кисть — карта высот / бамп
 var _b_stats: Label
 var _b_preset: OptionButton
 var _b_preset_name: LineEdit
@@ -339,6 +341,15 @@ func _build_brush_ui() -> void:
 	_b_radius = _spin(g, "Радиус, м", 0.5, 20000, 20, 0.5)
 	_b_strength = _spin(g, "Сила", 0.001, 10000, 5, 0.001)
 	var l := Label.new()
+	l.text = "Направление"
+	g.add_child(l)
+	_b_dir = OptionButton.new()
+	_b_dir.add_item("выдавить (вверх)")
+	_b_dir.add_item("вдавить (вниз)")
+	_b_dir.tooltip_text = "Поднять / опустить, шум, штамп (своя кисть), хребты спектром. Ctrl при мазке — наоборот. Штамп «не ниже цели + штамп» только выдавливает"
+	_b_dir.item_selected.connect(func(_i): _to_brush())
+	g.add_child(_b_dir)
+	l = Label.new()
 	l.text = "Жёсткость"
 	g.add_child(l)
 	_b_hard = HSlider.new()
@@ -377,6 +388,15 @@ func _build_brush_ui() -> void:
 	_b_stamp_mode.add_item("прибавить")
 	_b_stamp_mode.add_item("не ниже цели + штамп")
 	g.add_child(_b_stamp_mode)
+	l = Label.new()
+	l.text = "Своя кисть: картинка"
+	g.add_child(l)
+	_b_stamp_zero = OptionButton.new()
+	_b_stamp_zero.add_item("карта высот (ноль — самое тёмное)")
+	_b_stamp_zero.add_item("бамп (ноль — серый 50 %)")
+	_b_stamp_zero.tooltip_text = "Карта высот — штамп в одну сторону (направление); бамп — светлее серого 50 % в одну сторону, темнее — в другую"
+	_b_stamp_zero.item_selected.connect(func(_i): _to_brush())
+	g.add_child(_b_stamp_zero)
 	_page.add_child(g)
 	for c in [_b_radius, _b_strength, _b_target, _b_freq, _b_stamp_h, _b_stamp_rot, _b_power, _b_terrace, _b_erode_depth]:
 		(c as SpinBox).value_changed.connect(func(_v): _to_brush())
@@ -384,7 +404,8 @@ func _build_brush_ui() -> void:
 	_b_auto.toggled.connect(func(_v): _to_brush())
 	_b_stamp_mode.item_selected.connect(func(_i): _to_brush())
 	var row := HBoxContainer.new()
-	row.add_child(_button("Штамп из картинки…", func(): _open_dialog("stamp")))
+	row.add_child(_button("Своя кисть из картинки…", func(): _open_dialog("stamp"),
+		"Карта высот или бамп (оттенки серого; PNG, EXR, DDS…; точная высота — EXR или DDS R16 / R32F) → кисть «Штамп»: высота — «Штамп: высота», сила — доля за отпечаток. «Сохранить кисть» копирует картинку в res://presets/brush_images/ — кисть появится в пресетах"))
 	row.add_child(_button("Сохранить мир", _on_save_terrain, "Записать изменённые тайлы (то же делает Ctrl+S сцены)"))
 	_page.add_child(row)
 	var hint := Label.new()
@@ -943,6 +964,7 @@ func _build_landscape_ui() -> void:
 
 
 func _reload_presets() -> void:
+	TerraPlugins.rescan()
 	TerraPresets.shared(true)
 	_fill_landscapes()
 	_fill_brush_presets()
@@ -2568,6 +2590,9 @@ func _on_brush_preset(i: int) -> void:
 	_b_stats.text = "кисть: %s" % _b_preset.get_item_text(i)
 
 
+const BRUSH_IMG_DIR := "res://presets/brush_images"
+
+
 func _on_brush_preset_save() -> void:
 	if plugin == null:
 		return
@@ -2576,7 +2601,21 @@ func _on_brush_preset_save() -> void:
 		_b_stats.text = "введите имя пресета кисти"
 		return
 	var id := "my_" + nm.to_lower().replace(" ", "_")
-	var err := TerraPresets.shared().save_brush(id, plugin.brush.preset_dict(nm))
+	# своя кисть из картинки — копия картинки рядом с пресетами (путь к исходнику мог быть вне проекта)
+	var b: TerraBrush = plugin.brush
+	if b.op == TerraBrush.Op.STAMP and b.stamp_path != "" and not b.stamp_path.begins_with(BRUSH_IMG_DIR):
+		DirAccess.make_dir_recursive_absolute(BRUSH_IMG_DIR)
+		if not FileAccess.file_exists(BRUSH_IMG_DIR.path_join(".gdignore")):
+			var gi := FileAccess.open(BRUSH_IMG_DIR.path_join(".gdignore"), FileAccess.WRITE)   # без импорта в текстуры
+			if gi != null:
+				gi.close()
+		var dst := BRUSH_IMG_DIR.path_join(id + "." + b.stamp_path.get_extension().to_lower())
+		var ce := DirAccess.copy_absolute(ProjectSettings.globalize_path(b.stamp_path), ProjectSettings.globalize_path(dst))
+		if ce != OK:
+			_b_stats.text = "картинка кисти не скопирована (%s): %s" % [error_string(ce), b.stamp_path]
+			return
+		b.stamp_path = dst
+	var err := TerraPresets.shared().save_brush(id, b.preset_dict(nm))
 	_fill_brush_presets()
 	for k in _b_preset.item_count:
 		if _b_preset.get_item_metadata(k) == id:
@@ -2694,8 +2733,17 @@ func show_inspector(t: TerraTerrain, local: Vector3) -> void:
 			lines.append("Правила → %s; влажность почвы %d%%" % [", ".join(rp), roundi(((rw >> 20) & 15) / 15.0 * 100.0)])
 	for i in TerraFields.F_COUNT:
 		var v: float = vals[TerraFields.NAMES[i]]
-		lines.append("%s: %s" % [TerraFields.TITLES[i], "…" if is_nan(v) else ("%.4g" % v)])
+		lines.append("%s: %s" % [TerraFields.TITLES[i], "…" if is_nan(v) else _g4(v)])
 	_inspector.text = "\n".join(lines)
+
+
+## 23.11: 4 значащие цифры (у String % нет «%g»: была ошибка форматирования на каждое движение мыши с кистью —
+## печать ошибки со стеком в вывод редактора на каждый кадр).
+static func _g4(v: float) -> String:
+	var a := absf(v)
+	if a == 0.0 or is_inf(v):
+		return str(v)
+	return String.num(v, clampi(3 - floori(log(a) / log(10.0)), 0, 8))
 
 
 func _to_brush() -> void:
@@ -2712,6 +2760,12 @@ func _to_brush() -> void:
 	b.stamp_height = _b_stamp_h.value
 	b.stamp_rot = deg_to_rad(_b_stamp_rot.value)
 	b.stamp_mode = _b_stamp_mode.selected
+	b.direction = -1 if _b_dir.selected == 1 else 1
+	var z := 0.5 if _b_stamp_zero.selected == 1 else 0.0
+	if z != b.stamp_zero:
+		b.stamp_zero = z
+		b.stamp_build()
+	_b_dir.disabled = not TerraBrush.has_direction(b.op)
 	b.falloff = _b_falloff.selected
 	b.power = _b_power.value
 	b.terrace_step = _b_terrace.value
@@ -2745,6 +2799,9 @@ func sync_from_brush() -> void:
 	_b_erode_depth.value = b.erode_depth
 	_b_stamp_h.value = b.stamp_height
 	_b_stamp_mode.selected = b.stamp_mode
+	_b_dir.selected = 1 if b.direction < 0 else 0
+	_b_dir.disabled = not TerraBrush.has_direction(b.op)
+	_b_stamp_zero.selected = 1 if b.stamp_zero > 0.0 else 0
 	_b_freq.value = b.noise_freq
 	if b.op == TerraBrush.Op.SPECTRAL:
 		for k in b.spectral:
@@ -3185,11 +3242,11 @@ func _open_dialog(mode: String) -> void:
 			_dlg.title = "DEM"
 		"stamp":
 			_dlg.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
-			_dlg.add_filter("*.png, *.exr, *.jpg, *.tif, *.tiff", "Изображения")
-			_dlg.title = "Штамп (оттенки серого)"
+			_dlg.add_filter(TerraPlugins.image_filter(), "Изображения (с плагинами Terra)")
+			_dlg.title = "Своя кисть: карта высот или бамп (оттенки серого)"
 		"heightmap":
 			_dlg.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
-			_dlg.add_filter("*.exr, *.png, *.tif, *.tiff, *.hdr", "Изображения")
+			_dlg.add_filter(TerraPlugins.image_filter(), "Изображения (с плагинами Terra)")
 			_dlg.add_filter("*.r16, *.raw", "raw u16")
 			_dlg.add_filter("*.r32", "raw f32")
 			_dlg.title = "Карта высот"
@@ -3199,14 +3256,18 @@ func _open_dialog(mode: String) -> void:
 func _on_file(path: String) -> void:
 	match _dlg_mode:
 		"stamp":
-			var img := Image.load_from_file(path)
+			var img := TerraPlugins.load_image(path)
 			if img == null or plugin == null:
 				_msg("не читается: " + path, true)
 				return
-			plugin.brush.set_stamp_image(img)
+			plugin.brush.stamp_zero = 0.5 if _b_stamp_zero.selected == 1 else 0.0
+			plugin.brush.set_stamp_image(img, path)
 			_b_op.selected = TerraBrush.Op.STAMP
+			_b_preset.select(0)
 			_to_brush()
-			_msg("штамп %s: %d×%d" % [path.get_file(), plugin.brush.stamp_size, plugin.brush.stamp_size])
+			_msg("своя кисть %s: %d×%d (%s)" % [path.get_file(), plugin.brush.stamp_size, plugin.brush.stamp_size,
+				_b_stamp_zero.get_item_text(_b_stamp_zero.selected)])
+			_b_stats.text = "своя кисть: %s — «Сохранить кисть», чтобы осталась в пресетах" % path.get_file()
 		"world_dir":
 			_path.text = path
 			_on_world_use()
@@ -3230,7 +3291,7 @@ func _on_file(path: String) -> void:
 				res = TerraIO.import_raw(w, path, int(_raw_w.value), int(_raw_h.value), "r32" if ext == "r32" else "r16",
 					lv, gx, gz, _imp_scale.value, _imp_offset.value)
 			else:
-				var img := Image.load_from_file(path)
+				var img := TerraPlugins.load_image(path)
 				if img == null:
 					_msg("не читается: " + path, true)
 					return

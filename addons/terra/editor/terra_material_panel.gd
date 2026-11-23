@@ -953,7 +953,7 @@ func open_photo() -> void:
 
 
 func load_photo(path: String) -> void:
-	var img := Image.load_from_file(path)
+	var img := TerraPlugins.load_image(path)
 	if img == null or img.is_empty():
 		_status.text = "Не открылось: %s" % path
 		return

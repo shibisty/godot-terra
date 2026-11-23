@@ -60,6 +60,32 @@ var shadow_instance: MeshInstance3D
 static var _shadow_mat: ShaderMaterial = null
 var body: StaticBody3D
 var last_ms := 0.0
+## 23.11: все куски в дереве (кисть «Объём» искала их обходом всего дерева рельефа на каждое движение мыши).
+static var all: Array = []
+var _hole_frac := 0.0
+## 23.11: мазок кисти «Объём» — сборка в рабочем потоке (замер: кусок 24 м — 16–25 мс C++ на отпечаток, отпечаток задевает
+## до 6 кусков — кадр до 1,5 с). Правки копятся в _pend, пока идёт сборка, и уходят следующей одной сборкой.
+var _pend: Array = []                    ## правки (native_ops), ждущие сборки
+var _stroke_task := false                ## _task — сборка мазка (не потоковая)
+var _coll_wait := false                  ## коллизия — после сборки (по одному куску за кадр)
+## 23.11: кисть «Объём» — и полные пересборки (новый кусок, расширение вниз) в рабочем потоке (замер: 0,16–0,18 с каждая,
+## при копании вглубь — 9 расширений за мазок). async_edit ставит кисть.
+var async_edit := false
+var _coll_stale := false                 ## в редакторе коллизия кисти не строилась (устарела)
+var _tool_full := false                  ## _task — полная сборка для кисти
+var _full_again := false                 ## за время полной сборки кусок снова изменился (размер, рельеф) — ещё одна
+static var _coll_frame := -1
+## 23.11 (T1b, terracore 0.53): сетка по блокам 16³ ячеек (4 м при 0,25 м) — отпечаток пересобирает только задетые блоки
+## (замер на Python-копии: сетка куска 24 м — 13,6 мс, задетые блоки — 1,7 мс); блоки — здесь, склейка — voxel_merge.
+const VOX_BLOCK := 16
+## 24.11 (T1c, terracore 0.54): skip_top — сетка без верха, совпадающего с картой высот (его рисует рельеф; шейдер куска
+## отбрасывал его discard'ом: замер — 6 кусков на экране +38 мс кадра). Старое ядро ключ не знает — рисует как раньше.
+var _blocks := {}                        ## id блока → [id, pos, nrm, idx]
+var last_apply_us := 0                   ## 23.11: замер мазка (test/brush_profile.gd): весь apply_ops, разбор результата, дыра
+var last_result_us := 0
+var last_hole_us := 0
+var last_coll_us := 0                    ## 23.11: замер — коллизия по сетке (create_trimesh_shape)
+static var coll_us_max := 0
 var _mask_img: Image = null
 var _heights := PackedFloat32Array()
 var _queued := false
@@ -76,8 +102,14 @@ var _stream_on := false
 var _stream_reg := false
 var _stale := true
 var _heights_stale := true
+var _heights_pos := Vector3.INF          ## где куска брались высоты (сдвинули — взять заново)
 var _task := -1
 var _task_box := {}
+
+
+func _enter_tree() -> void:
+	if not all.has(self):
+		all.append(self)
 
 
 func _ready() -> void:
@@ -98,6 +130,7 @@ func _stream_register() -> void:
 
 
 func _exit_tree() -> void:
+	all.erase(self)
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -140,6 +173,11 @@ func _queue() -> void:
 		_stale = true
 		if _task < 0:
 			build_async()
+		return
+	if async_edit and is_inside_tree():
+		if not _queued:
+			_queued = true
+			_full_queued.call_deferred()
 		return
 	if _queued or not is_inside_tree():
 		return
@@ -188,25 +226,85 @@ func terrain_height(lx: float, lz: float) -> float:
 	return h - oy
 
 
+## 23.11: высоты рельефа во всех узлах куска (локальные м сцены, как terrain_height) — одним сбором тайлов уровня 0
+## (terracore region_gather) и билинейно, как TerraTile.sample; пусто — нельзя (нет ядра / тайла / пустоты), тогда —
+## по точке. Замер: 9,4 тыс. вызовов terrain_height — 0,15–0,3 с на новый кусок.
+func _terrain_grid() -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var w := _world()
+	var t := terrain()
+	var core := TerraNative.core()
+	if w == null or t == null or core == null or not core.has_method("region_gather"):
+		return out
+	var d := dims()
+	var wp: PackedFloat64Array = t.local_to_world(Vector3(position.x, 0.0, position.z))
+	var sp := w.spacing_at(0)
+	var n := w.n
+	var m := n - 1
+	var gx0 := floori(wp[0] / sp)
+	var gz0 := floori(wp[2] / sp)
+	var gx1 := floori((wp[0] + d.x * cell) / sp) + 1
+	var gz1 := floori((wp[2] + d.z * cell) / sp) + 1
+	var arrays := []
+	var coords := PackedInt64Array()
+	for tz in range(floori(float(gz0) / m), floori(float(gz1) / m) + 1):
+		for tx in range(floori(float(gx0) / m), floori(float(gx1) / m) + 1):
+			var tl := w.get_tile(0, tx, tz)
+			if tl == null or not tl.has_data:
+				return out
+			arrays.append(tl.heights)
+			coords.append(tx)
+			coords.append(tz)
+	var rw := gx1 - gx0 + 1
+	var rh := gz1 - gz0 + 1
+	var reg: PackedFloat32Array = core.call("region_gather", arrays, coords, n, gx0, gz0, rw, rh)
+	if reg.size() != rw * rh:
+		return out
+	var oy: float = t.origin.origin_y if t.origin else 0.0
+	out.resize((d.x + 1) * (d.z + 1))
+	for k in d.z + 1:
+		var fz := (wp[2] + k * cell) / sp - gz0
+		var iz := clampi(floori(fz), 0, rh - 2)
+		var az := fz - iz
+		for i in d.x + 1:
+			var fx := (wp[0] + i * cell) / sp - gx0
+			var ix := clampi(floori(fx), 0, rw - 2)
+			var ax := fx - ix
+			var q := iz * rw + ix
+			var h := lerpf(lerpf(reg[q], reg[q + 1], ax), lerpf(reg[q + rw], reg[q + rw + 1], ax), az)
+			if is_nan(h):
+				return PackedFloat32Array()
+			out[k * (d.x + 1) + i] = h - oy
+	return out
+
+
 ## Положение по высоте под рельеф: низ — на depth м ниже наименьшей высоты, верх — на above м выше наибольшей.
 func fit_to_terrain(depth := 6.0, above := 4.0) -> void:
 	var d := dims()
 	var lo := INF
 	var hi := -INF
-	for k in range(0, d.z + 1, 2):
-		for i in range(0, d.x + 1, 2):
-			var h := terrain_height(position.x + i * cell, position.z + k * cell)
-			if not is_nan(h):
-				lo = minf(lo, h)
-				hi = maxf(hi, h)
+	var grid := _terrain_grid()
+	if not grid.is_empty():
+		for h in grid:
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	else:
+		for k in range(0, d.z + 1, 2):
+			for i in range(0, d.x + 1, 2):
+				var h := terrain_height(position.x + i * cell, position.z + k * cell)
+				if not is_nan(h):
+					lo = minf(lo, h)
+					hi = maxf(hi, h)
 	if lo == INF:
 		return
 	# по высоте — на сетке ячеек (у соседних кусков узлы совпадают — без щелей)
 	position.y = floor((lo - depth) / cell) * cell
 	size.y = ceil(((hi + above) - position.y) / cell) * cell
+	_heights_stale = true
 
 
 func _sample_heights() -> bool:
+	_heights_pos = position
 	var d := dims()
 	_heights.resize((d.x + 1) * (d.z + 1))
 	# глубокий кусок (рельеф по грубой сетке 5×5 выше верха куска на 10 м и больше): высоты — одним числом, без
@@ -220,6 +318,11 @@ func _sample_heights() -> bool:
 		lo = minf(lo, h)
 	if lo > position.y + size.y + 10.0:
 		_heights.fill(lo - position.y)
+		return true
+	var grid := _terrain_grid()
+	if grid.size() == _heights.size():
+		for q in grid.size():
+			_heights[q] = grid[q] - position.y
 		return true
 	var ok := true
 	for k in d.z + 1:
@@ -243,20 +346,25 @@ func native_ops(list: Array = []) -> Array:
 
 
 func rebuild() -> void:
+	_drop_stroke()
 	_queued = false
 	var core := TerraNative.core()
 	if core == null or not core.has_method("voxel_build"):
 		return
-	if not _sample_heights():
-		# рельеф ещё не загружен — позже
-		get_tree().create_timer(0.5).timeout.connect(_queue)
-	else:
-		_heights_stale = false
+	# 23.11: высоты рельефа — только если устарели (кусок сдвинут, рельеф правили, размер другой): выборка — 9 тыс.
+	# вызовов terrain_height в GDScript, замер — 0,2–0,3 с на каждое расширение куска вниз при копании
+	var d0 := dims()
+	if _heights_stale or _heights.size() != (d0.x + 1) * (d0.z + 1) or not position.is_equal_approx(_heights_pos):
+		if not _sample_heights():
+			# рельеф ещё не загружен — позже
+			get_tree().create_timer(0.5).timeout.connect(_queue)
+		else:
+			_heights_stale = false
 	_connect_world()
 	var d := dims()
 	var r: Dictionary = core.call("voxel_build", {"nx": d.x, "ny": d.y, "nz": d.z, "cell": cell, "origin": Vector3.ZERO,
 		"heights": _heights, "ops": native_ops() if not ops.is_empty() else [], "mask_tol": cell * 0.4, "mask_dilate": 1,
-		"return_density": true, "noise_origin": position})
+		"return_density": true, "noise_origin": position, "block": _vox_block(), "skip_top": true})
 	_apply_result(r, true)
 
 
@@ -292,13 +400,13 @@ func build_async() -> void:
 	if core == null or not core.has_method("voxel_build") or _task >= 0:
 		return
 	var d := dims()
-	if _heights_stale or _heights.size() != (d.x + 1) * (d.z + 1):
+	if _heights_stale or _heights.size() != (d.x + 1) * (d.z + 1) or not position.is_equal_approx(_heights_pos):
 		_heights_stale = not _sample_heights()
 	_connect_world()
 	_stale = false
 	var q := {"nx": d.x, "ny": d.y, "nz": d.z, "cell": cell, "origin": Vector3.ZERO, "heights": _heights.duplicate(),
 		"ops": native_ops() if not ops.is_empty() else [], "mask_tol": cell * 0.4, "mask_dilate": 1,
-		"return_density": true, "noise_origin": position}
+		"return_density": true, "noise_origin": position, "block": _vox_block(), "skip_top": true}
 	var sp := {}
 	if speleothems > 0.0 and core.has_method("speleothems"):
 		sp = {"world": position, "density": speleothems, "own": Vector2(size.x - cell, size.z - cell),
@@ -317,15 +425,35 @@ func build_async() -> void:
 
 func _process(_delta: float) -> void:
 	if _task < 0:
+		if _coll_wait:
+			_collision_step()
+			return
 		set_process(false)
 		return
 	if not WorkerThreadPool.is_task_completed(_task):
 		return
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
-	set_process(false)
 	var r: Dictionary = _task_box.get("r", {})
 	_task_box = {}
+	if _stroke_task:
+		_stroke_task = false
+		_apply_result(r, false)
+		if not _pend.is_empty():
+			_stroke_build()
+		return
+	if _tool_full:
+		_tool_full = false
+		if _full_again:
+			_full_again = false
+			_full_async()
+			return
+		_apply_result(r, false)
+		# коллизия — в конце мазка (finish_stroke кисти); прогон 00:03 — новые куски строили её посреди мазка
+		if not _pend.is_empty():
+			_stroke_build()
+		return
+	set_process(_coll_wait)
 	if _stream_on or not _stream_reg:
 		_apply_result(r, true)
 		if _stale and _stream_on:
@@ -349,6 +477,7 @@ func unload() -> void:
 	_pos = PackedVector3Array()
 	_idx = PackedInt32Array()
 	_mask_img = null
+	_blocks = {}
 	if mesh_instance:
 		mesh_instance.mesh = null
 	if shadow_instance:
@@ -365,31 +494,83 @@ func unload() -> void:
 
 
 ## Мазок: правки добавляются к готовой плотности (без пересчёта прежних). final — пересобрать и коллизию.
-func apply_ops(new_ops: Array, final := true) -> void:
+## async (кисть «Объём») — сборка в рабочем потоке, сетка обновится через кадр-другой; finish_stroke — коллизия потом.
+func apply_ops(new_ops: Array, final := true, async := false) -> void:
 	var tn: Array[Dictionary] = []
 	tn.assign(new_ops)
 	if new_ops.is_empty():
 		return
 	var core := TerraNative.core()
 	var d := dims()
+	if async and not final and core != null and not _stream_reg:
+		var ta := Time.get_ticks_usec()
+		async_edit = true
+		_silent = true
+		var aa := ops.duplicate()
+		aa.append_array(tn)
+		ops = aa
+		_silent = false
+		var dens_ok := _density.size() == (d.x + 1) * (d.y + 1) * (d.z + 1) and _heights.size() == (d.x + 1) * (d.z + 1)
+		if _task >= 0 and not _stroke_task:
+			_pend.append_array(native_ops(tn))      # идёт полная сборка (без этих правок) — после неё
+		elif not dens_ok:
+			_full_async()                           # плотности нет — полная сборка (с этими правками)
+		else:
+			_pend.append_array(native_ops(tn))
+			if _task < 0:
+				_stroke_build()
+		last_apply_us = Time.get_ticks_usec() - ta
+		return
 	if core == null or _density.size() != (d.x + 1) * (d.y + 1) * (d.z + 1) or _heights.size() != (d.x + 1) * (d.z + 1):
 		var a := ops.duplicate()
 		a.append_array(tn)
 		ops = a
 		return
+	var ta0 := Time.get_ticks_usec()
 	_silent = true
 	var a2 := ops.duplicate()
 	a2.append_array(tn)
 	ops = a2
 	_silent = false
+	if async and not final and (_task < 0 or _stroke_task):
+		_pend.append_array(native_ops(tn))
+		if _task < 0:
+			_stroke_build()
+		last_apply_us = Time.get_ticks_usec() - ta0
+		return
+	if _stroke_task or not _pend.is_empty():
+		flush()
 	var r: Dictionary = core.call("voxel_build", {"nx": d.x, "ny": d.y, "nz": d.z, "cell": cell, "origin": Vector3.ZERO,
 		"heights": _heights, "density": _density, "ops": native_ops(new_ops), "mask_tol": cell * 0.4, "mask_dilate": 1,
-		"return_density": true, "noise_origin": position})
+		"return_density": true, "noise_origin": position, "block": _vox_block(), "skip_top": true})
 	_apply_result(r, final)
+	last_apply_us = Time.get_ticks_usec() - ta0
+
+
+func _full_queued() -> void:
+	if _queued:                        # не запустил ли её уже кто-то (расширение вниз)
+		_full_async()
+
+
+## Полная сборка в рабочем потоке (кисть «Объём»): все правки ops; идёт другая — ещё одна после неё.
+func _full_async() -> void:
+	if _task >= 0:
+		if _stroke_task:
+			_drop_stroke()
+		else:
+			_full_again = true
+			return
+	_pend = []                         # всё уже в ops
+	_tool_full = true
+	_queued = false
+	build_async()
+	if _task < 0:
+		_tool_full = false
 
 
 ## Опустить низ куска до высоты lo (локальные м сцены): правки сдвигаются — остаются на своих местах.
-func extend_down(lo: float) -> void:
+## async — пересборка в рабочем потоке (кисть «Объём»).
+func extend_down(lo: float, async := false) -> void:
 	lo = floorf(lo / cell) * cell
 	var dy := position.y - lo
 	if dy <= 0.0:
@@ -406,6 +587,23 @@ func extend_down(lo: float) -> void:
 	position.y = lo
 	size.y += dy
 	_silent = false
+	# высоты в координатах куска: низ ниже на dy — те же высоты + dy (без новой выборки рельефа)
+	if _heights_pos.is_finite() and not _heights_stale:
+		for i in _heights.size():
+			_heights[i] += dy
+		_heights_pos = position
+	if async:
+		async_edit = true
+		_drop_stroke()
+		if _task >= 0 and _tool_full:
+			# полная сборка старого размера — не нужна
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
+			_task_box = {}
+			_tool_full = false
+			_full_again = false
+		_full_async()
+		return
 	rebuild()
 
 
@@ -422,6 +620,19 @@ func set_ops_now(list: Array) -> void:
 func _apply_result(r: Dictionary, with_collision: bool) -> void:
 	if r.is_empty():
 		return
+	var tr0 := Time.get_ticks_usec()
+	if r.has("blocks"):
+		if bool(r.get("block_full", false)):
+			_blocks = {}
+		for e in r["blocks"]:
+			if (e[3] as PackedInt32Array).is_empty():
+				_blocks.erase(int(e[0]))
+			else:
+				_blocks[int(e[0])] = e
+		var mg: Dictionary = TerraNative.core().call("voxel_merge", _blocks.values())
+		r["pos"] = mg["pos"]
+		r["nrm"] = mg["nrm"]
+		r["idx"] = mg["idx"]
 	var d := dims()
 	loaded = true
 	last_ms = float(r["ms"])
@@ -464,16 +675,23 @@ func _apply_result(r: Dictionary, with_collision: bool) -> void:
 	var bytes := PackedByteArray()
 	bytes.resize(mk.size())
 	var any := false
+	var hs := 0.0
 	for q in mk.size():
-		bytes[q] = int(clampf(mk[q], 0.0, 1.0) * 255.0)
+		var mv := clampf(mk[q], 0.0, 1.0)
+		bytes[q] = int(mv * 255.0)
+		hs += mv
 		any = any or bytes[q] > 0
+	_hole_frac = hs / float(maxi(mk.size(), 1))
 	_mask_img = Image.create_from_data(d.x, d.z, false, Image.FORMAT_R8, bytes)
 	# дыра в рельефе — только у кусков, где верх изменён (пещера под нетронутым верхом слот не занимает)
+	var th0 := Time.get_ticks_usec()
 	if rn:
 		if any:
 			rn.voxel_register(self)
 		else:
 			rn.voxel_unregister(self)
+	last_hole_us = Time.get_ticks_usec() - th0
+	last_result_us = Time.get_ticks_usec() - tr0
 	if with_collision:
 		_update_collision(am)
 		_update_speleothems(r.get("speleo", {}))
@@ -535,6 +753,88 @@ static func speleo_material(lava := false) -> StandardMaterial3D:
 
 ## Коллизия по готовой сетке (после мазка).
 func finish_stroke() -> void:
+	# 23.11: в редакторе коллизия кускам кисти не нужна (физикой в редакторе их никто не трогает; в игре кусок собирается
+	# с коллизией при загрузке), а стоит 70–120 мс на кусок. Опыт с коллизией по блокам (прогоны 00:20, 00:30): формы
+	# в одном теле — Jolt пересобирает составную форму на каждое добавление, отдельные тела на блок — кадр ~100 мс всё
+	# время; вернул форму куска целиком.
+	if Engine.is_editor_hint() and async_edit:
+		_coll_stale = true
+		return
+	# коллизия — когда сборки мазка закончатся, по одному куску за кадр (пересборка 6 кусков сразу — 0,3 с)
+	_coll_wait = true
+	set_process(true)
+
+
+## Сборка мазка: готовая плотность + накопленные правки — в рабочем потоке.
+func _stroke_build() -> void:
+	var core := TerraNative.core()
+	var d := dims()
+	var q := {"nx": d.x, "ny": d.y, "nz": d.z, "cell": cell, "origin": Vector3.ZERO, "heights": _heights,
+		"density": _density, "ops": _pend, "mask_tol": cell * 0.4, "mask_dilate": 1, "return_density": true,
+		"noise_origin": position, "block": _vox_block(), "skip_top": true}
+	_pend = []
+	var box := {}
+	_task_box = box
+	_stroke_task = true
+	_task = WorkerThreadPool.add_task(func() -> void: box["r"] = core.call("voxel_build", q), false, "terra voxel stroke")
+	set_process(true)
+
+
+## Дождаться сборок мазка (сейчас): отмена, тесты, синхронные правки.
+func flush() -> void:
+	var guard := 0
+	while (_task >= 0 and (_stroke_task or _tool_full)) or not _pend.is_empty() or _full_again:
+		guard += 1
+		if guard > 64:
+			break
+		if _task >= 0 and (_stroke_task or _tool_full):
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
+			var r: Dictionary = _task_box.get("r", {})
+			_task_box = {}
+			var was_full := _tool_full
+			_stroke_task = false
+			_tool_full = false
+			if was_full and _full_again:
+				rebuild()                    # размер / рельеф менялись за время сборки — заново, сейчас
+				continue
+			_apply_result(r, false)
+		elif _full_again:
+			rebuild()
+			continue
+		if not _pend.is_empty():
+			_stroke_build()
+	if _coll_wait:
+		_coll_wait = false
+		if mesh_instance and mesh_instance.mesh is ArrayMesh:
+			_update_collision(mesh_instance.mesh)
+
+
+## Сборка мазка больше не нужна (пересборка целиком: отмена, расширение вниз) — её правки уже в ops.
+## Блоки сетки, если ядро умеет их склеивать (terracore 0.53+), иначе 0 — сетка целиком.
+static func _vox_block() -> int:
+	var core := TerraNative.core()
+	return VOX_BLOCK if core != null and core.has_method("voxel_merge") else 0
+
+
+func _drop_stroke() -> void:
+	# и полная сборка кисти: её результат (прежние правки / размер) поверх отмены или пересборки — неверен
+	if (_stroke_task or _tool_full) and _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		_task_box = {}
+	_stroke_task = false
+	_tool_full = false
+	_full_again = false
+	_pend = []
+
+
+func _collision_step() -> void:
+	if Engine.get_process_frames() == _coll_frame:
+		return                          # в этом кадре коллизию уже строил другой кусок
+	_coll_frame = Engine.get_process_frames()
+	_coll_wait = false
+	set_process(false)
 	if mesh_instance and mesh_instance.mesh is ArrayMesh:
 		_update_collision(mesh_instance.mesh)
 
@@ -587,9 +887,12 @@ func _update_collision(am: ArrayMesh) -> void:
 		add_child(body, false, Node.INTERNAL_MODE_FRONT)
 	for c in body.get_children():
 		c.queue_free()
+	var tc0 := Time.get_ticks_usec()
 	var cs := CollisionShape3D.new()
 	cs.shape = am.create_trimesh_shape()
 	body.add_child(cs)
+	last_coll_us = Time.get_ticks_usec() - tc0
+	coll_us_max = maxi(coll_us_max, last_coll_us)
 
 
 ## Для рендера рельефа: маска (по ячейкам), прямоугольник (локальные м x, z), допуск по высоте.
@@ -601,13 +904,8 @@ func hole_info() -> Dictionary:
 
 ## Доля столбцов, где верх изменён (0 — правки только под землёй).
 func hole_fraction() -> float:
-	if _mask_img == null:
-		return 0.0
-	var s := 0.0
-	for j in _mask_img.get_height():
-		for i in _mask_img.get_width():
-			s += _mask_img.get_pixel(i, j).r
-	return s / float(_mask_img.get_width() * _mask_img.get_height())
+	# 23.11: доля считается при разборе результата (было — 9 тыс. get_pixel на каждый вызов, а зовёт его наведение кисти)
+	return _hole_frac if _mask_img != null else 0.0
 
 
 # ---------------- F5: подмывы по руслам ----------------
