@@ -37,6 +37,16 @@ var stamp_size := 0
 var stamp_height := 20.0
 var stamp_rot := 0.0
 var stamp_mode := 0              ## 0 — прибавить, 1 — не ниже target + штамп; SPECTRAL: 0 — поднять, 1 — вокруг среднего
+## 23.11: направление кисти — 1 выдавить (поднять), −1 вдавить (опустить); у RAISE, NOISE — знак силы, у STAMP,
+## SPECTRAL — знак высоты штампа (has_direction). Ctrl при мазке — наоборот. Штамп «не ниже цели» только выдавливает
+## (C++: max с исходной высотой). Старые пресеты с отрицательной силой / высотой → direction −1.
+var direction := 1
+## 23.11: своя кисть из картинки (карта высот / бамп): stamp_zero 0 — карта высот (ноль — самое тёмное место, штамп
+## только в одну сторону), 0,5 — бамп (ноль — серый 50 %: светлее — в одну сторону, темнее — в другую); stamp_path —
+## файл (в пресет — stamp_image).
+var stamp_zero := 0.0
+var stamp_path := ""
+var _stamp_raw := PackedFloat32Array()
 ## SPECTRAL: параметры спектра (ключи spec_*, как у генератора «spectral»; пусто — по умолчанию) — поле по миру
 ## (мазки согласованы), высота — stamp_height, скорость — strength (доля высоты в секунду)
 var spectral := {}
@@ -99,6 +109,10 @@ func apply_preset(d: Dictionary) -> void:
 		op = oi
 	radius = float(d.get("radius", radius))
 	strength = float(d.get("strength", strength))
+	direction = -1 if int(d.get("direction", 1)) < 0 else 1
+	if strength < 0.0 and (op == Op.RAISE or op == Op.NOISE):
+		strength = -strength
+		direction = -direction
 	hardness = float(d.get("hardness", 0.5))
 	var fi := FALLOFF_IDS.find(str(d.get("falloff", "smooth")))
 	falloff = maxi(fi, 0)
@@ -109,11 +123,21 @@ func apply_preset(d: Dictionary) -> void:
 	terrace_step = float(d.get("terrace_step", terrace_step))
 	stamp_height = float(d.get("stamp_height", stamp_height))
 	stamp_mode = int(d.get("stamp_mode", 0))
+	if stamp_height < 0.0 and (op == Op.STAMP or op == Op.SPECTRAL):
+		stamp_height = -stamp_height
+		direction = -direction
+	stamp_zero = float(d.get("stamp_zero", 0.0))
 	erode_depth = float(d.get("erode_depth", 1.5))
 	erode_params = (d.get("erode_params", {}) as Dictionary).duplicate()
 	if d.has("spectral"):
 		spectral = (d["spectral"] as Dictionary).duplicate()
-	if d.has("stamp_shape"):
+	if d.has("stamp_image"):
+		var img := TerraPlugins.load_image(str(d["stamp_image"]))
+		if img != null and not img.is_empty():
+			set_stamp_image(img, str(d["stamp_image"]))
+		else:
+			push_warning("TerraBrush: картинка кисти не читается: %s" % d["stamp_image"])
+	elif d.has("stamp_shape"):
 		make_stamp(str(d["stamp_shape"]))
 
 
@@ -121,6 +145,8 @@ func apply_preset(d: Dictionary) -> void:
 func preset_dict(p_name: String) -> Dictionary:
 	var d := {"name": p_name, "op": OP_IDS[op], "radius": radius, "strength": strength, "hardness": hardness,
 		"falloff": FALLOFF_IDS[falloff], "power": power, "noise_freq": noise_freq, "spacing": spacing_frac}
+	if has_direction(op):
+		d["direction"] = direction
 	match op:
 		Op.FLATTEN:
 			d["auto_target"] = auto_target
@@ -129,7 +155,10 @@ func preset_dict(p_name: String) -> Dictionary:
 		Op.STAMP:
 			d["stamp_height"] = stamp_height
 			d["stamp_mode"] = stamp_mode
-			if _stamp_shape != "":
+			if stamp_path != "":
+				d["stamp_image"] = stamp_path
+				d["stamp_zero"] = stamp_zero
+			elif _stamp_shape != "":
 				d["stamp_shape"] = _stamp_shape
 		Op.SPECTRAL:
 			d["stamp_height"] = stamp_height
@@ -175,6 +204,13 @@ func make_stamp(shape: String) -> void:
 	stamp = a
 	stamp_size = s
 	_stamp_shape = shape
+	stamp_path = ""
+	_stamp_raw = PackedFloat32Array()
+
+
+## У кисти есть направление (выдавить / вдавить).
+static func has_direction(o: int) -> bool:
+	return o == Op.RAISE or o == Op.NOISE or o == Op.STAMP or o == Op.SPECTRAL
 
 
 static func available() -> bool:
@@ -189,23 +225,40 @@ func is_active() -> bool:
 	return _active
 
 
-## Штамп из картинки (оттенки серого → 0..1; размер приводится к s×s, s ≤ 512).
-func set_stamp_image(img: Image) -> void:
+## Штамп из картинки — карта высот или бамп (оттенки серого; размер приводится к s×s, s ≤ 512). path — для пресета.
+## PNG Godot читает в 8 бит — 256 ступеней высоты (на 20 м штампа ступень 8 см); точнее — EXR или DDS R16 / R32F
+## (плагин dds). TIFF Godot не читает. Чтение — TerraPlugins.load_image (плагины точки «image»).
+func set_stamp_image(img: Image, path := "") -> void:
 	_stamp_shape = ""
+	stamp_path = path
 	var im := img.duplicate() as Image
 	if im.is_compressed():
 		im.decompress()
 	var s := mini(512, maxi(im.get_width(), im.get_height()))
 	im.resize(s, s, Image.INTERPOLATE_BILINEAR)
 	im.convert(Image.FORMAT_RF)
-	stamp = im.get_data().to_float32_array()
-	var mx := 0.0
-	for v in stamp:
-		mx = maxf(mx, v)
-	if mx > 0.0:
-		for i in stamp.size():
-			stamp[i] = stamp[i] / mx
+	_stamp_raw = im.get_data().to_float32_array()
 	stamp_size = s
+	stamp_build()
+
+
+## Штамп из сырой картинки: (v − ноль) / наибольшее |v − ноль| → −1..1 (карта высот — 0..1).
+func stamp_build() -> void:
+	if _stamp_raw.is_empty():
+		return
+	var lo := INF
+	var hi := -INF
+	for v in _stamp_raw:
+		lo = minf(lo, v)
+		hi = maxf(hi, v)
+	# карта высот: ноль — самое тёмное место; бамп: ноль — серый 50 % (у картинки вне 0..1, EXR, — середина размаха)
+	var z := lo
+	if stamp_zero > 0.0:
+		z = stamp_zero if lo >= 0.0 and hi <= 1.0 else (lo + hi) * 0.5
+	var m := maxf(absf(hi - z), absf(lo - z))
+	stamp = _stamp_raw.duplicate()
+	for i in stamp.size():
+		stamp[i] = (stamp[i] - z) / m if m > 0.0 else 0.0
 
 
 func begin_stroke(x: float, z: float) -> void:
@@ -316,6 +369,12 @@ func dab(x: float, z: float, dt: float) -> int:
 			coords.append(tz)
 	var cop := 7 if op == Op.TERRACE else (8 if op == Op.SPECTRAL else op)   # C++ BRUSH_TERRACE = 7, SPECTRAL = 8
 	var sh := terrace_step if op == Op.TERRACE else stamp_height
+	var st := strength
+	if direction < 0 and has_direction(op):
+		if op == Op.STAMP or op == Op.SPECTRAL:
+			sh = -sh
+		else:
+			st = -st
 	var src := stamp
 	var ssz := stamp_size
 	var extra := []
@@ -327,7 +386,7 @@ func dab(x: float, z: float, dt: float) -> int:
 		src = f["heights"]
 		ssz = int(f["n"])
 		extra = [float(f["period"]), float(f["mean"])]
-	var a := PackedFloat64Array([cop, x, z, radius, strength, hardness, world.spacing_at(level), dt, target,
+	var a := PackedFloat64Array([cop, x, z, radius, st, hardness, world.spacing_at(level), dt, target,
 		noise_freq, noise_seed, ssz, stamp_rot, sh, stamp_mode] + _tail() + extra)
 	var res := TerraNative.brush_apply(arrays, coords, world.n, a, src)
 	if res.is_empty():
@@ -342,8 +401,12 @@ func dab(x: float, z: float, dt: float) -> int:
 		_touched[t.key()] = true
 		world.mark_dirty(t)
 		parents.append(t.coord)
-	if not parents.is_empty():
-		world.update_parents(level, parents)
+	# 23.11: предки (грубые уровни пирамиды, 11 уровней у синтетического мира — дальние LOD) — не чаще 4 раз в секунду
+	# и в конце мазка, как у эрозии: замер — отпечаток 20–27 мс на каждый кадр мазка
+	for c in parents:
+		_erode_parents[c] = true
+	if Time.get_ticks_msec() - _erode_flush_t > 250:
+		_flush_erode_parents()
 	last_dab_us = Time.get_ticks_usec() - t0
 	last_dab_tiles = tiles.size()
 	return changed

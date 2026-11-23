@@ -314,6 +314,8 @@ func run(plugin) -> void:
 		p._process(0.13)
 	send(mb(vc, false))
 	var vch := t.find_children("*", "TerraVoxelChunk", true, false)
+	for c in vch:
+		(c as TerraVoxelChunk).flush()      # 23.11: мазок собирается в рабочем потоке
 	ok(vch.size() >= 1, "voxel chunk created under the brush (%d)" % vch.size())
 	if vch.size() >= 1:
 		var ch: TerraVoxelChunk = vch[0]

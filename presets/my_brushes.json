@@ -1,0 +1,23 @@
+{
+	"format": "terra-presets",
+	"kind": "brushes",
+	"version": 1,
+	"presets": {
+		"my_briks": {
+			"name": "Briks",
+			"op": "stamp",
+			"radius": 20.0,
+			"strength": 5.0,
+			"hardness": 0.5,
+			"falloff": "smooth",
+			"power": 2.0,
+			"noise_freq": 0.02,
+			"spacing": 0.25,
+			"direction": 1,
+			"stamp_height": 20.0,
+			"stamp_mode": 0,
+			"stamp_image": "res://presets/brush_images/my_briks.dds",
+			"stamp_zero": 0.0
+		}
+	}
+}

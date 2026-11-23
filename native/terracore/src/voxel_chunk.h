@@ -38,12 +38,28 @@ struct VoxGrid {
 void voxel_density(const std::vector<float> &heights, const std::vector<VoxOp> &ops, VoxGrid &g);
 void voxel_density_base(const std::vector<float> &heights, VoxGrid &g);
 void voxel_apply(const VoxOp &o, VoxGrid &g);
+// Узлы, которые правка может изменить (её AABB + мягкость + неровность + ячейка), включительно; false — мимо куска.
+bool voxel_op_nodes(const VoxOp &o, const VoxGrid &g, int i0[3], int i1[3]);
 
 struct VoxMesh {
 	std::vector<float> pos, nrm;  // xyz
 	std::vector<int> idx;
 };
 void voxel_mesh(const VoxGrid &g, VoxMesh &out);
+// T1b (23.11.2026): сетка по блокам B³ ячеек — правка кисти пересобирает только задетые блоки (кусок 24 м целиком —
+// 16–25 мс на отпечаток). Блок (bi, bj, bk) владеет рёбрами с узлом-основанием в [b·B, b·B + B) по каждой оси (последний
+// блок — до n включительно); вершины ячеек со сдвигом −1 от блока считает сам — те же числа, что у соседа (без щелей,
+// вершины на стыке блоков повторяются). Сумма сеток всех блоков = voxel_mesh (те же треугольники).
+int voxel_block_count(int cells, int B);
+// T1c (24.11.2026): верх куска, совпадающий с картой высот, не нужен — его рисует рельеф (шейдер куска его отбрасывал
+// discard'ом, замер: 6 кусков на экране — +38 мс кадра). Грань пропускается, если у всех 4 вершин маска столбца
+// («верх изменён», после расширения) < 0,05 и |высота карты − y| < tol.
+struct VoxSkipTop {
+	const float *heights = nullptr;   // (nx+1)·(nz+1), координаты решётки
+	const float *mask = nullptr;      // nx·nz
+	float tol = 0.0f;
+};
+void voxel_mesh_block(const VoxGrid &g, int B, int bi, int bj, int bk, VoxMesh &out, const VoxSkipTop *skip = nullptr);
 // Луч по сетке (перебор треугольников): ближайшее t ≤ max_t, нормаль наружу.
 bool mesh_raycast(const VoxMesh &m, const float from[3], const float dir[3], float max_t, float &t_hit, float nrm[3]);
 

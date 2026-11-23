@@ -72,6 +72,8 @@ public:
 	// {pos, nrm: PackedVector3Array, c0, c1, c2: PackedFloat32Array (по 4 на вершину), idx, blocks, ms}
 	Dictionary sdf_mesh_lines(const Array &lines, const Dictionary &params) const;
 	Dictionary voxel_build(const Dictionary &params) const;
+	// T1b: сетки блоков (voxel_build с block > 0 → blocks) → одна сетка {pos, nrm, idx}
+	Dictionary voxel_merge(const Array &blocks) const;
 	Dictionary voxel_raycast(const PackedFloat32Array &density, const Vector3i &cells, double cell, const Vector3 &from,
 			const Vector3 &dir, double max_t) const;
 	Dictionary mesh_raycast(const PackedVector3Array &pos, const PackedInt32Array &idx, const Vector3 &from, const Vector3 &dir,

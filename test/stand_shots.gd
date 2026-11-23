@@ -824,21 +824,80 @@ const SETS := {
 		{"name": "roof_top", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "gwet": 1.0, "gpud": 0.6, "pitch": -28.0, "grain": 1.0, "wind": [0.5, 0.0], "shelter": 1, "shelter_dy": -1.7, "shelter_at": [3.2, 0.0], "burst": 6, "keep": 2},
 		{"name": "under_shelter", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "gwet": 1.0, "gpud": 0.6, "pitch": 20.0, "grain": 1.0, "wind": [0.5, 0.0], "shelter": 1, "shelter_at": [0.0, 0.0], "burst": 6, "keep": 2},
 		{"name": "shelter_after", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "gwet": 1.0, "gpud": 0.6, "pitch": 0.0, "grain": 0.0, "wind": [0.5, 0.0], "shelter": 1, "shelter_flow": 0.15, "burst": 6, "keep": 2},
-		{"name": "puddle_rain", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "scale": 0.77, "yaw": 0.0, "h": 0.6, "pitch": -12.0, "gwet": 1.0, "gpud": 1.0, "grain": 0.9, "wind": [0.5, 0.0], "gpudcam": 3.0, "burst": 6, "keep": 2},
+		{"name": "puddle_rain", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "h": 0.6, "pitch": -12.0, "gwet": 1.0, "gpud": 1.0, "grain": 0.9, "wind": [0.5, 0.0], "gpudcam": 3.0, "burst": 6, "keep": 2},
 		{"name": "dry_ground_rain", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "h": 0.6, "pitch": -15.0, "gwet": 0.0, "gpud": 0.0, "grain": 0.9, "wind": [0.5, 0.0], "burst": 6, "keep": 2},
 		{"name": "night_heavy", "player": true, "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "gwet": 1.0, "gpud": 0.6, "pitch": 0.0, "grain": 1.0, "wind": [4.0, 270.0, 7.0], "sky": "elev:-8", "burst": 6, "keep": 2},
 	],
 	# 20.11: намокание и лужи по погоде (без ручной мокрости): сценарий тёплого фронта, часы от начала — грунт мокнет
 	# по мере дождя, лужи копятся и сохнут после; в index.txt — осадки, мокрость погоды и рельефа
 	"soil_wetup": [
-		{"name": "t06h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 6.0},
-		{"name": "t10h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 10.0},
-		{"name": "t13h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 13.0},
-		{"name": "t15h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 15.0},
-		{"name": "t17h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 17.0},
-		{"name": "t19h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 19.0},
-		{"name": "t21h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 21.0},
+		{"name": "t22h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 22.0},
 		{"name": "t24h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 24.0},
+		{"name": "t25h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 25.0},
+		{"name": "t26h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 26.0},
+		{"name": "t28h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 28.0},
+		{"name": "t30h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 30.0},
+		{"name": "t32h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 32.0},
+		{"name": "t36h", "player": true, "sky": "elev:20", "settle": 150, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": -14.0, "scenario": "warm_front_24h", "ago": 36.0},
+	],
+	# 20.11: звук на открытом месте (патч движка AU1): источник перед камерой на 20 / 300 / 1000 м, запись выхода и
+	# разбор — потеря частот против фильтра движка и ISO 9613-1, задержка d / c; wav хлопков в папке прогона
+	"soil_sound": [
+		{"name": "au1", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "pitch": 0.0, "tp": [-7507.0, 20628.0], "snd": 1},
+	],
+	# 20.11 (A5): рельеф и лес на пути звука (TerraSoundPaths): вокруг камеры в хвойном поясе — открытое место, место
+	# за холмом и за лесом; запись тонов против ожидаемой громкости и среза голоса и модели ISO 9613-2
+	"sound_path": [
+		{"name": "a5_conifer", "biome": "conifer", "sky": "elev:35", "look": "away", "h": 1.7, "pitch": 0.0, "settle": 60, "snd": "path"},
+	],
+	# 20.11: эхо от склонов (TerraSoundEcho): хлопок в 30 м впереди на дне кратера «Фудзи 2» (место наборов crater_*:
+	# игрок на земле, 1,7 м; поза «как в игре» висит над кратером на 3419 м — там эха нет), лучи по рельефу —
+	# отражатели; запись против расчёта узла, wav прямого и эха в папке прогона
+	# 21.11 (X2 + X3): среда и реверб — ящик из фанеры, навес, поле; щелчок в 2 м, запись прямого и шины TerraRoom
+	"soil_env": [
+		{"name": "env_room", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 0.0, "snd": "env"},
+	],
+	# 21.11 (X4): эхо от геометрии — бетонная стена 30 × 10 м в 40 м за камерой на ровном месте, щелчок в 30 м впереди
+	# 21.11 (X5): оглушение — тон до и после 5 импульсов по 116 дБА SEL, запись шины Master
+	# 22.11: реверб по среде источника — ящик фанеры с проёмом: источник в ящике / камера в ящике / оба в ящике
+	"soil_env_src": [
+		{"name": "env_src", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 0.0, "snd": "env_src"},
+	],
+	# 22.11: навес стенда дождя с телом физики — среда X2 / X3 под ним (крыша 4 × 3 м на 2,5–2,9 м) и в поле рядом
+	"soil_shelter_snd": [
+		{"name": "under_shelter_snd", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 20.0, "shelter": 1, "shelter_at": [0.0, 0.0], "snd": "env_real"},
+		{"name": "open_snd", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 0.0, "snd": "env_real"},
+	],
+	# 22.11 (A6): гром по Few (1986) и Ribner & Roy (1982) — сверка формул, гром на 0,3…30 км (файлы), удар 1 км впереди
+	"soil_thunder": [
+		{"name": "thunder", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 5.0, "snd": "thunder"},
+	],
+	"soil_hearing": [
+		{"name": "hearing", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 0.0, "snd": "hearing"},
+	],
+	# 21.11: хвост леса — однократное рассеяние на стволах (хвойный пояс), щелчок в 2 м, запись шины TerraRoom
+	"soil_forest_env": [
+		# лес стенда — стволы 0,2 × 20 м по сетке 5 м вокруг камеры на ровном месте (поиск пояса «conifer» дважды давал
+		# голый склон; лес Terra у телепорта не успевал достроиться)
+		{"name": "forest_env", "player": true, "tp": [-7507.0, 20628.0], "sky": "elev:35", "gwet": 0.0, "yaw": 0.0, "h": 1.7, "pitch": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "scale": 0.77, "snd": "forest"},
+	],
+	# 21.11: эхо кромки леса — полог стенда 200 × 60 м в 80 м за камерой (без построек), щелчок в 30 м впереди
+	"soil_echo_forest": [
+		{"name": "echo_forest", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 0.0, "snd": "echo_forest"},
+	],
+	# 21.11: настоящий лес Terra («Фудзияма», не «Фудзи 2»): хвост леса летом и зимой (снег рельефа 0,8 — отклик Коли
+	# «зима») в ельнике и в широколиственном лесу; эхо кромки — открытое место (пояс «луг»), кромка в 50–150 м за спиной
+	"sound_forest": [
+		{"name": "forest_conifer", "biome": "conifer", "sky": "elev:35", "look": "up", "h": 1.7, "pitch": 0.0, "settle": 60, "snd": "forest_real"},
+		{"name": "forest_conifer_winter", "biome": "conifer", "sky": "elev:35", "look": "up", "h": 1.7, "pitch": 0.0, "settle": 60, "snd": "forest_winter"},
+		{"name": "forest_broadleaf", "biome": "broadleaf", "sky": "elev:35", "look": "up", "h": 1.7, "pitch": 0.0, "settle": 60, "snd": "forest_real"},
+		{"name": "echo_edge", "biome": "meadow", "edge_echo": true, "sky": "elev:35", "h": 1.7, "settle": 60, "snd": "echo_edge"},
+	],
+	"soil_echo_wall": [
+		{"name": "echo_wall", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-7507.0, 20628.0], "pitch": 0.0, "snd": "echo_wall"},
+	],
+	"soil_echo": [
+		{"name": "echo_crater", "player": true, "sky": "elev:35", "gwet": 0.0, "settle": 60, "ups": "dlss", "clean": 1, "h": 1.7, "scale": 0.77, "yaw": 0.0, "tp": [-304.0, 101.0], "pitch": 0.0, "snd": "echo"},
 	],
 	"soil_prec": [
 		{"name": "hand_025mm", "player": true, "yaw": 0.0, "sky": "elev:35", "gwet": 0.0, "steep": true, "steepg": [0.3, 0.42], "settle": 60, "clean": 1, "ups": "dlss", "burst": 36, "h": 0.3, "pitch": -40.0, "slide": 0.25},
@@ -1014,6 +1073,8 @@ var _prof_order := PackedStringArray()
 var _skyq0 := -1
 var _ab := {}                         ## 19.11: сравнение «А / Б» внутри одного вида: {"i": фаза, "t0": кадр, "acc": [{имя: [мс]}, {…}]}
 var _ab_done := false
+var _snd: RefCounted = null             ## 20.11: замер звука AU1 (test/stand_sound_probe.gd), ключ вида "snd"
+var _snd_done := false
 var _ab_note := ""
 var _last_us := 0
 var _n := 0
@@ -1105,6 +1166,7 @@ func _process(_d: float) -> bool:
 				_prof_frames = 0
 				_prof_bad = 0
 				_regound()
+				_aud_start()
 				_state = "frames"
 				_t0 = _n
 		"frames":
@@ -1121,6 +1183,10 @@ func _process(_d: float) -> bool:
 				if vb.has("ab") and not _ab_done:
 					_state = "ab"
 					return false
+				if vb.has("snd") and not _snd_done:
+					_snd = load("res://test/stand_sound_probe.gd").new(get_root(), _dir, _g.get("sound"), _g, str(vb["snd"]) if str(vb["snd"]) in ["path", "echo", "env", "echo_wall", "hearing", "forest", "echo_forest", "forest_real", "forest_winter", "echo_edge", "env_src", "env_real", "thunder"] else "air")
+					_state = "snd"
+					return false
 				if int(vb.get("burst", 0)) > 1:
 					_burst.clear()
 					_state = "burst"
@@ -1130,6 +1196,15 @@ func _process(_d: float) -> bool:
 		"ab":
 			if _ab_step(_list[_i]):
 				_ab_done = true
+				_state = "frames"
+		"snd":
+			if _snd.call("step", _d):
+				_snd_done = true
+				for ln in _snd.call("lines"):
+					_index.append("  " + str(ln))
+				_note = str(_snd.get("summary"))
+				print(_note)
+				_snd = null
 				_state = "frames"
 		"burst":
 			# 18.11: серия подряд идущих кадров — мерцание / дрожание картинки (камера стоит) и шлейф при повороте ("spin")
@@ -1704,6 +1779,10 @@ func _next() -> bool:
 	var info := ""
 	var eye: Vector3
 	var target: Vector3
+	if not v.has("tp") and v.get("player", false):
+		# 21.11: вид без tp ставит игрока по своим (не сдвинутым) координатам — следующий вид с тем же tp должен
+		# телепортироваться заново, иначе остаётся там же (в soil_rainfx 08–10 камера ушла под землю, y −399)
+		_tp_key = ""
 	if v.has("tp") and str(v["tp"]) != _tp_key:
 		# 19.11: телепорт в точку мира [x, z], как с карты: игрок ставится далеко в локальных координатах, начало
 		# координат сдвигается к нему (в игре — на следующем кадре), рельеф и остальное достраиваются на новом месте
@@ -1753,6 +1832,7 @@ func _next() -> bool:
 		fwd = up.rotated(Vector3.UP, deg_to_rad(90.0)) if up.length() > 0.01 else fwd       # сбоку к склону: струйки бегут поперёк кадра
 	_clicked = false
 	_ab_done = false
+	_snd_done = false
 	_ab_note = ""
 	_eye_h = -1.0
 	_apply_off(v)
@@ -1920,6 +2000,22 @@ func _next() -> bool:
 				v["_look_at"] = Vector3(q2.x, _ground(q2.x, q2.y) + float(v.get("aim_h", 6.0)), q2.y)
 				sky_info += ", опушка: камера на поляне, взгляд на лес в %.0f м" % [o.distance_to(q2)]
 				p = o
+		if v.has("edge_echo"):
+			# 21.11: эхо кромки настоящего леса — открытое место (нет деревьев в 30 м), ближняя кромка в 50–150 м
+			# за спиной, щелчок (30 м впереди) — тоже на открытом
+			var es := _edge_echo_spot(p)
+			if es.is_empty():
+				_index.append("%s: у места пояса %s (1 × 1 км) нет открытого места с кромкой леса в 50–150 м — вид пропущен; клеток 10 м с деревьями %d, открытых (30 м без деревьев, выше моря) %d, из них с кромкой в 50–150 м %d" % [
+					v["name"], v["biome"], int(_edge_diag[2]), int(_edge_diag[0]), int(_edge_diag[1])])
+				return _next()
+			var q3: Vector2 = es[0]
+			var aw: Vector2 = es[1]
+			v = v.duplicate()
+			var la := q3 + aw * 60.0
+			v["_look_at"] = Vector3(la.x, _ground(la.x, la.y) + 1.7, la.y)
+			sky_info += ", кромка леса: место (%.0f, %.0f) в %.0f м от места пояса, ближняя кромка за спиной в %.0f м, лучей с кромкой до 200 м %d из 36 (по деревьям флоры, клетка 10 м)" % [
+				q3.x, q3.y, q3.distance_to(p), float(es[2]), int(es[3])]
+			p = q3
 		var g := _ground(p.x, p.y)
 		var up := _uphill(p.x, p.y)
 		var d: Vector3
@@ -1978,6 +2074,9 @@ func _shot() -> void:
 	var img := get_root().get_texture().get_image()
 	var path := "%s/%02d_%s.png" % [_dir, _i + 1, v["name"]]
 	img.save_png(path)
+	var aud := _aud_stop("%s/%02d_%s_audio.wav" % [_dir, _i + 1, v["name"]])
+	if aud != "":
+		_note += ("; " if _note != "" else "") + aud
 	var fs := _frames.duplicate()
 	fs.sort()
 	var med: float = fs[fs.size() / 2] if not fs.is_empty() else 0.0
@@ -2217,6 +2316,99 @@ var _open := Vector2.INF
 
 
 ## Поляна у p: ни ствола ближе R м, суша; спираль до 1.5 км, иначе — самое пустое место.
+## 21.11: место для эха кромки: сетка 10 м по деревьям флоры (cpu_trees кусками 100 м; без кустов, валежника и
+## тоньше 2 см) в 1 × 1 км вокруг p; клетка открыта, если в 30 м нет деревьев и земля выше моря на 3 м; по 36
+## азимутам — первая клетка с деревьями (до 200 м). Ближняя кромка 50–150 м, впереди (напротив неё) 35 м открыто.
+## Возвращает [место, направление взгляда (от кромки), до кромки м, лучей с кромкой] или [] — ближайшее к p.
+var _edge_diag := [0, 0, 0]       ## поиск места эха кромки: открытых клеток, с кромкой 50–150 м, деревьев-клеток
+
+
+func _edge_echo_spot(p: Vector2) -> Array:
+	var tr: TerraFloraTrees = _g.forest.trees if _g.forest else null
+	if tr == null:
+		return []
+	var half := 500.0
+	var cell := 10.0
+	_edge_diag = [0, 0, 0]
+	var nn := int(2.0 * half / cell)
+	var o := p - Vector2(half, half)
+	var grid := PackedByteArray()
+	grid.resize(nn * nn)
+	for cy in int(2.0 * half / 100.0):
+		for cx in int(2.0 * half / 100.0):
+			for t in tr.cpu_trees(Rect2(o + Vector2(cx * 100.0, cy * 100.0), Vector2(100.0, 100.0))):
+				var e := tr.variant(int(t["sv"]))
+				if e.is_empty() or int(e.get("kind", 0)) == 2 or str(e.get("debris", "")) != "":
+					continue
+				if float(e.get("trunk_r", 0.0)) * float(t.get("s", 1.0)) < 0.02:
+					continue
+				var tp: Vector2 = t["p"]
+				var i := int((tp.x - o.x) / cell)
+				var j := int((tp.y - o.y) / cell)
+				if i >= 0 and j >= 0 and i < nn and j < nn:
+					if grid[j * nn + i] == 0:
+						_edge_diag[2] += 1
+					grid[j * nn + i] = 1
+	var w := tr._world()
+	var sea := tr._water_level()
+	var cand := []
+	for j in range(4, nn - 4):
+		for i in range(4, nn - 4):
+			if grid[j * nn + i] == 0:
+				cand.append([(o + Vector2((i + 0.5) * cell, (j + 0.5) * cell)).distance_to(p), i, j])
+	cand.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	var best := []
+	for cd in cand:
+		var i: int = cd[1]
+		var j: int = cd[2]
+		var q := o + Vector2((i + 0.5) * cell, (j + 0.5) * cell)
+		var open := true
+		for dj in range(-3, 4):
+			for di in range(-3, 4):
+				if di * di + dj * dj <= 9 and grid[(j + dj) * nn + i + di] == 1:
+					open = false
+		if not open:
+			continue
+		_edge_diag[0] += 1
+		var gq := float(w.height_at(q.x, q.y, 0, -1, false)) if w != null else 0.0
+		if is_nan(gq) or (sea > -10000.0 and gq - sea < 3.0):
+			continue
+		var dmin := INF
+		var amin := Vector2.ZERO
+		var nhit := 0
+		for k in 36:
+			var dv := Vector2(sin(k * TAU / 36.0), cos(k * TAU / 36.0))
+			var r := 30.0
+			while r <= 200.0:
+				var qi := int((q.x + dv.x * r - o.x) / cell)
+				var qj := int((q.y + dv.y * r - o.y) / cell)
+				if qi < 0 or qj < 0 or qi >= nn or qj >= nn:
+					break
+				if grid[qj * nn + qi] == 1:
+					nhit += 1
+					if r < dmin:
+						dmin = r
+						amin = dv
+					break
+				r += 5.0
+		if dmin < 50.0 or dmin > 150.0:
+			continue
+		_edge_diag[1] += 1
+		var ahead := true
+		var r2 := 5.0
+		while r2 <= 35.0:
+			var ai := int((q.x - amin.x * r2 - o.x) / cell)
+			var aj := int((q.y - amin.y * r2 - o.y) / cell)
+			if ai >= 0 and aj >= 0 and ai < nn and aj < nn and grid[aj * nn + ai] == 1:
+				ahead = false
+			r2 += 5.0
+		if not ahead:
+			continue
+		best = [q, -amin, dmin, nhit]
+		break
+	return best
+
+
 func _open_spot(p: Vector2) -> Vector2:
 	var best := p
 	var best_n := 1 << 30
@@ -2779,6 +2971,19 @@ func _set_wet(v: Dictionary, pp: Vector3, f: Vector3) -> String:
 	return out
 
 
+## 22.11: тело физики для звука (окклюзия X1, эхо X4, среда X2) у части стенда: коробка размера size, материал
+## таблицы TerraSoundEnv.MATERIALS (у навесов стенда — «доски», допущение: материал реквизита не задан).
+func _snd_body(mi: Node3D, size: Vector3, mat: String) -> void:
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = size
+	cs.shape = bx
+	b.add_child(cs)
+	b.set_meta("terra_snd_material", mat)
+	mi.add_child(b)
+
+
 func _build_shelter(c: Vector3, f: Vector3) -> void:
 	var root := Node3D.new()
 	root.name = "WetShelter"
@@ -2806,6 +3011,7 @@ func _build_shelter(c: Vector3, f: Vector3) -> void:
 		mi.material_override = mat
 		root.add_child(mi)
 		mi.global_transform = Transform3D(basis, c + basis * (pt[0] as Vector3))
+		_snd_body(mi, pt[1], "wood")
 
 
 const RT_FOREST := preload("res://addons/terra/runtime/terra_rt_forest.gd")
@@ -2845,7 +3051,10 @@ func _find_puddle(c0: Vector2) -> Vector2:
 			var c: Vector2 = d["center"]
 			if a >= 6.0 and a > best_a and a < 700.0:
 				best_a = a
-				best = Vector2(c.x + off.x, c.y + off.z)
+				# 21.11: center + origin_offset — мировые координаты; после tp начало сдвинуто, а камера ставится в
+				# локальных (иначе soil_rainfx 08: камера на (−7602, 20711), под землёй)
+				var wl: Vector3 = tn.world_to_local(c.x + off.x, 0.0, c.y + off.z)
+				best = Vector2(wl.x, wl.z)
 		if best_a >= 40.0:
 			break
 	_gw_info = ", лужа найдена: %.0f м² в (%.0f, %.0f)" % [best_a, best.x, best.y]
@@ -2943,6 +3152,7 @@ func _set_rain_fx(v: Dictionary, pp: Vector3) -> void:
 	_shelter.add_child(roof)
 	roof.position = Vector3(0.0, 2.7, 0.0)
 	roof.rotation = Vector3(atan2(0.4, 3.0), 0.0, 0.0)
+	_snd_body(roof, bm.size, "wood")
 	# столкновения частиц со столбами и кромкой крыши сбоку (карта высот сверху видит только верх): струя с крыши
 	# проходила сквозь столб (20.11)
 	var rc := GPUParticlesCollisionBox3D.new()
@@ -2957,6 +3167,7 @@ func _set_rain_fx(v: Dictionary, pp: Vector3) -> void:
 			post.material_override = mat
 			_shelter.add_child(post)
 			post.position = Vector3(sx, 1.35, sz)
+			_snd_body(post, pm.size, "wood")
 			var pc := GPUParticlesCollisionBox3D.new()
 			pc.size = Vector3(0.12, 2.7, 0.12)
 			post.add_child(pc)
@@ -3300,3 +3511,75 @@ func _find_biome(biome: String, from: Vector2, dist: float, skip: int) -> Dictio
 			if picked.size() > skip:
 				return r
 	return picked[-1]
+
+
+# --- 21.11: звук на выходе Godot (шина Master) за время вида: пик, щелчки, провалы ---
+# Пишется то, что Godot отдаёт драйверу. Треск на слух при чистой записи — значит, звук рвётся после Godot (вывод
+# Windows не успевает: буфер audio/driver/output_latency, по умолчанию 15 мс).
+var _aud_rec: AudioEffectRecord = null
+var _aud_t0 := 0
+
+
+func _aud_start() -> void:
+	if _aud_rec == null:
+		_aud_rec = AudioEffectRecord.new()
+		_aud_rec.format = AudioStreamWAV.FORMAT_16_BITS
+		AudioServer.add_bus_effect(0, _aud_rec)
+	_aud_rec.set_recording_active(false)
+	_aud_rec.set_recording_active(true)
+	_aud_t0 = Time.get_ticks_msec()
+
+
+## Остановить запись вида и разобрать: строка для index.txt ("" — записи нет). Щелчок — вторая разность больше 0,2
+## и больше 40 средних; провал — 32+ одинаковых отсчёта подряд посреди звука (RMS вокруг выше −50 дБ). Есть
+## щелчки или провалы — wav рядом с кадром.
+func _aud_stop(wav_path: String) -> String:
+	if _aud_rec == null or not _aud_rec.is_recording_active():
+		return ""
+	_aud_rec.set_recording_active(false)
+	var w: AudioStreamWAV = _aud_rec.get_recording()
+	if w == null or w.data.size() < 8:
+		return "звук: записи нет"
+	var d := w.data
+	var ch := 2 if w.stereo else 1
+	var n := d.size() / (2 * ch)
+	var peak := 0.0
+	var sum2 := 0.0
+	var sum_dd := 0.0
+	var x := PackedFloat32Array()
+	x.resize(n)
+	for i in n:
+		var v := float(d.decode_s16(i * 2 * ch)) / 32768.0
+		x[i] = v
+		peak = maxf(peak, absf(v))
+		sum2 += v * v
+		if i >= 2:
+			sum_dd += absf(v - 2.0 * x[i - 1] + x[i - 2])
+	var mean_dd := sum_dd / maxf(float(n - 2), 1.0)
+	var clicks := 0
+	var last_click := -100000
+	for i in range(2, n):
+		var dd := absf(x[i] - 2.0 * x[i - 1] + x[i - 2])
+		if dd > 0.2 and dd > 40.0 * mean_dd and i - last_click > 480:
+			clicks += 1
+			last_click = i
+	var drops := 0
+	var run := 0
+	for i in range(1, n):
+		if x[i] == x[i - 1]:
+			run += 1
+		else:
+			if run >= 32:
+				var a := maxi(i - run - 480, 0)
+				var e := 0.0
+				for k in range(a, i - run):
+					e += x[k] * x[k]
+				if i - run - a > 0 and 10.0 * log(e / float(i - run - a) + 1e-20) / log(10.0) > -50.0:
+					drops += 1
+			run = 0
+	var rms_db := 10.0 * log(sum2 / float(n) + 1e-20) / log(10.0)
+	if clicks + drops > 0:
+		w.save_to_wav(wav_path)
+	return "звук на выходе (левый канал, %.1f с): пик %.1f дБFS, RMS %.1f дБFS, щелчков %d, провалов %d%s" % [
+		float(n) / float(w.mix_rate), 20.0 * log(peak + 1e-9) / log(10.0), rms_db, clicks, drops,
+		" → " + wav_path.get_file() if clicks + drops > 0 else ""]

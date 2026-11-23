@@ -18,6 +18,7 @@
 #include "texture_stats.h"
 #include "erosion.h"
 #include <atomic>
+#include <climits>
 #include <chrono>
 #include <thread>
 #include "terrain_gen.h"
@@ -64,6 +65,7 @@ void TerraCore::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("volume_bake", "params"), &TerraCore::volume_bake);
 	ClassDB::bind_method(D_METHOD("sdf_mesh_lines", "lines", "params"), &TerraCore::sdf_mesh_lines);
 	ClassDB::bind_method(D_METHOD("voxel_build", "params"), &TerraCore::voxel_build);
+	ClassDB::bind_method(D_METHOD("voxel_merge", "blocks"), &TerraCore::voxel_merge);
 	ClassDB::bind_method(D_METHOD("mesh_raycast", "pos", "idx", "from", "dir", "max_t"), &TerraCore::mesh_raycast);
 	ClassDB::bind_method(D_METHOD("voxel_raycast", "density", "cells", "cell", "from", "dir", "max_t"), &TerraCore::voxel_raycast);
 	ClassDB::bind_method(D_METHOD("material_compose", "tiles", "res", "gutter", "ix0", "iz0", "cells_x", "cells_z", "step", "seed", "mode", "sun_az", "sun_el"), &TerraCore::material_compose);
@@ -117,7 +119,7 @@ void TerraCore::_bind_methods() {
 }
 
 String TerraCore::version() const {
-	return "terracore 0.52 (SB1: поле фазы прибоя - эйконал)";
+	return "terracore 0.54 (T1c: кусок без верха, совпадающего с рельефом)";
 }
 
 PackedByteArray TerraCore::encode_heights(const PackedFloat32Array &h, int n, double quantum) const {
@@ -2768,16 +2770,99 @@ Dictionary TerraCore::voxel_build(const Dictionary &q) const {
 	}
 	// приращение: готовая плотность (density) + новые правки — без пересчёта всех прежних
 	const PackedFloat32Array din = q.get("density", PackedFloat32Array());
-	if ((int64_t)din.size() == (int64_t)(g.nx + 1) * (g.ny + 1) * (g.nz + 1)) {
+	const bool incr = (int64_t)din.size() == (int64_t)(g.nx + 1) * (g.ny + 1) * (g.nz + 1);
+	// T1b: блоки сетки (block > 0): при приращении — только блоки, чьи узлы задела правка (± 1 узел)
+	const int B = (int)q.get("block", 0);
+	int lo[3] = { INT_MAX, INT_MAX, INT_MAX }, hi[3] = { INT_MIN, INT_MIN, INT_MIN };
+	if (incr) {
 		g.d.assign(din.ptr(), din.ptr() + din.size());
-		for (const terra::VoxOp &op : ops) terra::voxel_apply(op, g);
+		for (const terra::VoxOp &op : ops) {
+			int a0[3], a1[3];
+			if (terra::voxel_op_nodes(op, g, a0, a1)) {
+				for (int c = 0; c < 3; c++) {
+					lo[c] = std::min(lo[c], a0[c]);
+					hi[c] = std::max(hi[c], a1[c]);
+				}
+			}
+			terra::voxel_apply(op, g);
+		}
 	} else {
 		terra::voxel_density(heights, ops, g);
 	}
 	terra::VoxMesh m;
-	terra::voxel_mesh(g, m);
+	// маска «верх изменён» — до сетки: по ней сетка пропускает верх, совпадающий с картой высот (skip_top)
 	std::vector<float> mask;
 	terra::voxel_top_mask(g, heights, (float)(double)q.get("mask_tol", 0.5 * g.cell), (int)q.get("mask_dilate", 1), mask);
+	terra::VoxSkipTop skip;
+	const bool skip_top = (bool)q.get("skip_top", false) && !mask.empty();
+	if (skip_top) {
+		skip.heights = heights.data();
+		skip.mask = mask.data();
+		skip.tol = (float)(double)q.get("skip_tol", 0.5 * g.cell);
+	}
+	if (B > 0) {
+		const int nb[3] = { terra::voxel_block_count(g.nx, B), terra::voxel_block_count(g.ny, B), terra::voxel_block_count(g.nz, B) };
+		int b0[3] = { 0, 0, 0 }, b1[3] = { nb[0] - 1, nb[1] - 1, nb[2] - 1 };
+		if (incr) {
+			const int N[3] = { g.nx, g.ny, g.nz };
+			for (int c = 0; c < 3; c++) {
+				if (lo[c] > hi[c]) {
+					b0[c] = 0;
+					b1[c] = -1;      // правки мимо куска — блоков нет
+					continue;
+				}
+				// узел изменился → ячейки вокруг него (−1..0) → рёбра с основанием −1..+1; с skip_top — ещё на ячейку:
+				// маска расширена на ячейку (её смена задевает соседние столбцы)
+				const int e = skip_top ? 2 + (int)q.get("mask_dilate", 1) : 1;
+				const int l = std::max(0, lo[c] - e), h = std::min(N[c], hi[c] + e);
+				b0[c] = std::min(nb[c] - 1, l / B);
+				b1[c] = std::min(nb[c] - 1, h / B);
+			}
+		}
+		std::vector<int> list;
+		for (int bj = b0[1]; bj <= b1[1]; bj++)
+			for (int bk = b0[2]; bk <= b1[2]; bk++)
+				for (int bi = b0[0]; bi <= b1[0]; bi++) list.push_back((bj * nb[2] + bk) * nb[0] + bi);
+		std::vector<terra::VoxMesh> bm(list.size());
+		const int nt = std::max(1, std::min((int)list.size(), (int)std::thread::hardware_concurrency()));
+		std::vector<std::thread> th;
+		for (int t = 0; t < nt; t++) {
+			th.emplace_back([&, t]() {
+				for (size_t e = t; e < list.size(); e += nt) {
+					const int id = list[e];
+					const int bi = id % nb[0], bk = (id / nb[0]) % nb[2], bj = id / (nb[0] * nb[2]);
+					terra::voxel_mesh_block(g, B, bi, bj, bk, bm[e], skip_top ? &skip : nullptr);
+				}
+			});
+		}
+		for (auto &x : th) x.join();
+		Array blocks;
+		for (size_t e = 0; e < list.size(); e++) {
+			const terra::VoxMesh &b = bm[e];
+			const int nv = (int)b.pos.size() / 3;
+			PackedVector3Array bp, bn;
+			bp.resize(nv);
+			bn.resize(nv);
+			for (int i = 0; i < nv; i++) {
+				bp.set(i, Vector3(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]));
+				bn.set(i, Vector3(b.nrm[i * 3], b.nrm[i * 3 + 1], b.nrm[i * 3 + 2]));
+			}
+			PackedInt32Array bx;
+			bx.resize((int64_t)b.idx.size());
+			if (!b.idx.empty()) memcpy(bx.ptrw(), b.idx.data(), b.idx.size() * sizeof(int32_t));
+			Array e3;
+			e3.push_back(list[e]);
+			e3.push_back(bp);
+			e3.push_back(bn);
+			e3.push_back(bx);
+			blocks.push_back(e3);
+		}
+		out["blocks"] = blocks;
+		out["block_full"] = !incr;
+		out["block_n"] = Vector3i(nb[0], nb[1], nb[2]);
+	} else {
+		terra::voxel_mesh(g, m);
+	}
 	const int nv = (int)m.pos.size() / 3;
 	PackedVector3Array pos, nrm;
 	pos.resize(nv);
@@ -2811,6 +2896,44 @@ Dictionary TerraCore::voxel_build(const Dictionary &q) const {
 }
 
 // O6: луч по полю плотности куска (density — узлы (cells+1)³ как у voxel_build, без копии): {t, point, normal} или пусто.
+// T1b: сетки блоков [[id, pos, nrm, idx], …] (или [pos, nrm, idx]) → одна {pos, nrm, idx} (индексы со сдвигом).
+Dictionary TerraCore::voxel_merge(const Array &blocks) const {
+	int64_t nv = 0, ni = 0;
+	for (int b = 0; b < blocks.size(); b++) {
+		const Array e = blocks[b];
+		const int o = e.size() == 4 ? 1 : 0;
+		nv += ((PackedVector3Array)e[o]).size();
+		ni += ((PackedInt32Array)e[o + 2]).size();
+	}
+	PackedVector3Array pos, nrm;
+	PackedInt32Array idx;
+	pos.resize(nv);
+	nrm.resize(nv);
+	idx.resize(ni);
+	Vector3 *pp = pos.ptrw(), *np = nrm.ptrw();
+	int32_t *ip = idx.ptrw();
+	int64_t v0 = 0, i0 = 0;
+	for (int b = 0; b < blocks.size(); b++) {
+		const Array e = blocks[b];
+		const int o = e.size() == 4 ? 1 : 0;
+		const PackedVector3Array bp = e[o], bn = e[o + 1];
+		const PackedInt32Array bx = e[o + 2];
+		if (bp.size() > 0) {
+			memcpy(pp + v0, bp.ptr(), bp.size() * sizeof(Vector3));
+			memcpy(np + v0, bn.ptr(), std::min(bn.size(), bp.size()) * sizeof(Vector3));
+		}
+		const int32_t *src = bx.ptr();
+		for (int64_t i = 0; i < bx.size(); i++) ip[i0 + i] = src[i] + (int32_t)v0;
+		v0 += bp.size();
+		i0 += bx.size();
+	}
+	Dictionary out;
+	out["pos"] = pos;
+	out["nrm"] = nrm;
+	out["idx"] = idx;
+	return out;
+}
+
 Dictionary TerraCore::voxel_raycast(const PackedFloat32Array &density, const Vector3i &cells, double cell, const Vector3 &from,
 		const Vector3 &dir, double max_t) const {
 	Dictionary out;

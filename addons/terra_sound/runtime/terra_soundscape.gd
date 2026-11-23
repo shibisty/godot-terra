@@ -31,6 +31,7 @@ func _process(dt: float) -> void:
 	if rules == null:
 		return
 	current = _event_values()
+	_feed_air()
 	var used := {}
 	var master := float(bank.get("master_db"))
 	for ri in rules.size():
@@ -129,3 +130,15 @@ func _event_values() -> Dictionary:
 	for k in values:
 		out[k] = float(values[k])
 	return out
+
+
+## Патч движка AU1: воздух для звуков в мире (поглощение ВЧ, скорость звука) — температура, влажность и давление
+## погоды. Мелкие колебания движок сам пропускает. На старом движке без AU1 — ничего.
+func _feed_air() -> void:
+	if weather == null or not AudioServer.has_method("set_air_conditions"):
+		return
+	var st = weather.get("state")
+	if not (st is Dictionary) or st.is_empty() or not st.has("temp"):
+		return
+	var p := float(st.get("pressure", 1013.25))
+	AudioServer.call("set_air_conditions", float(st["temp"]), float(st.get("rh", 50.0)), p / 10.0 if p > 200.0 else p)

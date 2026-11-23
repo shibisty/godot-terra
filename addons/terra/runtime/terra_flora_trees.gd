@@ -2860,6 +2860,7 @@ func _coll_build(k: Vector2i) -> void:
 				var ax := (b * Vector3.RIGHT).normalized()
 				var up := (b * Vector3.UP).normalized()
 				cs.transform = Transform3D(Basis(Quaternion(Vector3.UP, ax)), base + up * r)
+				cs.set_meta(&"terra_snd_kind", "log")          # 22.11: звук — валежник как ствол (рассеяние леса)
 			"rock", "stump":
 				var cyl := CylinderShape3D.new()
 				var bd: Vector2 = e["bound"]
@@ -2868,6 +2869,10 @@ func _coll_build(k: Vector2i) -> void:
 				cyl.height = hgt
 				cs.shape = cyl
 				cs.position = base + Vector3(0.0, 0.5 * hgt, 0.0)
+				# 22.11: звук — валун и пень препятствие и отражатель (окклюзия X1, эхо X4); камень — как бетон
+				# (допущение: таблицы поглощения природного камня в MATERIALS нет), пень — дерево
+				cs.set_meta(&"terra_snd_kind", str(e["debris"]))
+				cs.set_meta(&"terra_snd_material", "concrete" if str(e["debris"]) == "rock" else "wood")
 			_:
 				# 12.11: кусты — не стена (раздвигаются шейдером, terra_actor); тонкие деревца и подрост — тоже стволы
 				# (раньше тоньше 5 см — без коллизии: сквозь молодые деревья проходили)
@@ -2880,6 +2885,7 @@ func _coll_build(k: Vector2i) -> void:
 				cyl.height = 4.0
 				cs.shape = cyl
 				cs.position = base + Vector3(0.0, 1.6, 0.0)
+				cs.set_meta(&"terra_snd_kind", "trunk")        # 22.11: звук — ствол: не стена (хвост и листва леса)
 		body.add_child(cs)
 		n += 1
 	body.set_meta(&"trunks", n)
