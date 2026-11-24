@@ -45,6 +45,10 @@ limits/global_shader_variables/buffer_size=262144
 
 [shader_globals]
 
+terra_time={
+"type": "float",
+"value": 0.0
+}
 terra_actor={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

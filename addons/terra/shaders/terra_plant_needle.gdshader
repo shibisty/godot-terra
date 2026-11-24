@@ -7,6 +7,9 @@
 // Цвет — как у листвы (те же параметры материала: живой / сухой / мёртвый, разброс, свет и тень кроны).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, world_vertex_coords;
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -80,7 +83,7 @@ void vertex() {
 	vec3 own = vec3(v_var, plant_hash(base + vec3(1.9)), plant_hash(base + vec3(5.3))) * 2.0 - 1.0;
 	vec3 br = vec3(hb, hb2, plant_hash(c0.xyz + vec3(2.7))) * 2.0 - 1.0;
 	v_tone = mix(own, br, branch_var) * vec3(hue_var, sat_var, val_var);
-	plant_deform_rigid(vp, np, tan, 1.0, col, vec2(UV.y, 0.1), c0, c1, TIME * time_scale);
+	plant_deform_rigid(vp, np, tan, 1.0, col, vec2(UV.y, 0.1), c0, c1, terra_time * time_scale);
 	VERTEX = to_world(vp);
 	NORMAL = normalize(dir_world(np));
 	v_world = VERTEX;

@@ -59,6 +59,8 @@ var _smooth := false
 var _base_op := 0
 var _base_strength := 0.0
 var _base_dir := 1
+var _ending := false                 ## 24.11: мазок эрозии отпущен, очередь отпечатков ещё считается
+var _accum0 := true
 var _base_surface := 0
 var _paint_t := 0.0
 var _base_hint := [1.0, 0]
@@ -69,7 +71,23 @@ var _pen_drag := -1                  ## тянется ручка этой то�
 var _pen_before: Array = []
 
 
+const SIMPLE_VIEW_KEY := "terra/editor/simple_view"
+const SIMPLE_VIEW_CAP := 2048
+
+
+## 24.11: «Простой вид» редактора (по умолчанию вкл., хранится в настройках редактора) — атласы материалов не больше
+## 2048 (видеопамять). До загрузки сцен: библиотека поверхностей собирается уже с ограничением.
+static func simple_view_on() -> bool:
+	var es := EditorInterface.get_editor_settings()
+	if not es.has_setting(SIMPLE_VIEW_KEY):
+		es.set_setting(SIMPLE_VIEW_KEY, true)
+	return bool(es.get_setting(SIMPLE_VIEW_KEY))
+
+
 func _enter_tree() -> void:
+	TerraSurfaceLibrary.editor_cap = SIMPLE_VIEW_CAP if simple_view_on() else 0
+	TerraTime.editor_still = simple_view_on()    # 24.11: в простом виде ветер и рябь в редакторе стоят
+	TerraTime.ensure_global()
 	brush = TerraBrush.new()
 	voxel_tool = VoxelTool.new()
 	voxel_tool.plugin = self
@@ -97,6 +115,10 @@ func _enter_tree() -> void:
 		var pr = load("res://test/editor_profile.gd").new()
 		set_meta(&"profile", pr)
 		pr.run.call_deferred(self)   # замер ЦП редактора
+	if OS.get_environment("TERRA_VIEWPROF") != "" and ResourceLoader.exists("res://test/view_profile.gd"):
+		var vpf = load("res://test/view_profile.gd").new()
+		set_meta(&"viewprof", vpf)
+		vpf.run.call_deferred(self)   # 24.11: цена вида 3D по частям
 	if OS.get_environment("TERRA_BRUSHPROF") != "" and ResourceLoader.exists("res://test/brush_profile.gd"):
 		var bp = load("res://test/brush_profile.gd").new()
 		set_meta(&"brushprof", bp)
@@ -751,7 +773,7 @@ func set_tool(t: int) -> void:
 		Tool.RIDGE:
 			brush.op = TerraBrush.Op.ERODE_RIDGE
 		Tool.RIVER:
-			brush.op = TerraBrush.Op.RIVER
+			brush.op = TerraBrush.Op.RIVER_PATH     # 24.11: река — по пути мыши (по стоку — в списке кистей)
 	_cursor_off()
 	if _dock != null:
 		if t == Tool.ZONE or t == Tool.ZONE_PICK:
@@ -817,6 +839,13 @@ func _update_hover(cam: Camera3D, pos: Vector2) -> void:
 
 
 func _begin(invert: bool, smooth: bool, w: PackedFloat64Array) -> void:
+	if _ending:
+		# прошлый мазок эрозии ещё досчитывается — досчитать и закрыть сейчас
+		brush.erode_drain()
+		_ending = false
+		_end_finish()
+	# 24.11: склейку движений мыши не трогаем — без неё мышь 1000 Гц даёт ~16 лучей по рельефу за кадр; путь между
+	# соседними точками кисть и так ведёт по прямой (stroke_to)
 	_invert = invert
 	_smooth = smooth
 	_base_op = brush.op
@@ -844,8 +873,20 @@ func _begin(invert: bool, smooth: bool, w: PackedFloat64Array) -> void:
 	_dock.show_stats()
 
 
+## 24.11: идёт мазок любой кистью Terra (рельеф, эрозия, объём, зона) — для «Лёгкий при рисовании».
+func is_painting() -> bool:
+	return _stroking or _ending or _f_stroking or (voxel_tool != null and voxel_tool._stroking)
+
+
 func _end() -> void:
 	_stroking = false
+	if brush.is_erode() and brush.erode_busy():
+		_ending = true           # 24.11: очередь отпечатков досчитывается в фоне — конец мазка, когда опустеет
+		return
+	_end_finish()
+
+
+func _end_finish() -> void:
 	var snap := brush.end_stroke()
 	brush.op = _base_op
 	brush.strength = _base_strength
@@ -924,6 +965,14 @@ func _process(delta: float) -> void:
 			_dock.show_zone_status()
 		if _toolbar != null and _toolbar.visible != (terrain() != null):
 			_sync_toolbar()
+	if _ending:
+		brush.erode_pump()
+		_dock.show_stats()
+		if not brush.erode_busy():
+			_ending = false
+			_end_finish()
+	if _stroking and brush.is_erode():
+		brush.erode_pump()
 	if _stroking and _hover != null and terrain() != null:
 		var op := brush.op
 		if op == TerraBrush.Op.RAISE or op == TerraBrush.Op.NOISE or op == TerraBrush.Op.SMOOTH \
@@ -935,7 +984,12 @@ func _process(delta: float) -> void:
 				if _paint_t < 0.1:
 					return
 				_paint_t = 0.0
-			brush.dab(w[0], w[2], delta)
+			if brush.is_erode():
+				# держать на месте — ещё отпечаток, но только когда путь досчитан (иначе он лёг бы поперёк очереди)
+				if not brush.erode_busy():
+					brush.erode_enqueue(w[0], w[2])
+			else:
+				brush.dab(w[0], w[2], delta)
 			_dock.show_stats()
 
 

@@ -46,6 +46,18 @@ var wang_offset: Texture2DArray       ## 16.11: сдвиги координат 
 var wang_layers := {}                 ## индекс поверхности → [слой, зерно раскладки, res, тайл м, глубина POM м, микро, сила нормалей]
 ## TS6c+: микроуровень материалов (камера вплотную): атласы 4×4 тайлов Ванга по 0.1 м (2048 — ~0.2 мм)
 @export_range(256, 4096) var micro_size := 2048
+## 24.11: «Простой вид» редактора (панель Terra) — атласы не больше editor_cap (материалы), editor_cap / 2 (микро,
+## детали). Замер стенда: 3 атласа материалов 4096×4096×12 (DXT5) — ~770 МБ из 2,4 ГБ видеопамяти. Только в редакторе;
+## в игре и в сохранённой библиотеке — свои размеры. Дисковый кэш — по фактическому размеру.
+static var editor_cap := 0
+
+
+func _cap(v: int, half := false) -> int:
+	if editor_cap <= 0 or not Engine.is_editor_hint():
+		return v
+	return mini(v, editor_cap / 2 if half else editor_cap)
+
+
 var micro_albedo: Texture2DArray
 var micro_normal: Texture2DArray
 var textured := false
@@ -330,7 +342,7 @@ func _materials_done() -> void:
 
 
 func _det_key(id: String) -> String:
-	return "%s_%08x_%d" % [id, absi(JSON.stringify(TerraMaterialLab.recipe(id)).hash()), detail_size]
+	return "%s_%08x_%d" % [id, absi(JSON.stringify(TerraMaterialLab.recipe(id)).hash()), _cap(detail_size, true)]
 
 
 func _details_todo() -> Array:
@@ -355,7 +367,7 @@ func _gen_detail(id: String, p_rec := {}, p_key := "") -> void:
 	var key := p_key if p_key != "" else _det_key(id)
 	rec["detail"] = true
 	var lab := TerraMaterialLab.new()
-	if lab.bake(rec, detail_size / 4 - 2 * TerraMaterialLab.GUTTER):
+	if lab.bake(rec, _cap(detail_size, true) / 4 - 2 * TerraMaterialLab.GUTTER):
 		_cache_mutex.lock()
 		_det_cache[key] = lab
 		_cache_mutex.unlock()
@@ -582,7 +594,7 @@ const CACHE_VER := 5
 
 
 func _disk_key(id: String, rec: Dictionary) -> String:
-	return "%s_%08x_%d_%d_%d_v%d" % [id, absi(JSON.stringify(rec).hash()), wang_size, micro_size,
+	return "%s_%08x_%d_%d_%d_v%d" % [id, absi(JSON.stringify(rec).hash()), _cap(wang_size), _cap(micro_size, true),
 		1 if compress_materials else 0, CACHE_VER]
 
 
@@ -617,7 +629,7 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 			_cache_mutex.unlock()
 			return
 	var lab := TerraMaterialLab.new()
-	var cell := wang_size / 4
+	var cell := _cap(wang_size) / 4
 	if not lab.bake(rec, cell - 2 * TerraMaterialLab.GUTTER):
 		return
 	# лаборатория: B — AO, A — шероховатость; массив поверхностей: B — шероховатость, A — AO
@@ -629,7 +641,7 @@ func _gen_wang(id: String, p_rec := {}) -> void:
 	var mr := TerraMaterialLab.micro_recipe(rec)
 	var mlab := TerraMaterialLab.new()
 	var micro := {}
-	if mlab.bake(mr, micro_size / 4 - 2 * TerraMaterialLab.GUTTER):
+	if mlab.bake(mr, _cap(micro_size, true) / 4 - 2 * TerraMaterialLab.GUTTER):
 		var mp := _atlas_pair(mlab, compress_materials)
 		micro = {"albedo": mp[0], "normal": mp[1], "seed": mlab.seed, "res": mlab.res, "tile_m": mlab.tile_m,
 			"strength": float(mm.get("strength", 1.0))}

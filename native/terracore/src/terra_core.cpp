@@ -93,6 +93,7 @@ void TerraCore::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("carve_channels", "heights", "w", "h", "params"), &TerraCore::carve_channels);
 	ClassDB::bind_method(D_METHOD("ridge_sculpt", "heights", "w", "h", "params"), &TerraCore::ridge_sculpt);
 	ClassDB::bind_method(D_METHOD("river_carve", "heights", "w", "h", "params"), &TerraCore::river_carve);
+	ClassDB::bind_method(D_METHOD("river_path", "heights", "w", "h", "pts", "params"), &TerraCore::river_path);
 	ClassDB::bind_method(D_METHOD("brush_delta", "before", "after", "w", "h", "rgx0", "rgz0", "params", "gain"), &TerraCore::brush_delta);
 	ClassDB::bind_method(D_METHOD("region_gather", "tiles", "coords", "n", "rgx0", "rgz0", "w", "h"), &TerraCore::region_gather);
 	ClassDB::bind_method(D_METHOD("region_add", "dst", "n", "tgx0", "tgz0", "ratio", "region", "w", "h", "rgx0", "rgz0"), &TerraCore::region_add);
@@ -119,7 +120,7 @@ void TerraCore::_bind_methods() {
 }
 
 String TerraCore::version() const {
-	return "terracore 0.54 (T1c: кусок без верха, совпадающего с рельефом)";
+	return "terracore 0.55 (река по пути мыши)";
 }
 
 PackedByteArray TerraCore::encode_heights(const PackedFloat32Array &h, int n, double quantum) const {
@@ -1504,6 +1505,21 @@ Dictionary TerraCore::river_carve(const PackedFloat32Array &heights, int w, int 
 	r["heights"] = out;
 	r["lines"] = la;
 	return r;
+}
+
+// 24.11: река по пути — изменение высот области (после − до); pts — тройки (x, z — клетки области, дно, м).
+PackedFloat32Array TerraCore::river_path(const PackedFloat32Array &heights, int w, int h, const PackedFloat32Array &pts,
+		const Dictionary &d) const {
+	PackedFloat32Array out;
+	ERR_FAIL_COND_V(heights.size() != (int64_t)w * h || w < 1 || h < 1 || pts.size() % 3 != 0, out);
+	PackedFloat32Array after = heights;
+	terra::river_path(after.ptrw(), w, h, pts.ptr(), (int)(pts.size() / 3), (float)(double)d.get("cell", 1.0),
+			(float)(double)d.get("half_bed", 4.0), (float)(double)d.get("bank_slope", 0.5), (float)(double)d.get("reach", 30.0));
+	out.resize(heights.size());
+	const float *a = heights.ptr(), *b = after.ptr();
+	float *o = out.ptrw();
+	for (int64_t k = 0; k < out.size(); k++) o[k] = std::isnan(a[k]) ? 0.0f : b[k] - a[k];
+	return out;
 }
 
 PackedFloat32Array TerraCore::brush_delta(const PackedFloat32Array &before, const PackedFloat32Array &after, int w, int h,

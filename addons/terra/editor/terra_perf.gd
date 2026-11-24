@@ -9,6 +9,17 @@ var plugin
 var _label: Label
 var _btn: Button
 var _light: CheckBox
+var _paint_light: CheckBox             ## 24.11: «Лёгкий при рисовании»
+var _simple: CheckBox                  ## 24.11: «Простой вид» (атласы материалов ≤ 2048 в редакторе)
+var _pl_on := false
+var _pl_t := 0.0
+var scale_hold := false                 ## замер (view_profile) сам меняет масштаб — не трогаем
+const PAINT_SCALE := 0.5
+## 24.11: «Простой вид» — вид 3D рисуется не больше чем в пикселях Full HD (1920×1080), не ниже половины. Порог —
+## наш выбор (не из источника): замер стенда — экран 3840×2160, вид ~1772×2497, GPU 44 мс, в половине — 28 мс.
+const SIMPLE_PIXELS := 1920.0 * 1080.0
+const SIMPLE_MIN_SCALE := 0.5
+const PAINT_HOLD := 0.7                 ## с после мазка — ещё облегчённо (мазки подряд не дёргают разрешение)
 var _t := 0.0
 var _frames_drawn := 0
 var _idle_t := 0.0
@@ -44,6 +55,20 @@ func _ready() -> void:
 		if t != null and t.renderer != null:
 			t.renderer.motion_quality = on)
 	add_child(_light)
+	_paint_light = CheckBox.new()
+	_paint_light.text = "Лёгкий при рисовании"
+	_paint_light.button_pressed = true
+	_paint_light.tooltip_text = "Пока идёт мазок кистью Terra (и %.1f с после) — вид 3D в половинном разрешении и облегчённый материал рельефа: кадр короче, кольцо кисти не отстаёт от мыши. Видео 24.11: GPU вида ~67 мс, кадр ~100 мс — кисть отставала на несколько кадров." % PAINT_HOLD
+	_paint_light.focus_mode = Control.FOCUS_NONE
+	_paint_light.toggled.connect(func(_on: bool): _pl_t = 0.0)
+	add_child(_paint_light)
+	_simple = CheckBox.new()
+	_simple.text = "Простой вид"
+	_simple.button_pressed = TerraSurfaceLibrary.editor_cap > 0
+	_simple.tooltip_text = "Только в редакторе: атласы материалов рельефа не больше 2048 (микро и детали — 1024), вид 3D рисуется не больше чем в пикселях Full HD и не больше «логических» точек (1 / масштаб интерфейса; при 1.5 — 0.67 разрешения); ветер растений и рябь дождя в редакторе стоят (вид не перерисовывается сам), рябь идёт в дождь. Замер стенда: 3 атласа 4096×4096×12 — ~770 МБ видеопамяти. На игру и на сохранённые настройки не влияет; переключение — пересборка материалов (из кэша на диске или запекание в фоне)."
+	_simple.focus_mode = Control.FOCUS_NONE
+	_simple.toggled.connect(_on_simple)
+	add_child(_simple)
 	_btn = Button.new()
 	_btn.text = "Замер 10 с"
 	_btn.tooltip_text = "4 фазы по 2.5 с: как есть, без тени рельефа, без деталей поверхности, без теней солнца. Отчёт — в вывод, в буфер обмена и в user://terra_perf_report.txt."
@@ -69,6 +94,7 @@ func _process(delta: float) -> void:
 		_vp_rid = vp.get_viewport_rid()
 		RenderingServer.viewport_set_measure_render_time(_vp_rid, true)
 	var t := _terrain()
+	_paint_step(delta, t)
 	if _phase >= 0:
 		_measure_step(delta, t)
 	if not is_visible_in_tree():
@@ -105,6 +131,71 @@ func _process(delta: float) -> void:
 	else:
 		_label.text = "GPU %.1f мс · ЦП рендера %.1f · кадр %.1f мс · вызовов %d · узлы %d + тень %d · деревья %d · куски %s · Terra ЦП %.2f мс" % [
 			s["gpu"], s["cpu"], s["frame"], s["draws"], s["nodes"], s["shadow_nodes"], _plants, ck, s["terra_cpu"]]
+
+
+func _on_simple(on: bool) -> void:
+	var es := EditorInterface.get_editor_settings()
+	es.set_setting("terra/editor/simple_view", on)
+	TerraSurfaceLibrary.editor_cap = 2048 if on else 0
+	TerraTime.editor_still = on
+	_apply_scale()
+	var t := _terrain()
+	if t == null or t.renderer == null or t.renderer.surfaces == null:
+		return
+	var lib: TerraSurfaceLibrary = t.renderer.surfaces
+	var t0 := Time.get_ticks_msec()
+	lib.build()
+	t.renderer.surfaces = lib
+	print("Terra: простой вид %s — материалы пересобраны за %d мс" % ["вкл." if on else "выкл.", Time.get_ticks_msec() - t0])
+
+
+## «Лёгкий при рисовании»: мазок идёт — половинное разрешение видов 3D и облегчённый материал; после — как было.
+func _paint_step(delta: float, t: TerraTerrain) -> void:
+	var painting: bool = plugin != null and plugin.has_method("is_painting") and plugin.is_painting()
+	if painting:
+		_pl_t = PAINT_HOLD
+	else:
+		_pl_t -= delta
+	var want := _paint_light != null and _paint_light.button_pressed and _pl_t > 0.0 and _phase < 0
+	if want != _pl_on:
+		_pl_on = want
+		if t != null and t.renderer != null:
+			t.renderer.force_light = want
+	_apply_scale()
+
+
+## Масштаб 3D видов редактора: проектный → «Простой вид» (≤ Full HD) → «Лёгкий при рисовании» (≤ 0.5).
+## Держим каждый кадр (редактор сбрасывает масштаб из настроек проекта); замер ставит scale_hold.
+func view_scale(vp: SubViewport) -> float:
+	var s := float(ProjectSettings.get_setting("rendering/scaling_3d/scale", 1.0))
+	if _simple != null and _simple.button_pressed and vp != null:
+		var px := float(vp.size.x) * float(vp.size.y)
+		var k := 1.0
+		if px > SIMPLE_PIXELS:
+			k = sqrt(SIMPLE_PIXELS / px)
+		# и не больше «логических» точек: при масштабе интерфейса 1.5 на 4K — как на обычном экране без масштаба
+		var es := EditorInterface.get_editor_scale()
+		if es > 1.0:
+			k = minf(k, 1.0 / es)
+		s = minf(s, maxf(SIMPLE_MIN_SCALE, k))
+	if _pl_on:
+		s = minf(s, PAINT_SCALE)
+	return snappedf(s, 0.01)
+
+
+func _apply_scale() -> void:
+	if scale_hold:
+		return
+	var ei = Engine.get_singleton(&"EditorInterface") if Engine.is_editor_hint() else null
+	if ei == null:
+		return
+	for i in 4:
+		var vp: SubViewport = ei.get_editor_viewport_3d(i)
+		if vp == null:
+			continue
+		var want := view_scale(vp)
+		if absf(vp.scaling_3d_scale - want) > 0.001:
+			vp.scaling_3d_scale = want
 
 
 func _sample(t: TerraTerrain) -> Dictionary:

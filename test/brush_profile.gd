@@ -134,9 +134,9 @@ func ensure() -> bool:
 		return false
 	if t == null or not is_instance_valid(t) or not t.is_inside_tree():
 		out("сцена перезагружена — беру заново")
-		t = root.get_node_or_null("Terrain")
+		t = _find_t(root)
 		if t == null:
-			out("в сцене нет Terrain")
+			out("в сцене нет TerraTerrain")
 			return false
 		EditorInterface.get_selection().clear()
 		EditorInterface.get_selection().add_node(t)
@@ -153,6 +153,59 @@ func ensure() -> bool:
 	return cam.get_viewport() != null
 
 
+static func _find_t(root: Node) -> TerraTerrain:
+	if root is TerraTerrain:
+		return root
+	var a := root.find_children("*", "TerraTerrain", true, false)
+	return a[0] if not a.is_empty() else null
+
+
+# --- 24.11: время подписчиков изменения тайла во время мазков (обёртки на время замера) ---
+var _hk := {}                     ## имя → [мкс, вызовов]
+var _wrapped := []                ## [сигнал, исходный callable, обёртка]
+
+
+func _wrap(sig: Signal) -> void:
+	for c in sig.get_connections():
+		var cb: Callable = c["callable"]
+		var ob := cb.get_object()
+		var nm := "%s.%s" % [(ob.get_script().resource_path.get_file() if ob != null and ob.get_script() != null else str(ob)), cb.get_method()]
+		var w := func(a = null):
+			var t0 := Time.get_ticks_usec()
+			if a == null:
+				cb.call()
+			else:
+				cb.call(a)
+			var e: Array = _hk.get(nm, [0, 0])
+			e[0] += Time.get_ticks_usec() - t0
+			e[1] += 1
+			_hk[nm] = e
+		var fl: int = c["flags"]
+		sig.disconnect(cb)
+		sig.connect(w, fl)
+		_wrapped.append([sig, cb, w, fl])
+
+
+func _unwrap() -> void:
+	for e in _wrapped:
+		var sig: Signal = e[0]
+		if sig.is_connected(e[2]):
+			sig.disconnect(e[2])
+		if not sig.is_connected(e[1]):
+			sig.connect(e[1], e[3])
+	_wrapped = []
+
+
+func _hk_report(title: String) -> void:
+	var ks := _hk.keys()
+	ks.sort_custom(func(a, b): return _hk[a][0] > _hk[b][0])
+	var parts := PackedStringArray()
+	for k in ks:
+		parts.append("%s %.0f мс (%d)" % [k, _hk[k][0] / 1000.0, _hk[k][1]])
+	out("%s — подписчики тайлов: %s" % [title, ", ".join(parts) if not parts.is_empty() else "—"])
+	_hk = {}
+
+
 func run(plugin) -> void:
 	p = plugin
 	out("старт %s" % Time.get_datetime_string_from_system())
@@ -166,7 +219,10 @@ func run(plugin) -> void:
 	await scan_wait()
 	# сцена открывается не сразу, а редактор при запуске сам возвращает вкладки прошлой сессии (прогоны 23:03, 23:07:
 	# текущей оставалась StandMainMenu): ждём конца запуска и открываем, пока ux_scene не станет текущей
-	const UX := "res://test/ux_scene.tscn"
+	# 24.11: TERRA_BRUSHPROF_SCENE — своя сцена (стенд с лесом, океаном, кусками), иначе ux_scene
+	var UX := OS.get_environment("TERRA_BRUSHPROF_SCENE")
+	if UX == "":
+		UX = "res://test/ux_scene.tscn"
 	await frames(120)
 	var t_open := Time.get_ticks_msec()
 	var t_try := -10000
@@ -184,10 +240,10 @@ func run(plugin) -> void:
 	await frames(30)
 	EditorInterface.set_main_screen_editor("3D")
 	var root := EditorInterface.get_edited_scene_root()
-	if root == null or root.get_node_or_null("Terrain") == null:
-		out("сцена test/ux_scene.tscn не открылась (корень %s)" % str(root))
+	if root == null or _find_t(root) == null:
+		out("сцена %s не открылась или без TerraTerrain (корень %s)" % [UX, str(root)])
 		return _done()
-	t = root.get_node("Terrain")
+	t = _find_t(root)
 	out("сцена открыта, жду рельеф")
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(t)
@@ -229,6 +285,8 @@ func run(plugin) -> void:
 	await idle(60)
 	if not await ensure():
 		return _done()
+	_wrap(t.world.tile_changed)
+	_wrap(t.world.tile_layers_changed)
 	# --- кисть рельефа: шум крупный (как на снимке пользователя), радиус 60
 	p.set_tool(p.Tool.TERRAIN)
 	await frames(3)
@@ -245,7 +303,31 @@ func run(plugin) -> void:
 		out("кисть рельефа «%s», радиус %.0f м: ввод %s; кадр %s; отпечаток (C++) %s, тайлов до %d; конец мазка %.1f мс; после мазка кадр %s" % [
 			pr[1], br.radius, stats(r["in"]), stats(r["fr"]), stats(dabs), tiles.max() if not tiles.is_empty() else 0,
 			r["end"] / 1000.0, stats(r["tail"])])
+		_hk_report("«%s»" % pr[1])
 		await undo_all()
+	# 24.11: эрозия кистью (видео пользователя: «Река» — кольцо отставало и прыгало): мазок по 90 кадрам, отпечатки —
+	# в рабочем потоке по очереди; после отпускания — сколько ждать, пока очередь досчитается
+	for tl in [[p.Tool.RIVER, "Река"], [p.Tool.ERODE, "Русла"]]:
+		p.set_tool(tl[0])
+		await frames(3)
+		br.radius = 20.0
+		var cus := []
+		var qs := []
+		var r := await stroke(scr(-60, 0), scr(60, 0), 90, func():
+			cus.append(br.last_dab_us)
+			qs.append(br.erode_queue_size())
+			return 0)
+		var t_d := Time.get_ticks_msec()
+		while (br.erode_busy() or p._ending) and Time.get_ticks_msec() - t_d < 60000:
+			await frames(1)
+		out("кисть «%s», радиус 20 м: ввод %s; кадр %s; расчёт отпечатка (поток) %s; очередь до %d; досчёт после отпускания %.1f с (вместе с хвостом 40 кадров)" % [
+			tl[1], stats(r["in"]), stats(r["fr"]), stats(cus), qs.max() if not qs.is_empty() else 0,
+			(Time.get_ticks_msec() - t_d) / 1000.0])
+		_hk_report("«%s»" % tl[1])
+		await undo_all()
+	_unwrap()
+	p.set_tool(p.Tool.TERRAIN)
+	await frames(3)
 	# наведение без мазка (курсор, инспектор)
 	var hv := []
 	var insp := []

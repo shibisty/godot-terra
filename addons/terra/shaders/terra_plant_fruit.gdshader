@@ -7,6 +7,9 @@ render_mode cull_disabled, depth_draw_opaque, alpha_fringe;
 #else
 render_mode cull_disabled, depth_draw_opaque;
 #endif
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -66,7 +69,7 @@ void vertex() {
 		vec3 off = vec3(sin(h * 40.0), 0.0, cos(h * 40.0)) * (0.3 + h * 0.8);
 		VERTEX += off - vec3(0.0, CUSTOM1.y - fruit_drop_y, 0.0);
 	} else {
-		plant_deform_rigid_lod(VERTEX, NORMAL, vec3(0.0), 0.2, COLOR, UV2, CUSTOM0, CUSTOM1, TIME * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+		plant_deform_rigid_lod(VERTEX, NORMAL, vec3(0.0), 0.2, COLOR, UV2, CUSTOM0, CUSTOM1, terra_time * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
 	}
 	if (v_burn > 0.0) {      // 13.11: сгорает — к месту крепления
 		VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * (1.0 - smoothstep(0.0, 0.8, v_burn / max(burn_b.x, 0.1)));

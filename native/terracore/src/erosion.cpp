@@ -2,6 +2,7 @@
 #include "erosion.h"
 
 #include <algorithm>
+#include <limits>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -739,4 +740,36 @@ void river_carve(float *h, int W, int H, const RiverParams &p, std::vector<float
 	}
 }
 
+
+void river_path(float *h, int W, int H, const float *pts, int n, float cell, float half_bed, float bank_slope, float reach) {
+	if (n < 2 || W < 1 || H < 1 || cell <= 0) return;
+	const float rc = reach / cell;
+	std::vector<float> tgt((size_t)W * H, std::numeric_limits<float>::infinity());
+	for (int s = 0; s + 1 < n; s++) {
+		const float ax = pts[s * 3], az = pts[s * 3 + 1], ab = pts[s * 3 + 2];
+		const float bx = pts[s * 3 + 3], bz = pts[s * 3 + 4], bb = pts[s * 3 + 5];
+		const int i0 = std::max(0, (int)std::floor(std::min(ax, bx) - rc)), i1 = std::min(W - 1, (int)std::ceil(std::max(ax, bx) + rc));
+		const int j0 = std::max(0, (int)std::floor(std::min(az, bz) - rc)), j1 = std::min(H - 1, (int)std::ceil(std::max(az, bz) + rc));
+		if (i0 > i1 || j0 > j1) continue;
+		const float dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+		for (int j = j0; j <= j1; j++) {
+			for (int i = i0; i <= i1; i++) {
+				float t = l2 > 1e-12f ? ((i - ax) * dx + (j - az) * dz) / l2 : 0.0f;
+				t = std::clamp(t, 0.0f, 1.0f);
+				const float px = ax + dx * t - i, pz = az + dz * t - j;
+				const float dist = std::sqrt(px * px + pz * pz) * cell;
+				if (dist > reach) continue;
+				const float bed = ab + (bb - ab) * t;
+				const float v = bed + std::max(0.0f, dist - half_bed) * bank_slope;
+				float &q = tgt[(size_t)j * W + i];
+				if (v < q) q = v;
+			}
+		}
+	}
+	for (size_t k = 0; k < tgt.size(); k++) {
+		if (!std::isnan(h[k]) && tgt[k] < h[k]) h[k] = tgt[k];
+	}
+}
+
 } // namespace terra
+

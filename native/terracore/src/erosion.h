@@ -103,4 +103,10 @@ struct RiverParams {
 };
 void river_carve(float *h, int W, int H, const RiverParams &p, std::vector<float> &lines);
 
+// 24.11.2026: река по пути (кисть «Река» по мыши; рисуют, где надо, а не где течёт): русло вдоль ломаной pts —
+// n точек (x, z — клетки области, bed — дно, м; дно задаёт вызывающий: вниз по течению не выше). Профиль поперёк:
+// дно до half_bed м от оси, дальше откос bank_slope (м высоты на м) — до рельефа; дальше reach м не режет.
+// Только врезает: h = min(h, профиль); NaN не трогает.
+void river_path(float *h, int W, int H, const float *pts, int n, float cell, float half_bed, float bank_slope, float reach);
+
 } // namespace terra

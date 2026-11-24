@@ -210,6 +210,8 @@ static func _mat_floats(m: Projection) -> PackedFloat32Array:
 func _process(_delta: float) -> void:
 	if not gpu_ready or sky == null:
 		return
+	if bool(sky.get("still_idle")):
+		return          # 24.11: редактор, «Простой вид», ничего не меняется - облака не пересчитываем
 	var cam: Camera3D = sky.camera()
 	if cam == null:
 		return

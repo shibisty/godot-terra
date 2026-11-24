@@ -258,8 +258,9 @@ func _layer_row(ri: int, li: int, ev: Dictionary) -> Control:
 	to.value_changed.connect(func(x): _set_layer(ri, li, "to", x))
 	h.add_child(to)
 	var ob := OptionButton.new()
-	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.fit_to_longest_item = false      ## 24.11: длинные имена файлов не раздувают ширину панели
 	ob.clip_text = true
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ob.add_item("— нет —")
 	var cur := str(l.get("path", ""))
 	var sel := 0

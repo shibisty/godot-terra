@@ -176,6 +176,7 @@ var _rb_t := 0
 
 
 func _process(_dt: float) -> void:
+	TerraTime.tick()
 	if forest == null or not is_inside_tree():
 		return
 	var zs := carpet_zones()

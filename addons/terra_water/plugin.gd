@@ -10,6 +10,9 @@ const Dock := preload("res://addons/terra_water/editor/water_dock.gd")
 const BodyGizmo := preload("res://addons/terra_water/editor/water_body_gizmo.gd")
 
 var _dock: Control
+## 24.11: панель в прокрутке — её минимум (перенос текста в скрытой вкладке, длинный список) не растягивает
+## колонку вкладок и весь редактор за пределы окна (замер: колонка 1628×3074 при окне 2054 по высоте).
+var _wrap: ScrollContainer
 var _gizmo: EditorNode3DGizmoPlugin
 
 
@@ -18,7 +21,13 @@ func _enter_tree() -> void:
 	_dock.plugin = self
 	_dock.name = "Вода"
 	_dock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, _dock)
+	_dock.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_wrap = ScrollContainer.new()
+	_wrap.name = _dock.name
+	_wrap.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_wrap.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_wrap.add_child(_dock)
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, _wrap)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection)
 	scene_changed.connect(func(_r): _dock.refresh_list())
 	_gizmo = BodyGizmo.new()
@@ -36,8 +45,9 @@ func _exit_tree() -> void:
 		remove_node_3d_gizmo_plugin(_gizmo)
 		_gizmo = null
 	if _dock:
-		remove_control_from_docks(_dock)
-		_dock.queue_free()
+		remove_control_from_docks(_wrap)
+		_wrap.queue_free()
+		_wrap = null
 		_dock = null
 
 

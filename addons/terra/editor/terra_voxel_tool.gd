@@ -262,7 +262,7 @@ func apply_features(t: TerraTerrain, feats: Array) -> void:
 			q["b"] = (f["b"] as Vector3) - o
 		loc.append(q)
 	var root := EditorInterface.get_edited_scene_root()
-	var r := TerraVoxelChunk.place_features(t, loc, CHUNK, CELL, 16, root)
+	var r := TerraVoxelChunk.place_features(t, loc, CHUNK, CELL, 16, root, true)
 	if (r["new"] as Array).is_empty() and (r["before"] as Dictionary).is_empty():
 		return
 	var ur := plugin.get_undo_redo()

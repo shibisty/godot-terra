@@ -16,6 +16,9 @@ render_mode material_prepass;   // патч GB4: fragment() — только в 
 #ifdef TERRA_POMZ_FAR
 render_mode depth_farther;      // патч E16b: DEPTH ниже — только дальше сетки (раннее отсечение закрытых пикселей остаётся)
 #endif
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -1497,7 +1500,7 @@ void fragment() {
 		nd = normalize(mix(nd, n, pud));
 		float rr = rain_rate * shel;
 		if (rr > 0.01 && pud > 0.01) {
-			vec2 rip = terra_ripples(q, TIME, rr);
+			vec2 rip = terra_ripples(q, terra_time, rr);
 			float rf = pud * (1.0 - smoothstep(12.0, 60.0, dist));
 			nd = normalize(nd + vec3(rip.x, 0.0, rip.y) * 0.5 * rf);
 			col *= 1.0 + min(length(rip) * 1.4, 0.7) * rf;     // кольца видны и под ровным небом (френель, блики)
@@ -1542,7 +1545,7 @@ void fragment() {
 			float f1a;
 			float f1b;
 			// 20.11: ручейки без движения (rivulet_flow 0): узор вдоль нити неподвижен — неровная ширина и блеск остаются
-			float rtime = TIME * rivulet_flow;
+			float rtime = terra_time * rivulet_flow;
 			float rva = rivulet_pat(q, k0, dwn, rtime, spd, rvt, f1a);
 			float rvb = rivulet_pat(q, k1, dwn, rtime, spd, rvt, f1b);
 			float f1 = mix(f1a, f1b, fo);
