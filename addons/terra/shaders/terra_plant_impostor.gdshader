@@ -7,6 +7,9 @@
 // тени, туман, TAA — обычные Godot.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, skip_vertex_transform;
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -87,7 +90,7 @@ void vertex() {
 	v_sh_keep = IN_SHADOW_PASS ? shadow_keep : 1.0;
 	vec3 c = imp_sphere.xyz;
 	// ветер — наклон ствола (как у вокселей: ветви вдали не видны)
-	vec3 cw = plant_move_free(c, vec4(0.0), vec2(0.0), vec4(0.0), TIME * time_scale);
+	vec3 cw = plant_move_free(c, vec4(0.0), vec2(0.0), vec4(0.0), terra_time * time_scale);
 	vec3 cv = (MODELVIEW_MATRIX * vec4(cw, 1.0)).xyz;
 	bool ortho = PROJECTION_MATRIX[3][3] != 0.0;
 	vec3 V = ortho ? vec3(0.0, 0.0, 1.0) : normalize(-cv);

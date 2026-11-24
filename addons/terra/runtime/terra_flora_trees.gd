@@ -963,6 +963,7 @@ func is_idle() -> bool:
 # ---------------- кадр ----------------
 
 func _process(_dt: float) -> void:
+	TerraTime.tick()
 	if rules == null or not is_inside_tree():
 		return
 	_poll_tasks()

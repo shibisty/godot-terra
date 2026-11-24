@@ -874,14 +874,65 @@ func _process(delta: float) -> void:
 	if not ed:
 		advance(delta)
 		_meteors_step(delta)
-	if not paused and _clouds_shown():
+	var still := ed and _editor_still()
+	if not paused and _clouds_shown() and not still:
 		_time_s += delta
 		for i in cloud_layers.size():
 			_drift[i] = (_drift[i] as Vector2) + CloudLayers.drift_step(cloud_layers[i], delta * cloud_drift_scale)
-	update_now()
+	if still:
+		var sig := _still_sig()
+		_still_n = _still_n + 1 if (sig == _still_last and not _dirty) else 0
+		_still_last = sig
+	else:
+		_still_n = 0
+	still_idle = still and _still_n > STILL_FRAMES
+	if not still_idle:
+		update_now()
 	if clouds:
 		clouds.set_process(_clouds_shown())
 	frame_ms = (Time.get_ticks_usec() - t0) * 0.001
+
+
+# ---- 24.11: «Простой вид» в редакторе (EditorSetting terra/editor/simple_view, панель Terra) ----
+## Облака не плывут, небо не пересчитывается, пока не меняются камера и настройки узла (подпись ниже): иначе
+## каждый кадр - новые параметры материала и расчёт облаков, и редактор перерисовывает вид без остановки
+## (замер стенда 24.11: в простое 10-60 кадр/с, без узла неба - 2.5). После изменения - ещё STILL_FRAMES кадров
+## как обычно (облака на видеокарте копят историю кадров).
+const STILL_FRAMES := 24
+var still_idle := false
+var _still_n := 0
+var _still_last := 0
+var _still_props: Array = []
+var _still_chk_ms := -100000
+var _still_on := false
+
+
+func _editor_still() -> bool:
+	var now := Time.get_ticks_msec()
+	if now - _still_chk_ms > 1000:
+		_still_chk_ms = now
+		var ei = Engine.get_singleton(&"EditorInterface")
+		var es = ei.get_editor_settings() if ei != null else null
+		_still_on = es != null and es.has_setting("terra/editor/simple_view") and bool(es.get_setting("terra/editor/simple_view"))
+	return _still_on
+
+
+## Подпись состояния: сохраняемые переменные узла (настройки, слои облаков, время суток) + камера.
+func _still_sig() -> int:
+	if _still_props.is_empty():
+		for pr in get_property_list():
+			var u: int = pr["usage"]
+			if (u & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (u & PROPERTY_USAGE_STORAGE) != 0:
+				_still_props.append(pr["name"])
+	var a := []
+	for n in _still_props:
+		a.append(get(n))
+	var cam := camera()
+	if cam != null:
+		a.append(cam.global_transform)
+		a.append(cam.fov)
+		a.append(cam.get_viewport().get_visible_rect().size)
+	return hash(a)
 
 
 ## Небо, облака и свет - по текущим времени, месту и слоям (каждый кадр; тесты и стенд - сразу).

@@ -101,6 +101,15 @@ signal origin_shifted(d: Vector2)
 		editor_preview = v
 		if is_inside_tree() and Engine.is_editor_hint():
 			_rebuild_nodes()
+## 24.11: море в редакторе - ровная гладь на уровне моря (одна плоскость цвета воды пресета, без FFT, пены, прибоя
+## и дна): видно уровень и цвет, видеокарта не считает волны. Выкл. - полный предпросмотр (как раньше). Игра - как обычно.
+@export var editor_flat := true:
+	set(v):
+		editor_flat = v
+		if is_inside_tree() and Engine.is_editor_hint():
+			_rebuild_nodes()
+var _flat: MeshInstance3D
+var _flat_wv := -1
 ## WT3: рисовать море (поверхность до горизонта, карта пены, карта глубины, мокрый берег рельефа). Выкл. - узел
 ## только «погода» для водоёмов (TerraLake, TerraRiver, TerraPuddles): ветер и FFT-волны, моря в сцене нет
 ## (и в запросе TerraWater.query его нет).
@@ -436,6 +445,12 @@ func _rebuild_nodes() -> void:
 	particles = null
 	sheets = null
 	spray_fx = null
+	_flat = null
+	_flat_wv = -1
+	if Engine.is_editor_hint() and editor_preview and editor_flat:
+		if draw_sea:
+			_make_flat()
+		return
 	if Engine.is_editor_hint() and not editor_preview:
 		return
 	if DisplayServer.get_name() == "headless" and not force_visuals:
@@ -488,6 +503,41 @@ func _rebuild_nodes() -> void:
 	if RenderingServer.get_rendering_device() != null:
 		_make_underwater()
 		_make_near(qs)
+
+
+## 24.11: ровное море редактора. Цвет - scatter_color пресета (water_look()["glow"]: цвет толщи, который видно), блик
+## и отражение неба - обычный PBR Godot (не шейдер моря); это приближение, только чтобы видеть уровень и цвет.
+func _make_flat() -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(FLAT_SIZE, FLAT_SIZE)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	m.roughness = 0.08
+	m.metallic_specular = 0.5
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.top_level = true
+	_internal(mi, "FlatSea")
+	_flat = mi
+	_flat_tick()
+
+
+const FLAT_SIZE := 100000.0     ## м: плоскость до горизонта (одна клетка - точность не важна, она ровная)
+
+
+func _flat_tick() -> void:
+	if _flat == null:
+		return
+	if _flat_wv != water_version:
+		_flat_wv = water_version
+		var g: Color = water_look()["glow"]
+		(_flat.material_override as StandardMaterial3D).albedo_color = Color(g.r, g.g, g.b)
+	var cam := camera()
+	var cp := cam.global_position if cam != null else global_position
+	var np := Vector3(snappedf(cp.x, 1000.0), sea_level, snappedf(cp.z, 1000.0))
+	if not np.is_equal_approx(_flat.global_position):
+		_flat.global_position = np
 
 
 ## WT10: ближняя сетка, волновые частицы, волна-убийца и её гребень, брызги - только в игре (в редакторе облегчённо).
@@ -1667,7 +1717,7 @@ func _update_q() -> void:
 # ---------------- шаг моря ----------------
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() and not editor_preview:
+	if Engine.is_editor_hint() and (not editor_preview or editor_flat):
 		return
 	check_origin()
 	_heat_tick(delta)
@@ -2474,8 +2524,9 @@ func _process(delta: float) -> void:
 	var cp := cam.global_position if cam != null else global_position
 	if storm_follow_camera:
 		storm_center = Vector2(cp.x, cp.z)
-	if draw_sea and not (Engine.is_editor_hint() and not editor_preview):
+	if draw_sea and not (Engine.is_editor_hint() and (not editor_preview or editor_flat)):
 		_depth_tick(cp)
+	_flat_tick()
 	if surface != null:
 		surface.clear_water = clear_water
 		_apply_light()

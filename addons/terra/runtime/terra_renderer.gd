@@ -107,6 +107,8 @@ var _last_sbuf := PackedFloat32Array()
 ## O7: пока камера движется — облегчённый материал (качество 1, без POM и слоёв деталей), через 0.3 с покоя —
 ## полный. Включает панель Terra («Лёгкий при полёте»); по умолчанию выкл.
 var motion_quality := false
+## 24.11: «Лёгкий при рисовании» (панель Terra) — облегчённый материал, пока идёт мазок кисти, независимо от камеры.
+var force_light := false
 var _cam_xf := Transform3D()
 var _moving_t := -1.0
 var _light := false
@@ -637,6 +639,10 @@ func set_brush_cursor(local_xz: Vector2, radius: float, color := Color(1.0, 0.85
 
 
 func _process(delta: float) -> void:
+	# 24.11: время ряби дождя и ветра (TerraTime); в редакторе со «Простым видом» идёт только в дождь
+	if rain_rate > 0.01:
+		TerraTime.run_now()
+	TerraTime.tick()
 	if world == null:
 		return
 	if camera == null or not is_instance_valid(camera) or not camera.is_inside_tree():
@@ -824,7 +830,7 @@ func update_now() -> void:
 	if not cxf.is_equal_approx(_cam_xf):
 		_cam_xf = cxf
 		_moving_t = now
-	var light := motion_quality and _moving_t >= 0.0 and now - _moving_t < 0.3
+	var light := force_light or (motion_quality and _moving_t >= 0.0 and now - _moving_t < 0.3)
 	_light = light
 	_p(material, "material_quality", mini(material_quality, 1) if light else material_quality)
 	_p(material, "det_far", 0.01 if light else 1500.0)

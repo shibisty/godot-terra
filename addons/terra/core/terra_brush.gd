@@ -9,7 +9,7 @@ extends RefCounted
 ## Без terracore кисти не работают (GDScript-версия слишком медленная для правки).
 
 enum Op { RAISE, SMOOTH, FLATTEN, NOISE, STAMP, SET, PAINT, HINT_WET, HINT_ROCK, HINT_ZONE, HINT_CLEAR, TERRACE,
-	ERODE, ERODE_SCREE, ERODE_RIDGE, RIVER, SPECTRAL, SNOW }
+	ERODE, ERODE_SCREE, ERODE_RIDGE, RIVER, SPECTRAL, SNOW, RIVER_PATH }
 ## Спад к краю кисти (C++ brush_weight).
 enum Falloff { SMOOTH, LINEAR, SPHERE, FLAT, NEEDLE, GAUSS }
 const FALLOFF_NAMES := ["плавный (жёсткость)", "линейный (конус)", "сфера (купол)", "плоский (плато)",
@@ -19,7 +19,7 @@ const OP_NAMES := ["Поднять / опустить", "Сгладить", "В�
 	"Покрасить поверхность", "Правила: мокрее (Ctrl — суше)", "Правила: каменистее (Ctrl — мягче)",
 	"Правила: подтолкнуть зону (Ctrl — снять)", "Правила: снять подсказки", "Террасы",
 	"Эрозия кистью: каналы", "Эрозия кистью: осыпи", "Эрозия кистью: хребты", "Река по стоку",
-	"Хребты спектром (FFT)", "Снег: подсыпать (Ctrl — растопить)"]
+	"Хребты спектром (FFT)", "Снег: подсыпать (Ctrl — растопить)", "Река по пути мыши"]
 
 var world: TerraWorld
 var level := 0
@@ -98,7 +98,7 @@ var last_dab_tiles := 0
 
 
 const OP_IDS := ["raise", "smooth", "flatten", "noise", "stamp", "set", "paint", "hint_wet", "hint_rock", "hint_zone",
-	"hint_clear", "terrace", "erode", "erode_scree", "erode_ridge", "river", "spectral", "snow"]
+	"hint_clear", "terrace", "erode", "erode_scree", "erode_ridge", "river", "spectral", "snow", "river_path"]
 const FALLOFF_IDS := ["smooth", "linear", "sphere", "flat", "needle", "gauss"]
 
 
@@ -262,6 +262,10 @@ func stamp_build() -> void:
 
 
 func begin_stroke(x: float, z: float) -> void:
+	_rp = PackedVector2Array()
+	_rp_t = 0
+	erode_drain()                     # недосчитанное прошлым мазком — до нового
+	_eq = PackedVector2Array()
 	_before.clear()
 	_touched.clear()
 	_active = true
@@ -282,21 +286,27 @@ func stroke_to(x: float, z: float, dt: float) -> int:
 	var p := Vector2(x, z)
 	if _last.x == INF:
 		_last = p
-		dab(x, z, dt)
+		if is_erode():
+			erode_enqueue(x, z)
+		else:
+			dab(x, z, dt)
 		return 1
-	# эрозия: отпечаток дороже — реже по пути и не больше трёх за событие мыши (кисть не отстаёт от курсора)
+	# эрозия: отпечаток дороже — реже по пути; 24.11: весь путь в очередь (раньше — не больше трёх за событие мыши,
+	# при тормозах — прыжок через путь), считает erode_pump в рабочем потоке
 	var step := maxf(radius * (0.6 if is_erode() else spacing_frac), world.spacing_at(level))
 	var d := _last.distance_to(p)
 	if d < step:
 		return 0
 	var n := int(d / step)
 	var dir := (p - _last) / d
-	if is_erode() and n > 3:
-		step = d / 3.0
-		n = 3
 	for i in n:
 		_last += dir * step
-		dab(_last.x, _last.y, dt / n)
+		if is_erode():
+			_eq.append(_last)
+		else:
+			dab(_last.x, _last.y, dt / n)
+	if is_erode():
+		erode_pump()
 	return n
 
 
@@ -344,6 +354,8 @@ func _tail(hc := -1, hv := 0.0) -> Array:
 
 ## Один отпечаток в точке мира (x, z).
 func dab(x: float, z: float, dt: float) -> int:
+	if op == Op.RIVER_PATH:
+		return _river_path_dab(x, z)
 	if is_paint():
 		return _dab_paint(x, z)
 	if is_erode():
@@ -469,10 +481,22 @@ func _dab_paint(x: float, z: float) -> int:
 
 
 ## Эрозия кистью: симуляция на квадрате 3.2·R вокруг точки, изменение × вес кисти × глубина — к высотам и наносам.
+## 24.11: три части — подготовка (сбор области, главный поток), расчёт (_erode_compute — можно в рабочем потоке, только
+## копии данных), применение (к тайлам, главный поток). Мазок кладёт отпечатки по всему пути мыши в очередь (_eq),
+## erode_pump считает их по одному в рабочем потоке — курсор не ждёт расчёта (видео пользователя 24.11: кольцо кисти
+## отставало от мыши и прыгало, пропуская путь). _dab_erode — то же сразу (dab, тесты).
 func _dab_erode(x: float, z: float) -> int:
+	var job := _erode_prepare(x, z)
+	if job.is_empty():
+		return 0
+	_erode_compute(job)
+	return _erode_apply(job)
+
+
+func _erode_prepare(x: float, z: float) -> Dictionary:
 	if not TerraErosionJob.available():
 		push_error("TerraBrush: эрозия кистью — нужна библиотека terracore 0.4+")
-		return 0
+		return {}
 	var t0 := Time.get_ticks_usec()
 	var core := TerraNative.core()
 	var sp := world.spacing_at(level)
@@ -503,42 +527,73 @@ func _dab_erode(x: float, z: float) -> int:
 	# уменьшить → эрозия → увеличить обе карты (разность увеличенных = увеличенная разность)
 	var wc := mini(w, ERODE_GRID if op != Op.ERODE_RIDGE else RIDGE_GRID)
 	var cell := sp * float(w - 1) / float(wc - 1)
+	return {"t0": t0, "x": x, "z": z, "sp": sp, "rgx0": rgx0, "rgz0": rgz0, "w": w, "m": m, "tiles": tiles,
+		"coords": coords, "before": before, "wc": wc, "cell": cell, "op": op, "strength": strength,
+		"erode_params": erode_params.duplicate(true), "erode_depth": erode_depth, "river": _river_params(cell),
+		"bp": PackedFloat64Array([op, x, z, radius, 1.0, hardness, sp, 0.0, 0.0, noise_freq, noise_seed, 0, 0.0, 0.0, 0]
+			+ _tail()), "radius": radius}
+
+
+## Расчёт отпечатка по подготовленной области: только job (копии) и чистые функции ядра — годится для рабочего потока.
+static func _erode_compute(job: Dictionary) -> void:
+	var tc := Time.get_ticks_usec()
+	var core := TerraNative.core()
+	var before: PackedFloat32Array = job["before"]
+	var w: int = job["w"]
+	var wc: int = job["wc"]
+	var cell: float = job["cell"]
+	var jop: int = job["op"]
+	var st: float = job["strength"]
+	var ep: Dictionary = job["erode_params"]
+	var ed: float = job["erode_depth"]
 	var src := before if wc == w else _resample(before, w, wc)
 	var res: PackedFloat32Array
-	if op == Op.ERODE:
+	if jop == Op.ERODE:
 		# явные русла по стоку (stream power): врезание по водосбору и уклону, наносы — на выполаживании;
 		# порог водосбора — от размера участка (малая кисть тоже режет)
-		var cp := {"cell": cell, "iters": 4 + int(4.0 * clampf(strength, 0.0, 20.0)), "k": 0.01 * erode_depth,
+		var cp := {"cell": cell, "iters": 4 + int(4.0 * clampf(st, 0.0, 20.0)), "k": 0.01 * ed,
 			"a0": clampf(0.03 * wc * wc, 6.0, 150.0) * cell * cell, "widen": 0.35}
-		cp.merge(erode_params, true)
+		cp.merge(ep, true)
 		res = core.call("carve_channels", src, wc, wc, cp)
-	elif op == Op.ERODE_RIDGE:
-		var rp := {"cell": cell, "iters": mini(4 + int(clampf(strength, 0.0, 20.0)), 16),
-			"uplift": 0.02 * erode_depth, "k_ridge": 0.25 * erode_depth, "k_valley": 0.025 * erode_depth,
+	elif jop == Op.ERODE_RIDGE:
+		var rp := {"cell": cell, "iters": mini(4 + int(clampf(st, 0.0, 20.0)), 16),
+			"uplift": 0.02 * ed, "k_ridge": 0.25 * ed, "k_valley": 0.025 * ed,
 			"a0": clampf(0.03 * wc * wc, 6.0, 150.0) * cell * cell, "r0": 0.45,
-			"ridge_w": maxf(3.0 * cell, radius * 0.15)}
-		rp.merge(erode_params, true)
+			"ridge_w": maxf(3.0 * cell, float(job["radius"]) * 0.15)}
+		rp.merge(ep, true)
 		res = core.call("ridge_sculpt", src, wc, wc, rp)
-	elif op == Op.RIVER:
-		res = (core.call("river_carve", src, wc, wc, _river_params(cell)) as Dictionary).get("heights", src)
+	elif jop == Op.RIVER:
+		res = (core.call("river_carve", src, wc, wc, job["river"]) as Dictionary).get("heights", src)
 	else:
 		var e = ClassDB.instantiate(&"TerraErosion")
 		var p := TerraErosionJob.default_params()
 		p["cell"] = cell
 		p.merge({"rain": 0.0, "thermal_every": 1, "thermal_rate": 0.5, "talus_deg": 30.0}, true)
-		p.merge(erode_params, true)
+		p.merge(ep, true)
 		e.call("setup", src, wc, wc, p)
-		e.call("run", 8 + int(12.0 * clampf(strength, 0.0, 20.0)), 0)
+		e.call("run", 8 + int(12.0 * clampf(st, 0.0, 20.0)), 0)
 		res = e.call("get_heights")
 	var b0 := before
 	var after := res
 	if wc != w:
 		b0 = _resample(src, wc, w)
 		after = _resample(res, wc, w)
-	var bp := PackedFloat64Array([op, x, z, radius, 1.0, hardness, sp, 0.0, 0.0, noise_freq, noise_seed, 0, 0.0, 0.0, 0]
-		+ _tail())
-	var d: PackedFloat32Array = core.call("brush_delta", b0, after, w, w, rgx0, rgz0, bp,
-		erode_depth if op == Op.ERODE_SCREE else 1.0)
+	job["d"] = core.call("brush_delta", b0, after, w, w, job["rgx0"], job["rgz0"], job["bp"],
+		ed if jop == Op.ERODE_SCREE else 1.0)
+	job["compute_us"] = Time.get_ticks_usec() - tc
+
+
+func _erode_apply(job: Dictionary) -> int:
+	var core := TerraNative.core()
+	var d: PackedFloat32Array = job.get("d", PackedFloat32Array())
+	var w: int = job["w"]
+	if d.size() != w * w:
+		return 0
+	var m: int = job["m"]
+	var rgx0: int = job["rgx0"]
+	var rgz0: int = job["rgz0"]
+	var tiles: Array = job["tiles"]
+	var coords: PackedInt64Array = job["coords"]
 	last_erode_delta = 0.0
 	for i in range(0, d.size(), maxi(1, d.size() / 4096)):
 		last_erode_delta = maxf(last_erode_delta, absf(d[i]))
@@ -557,10 +612,184 @@ func _dab_erode(x: float, z: float) -> int:
 		_erode_parents[c] = true
 	if Time.get_ticks_msec() - _erode_flush_t > 250:
 		_flush_erode_parents()
-	last_erode_ms = (Time.get_ticks_usec() - t0) / 1000.0
-	last_dab_us = Time.get_ticks_usec() - t0
+	last_erode_ms = float(job.get("compute_us", 0)) / 1000.0
+	last_dab_us = int(job.get("compute_us", 0))
 	last_dab_tiles = tiles.size()
 	return w * w
+
+
+# ---------------- 24.11: река по пути мыши ----------------
+## Пользователь: «реки рисовать, где надо, а не где может быть». Русло — вдоль пути мыши (весь мазок — одна река):
+## исток — более высокий конец пути, дно — рельеф по оси минус глубина, вниз по течению не выше (река в гору не течёт:
+## через бугор — врезается каньоном); поперёк — плоское дно 0,45 радиуса от оси, откос до рельефа у радиуса.
+## Глубина — 2 м × «Глубина ×» (erode_depth). Во время мазка русло перестраивается целиком раз в RP_UPDATE_MS (тайлы —
+## из снимка «до», затем врезка: вид сразу, путь целиком); в конце мазка — окончательно. C++ terracore 0.55 river_path.
+
+const RP_UPDATE_MS := 150
+var _rp := PackedVector2Array()           ## путь мыши (мировые x, z)
+var _rp_t := 0
+var last_rp_ms := 0.0
+
+
+func _river_path_dab(x: float, z: float) -> int:
+	var p := Vector2(x, z)
+	var sp := world.spacing_at(level)
+	if not _rp.is_empty() and _rp[_rp.size() - 1].distance_to(p) < maxf(sp, radius * 0.1):
+		return 0
+	_rp.append(p)
+	_stroke_pts.append(p)
+	var dr := Rect2(x - radius, z - radius, 2.0 * radius, 2.0 * radius)
+	_stroke_rect = dr if _stroke_rect.size == Vector2.ZERO else _stroke_rect.merge(dr)
+	if _rp.size() >= 2 and Time.get_ticks_msec() - _rp_t >= RP_UPDATE_MS:
+		river_path_update()
+	return 1
+
+
+## Перестроить русло по всему пути (тайлы — из снимка «до» мазка).
+func river_path_update() -> void:
+	_rp_t = Time.get_ticks_msec()
+	var core := TerraNative.core()
+	if core == null or not core.has_method("river_path") or _rp.size() < 2 or world == null:
+		if core != null and not core.has_method("river_path"):
+			push_error("TerraBrush: река по пути — нужна библиотека terracore 0.55+")
+		return
+	var t0 := Time.get_ticks_usec()
+	var sp := world.spacing_at(level)
+	var depth := maxf(2.0 * erode_depth, 0.2)
+	var half_top := maxf(radius, 2.0 * sp)
+	var half_bed := half_top * 0.45
+	var bank := depth / maxf(half_top - half_bed, sp)
+	# откос продолжается до рельефа: в каньоне (дно глубже рельефа больше depth) — дальше радиуса
+	var reach := minf(half_top * 3.0 + 10.0, half_top + 30.0 / maxf(bank, 0.05))
+	# 1) тайлы, тронутые мазком, — к снимку «до»: русло всегда считается по исходному рельефу
+	for k in _touched:
+		var tt := world.cached_by_key(k)
+		if tt != null and _before.has(k) and _before[k] is PackedFloat32Array:
+			tt.heights = (_before[k] as PackedFloat32Array).duplicate()
+	# 2) путь с шагом клетки, рельеф по оси
+	var pts := PackedVector2Array([_rp[0]])
+	for i in range(1, _rp.size()):
+		var a := _rp[i - 1]
+		var b := _rp[i]
+		var nseg := maxi(1, int(ceil(a.distance_to(b) / sp)))
+		for q in range(1, nseg + 1):
+			pts.append(a.lerp(b, float(q) / nseg))
+	var g := PackedFloat32Array()
+	g.resize(pts.size())
+	var last := NAN
+	for i in pts.size():
+		var h := world.height_at(pts[i].x, pts[i].y, level, -1, true)
+		if is_nan(h):
+			h = last if not is_nan(last) else 0.0
+		g[i] = h
+		last = h
+	# исток — выше: средняя высота первой и последней десятой пути
+	var nq := maxi(1, pts.size() / 10)
+	var h0 := 0.0
+	var h1 := 0.0
+	for i in nq:
+		h0 += g[i]
+		h1 += g[pts.size() - 1 - i]
+	if h1 > h0:
+		pts.reverse()
+		g.reverse()
+	var bed := PackedFloat32Array()
+	bed.resize(pts.size())
+	var prev := INF
+	for i in pts.size():
+		var v := g[i] - depth
+		if i > 0:
+			v = minf(v, prev - 0.0005 * sp)     # вниз по течению — не выше (уклон дна не меньше 0,05 %)
+		bed[i] = v
+		prev = v
+	# 3) тайлы в рамке пути ± reach — врезка (каждый тайл — по своим отсчётам)
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in pts:
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var ts := world.tile_size(level)
+	var n := world.n
+	var m := n - 1
+	var prm := {"cell": sp, "half_bed": half_bed, "bank_slope": bank, "reach": reach}
+	var parents := []
+	for tz in range(floori((lo.y - reach) / ts), floori((hi.y + reach) / ts) + 1):
+		for tx in range(floori((lo.x - reach) / ts), floori((hi.x + reach) / ts) + 1):
+			var t := world.editable_tile(level, tx, tz)
+			var k := t.key()
+			if not _before.has(k):
+				_before[k] = t.heights.duplicate()
+			var loc := PackedFloat32Array()
+			loc.resize(pts.size() * 3)
+			for i in pts.size():
+				loc[i * 3] = pts[i].x / sp - tx * m
+				loc[i * 3 + 1] = pts[i].y / sp - tz * m
+				loc[i * 3 + 2] = bed[i]
+			var d: PackedFloat32Array = core.call("river_path", t.heights, n, n, loc, prm)
+			if d.size() != n * n:
+				continue
+			t.heights = core.call("region_add", t.heights, n, tx * m, tz * m, 1, d, n, n, tx * m, tz * m)
+			_touched[k] = true
+			world.mark_dirty(t)
+			parents.append(t.coord)
+	for c in parents:
+		_erode_parents[c] = true
+	if Time.get_ticks_msec() - _erode_flush_t > 250:
+		_flush_erode_parents()
+	last_rp_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	last_dab_us = Time.get_ticks_usec() - t0
+	last_dab_tiles = parents.size()
+
+
+# ---------------- 24.11: очередь отпечатков эрозии ----------------
+
+var _eq := PackedVector2Array()          ## центры отпечатков, ждущие расчёта (весь путь мыши)
+var _etask := -1
+var _ejob := {}
+
+
+## Отпечаток эрозии — в очередь (расчёт — erode_pump, в рабочем потоке).
+func erode_enqueue(x: float, z: float) -> void:
+	_eq.append(Vector2(x, z))
+	erode_pump()
+
+
+func erode_busy() -> bool:
+	return _etask >= 0 or not _eq.is_empty()
+
+
+func erode_queue_size() -> int:
+	return _eq.size() + (1 if _etask >= 0 else 0)
+
+
+## Готовый расчёт — применить; очередь не пуста — следующий в рабочий поток. Звать каждый кадр.
+func erode_pump() -> void:
+	if _etask >= 0:
+		if not WorkerThreadPool.is_task_completed(_etask):
+			return
+		WorkerThreadPool.wait_for_task_completion(_etask)
+		_etask = -1
+		_erode_apply(_ejob)
+		_ejob = {}
+	if _eq.is_empty() or world == null:
+		return
+	var p := _eq[0]
+	_eq.remove_at(0)
+	var job := _erode_prepare(p.x, p.y)
+	if job.is_empty():
+		return
+	_ejob = job
+	_etask = WorkerThreadPool.add_task(func(): _erode_compute(job), false, "terra erode dab")
+
+
+## Досчитать очередь сейчас (конец мазка без ожидания, новый мазок поверх недосчитанного).
+func erode_drain() -> void:
+	var guard := 0
+	while erode_busy() and guard < 10000:
+		guard += 1
+		if _etask >= 0:
+			WorkerThreadPool.wait_for_task_completion(_etask)
+		erode_pump()
 
 
 ## Параметры C++ river_carve под кисть: водосбор и ширина — от радиуса (область отпечатка 6R × 6R: у края области
@@ -827,10 +1056,13 @@ func _flush_erode_parents() -> void:
 
 
 func end_stroke() -> Dictionary:
+	erode_drain()                     # обычно уже пусто: плагин ждёт очередь (erode_busy) перед концом мазка
+	if op == Op.RIVER_PATH and _rp.size() >= 2:
+		river_path_update()           # окончательно — по всему пути
 	_active = false
 	_flush_erode_parents()
 	river_features = []
-	if op == Op.RIVER and river_voxels and not _touched.is_empty() and _stroke_rect.size != Vector2.ZERO:
+	if (op == Op.RIVER or op == Op.RIVER_PATH) and river_voxels and not _touched.is_empty() and _stroke_rect.size != Vector2.ZERO:
 		river_features = river_features_in(_stroke_rect.grow(radius), 24, _stroke_pts, radius)
 	_stroke_rect = Rect2()
 	_stroke_pts = PackedVector2Array()

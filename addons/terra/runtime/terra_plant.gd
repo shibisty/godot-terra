@@ -693,6 +693,7 @@ var _vk_t := 0.0
 
 
 func _process(dt: float) -> void:
+	TerraTime.tick()               # 24.11: ветер — terra_time (не TIME)
 	if not managed_ranges and not _lods.is_empty():
 		# угол обзора или высота вида поменялись — дальности LOD заново
 		_vk_t += dt

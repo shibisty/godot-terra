@@ -8,6 +8,9 @@
 // Ветер, рост, слом, приминание, давление — terra_plant.gdshaderinc.
 shader_type spatial;
 render_mode cull_back, depth_draw_opaque;
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -158,7 +161,7 @@ void vertex() {
 		v_sun = im * bark_sun;
 	}
 	// VP10: LOD ≥ 1 и тень — без пересчёта нормали по ветру (terra_plant.gdshaderinc)
-	plant_deform_lod(VERTEX, NORMAL, COLOR, UV2, CUSTOM0, CUSTOM1, TIME * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+	plant_deform_lod(VERTEX, NORMAL, COLOR, UV2, CUSTOM0, CUSTOM1, terra_time * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
 	if (v_rock < 0.5) {
 		if (CUSTOM0.w > 0.0) {         // 13.11: ветви и побеги — к земле у упавшего куска (ствол — нет)
 			VERTEX = plant_ground_press(VERTEX, CUSTOM1.xyz, MODEL_MATRIX, ground_plane, ground_press);

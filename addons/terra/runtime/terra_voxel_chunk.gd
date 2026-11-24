@@ -95,6 +95,8 @@ var _pos := PackedVector3Array()
 var _idx := PackedInt32Array()
 var _silent := false
 var _tiles_dirty := false
+var _tiles_t := 0                        ## мс — последняя правка рельефа под куском
+var _tile_rebuild := false               ## пересборка из-за правки рельефа: высоты под куском не изменились — не нужна
 var _world_conn: TerraWorld = null
 ## Подгрузка: собран ли (есть плотность и сетка), хочет ли рендер его видеть, устарел ли (правки / рельеф).
 var loaded := false
@@ -156,13 +158,27 @@ func _on_tile_changed(t: TerraTile) -> void:
 	var r := Rect2(t.coord.x * ts, t.coord.y * ts, ts, ts)
 	if not r.intersects(Rect2(a[0] - 1.0, a[2] - 1.0, size.x + 2.0, size.z + 2.0)):
 		return
+	# 24.11: пересборка — когда правки рельефа затихнут на 0,4 с (было — через 0,4 с после первой: при рисовании в
+	# сцене стенда куски пересобирались каждые 0,4 с синхронно — кадр ~0,9 с, кисть прыгала «как в 1 fps»)
+	_tiles_t = Time.get_ticks_msec()
 	if _tiles_dirty:
 		return
 	_tiles_dirty = true
-	get_tree().create_timer(0.4).timeout.connect(func():
+	get_tree().create_timer(0.4).timeout.connect(_tiles_quiet)
+
+
+func _tiles_quiet() -> void:
+	if not is_inside_tree():
 		_tiles_dirty = false
-		_heights_stale = true
-		_queue())
+		return
+	var left := 400 - (Time.get_ticks_msec() - _tiles_t)
+	if left > 10:
+		get_tree().create_timer(left / 1000.0).timeout.connect(_tiles_quiet)
+		return
+	_tiles_dirty = false
+	_heights_stale = true
+	_tile_rebuild = true
+	_queue()
 
 
 func _queue() -> void:
@@ -174,7 +190,8 @@ func _queue() -> void:
 		if _task < 0:
 			build_async()
 		return
-	if async_edit and is_inside_tree():
+	# 24.11: в редакторе — всегда в рабочем потоке (правка рельефа под 34 кусками стенда — секунды синхронно)
+	if (async_edit or Engine.is_editor_hint()) and is_inside_tree():
 		if not _queued:
 			_queued = true
 			_full_queued.call_deferred()
@@ -400,8 +417,21 @@ func build_async() -> void:
 	if core == null or not core.has_method("voxel_build") or _task >= 0:
 		return
 	var d := dims()
+	var hs_old := _heights
 	if _heights_stale or _heights.size() != (d.x + 1) * (d.z + 1) or not position.is_equal_approx(_heights_pos):
 		_heights_stale = not _sample_heights()
+	if _tile_rebuild:
+		# правили рельеф где-то в тайле (256 м), а под этим куском высоты те же — сетка не меняется
+		_tile_rebuild = false
+		if _density.size() == (d.x + 1) * (d.y + 1) * (d.z + 1) and hs_old.size() == _heights.size():
+			var same := true
+			for i in _heights.size():
+				if absf(_heights[i] - hs_old[i]) > 1e-3:
+					same = false
+					break
+			if same:
+				_stale = false
+				return
 	_connect_world()
 	_stale = false
 	var q := {"nx": d.x, "ny": d.y, "nz": d.z, "cell": cell, "origin": Vector3.ZERO, "heights": _heights.duplicate(),
@@ -449,6 +479,10 @@ func _process(_delta: float) -> void:
 			_full_async()
 			return
 		_apply_result(r, false)
+		if speleothems > 0.0:
+			_update_speleothems()
+		if _heights_stale and is_inside_tree():
+			get_tree().create_timer(0.5).timeout.connect(_queue)    # рельеф под куском ещё не загружен — позже
 		# коллизия — в конце мазка (finish_stroke кисти); прогон 00:03 — новые куски строили её посреди мазка
 		if not _pend.is_empty():
 			_stroke_build()
@@ -914,7 +948,8 @@ func hole_fraction() -> float:
 ## capsule, pool — sphere; копать с неровными стенками. Куски — в сетке chunk м (как у кисти «Объём»): нет — создаётся
 ## (не больше max_new на вызов; признак, которому не хватило кусков, пропускается). Без отмены — её собирает вызывающий
 ## по результату: {"new": [куски], "before": {кусок: ops до}, "placed": число признаков}.
-static func place_features(t: Node3D, feats: Array, chunk := 24.0, p_cell := 0.25, max_new := 8, owner_root: Node = null) -> Dictionary:
+static func place_features(t: Node3D, feats: Array, chunk := 24.0, p_cell := 0.25, max_new := 8, owner_root: Node = null,
+		async := false) -> Dictionary:
 	var have := {}
 	var list := []
 	_collect_chunks(t, list)
@@ -937,6 +972,7 @@ static func place_features(t: Node3D, feats: Array, chunk := 24.0, p_cell := 0.2
 			continue
 		for c in need:
 			var ch := TerraVoxelChunk.new()
+			ch.async_edit = async          # 24.11: подмывы реки после мазка — сборки в рабочем потоке
 			ch.name = "Voxel_%d_%d" % [c.x, c.y]
 			ch.cell = p_cell
 			ch.size = Vector3(chunk + p_cell, 12.0, chunk + p_cell)
@@ -956,13 +992,13 @@ static func place_features(t: Node3D, feats: Array, chunk := 24.0, p_cell := 0.2
 				if ch.position.y > lo.y - 2.0:
 					if not res["before"].has(ch) and not (res["new"] as Array).has(ch):
 						res["before"][ch] = ch.ops.duplicate(true)
-					ch.extend_down(lo.y - 2.0)
+					ch.extend_down(lo.y - 2.0, async)
 				if not res["before"].has(ch) and not (res["new"] as Array).has(ch):
 					res["before"][ch] = ch.ops.duplicate(true)
 				var o := {"op": "dig", "shape": "sphere" if kind == "pool" else "capsule", "a": a - ch.position,
 					"b": b - ch.position, "r": r, "smooth": clampf(r * 0.3, 0.2, 0.8),
 					"rough": 0.3 if kind == "undercut" else 0.4, "rough_scale": maxf(0.5, r * 0.6), "seed": sd}
-				ch.apply_ops([o], false)
+				ch.apply_ops([o], false, async)
 		res["placed"] += 1
 	for ch in res["new"]:
 		(ch as TerraVoxelChunk).finish_stroke()

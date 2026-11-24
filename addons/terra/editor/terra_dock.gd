@@ -1577,7 +1577,7 @@ func _build_erosion_ui() -> void:
 	_e_brush_rg = _toggle("Кисть: хребты", "F5: ЛКМ — поднять участок; гребни — по водоразделам (сток перевёрнутого рельефа), долины — врезание по стоку. Держать — выше и острее",
 		func(on: bool): _tool_toggle(plugin.Tool.RIDGE, on))
 	br2.add_child(_e_brush_rg)
-	_e_brush_rv = _toggle("Кисть: река", "F5: ЛКМ вдоль долины — русло по водосбору: ширина ∝ √водосбора, дно только вниз по течению, плавные берега",
+	_e_brush_rv = _toggle("Кисть: река", "ЛКМ — провести реку, где нужно: русло по пути мыши, исток — выше конец, дно только вниз по течению (через бугор — каньон); ширина — радиус, глубина — 2 м × «Глубина ×». Река по стоку (где может быть) — в списке кистей на вкладке «Кисти»",
 		func(on: bool): _tool_toggle(plugin.Tool.RIVER, on))
 	br2.add_child(_e_brush_rv)
 	_page.add_child(br2)
@@ -2654,9 +2654,12 @@ func _build_fields_ui() -> void:
 	for c in [_f_lat, _f_water, _f_t0]:
 		(c as SpinBox).value_changed.connect(func(_v): _apply_field_params())
 	_inspector = RichTextLabel.new()
-	_inspector.fit_content = true
+	# 24.11: высота — постоянная, с прокруткой: fit_content растил панель на все строки инспектора (замер: вид 3D
+	# 1772×2497 при экране высотой 1080 — проверяем, не панель ли раздувала окно редактора)
+	_inspector.fit_content = false
+	_inspector.scroll_active = true
 	_inspector.bbcode_enabled = true
-	_inspector.custom_minimum_size = Vector2(0, 60)
+	_inspector.custom_minimum_size = Vector2(0, 140)
 	_inspector.text = "Инспектор: наведите курсор на рельеф (узел TerraTerrain выделен)."
 	_footer.add_child(_inspector)
 
@@ -2846,7 +2849,8 @@ func show_stats() -> void:
 	var b: TerraBrush = plugin.brush
 	_b_stats.text = "отпечаток: %.1f мс, тайлов %d" % [b.last_dab_us / 1000.0, b.last_dab_tiles]
 	if b.is_erode() and _e_b_stats != null:
-		_e_b_stats.text = "отпечаток: %.0f мс, изменение до %.2f м%s" % [b.last_dab_us / 1000.0, b.last_erode_delta,
+		_e_b_stats.text = "отпечаток: %.0f мс%s, изменение до %.2f м%s" % [b.last_dab_us / 1000.0,
+			(", в очереди %d" % b.erode_queue_size()) if b.erode_busy() else "", b.last_erode_delta,
 			"  (здесь нечему осыпаться — склоны положе 30°)" if b.op == TerraBrush.Op.ERODE_SCREE and b.last_erode_delta < 0.005 else ""]
 
 

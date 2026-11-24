@@ -742,6 +742,7 @@ func _vkey(sp: String, v: Dictionary) -> String:
 # ---------------- построение ----------------
 
 func _process(dt: float) -> void:
+	TerraTime.tick()               # 24.11: ветер — terra_time (не TIME)
 	_poll_tasks()
 	# угол обзора, высота вида или дальность теней поменялись — дальности LOD заново (раз в 0.5 с)
 	_vk_t += dt

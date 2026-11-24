@@ -10,6 +10,9 @@
 // (листопад, цветение, плоды — без пересборки). Ветер — только наклон ствола (terra_plant.gdshaderinc).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, skip_vertex_transform;
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -259,7 +262,7 @@ void vertex() {
 		v_rw = vec2(t2.z, (tw + tr) * it);
 		}
 		// ветер — наклон ствола (ветви вдали не видны)
-		c = plant_move_free(c, vec4(0.0), vec2(0.0), vec4(0.0), TIME * time_scale);
+		c = plant_move_free(c, vec4(0.0), vec2(0.0), vec4(0.0), terra_time * time_scale);
 		vec3 cv = (MODELVIEW_MATRIX * vec4(c, 1.0)).xyz;
 		VERTEX = cv + vec3(cr * hxy * vgrow, 0.0);
 		// нормаль: средняя; разброс — к камере
@@ -280,7 +283,7 @@ void fragment() {
 	// покрытие: пиксель закрыт с вероятностью непрозрачности (свой узор у каждого вокселя — перекрытия складываются
 	// как 1 − Π(1 − a))
 	uvec2 px = uvec2(FRAGCOORD.xy);
-	uint fr = vox_temporal ? uint(TIME * 60.0) : 0u;
+	uint fr = vox_temporal ? uint(terra_time * 60.0) : 0u;
 	uint s = vox_hash(px.x + vox_hash(px.y + vox_hash(uint(v_seed) + vox_hash(fr))));
 	if (v_shadow > 0.5) {
 		s = vox_hash(uint(v_seed) * 2654435769u + 40503u);

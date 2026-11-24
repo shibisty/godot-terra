@@ -93,6 +93,8 @@ public:
 	double masked_mean(const PackedFloat32Array &h, const PackedFloat32Array &mask) const;
 	PackedFloat32Array inpaint_laplace(const PackedFloat32Array &region, const PackedFloat32Array &mask, int w, int h, int iters) const;
 	PackedFloat32Array ridge_sculpt(const PackedFloat32Array &heights, int w, int h, const Dictionary &params) const;
+	PackedFloat32Array river_path(const PackedFloat32Array &heights, int w, int h, const PackedFloat32Array &pts,
+			const Dictionary &params) const;
 	Dictionary river_carve(const PackedFloat32Array &heights, int w, int h, const Dictionary &params) const;
 	PackedFloat32Array carve_channels(const PackedFloat32Array &heights, int w, int h, const Dictionary &params) const;
 	PackedFloat32Array brush_delta(const PackedFloat32Array &before, const PackedFloat32Array &after, int w, int h, int64_t rgx0, int64_t rgz0, const PackedFloat64Array &params, double gain) const;

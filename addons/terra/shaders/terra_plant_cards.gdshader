@@ -5,6 +5,9 @@
 // (CUSTOM0, COLOR.g — фаза); повёрнутая к взгляду ребром — гаснет (её закрывает поперечная). Свет — по нормали атласа.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
+// 24.11: время ветра/ряби - глобальная униформа (TerraTime), не TIME: шейдер с TIME заставляет редактор перерисовывать
+// вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
+global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
@@ -50,7 +53,7 @@ vec3 imp_oct_dec(vec2 u) {
 void vertex() {
 	v_sh_keep = IN_SHADOW_PASS ? shadow_keep : 1.0;
 	// ветер: ветвь — поворот вокруг своей опоры, ствол — наклон (как у сеток)
-	VERTEX = plant_move_free(VERTEX, COLOR, vec2(0.0), CUSTOM0, TIME * time_scale);
+	VERTEX = plant_move_free(VERTEX, COLOR, vec2(0.0), CUSTOM0, terra_time * time_scale);
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_cn = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float s = fract(season);
