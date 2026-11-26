@@ -314,20 +314,37 @@ struct Gen {
 				const float u = (c[q].t - c[a].t) / std::max(1e-4f, c[b].t - c[a].t);
 				c[q].d = fa + (fb - fa) * u - c[q].o;
 			}
-			const float sh = clampf(p.bend_sharp, 0.0f, 1.0f);
+			// 24.11 (0.56): правки пользователя — всегда гладко. Было: смесь прямой (bend_sharp вида, у части видов
+			// 0,7–0,85) и Катмулла — Рома с равным шагом по точкам — у вставленных точек (шаг неравный) скачок
+			// касательной; ствол ломался коленом (снимок 24.11: «деревья не могут давать такой угол»). Теперь — кубический
+			// сплайн Эрмита по долям длины t (неравномерный Катмулл — Ром: касательная в точке — разность соседей,
+			// делённая на их расстояние по t; на концах — односторонняя), C1 по длине побега: изломов нет.
+			// Catmull, Rom 1974; базис Эрмита h00..h11 — стандартный.
+			const size_t m = c.size();
+			std::vector<C> cc;
+			cc.reserve(m);
+			for (const C &q : c) {
+				if (cc.empty() || q.t - cc.back().t > 1e-4f) cc.push_back(q);
+				else cc.back() = q;      // совпали по t — последняя правка
+			}
+			const size_t mc = cc.size();
+			std::vector<V3> tg(mc, V3(0, 0, 0));
+			for (size_t k = 0; k < mc; k++) {
+				const size_t a = k > 0 ? k - 1 : k, b = k + 1 < mc ? k + 1 : k;
+				const float dt = cc[b].t - cc[a].t;
+				if (dt > 1e-5f) tg[k] = (cc[b].d - cc[a].d) * (1.0f / dt);
+			}
 			size_t j = 0;
 			for (size_t i = 0; i < n; i++) {
 				const float t = (float)i / (n - 1);
-				while (j + 2 < c.size() && c[j + 1].t < t) j++;
-				const size_t j1 = std::min(c.size() - 1, j + 1);
-				const float u = clampf((t - c[j].t) / std::max(1e-4f, c[j1].t - c[j].t), 0.0f, 1.0f);
-				const V3 p1 = c[j].d, p2 = c[j1].d;
-				const V3 p0 = j > 0 ? c[j - 1].d : p1, p3 = j1 + 1 < c.size() ? c[j1 + 1].d : p2;
-				const V3 lin = p1 + (p2 - p1) * u;
-				const V3 cr = (p1 * 2.0f + (p2 - p0) * u + (p0 * 2.0f - p1 * 5.0f + p2 * 4.0f - p3) * (u * u) +
-									  (p1 * 3.0f - p0 - p2 * 3.0f + p3) * (u * u * u)) *
-						0.5f;
-				P[i] = P[i] + lin * sh + cr * (1.0f - sh);
+				while (j + 2 < mc && cc[j + 1].t < t) j++;
+				const size_t j1 = std::min(mc - 1, j + 1);
+				const float dt = std::max(1e-4f, cc[j1].t - cc[j].t);
+				const float u = clampf((t - cc[j].t) / dt, 0.0f, 1.0f);
+				const float u2 = u * u, u3 = u2 * u;
+				const float h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+				const V3 off = cc[j].d * h00 + tg[j] * (h10 * dt) + cc[j1].d * h01 + tg[j1] * (h11 * dt);
+				P[i] = P[i] + (j1 == j ? cc[j].d : off);
 			}
 			for (size_t i = 0; i < n; i++) {
 				const V3 dd = P[std::min(n - 1, i + 1)] - P[i > 0 ? i - 1 : 0];
@@ -536,6 +553,18 @@ struct Gen {
 		return std::max(mn, (int)std::ceil(s.length / seg_len(s.level, s.length, tier)));
 	}
 
+	// 26.11 (0.58): сегментов оси побега на LOD 0, ступени 0 — шаг, с которым ось растится на ЛЮБОМ LOD и ступени
+	// (centerline): дальние LOD и тонкие побеги только прореживают готовую ось. Раньше ось растилась заново с шагом
+	// × 1.8 (LOD 1) / × 3 (LOD 2): изгибы и волна ствола интегрировались иначе, ствол и крепления ветвей расходились
+	// с LOD 0 (снимок lodcmp 26.11: S-образный ствол на LOD 1 почти прямой) — растение при смене LOD меняло форму.
+	int seg_count_ref(const Stem &s) const {
+		float sl = p.seg_len > 0 ? p.seg_len : 0.0f;
+		if (sl <= 0) sl = s.length / (s.level == 0 ? 18.0f : (s.level == 1 ? 8.0f : (s.level == 2 ? 4.0f : 2.0f)));
+		sl = std::max(0.02f, sl);
+		const int mn = s.level >= 3 ? 2 : 3;
+		return std::max(mn, (int)std::ceil(s.length / sl));
+	}
+
 	int radial(int level, float r0, int tier = 0) const {
 		int m = (int)std::lround(5.0f + r0 * 90.0f);
 		if (level >= 2) m = r0 < 0.012f ? 3 : 4;   // тонкое — трёхгранное (издали не отличить)
@@ -552,9 +581,20 @@ struct Gen {
 		const PlantLevel &L = p.lv[std::min(3, std::max(1, s.level))];
 		const int tier = tier_of(s.r0, keep_stem(s));
 		int n = seg_count(s, tier);
+		// 24.11 (0.56): побег с правками скелета — колец не меньше 6 на отрезок между точками изгиба (у ствола 8
+		// отрезков): правка гладкая, но считается в кольцах трубки; у молодого дерева их 3–6 на весь ствол — гладкая
+		// кривая превращалась в ломаную (снимок 24.11). 6 — наш выбор; форма от числа колец не зависит (изгибы — по
+		// долям длины, см. KE ниже).
+		if (!edit_map.empty() && edit_map.count(s.seed)) {
+			const int K = s.level == 0 ? 8 : (s.stub ? 2 : (s.level == 1 ? 8 : (s.level == 2 ? 4 : 2)));
+			n = std::max(n, std::min(200, 6 * K));
+		}
 		// узлы стебля (бамбук, тростник): вблизи — чаще кольца, чтобы утолщение узла было видно
 		const bool nodes = p.node_step > 0.0f && s.level < p.node_levels && !s.root && p.lod == 0 && tier < 2;
 		if (nodes) n = std::max(n, std::min(900, (int)std::ceil(s.length / (p.node_step / (tier == 0 ? 12.0f : 4.0f)))));
+		// 0.58: ось — с шагом LOD 0 (seg_count_ref), колец на выходе — n_out (прореживание в конце)
+		const int n_out = n;
+		n = std::max(n, seg_count_ref(s));
 		V3 d = norm(s.dir);
 		V3 x = s.base;
 		const float curve = s.level == 0 ? 0.0f : (L.curve + rng.sym(L.curve_var)) * PI_P / 180.0f;
@@ -684,6 +724,25 @@ struct Gen {
 			sk->r0 = s.r0;
 		}
 		if (sk || (!edit_map.empty() && edit_map.count(s.seed))) deform(s.seed, s.dir, s.level == 0 ? 8 : KE, P, D, sk);
+		// 0.58: прореживание оси до n_out сегментов — точки на той же ломаной через равные доли длины
+		if (n_out < n && (int)P.size() == n + 1) {
+			std::vector<V3> P2, D2;
+			std::vector<float> R2;
+			P2.reserve(n_out + 1);
+			D2.reserve(n_out + 1);
+			R2.reserve(n_out + 1);
+			for (int i = 0; i <= n_out; i++) {
+				const float f = (float)i * n / n_out;
+				const int a = std::min((int)f, n - 1);
+				const float w = f - a;
+				P2.push_back(P[a] + (P[a + 1] - P[a]) * w);
+				D2.push_back(norm(D[a] * (1.0f - w) + D[a + 1] * w));
+				R2.push_back(R[a] * (1.0f - w) + R[a + 1] * w);
+			}
+			P.swap(P2);
+			D.swap(D2);
+			R.swap(R2);
+		}
 	}
 
 	static float angdiff(float a, float b) {

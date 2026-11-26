@@ -148,6 +148,9 @@ const LEAF_SHADERS := ["terra_plant_leaf.gdshader", "terra_plant_needle.gdshader
 const BARK_SHADERS := ["terra_plant_bark.gdshader"]          ## стебли — у LOD ≥ stems_lod нет
 
 var gpu_runs := 0                    ## перегенераций на GPU (с начала)
+## 25.11, readback: растений по LOD (0, 1, 2) и настоящих треугольников по LOD — что видеокарта рисует на самом деле
+## (Godot считает indirect по ёмкости групп); без групп «только тень».
+var real_by_lod := [0, 0, 0, 0, 0, 0]
 var gpu_overflow := 0                ## readback: растений не влезло в ёмкость групп
 var _gpu_on := false
 var _gpu_failed := false
@@ -350,6 +353,7 @@ func _mesh(sp_id: String, zd: TerraPlantZone, vi: int, lod: int) -> Mesh:
 	var vit := lerpf(float(vr[0]), float(vr[1]), float((h / 1000) % 1000) / 999.0)
 	var r := TerraPlantLab.make(sp, age, vit, 11 + vi * 97 + int(zd.param("seed")), lod)
 	var m: Mesh = r.get("mesh")
+	TerraEngine.strip_fringe(m, lod, true)        # 25.11: кайма листвы — только у ближней полосы
 	_meshes[key] = m
 	return m
 
@@ -1332,6 +1336,7 @@ func _apply_counts(data: PackedByteArray) -> void:
 	var tot_s := 0
 	var over := 0
 	var bs := {}
+	var rl := [0, 0, 0, 0, 0, 0]
 	for g in _groups:
 		var gi: int = g["gi"]
 		if gi >= c.size():
@@ -1342,8 +1347,21 @@ func _apply_counts(data: PackedByteArray) -> void:
 			tot_s += n
 			continue
 		tot += n
+		if not g.has("tris"):
+			var gm := g.get("mesh") as ArrayMesh
+			var gt := 0
+			if gm != null:
+				for s: int in gm.get_surface_count():
+					var il: int = gm.surface_get_array_index_len(s)
+					var al: int = gm.surface_get_array_len(s)
+					gt += (il if il > 0 else al) / 3
+			g["tris"] = gt
+		var gl := clampi(int(g.get("lod", 0)), 0, 2)
+		rl[gl] += n
+		rl[3 + gl] += n * int(g["tris"])
 		bs[g["sp"]] = int(bs.get(g["sp"], 0)) + n
 	instances = tot
+	real_by_lod = rl
 	shadow_instances = tot_s
 	by_species = bs
 	gpu_overflow = over

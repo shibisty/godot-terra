@@ -777,7 +777,9 @@ static func build_mesh(raw: Dictionary, mats: Array) -> ArrayMesh:
 		var m: Dictionary = raw.get(k, {})
 		if m.is_empty() or int(m.get("verts", 0)) == 0 or si >= mats.size() or mats[si] == null:
 			continue
-		var arr := _arrays(m)
+		# 24.11: массивы сетки — готовые из рабочего потока (prewarm_textures), иначе — здесь. _arrays — циклы GDScript
+		# по всем вершинам: у LOD 0 это и были 30–100 мс «сетки» в главном потоке (журнал 24.11).
+		var arr: Array = m["_arr"] if m.has("_arr") else _arrays(m)
 		var fl := CUSTOM_FLAGS
 		if arr[Mesh.ARRAY_CUSTOM2] != null:
 			fl |= (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) \
@@ -1068,6 +1070,8 @@ static func _ico_mid(verts: Array[Vector3], mid: Dictionary, a: int, b: int) -> 
 static func prewarm_shaders() -> void:
 	for sh in [BARK_SHADER, LEAF_SHADER, FLOWER_SHADER, FRUIT_SHADER]:
 		TerraEngine.e16_shader(sh)      # 14.11: и листва — вариант AA1 (край альфы), G4 и др.
+	for sh in [LEAF_SHADER, FLOWER_SHADER, FRUIT_SHADER]:
+		TerraEngine.plain_shader(sh)    # 25.11: вариант без каймы — для дальних LOD (TerraEngine.strip_fringe)
 
 
 ## VP11: размах высоты коры, м (A альбедо — высота 0..1): объёмная кора — метка бейка «bark_depth» (hmax − hmin),
@@ -1359,6 +1363,11 @@ const TWIG_K := [1.6, 1.3, 0.9]
 ## карточке), хвоя — кисть (хвоинок, угол).
 ## k — во сколько раз карточка крупнее (бюджет LOD): листьев / веточек на карточке во столько же раз больше.
 ## twigs — VP1: те же карточки голыми веточками (листопадные зимой, terra_plant_leaf.gdshader).
+## 26.11: сторона клетки атласа листьев и веточек, пикс. (атлас — 2 × 2 клетки). 256 — как было; для проверки
+## «листва ближних крон размазана» — переменная окружения TERRA_LEAF_CELL (512 / 1024). Ставить до сборки растений.
+static var leaf_cell := maxi(64, int(OS.get_environment("TERRA_LEAF_CELL"))) if OS.get_environment("TERRA_LEAF_CELL") != "" else 256
+
+
 static func leaf_atlas(sp: Dictionary, cell := 256, k := 1.0, twigs := false) -> Texture2D:
 	var fo := _leaf_atlas_fo(sp, k, twigs)
 	var key := "leaf:%s:%d" % [JSON.stringify(fo), cell]
@@ -1895,7 +1904,7 @@ static func materials(sp: Dictionary, height: float, leaf_k := 1.0, state := {})
 	bm.set_shader_parameter("moss_color", _c(bk.get("moss_color", "#566f2c")))
 	var lm := ShaderMaterial.new()
 	lm.shader = TerraEngine.e16_cached(LEAF_SHADER)
-	var latlas := leaf_atlas(sp, 256, leaf_k)
+	var latlas := leaf_atlas(sp, leaf_cell, leaf_k)
 	lm.set_shader_parameter("leaf_tex", latlas)
 	if latlas != null and latlas.has_meta(&"normal"):
 		lm.set_shader_parameter("leaf_nrm", latlas.get_meta(&"normal"))
@@ -1920,7 +1929,7 @@ static func materials(sp: Dictionary, height: float, leaf_k := 1.0, state := {})
 	var se: Dictionary = sp.get("season", {})
 	if not bool(se.get("evergreen", true)) and not is_needle and float(state.get("ghost_area", 0.0)) > 0.0:
 		# VP1: листопадные зимой — часть карточек голыми веточками (вместо тонких побегов без трубки: бюджет коры)
-		var tt := leaf_atlas(sp, 256, leaf_k, true)
+		var tt := leaf_atlas(sp, leaf_cell, leaf_k, true)
 		var keep := twig_keep(tt, int(state.get("lod", 0)), float(state.get("ghost_area", 0.0)), float(state.get("card_area", 0.0)))
 		lm.set_shader_parameter("winter_twigs", true)
 		lm.set_shader_parameter("twig_tex", tt)
@@ -2133,6 +2142,32 @@ static func make(id_or_spec: Variant, age: float, vitality: float, seed: int, lo
 
 
 ## Готовые массивы генератора (generate_raw — можно в потоке) → сетка с материалами (главный поток).
+## 24.11: атласы листвы (и веточек зимой, цветов) под вариант — заранее, в рабочем потоке (лес: задача варианта).
+## В главном потоке finish их только берёт из кэша: замер 24.11 — сборка варианта берёзы 0,9–1,5 с в главном потоке
+## (вариант со своим атласом). Атласы и кэш (_tex_cache под _mutex) — для любого потока (см. _leaf_atlas_image).
+## Условия — как в materials().
+static func prewarm_textures(sp: Dictionary, raw: Dictionary) -> void:
+	if raw.is_empty():
+		return
+	var st: Dictionary = raw.get("stats", {})
+	var fo: Dictionary = sp.get("foliage", {})
+	var prm: Dictionary = raw.get("params", {})
+	var k := float(prm.get("atlas_k", prm.get("leaf_cluster", 1.0))) / maxf(1.0, float(fo.get("cluster", 1.0)))
+	leaf_atlas(sp, leaf_cell, k)
+	var se: Dictionary = sp.get("season", {})
+	var is_needle := str(fo.get("type", "leaf")) == "needle"
+	if not bool(se.get("evergreen", true)) and not is_needle and float(st.get("ghost_area", 0.0)) > 0.0:
+		leaf_atlas(sp, leaf_cell, k, true)
+	var fl: Dictionary = sp.get("flowers", {})
+	if FLOWER_TYPES.find(str(fl.get("type", "none"))) > 0:
+		var fsc := float(prm.get("flower_scale", 1.0))
+		flower_atlas(sp, 128, fsc * fsc)
+	for sk in SURFACES:
+		var m: Dictionary = raw.get(sk, {})
+		if not m.is_empty() and int(m.get("verts", 0)) > 0 and not m.has("_arr"):
+			m["_arr"] = _arrays(m)
+
+
 static func finish(sp: Dictionary, raw: Dictionary, age: float, vitality: float, seed: int, opts := {}) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var st: Dictionary = raw["stats"]
@@ -2146,7 +2181,11 @@ static func finish(sp: Dictionary, raw: Dictionary, age: float, vitality: float,
 		"mutation": int(st.get("mutation", 0)), "seed": seed, "flower_k": fsc * fsc,
 		"lod": int(raw["params"].get("lod", 0)), "ghost_area": float(st.get("ghost_area", 0.0)),
 		"card_area": float(st.get("card_area", 0.0))})
+	var t1 := Time.get_ticks_msec()
 	var mesh := build_mesh(raw, mats)
+	var t2 := Time.get_ticks_msec()
+	if t2 - t0 >= 30:
+		print("Terra: растение %s — материалы %d мс, сетка %d мс" % [str(sp.get("id", "?")), t1 - t0, t2 - t1])
 	var tris := 0
 	var verts := 0
 	for sk in SURFACES:

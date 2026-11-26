@@ -64,7 +64,17 @@ const SHADOW_K := [1.0, 0.3, 0.12, 0.08]
 ## тени сеткой × по виду (тень жердняка и кустов — вокселями, кроме самых ближних). VP10: тень сеткой — только у
 ## ближних (деревья 1.3 → 2.2: на «Ультра» ×1.5 — до ~75 м у дуба, было ~130 м, дальше — воксели; с 3 — до 55 м — лес
 ## с высоты терял тени крон), жердняк 2 → 4 (~14 м), кусты 3 → 6.
-const LOD_K := [1.0, 0.5, 0.5, 1.0]
+## 26.11: static var (был const LOD_K) — замер lod_small: у жердняка и кустов LOD 0 → 1 переключается вдвое ближе, чем
+## у деревьев (куст 3 м — в 4 м от камеры, жердь 8 м — в 12 м): смена вида прямо перед камерой (ролики walk / run).
+## Замер walk2 26.11 (шаг 1.6 м/с, 12 с): с 0.5 — два скачка яркости всего кадра на 13 из 255, с 1.0 — ни одного больше
+## 2.4; GPU 104 → 102 мс (шаг), 113 → 118 мс (бег) — в пределах разброса; треугольников +2 %. Было [1.0, 0.5, 0.5, 1.0].
+static var lod_k := [1.0, 1.0, 1.0, 1.0]
+## 27.11: ствол у карточек LOD 1 — сеткой (TerraPlantCards.add_trunk); false — карточками крест-накрест, как было
+static var card_trunk_mesh := true
+## 27.11: карточки ветвей (IM2) в LOD 1 — по виду варианта (деревья, жердняк, кусты, мёртвая древесина). У жердняка и
+## кустов — нет: LOD 1 у них включается в 8–23 м от камеры, карточек на маленькое растение мало, и подмена кроны видна
+## (снимки lodcmp, ролики walk 26.11); им — упрощённая сетка генератора (ось та же, что у LOD 0, с ядра 0.58).
+static var card_kinds := [true, false, false, false]
 const SH_MESH_K := [2.2, 4.0, 6.0, 1.0]
 ## VP10: начало вокселей × по виду (voxel_start): жердняк и подрост — под пологом, сквозь него (крупные пятна там не
 ## видны), их LOD 2 — 1000 деревьев в виде 1 на ПК; кусты — немного раньше.
@@ -111,6 +121,13 @@ const SHADOW_K_VP9 := [1.0, 0.5, 0.2, 0.12]
 		_dirty_tables()
 		if v:
 			_queue_impostors()
+## 24.11, опыт (по примеру Cosmo Tree Gen: импостер вместо дерева на всей дальней дистанции — 2 треугольника): дальние
+## полосы вокселей, начиная с этого уровня (0…4), рисуются импостером IM1 варианта; −1 — выкл. (воксели, как было).
+## Тени — по-прежнему вокселями. Замер 11.11: полосы вокселей 2–4 — 32–42 мс, полоса импостеров — в пределах шума.
+@export_range(-1, 4) var far_impostors := -1:
+	set(v):
+		far_impostors = v
+		_dirty_tables()
 ## IM2: деревья LOD 1 (140–400 пикс.) — карточками главных ветвей (_Cards); выкл — сетка LOD 1.
 @export var impostor_cards := true:
 	set(v):
@@ -449,7 +466,7 @@ func _opts(e: Dictionary = {}) -> Dictionary:
 	var o := {"death": 0, "mutation": 0}
 	var k := int(e.get("kind", 0))
 	if k == 0 and not e.is_empty():
-		o["budget_k"] = TREE_BUDGET
+		o["budget_k"] = tree_budget
 	elif k == 1:
 		o["budget_k"] = YOUNG_BUDGET
 		o["budget_k_far"] = SMALL_FAR_BUDGET
@@ -461,7 +478,8 @@ func _opts(e: Dictionary = {}) -> Dictionary:
 
 ## Бюджет треугольников LOD 0 × (TerraPlantLab: tris_budget): взрослые деревья (LOD 0 — только ближние ≥ 400 пикс.;
 ## в густом лесу их десятки, а сетки LOD 0 — ~80 % памяти варианта), молодые и кусты.
-const TREE_BUDGET := 0.8
+## 26.11: static var (был const) — доля бюджета треугольников LOD 0 взрослого дерева (40 000 × доля); замер tree_budget
+static var tree_budget := 0.8
 const YOUNG_BUDGET := 0.3
 const SHRUB_BUDGET := 0.45
 ## LOD 1–2 жердняка и кустов × (в густом лесу их LOD 2 — сотни в кадре: в виде 1 жердняк LOD 2 — 2 млн треугольников)
@@ -500,6 +518,7 @@ func _start_meshes() -> void:
 			var res := []
 			for lod in 3:
 				res.append(TerraPlantLab.generate_raw(spec, age, vit, sd, lod, opts))
+				TerraPlantLab.prewarm_textures(spec, res[res.size() - 1])   # 24.11: атласы и массивы сетки — в потоке
 			_mutex.lock()
 			_results["m%d" % i] = [res, (Time.get_ticks_usec() - t0) / 1000.0]
 			_mutex.unlock()
@@ -560,6 +579,7 @@ func _variant_ready(i: int, raw0: Dictionary) -> void:
 			return
 		var m: Mesh = c["mesh"]
 		var st: Dictionary = c["stats"]
+		TerraEngine.strip_fringe(m, lod)        # 25.11: кайма листвы — только у ближних LOD
 		e["meshes"][lod] = m
 		e["surfaces"][lod] = m.get_surface_count()
 		e["tris"][lod] = int(st.get("tris", 0))
@@ -643,7 +663,7 @@ func _start_cards(i: int) -> void:
 	if e.get("imc", "none") != "none":
 		return
 	var m0: Mesh = e["meshes"][0]
-	if m0 == null or int(e["kind"]) == 3 or e["meshes"][1] == null or RenderingServer.get_rendering_device() == null:
+	if m0 == null or not bool(card_kinds[int(e["kind"])]) or e["meshes"][1] == null or RenderingServer.get_rendering_device() == null:
 		e["imc"] = "no"
 		return
 	var mats := []
@@ -734,8 +754,16 @@ func _cards_ready(i: int, baked: Dictionary) -> void:
 	var mats := []
 	for s in m0.get_surface_count():
 		mats.append(m0.surface_get_material(s))
-	e["imc_mesh"] = _Cards.mesh_from(baked["mesh"])
 	e["imc_mat"] = _Cards.material(built, mats)
+	e["imc_mesh"] = _Cards.mesh_from(baked["mesh"])
+	e["imc_trunk"] = false
+	# 27.11: ствол LOD 1 — сеткой (треугольники ствола сетки LOD 1), а не двумя карточками крест-накрест
+	if card_trunk_mesh and e["meshes"][1] != null:
+		var tm: ArrayMesh = _Cards.mesh_from(baked["mesh"], true)
+		tm.surface_set_material(0, e["imc_mat"])
+		if _Cards.add_trunk(tm, e["meshes"][1]) > 0:
+			e["imc_mesh"] = tm
+			e["imc_trunk"] = true
 	e["imc"] = "ready"
 	_dirty_tables()
 	_mark_wall()
@@ -1133,7 +1161,7 @@ func rep_for(e: Dictionary, s: float, d: float, jit: float) -> int:
 	var pend := _pend(e, vox, pv)
 	if hk < pend:
 		return -1
-	var ls := lod_scale * float(LOD_K[int(e["kind"])])
+	var ls := lod_scale * float(lod_k[int(e["kind"])])
 	if hk * ls >= lod_pixels.x:
 		return 0
 	if hk * ls >= lod_pixels.y:
@@ -1163,8 +1191,8 @@ func _slot_reach(e: Dictionary, slot: int) -> float:
 	var pv := _pv(e)
 	var far := k / maxf(0.5, _pend(e, vox, pv))
 	match slot:
-		0: return minf(far, k * lod_scale * float(LOD_K[int(e["kind"])]) / maxf(1.0, lod_pixels.x))
-		1: return minf(far, k * lod_scale * float(LOD_K[int(e["kind"])]) / maxf(1.0, lod_pixels.y))
+		0: return minf(far, k * lod_scale * float(lod_k[int(e["kind"])]) / maxf(1.0, lod_pixels.x))
+		1: return minf(far, k * lod_scale * float(lod_k[int(e["kind"])]) / maxf(1.0, lod_pixels.y))
 		2: return minf(far, k / maxf(0.5, pv))
 		SH_MESH, SH_VOX: return minf(shadow_dist * _shadow_share(int(e["kind"])), far) + float(e["H"]) * SCALE_MAX
 	var lv := slot - VOX0
@@ -1181,11 +1209,14 @@ func _slot_res(e: Dictionary, slot: int) -> Array:
 	if (slot == 2 or slot == SH_MESH) and impostors and e.get("imp") == "ready":
 		return [e["imp_mesh"], e["imp_mat"]]          # IM1: импостер вместо сетки LOD 2 (и её тени)
 	if slot == 1 and impostors and impostor_cards and e.get("imc") == "ready":
-		return [e["imc_mesh"], e["imc_mat"]]          # IM2: карточки ветвей вместо сетки LOD 1
+		# IM2: карточки ветвей вместо сетки LOD 1; со стволом сеткой материалы — на поверхностях (без общего)
+		return [e["imc_mesh"], null if e.get("imc_trunk", false) else e["imc_mat"]]
 	if slot <= 2:
 		return [e["meshes"][slot], null] if e["meshes"][slot] != null else []
 	if slot == SH_MESH:
 		return [e["meshes"][2], null] if e["meshes"][2] != null else []
+	if far_impostors >= 0 and slot >= VOX0 + far_impostors and slot < SH_MESH and impostors and e.get("imp") == "ready":
+		return [e["imp_mesh"], e["imp_mat"]]          # опыт 24.11: дальние полосы — импостером
 	if e["vox"] != "ready":
 		return []
 	var lv := slot - VOX0 if slot < SH_MESH else int(e["vshadow"])
@@ -1373,7 +1404,7 @@ func _gpu_tables() -> void:
 		# A: высота, LOD_K и SH_MESH_K вида, готов
 		var kd := int(e["kind"])
 		# VP10: A.w — готов (> 0) и множитель начала вокселей по виду (VOX_START_K)
-		f.append_array([float(e["H"]), float(LOD_K[kd]), float(sh_mesh_k[kd]), float(VOX_START_K[kd]) if ready else 0.0])
+		f.append_array([float(e["H"]), float(lod_k[kd]), float(sh_mesh_k[kd]), float(VOX_START_K[kd]) if ready else 0.0])
 		f.append_array([c[0], c[1], c[2], c[3]] if vr else [0.0, 0.0, 0.0, 0.0])
 		f.append_array([c[4] if vr else 0.0, float(e["vfirst"]) if vr else -1.0, float(e["vshadow"]) if vr else -1.0,
 			float((e["vlevels"] as Array).size()) if vr else 0.0])
@@ -2534,6 +2565,7 @@ func _map_update(gh: TerraGpuHeights, hrid: RID, org: Vector3, cp: Vector3) -> v
 	mat.set_shader_parameter("flora_fade", Vector4(r0 * 0.55, r0, far_tint_strength if far_tint else 0.0, 0.92))
 	mat.set_shader_parameter("flora_ground_k", Vector4(1.0 if ground_tint > 0.0 else 0.0, ground_tint, ground_patches, ground_tint_near))
 	mat.set_shader_parameter("herb_ground_ao", herb_ground_ao)
+	mat.set_shader_parameter("herb_carpet", TerraEngine.herb_carpet)        # 26.11: дальняя трава ковром
 	_map_mat = mat
 	_map_rect = Vector4(x0, z0, map_size * map_texel, 1.0)
 	_herb_canopy_push()
@@ -2734,7 +2766,7 @@ func _cpu_build(k: Vector2i, cp: Vector3) -> void:
 			var hk := float(e["H"]) * s * _vk / d * jit
 			var kd := int(e["kind"])
 			var sslot := SH_MESH if (not voxels or e["vox"] != "ready" \
-				or hk * lod_scale * float(LOD_K[kd]) >= shadow_mesh_px * float(sh_mesh_k[kd])) else SH_VOX
+				or hk * lod_scale * float(lod_k[kd]) >= shadow_mesh_px * float(sh_mesh_k[kd])) else SH_VOX
 			var key2: int = int(t["sv"]) * SLOTS + sslot
 			if not by.has(key2):
 				by[key2] = []
@@ -2982,6 +3014,30 @@ func real_tris() -> Vector2i:
 		else:
 			vis += n * t
 	return Vector2i(vis, sh)
+
+
+## 26.11: то же по слотам (LOD 0, 1, 2, уровни вокселей…): [треугольников, экземпляров] — куда уходит геометрия кадра.
+func real_tris_by_slot() -> Array:
+	var out := []
+	for i in SLOTS:
+		out.append(Vector2i.ZERO)
+	for gi in _groups.size():
+		var g: Dictionary = _groups[gi]
+		if g.is_empty() or not bool(g.get("vis", false)):
+			continue
+		var n: int = int(g.get("count", 0))
+		var e: Dictionary = _sv[gi / SLOTS]
+		var slot: int = gi % SLOTS
+		if slot >= SH_MESH:
+			continue
+		var t := 0
+		if slot <= 2:
+			t = int(e["tris"][slot])
+		else:
+			var lv := slot - VOX0
+			t = 2 * int(e["vlevels"][lv]["count"]) if lv >= 0 and lv < (e["vlevels"] as Array).size() else 0
+		out[slot] += Vector2i(n * t, n)
+	return out
 
 
 var _st_t := 0

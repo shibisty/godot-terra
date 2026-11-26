@@ -36,6 +36,12 @@ uniform float alpha_cut = 0.5;
 // 0 — как до GN1 (сравнение в grain_bench)
 uniform float thin_aa = 1.0;
 uniform float translucency = 0.45;
+// 24.11 (TERRA_LEAF_SSS): x — искажение нормалью δ, y — степень p, z — сила лепестка s (Barré-Brisebois 2011)
+uniform vec3 leaf_sss = vec3(0.3, 4.0, 4.0);       // 25.11: вариант t4 подбора (leaf_sss_pick)
+// x — сила света сквозь крону, y — глубина пропускания, м (SSS_TRANSMITTANCE_DEPTH), z — захват за терминатор (BOOST)
+uniform vec3 leaf_sss_crown = vec3(4.0, 40.0, 1.0);
+uniform int leaf_sss_dbg = 0;
+uniform float leaf_sss_blur = 0.0;        // сила экранного рассеяния Godot (0 — только пропускание)
 uniform float tex_tint = 1.0;          // 1 — цвет из текстуры × оттенок, 0 — только оттенок
 uniform float tex_color = 0.0;         // 1 — свой цвет картинки (свои листья), состояние — сдвигом от живого цвета
 // листопадные (evergreen, leaf_out, leaf_fall — в terra_plant.gdshaderinc): осенний цвет (autumn) — доли года
@@ -341,7 +347,7 @@ void fragment() {
 	}
 	ALBEDO = c;
 	imp_a = c;
-	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
+	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	float gl = top_gloss * (0.8 + 0.4 * fract(v_leaf * 3.7)) * terra_look_leaf_gloss();   // VOL: в пасмурно - матовее
 	// LEAF2 (скриншот 05.11: листья «пластиковые» - снизу на фоне неба бело-голубые): лист матовее, отражение неба
 	// слабее (низ листа - почти без блеска, его цвет - просвет, а не отражение)
@@ -394,6 +400,47 @@ void fragment() {
 	// просвет: тоньше — светлее, на просвет — желтее (хлорофилл пропускает жёлто-зелёный); травы — ровнее по высоте
 	vec4 nm = texture(leaf_nrm, UV);
 	BACKLIGHT = c * vec3(1.15, 1.2, 0.6) * translucency * mix(herb ? 0.7 : 0.4, 1.0, ao) * mix(1.25, 0.8, nm.a) * (1.0 - 0.7 * sn);
+#ifdef TERRA_LEAF_SSS
+	// 24.11, опыт «просвет листвы» (пользователь: без рассеяния листва плоская). Два слагаемых, оба — в этом же проходе:
+	// A) направленный просвет — Barré-Brisebois, Bouchard, «Approximating Translucency for a Fast, Cheap and Convincing
+	//    Subsurface Scattering Look», GDC 2011: I = (pow(saturate(dot(E, −(L + N·δ))), p)·s + a)·толщина. У нас a = 1 и
+	//    толщина — уже в BACKLIGHT (как было), добавляется лепесток: лист вспыхивает, когда смотрим сквозь него на солнце.
+	//    Допущение: множитель к BACKLIGHT Godot (тот ещё умножает на −N·L и тень), а не своя light(). δ, p, s — на глаз.
+	// B) свет сквозь крону — пропускание Godot по карте теней (SSS_TRANSMITTANCE_*: толщина = глубина точки за ближайшим
+	//    к солнцу заслоном, exp(−(8,25·z / depth)²)): дальняя от солнца сторона кроны и её глубина не чернеют от тени
+	//    своих же листьев, а светятся жёлто-зелёным, слабее с толщиной. depth 8 м — затухание в e раз на ~1 м кроны
+	//    (допущение); за дальностью теней не работает.
+	{
+		vec3 l_v = normalize((VIEW_MATRIX * vec4(normalize(vec3(terra_canopy_sun.x, 1.0, terra_canopy_sun.y)), 0.0)).xyz);
+		float lt = pow(clamp(dot(VIEW, -normalize(l_v + NORMAL * leaf_sss.x)), 0.0, 1.0), leaf_sss.y);
+		BACKLIGHT *= 1.0 + leaf_sss.z * lt;
+		// 25.11 (снимки leaf_sss): BACKLIGHT до листьев почти не доходит — нормали листвы «изогнуты» наружу от оси кроны,
+		// у обеих сторон карточки одни: лист солнечной стороны кроны получает свет как лицевой (N·L > 0, просвет Godot = 0),
+		// лист теневой стороны — в тени своих же листьев (BACKLIGHT × тень = 0). Обнуление BACKLIGHT меняло кадр на 0,04
+		// ступени. Поэтому просвет на лепестке — цветом листа: смотрим сквозь лист на солнце — он желтее и ярче (цвет
+		// пропускания, как у BACKLIGHT), освещён тем же «лицевым» светом с тенью движка. Усиление 1 + 0,35·s — на глаз.
+		ALBEDO *= mix(vec3(1.0), vec3(1.15, 1.2, 0.6) * (1.0 + 0.35 * leaf_sss.z), lt * clamp(2.0 * translucency, 0.0, 1.0) * (1.0 - sn));
+		// пропускание Godot включается только вместе с рассеянием (scene_forward_clustered.glsl: ENABLE_SSS и
+		// ENABLE_TRANSMITTANCE — «both required»): сила рассеяния — 0 (размытия нет), нужна только запись
+		SSS_STRENGTH = max(leaf_sss_blur, 0.02);
+		vec3 tcol = c * vec3(1.15, 1.2, 0.6) * translucency * mix(1.25, 0.8, nm.a) * (1.0 - 0.7 * sn);
+		// движок умножает силу пропускания на силу рассеяния (transmittance_color.a *= sss_strength): рассеяние —
+		// наименьшее (0,02: размытия почти нет), сила пропускания делится на него обратно
+		float sss_k = max(leaf_sss_blur, 0.02);
+		SSS_TRANSMITTANCE_COLOR = vec4(tcol, leaf_sss_crown.x / sss_k);
+		SSS_TRANSMITTANCE_DEPTH = leaf_sss_crown.y;
+		SSS_TRANSMITTANCE_BOOST = leaf_sss_crown.z;
+		// проверка по частям (test/plant_leaf_shot.gd): 1 — лепесток пурпурным свечением (блок работает, направление
+		// солнца верное), 2 — BACKLIGHT = 0, 3 — BACKLIGHT × 10 (доходит ли BACKLIGHT до света на этой сборке)
+		if (leaf_sss_dbg == 1) {
+			EMISSION += vec3(1.0, 0.0, 1.0) * lt * 5.0;
+		} else if (leaf_sss_dbg == 2) {
+			BACKLIGHT = vec3(0.0);
+		} else if (leaf_sss_dbg == 3) {
+			BACKLIGHT *= 10.0;
+		}
+	}
+#endif
 	// LEAF3 (скриншоты 05.11: «пластик», не видно, что лист просвечивает): просвет рассеянным светом неба - снизу
 	// лист светится жёлто-зелёным (свет сквозь пластинку), сильнее, когда смотрим вверх на фоне неба; глубже в
 	// кроне - меньше (свет туда не доходит); BACKLIGHT Godot - только от солнца

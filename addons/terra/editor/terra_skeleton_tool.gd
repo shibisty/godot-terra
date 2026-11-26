@@ -44,6 +44,15 @@ func select(p: TerraPlant) -> void:
 	plant = p
 	_built_for = -1
 	_dirty = true
+	_fsel = _forest_of(p) if p != null else []
+	_lost_ms = 0
+
+
+## 24.11: дерево леса — узел внутри куска раскладки; кусок пересобирается (правка зоны, рельефа рядом) — узел новый,
+## выделение пропадало. Помним [лес, зона, ключ] и находим дерево снова (до LOST_WAIT_MS, пока кусок достраивается).
+var _fsel: Array = []
+var _lost_ms := 0
+const LOST_WAIT_MS := 3000
 
 
 func _all_plants(n: Node, out: Array) -> void:
@@ -208,10 +217,24 @@ func process(_delta: float) -> void:
 	if plant == null:
 		return
 	if not is_instance_valid(plant) or not plant.is_inside_tree():
+		if _fsel.size() == 3 and is_instance_valid(_fsel[0]) and is_instance_valid(_fsel[1]):
+			var np: TerraPlant = (_fsel[0] as TerraForest).tree_node(_fsel[1], _fsel[2])
+			if np != null and np.is_inside_tree():
+				hide_overlay()
+				plant = np
+				_built_for = -1
+				_dirty = true
+				_lost_ms = 0
+				return
+			if _lost_ms == 0:
+				_lost_ms = Time.get_ticks_msec()
+			if Time.get_ticks_msec() - _lost_ms < LOST_WAIT_MS:
+				return
 		hide_overlay()
 		plant = null
+		_fsel = []
 		return
-	if _dirty and not plant._queued and not plant._params.is_empty():
+	if _dirty and not plant.building() and not plant._params.is_empty():
 		_dirty = false
 		_build()
 

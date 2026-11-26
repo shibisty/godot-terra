@@ -743,7 +743,9 @@ func _vkey(sp: String, v: Dictionary) -> String:
 
 func _process(dt: float) -> void:
 	TerraTime.tick()               # 24.11: ветер — terra_time (не TIME)
+	var tp := Time.get_ticks_usec()
 	_poll_tasks()
+	_slow("готовые сборки (_poll_tasks)", tp)
 	# угол обзора, высота вида или дальность теней поменялись — дальности LOD заново (раз в 0.5 с)
 	_vk_t += dt
 	if _vk_t > 0.5:
@@ -794,7 +796,9 @@ func _process(dt: float) -> void:
 	while not _dirty.is_empty() and Time.get_ticks_usec() - t0 < 6000:
 		var key: String = _dirty.keys()[0]
 		_dirty.erase(key)
+		var tb := Time.get_ticks_usec()
 		_build_chunk(key)
+		_slow("кусок %s" % key, tb)
 	if _dirty.is_empty():
 		_count()
 		changed.emit()
@@ -1225,6 +1229,7 @@ func _start_variant(vk: String, sp: String, vp: Dictionary) -> void:
 		var res := []
 		for lod in 3:
 			res.append(TerraPlantLab.generate_raw(spec, vp["age"], vp["vitality"], vp["seed"], lod, opts))
+			TerraPlantLab.prewarm_textures(spec, res[lod])   # 24.11: атласы — здесь, не в главном потоке
 		_mutex.lock()
 		_results[vk] = [sp, vp, opts, res]
 		_mutex.unlock()
@@ -1245,7 +1250,9 @@ func _notification(what: int) -> void:
 
 
 func _poll_tasks() -> void:
+	var tpv := Time.get_ticks_usec()
 	_poll_voxels()
+	_slow("воксельные дальние деревья (_poll_voxels)", tpv)
 	if _tasks.is_empty():
 		return
 	for id in _tasks.keys():
@@ -1263,17 +1270,25 @@ func _poll_tasks() -> void:
 		var sp: String = r[0]
 		var vp: Dictionary = r[1]
 		var spec := TerraPlantLab.spec(sp)
+		var tl := Time.get_ticks_usec()
+		var parts := []                  # 24.11: из чего состоит долгий шаг (вывод, если дольше SLOW_MS)
 		for lod in 3:
 			var raw: Dictionary = r[3][lod]
 			if raw.is_empty():
 				continue
+			var tf := Time.get_ticks_usec()
 			var m := TerraPlantLab.finish(spec, raw, vp["age"], vp["vitality"], vp["seed"], r[2])
+			parts.append("LOD%d сетка %.0f мс" % [lod, (Time.get_ticks_usec() - tf) / 1000.0])
 			var ck := TerraPlant.cache_key(sp, vp["age"], vp["vitality"], vp["seed"], lod, r[2])
 			TerraPlant._mesh_cache[ck] = {"mesh": m["mesh"], "stats": m["stats"], "root_lines": m.get("root_lines", []),
 				"limb_lines": m.get("limb_lines", []), "params": m.get("params", {}), "near": m.get("near", {})}
 		_variants[vk] = "ready"
+		var tv := Time.get_ticks_usec()
 		if voxel_far and not r[3][0].is_empty():
 			_start_voxels(vk, sp, vp, r[3][0])
+		parts.append("вокс. запуск %.0f мс" % ((Time.get_ticks_usec() - tv) / 1000.0))
+		var tw := Time.get_ticks_usec()
+		var nw: int = (_waiting.get(vk, []) as Array).size()
 		for e in _waiting.get(vk, []):
 			if e[1] is Array:
 				# пачка
@@ -1284,8 +1299,13 @@ func _poll_tasks() -> void:
 			elif is_instance_valid(e[1]):
 				(e[1] as Node).free()
 		_waiting.erase(vk)
+		parts.append("расстановка %d — %.0f мс" % [nw, (Time.get_ticks_usec() - tw) / 1000.0])
+		var tc := Time.get_ticks_usec()
 		_count()
 		changed.emit()
+		parts.append("подсчёт и сигнал %.0f мс" % ((Time.get_ticks_usec() - tc) / 1000.0))
+		if (Time.get_ticks_usec() - tl) / 1000.0 >= SLOW_MS:
+			print("Terra: лес — вариант %s (%s): %s" % [vk, sp, ", ".join(parts)])
 		break   # по варианту за кадр (сборка сеток — в главном потоке)
 
 
@@ -1491,3 +1511,13 @@ func plants() -> Array:
 func is_idle() -> bool:
 	return _dirty.is_empty() and _tasks.is_empty() and _waiting.is_empty() and _moved.is_empty() and _vox_tasks.is_empty() \
 		and (trees == null or trees.is_idle())
+
+
+## 24.11: «сильное подвисание при создании зоны» — долгие шаги леса в главном потоке в вывод (дольше SLOW_MS).
+const SLOW_MS := 30.0
+
+
+static func _slow(what: String, t0_us: int) -> void:
+	var ms := (Time.get_ticks_usec() - t0_us) / 1000.0
+	if ms >= SLOW_MS:
+		print("Terra: лес — %s %.0f мс" % [what, ms])

@@ -120,7 +120,7 @@ void TerraCore::_bind_methods() {
 }
 
 String TerraCore::version() const {
-	return "terracore 0.55 (река по пути мыши)";
+	return "terracore 0.58 (ось побега одна на всех LOD)";
 }
 
 PackedByteArray TerraCore::encode_heights(const PackedFloat32Array &h, int n, double quantum) const {

@@ -176,9 +176,68 @@ func _tiles_quiet() -> void:
 		get_tree().create_timer(left / 1000.0).timeout.connect(_tiles_quiet)
 		return
 	_tiles_dirty = false
+	if _task >= 0:
+		# идёт сборка со старой рамкой — рамку менять после неё
+		_tiles_dirty = true
+		get_tree().create_timer(0.2).timeout.connect(_tiles_quiet)
+		return
+	_refit_height()
 	_heights_stale = true
 	_tile_rebuild = true
 	_queue()
+
+
+## 24.11: рельеф под куском ушёл за рамку по высоте (каньон реки глубже низа, подъём выше верха) — кусок висел в
+## воздухе или торчал стеной (видео 24.11). Рамка куска у поверхности (Voxel_*: подмывы реки, кисть «Объём»; пещеры
+## Cave_* не трогаем) — по новому рельефу, как при создании (place_features: низ на 8 м ниже, верх на 4 м выше), и не
+## меньше правок: добавленный объём целиком, выкопанное — вниз (ход под землёй); выкопанное выше рельефа — воздух,
+## его не держим. Правки остаются на месте в мире (сдвиг, как в extend_down).
+const REFIT_DEPTH := 8.0
+const REFIT_ABOVE := 4.0
+
+
+func _refit_height() -> void:
+	if not str(name).begins_with("Voxel_"):
+		return
+	var grid := _terrain_grid()
+	if grid.is_empty():
+		return
+	var lo := INF
+	var hi := -INF
+	for h in grid:
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	lo -= REFIT_DEPTH
+	hi += REFIT_ABOVE
+	for o in ops:
+		var r := float(o.get("r", 0.0)) + cell
+		var shp := str(o.get("shape", "sphere"))
+		var ys := [(o.get("a", Vector3()) as Vector3).y + position.y]
+		if shp in ["capsule", "fill"] and o.has("b"):
+			ys.append((o["b"] as Vector3).y + position.y)
+		elif shp == "box" and o.has("b"):
+			r += absf((o["b"] as Vector3).y)          # у коробки b — половина размера (как в extend_down: не точка)
+		for y in ys:
+			lo = minf(lo, y - r)
+			if str(o.get("op", "")) != "dig":
+				hi = maxf(hi, y + r)
+	var y0 := floorf(lo / cell) * cell
+	var y1 := ceilf(hi / cell) * cell
+	if absf(y0 - position.y) < 0.5 * cell and absf(y1 - (position.y + size.y)) < 0.5 * cell:
+		return
+	var dy := position.y - y0
+	var moved: Array[Dictionary] = []
+	for o in ops:
+		var q: Dictionary = o.duplicate()
+		q["a"] = (q.get("a", Vector3()) as Vector3) + Vector3(0, dy, 0)
+		if str(q.get("shape", "sphere")) in ["capsule", "fill"] and q.has("b"):
+			q["b"] = (q["b"] as Vector3) + Vector3(0, dy, 0)
+		moved.append(q)
+	_silent = true
+	ops = moved
+	position.y = y0
+	size.y = y1 - y0
+	_silent = false
 
 
 func _queue() -> void:

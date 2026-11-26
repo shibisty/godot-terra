@@ -456,3 +456,11 @@ func shore_level(x: float, z: float) -> float:
 		var j := clampi(roundi((z - float(c.y) * ts) / sp), 0, n - 1)
 		return (d["shore"] as PackedFloat32Array)[j * n + i]
 	return NAN
+
+
+## 24.11: падение при закрытии редактора (код -1073741819, «A Thread object is being destroyed without its completion»):
+## объект освобождается, пока его фоновая задача ещё считает. Дождаться её.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _thread != null:
+		_thread.wait_to_finish()      # без _apply: карта уходит
+		_thread = null

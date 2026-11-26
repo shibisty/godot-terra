@@ -83,12 +83,16 @@ func stop(wait := true) -> void:
 		_quit = true
 		_mutex.unlock()
 		_sem.post()
-		if wait or not _thread.is_alive():
+		# 24.11: в редакторе — всегда ждать. Дамп падения при закрытии редактора (код -1073741819): поток считал
+		# compute_fields, когда terracore.dll уже выгружена. Рельеф уходит из дерева после плагина, «сирота» ждала
+		# сборщика (_Reaper), а его добавление — отложенный вызов, при закрытии он не выполняется; поток переживал
+		# библиотеку. В игре (выход из сцены стенда) — как было: не ждать, сборщик присоединит.
+		var tree := Engine.get_main_loop() as SceneTree
+		if wait or Engine.is_editor_hint() or not _thread.is_alive() or tree == null:
 			_thread.wait_to_finish()
 		else:
 			_orphans.append([_thread, self])     # объект жив, пока жив поток
 			if _reaper == null or not is_instance_valid(_reaper):
-				var tree := Engine.get_main_loop() as SceneTree
 				if tree != null:
 					_reaper = _Reaper.new()
 					_reaper.name = "TerraFieldsReaper"

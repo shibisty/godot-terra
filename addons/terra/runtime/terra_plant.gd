@@ -259,7 +259,88 @@ func _queue() -> void:
 
 func _do_rebuild() -> void:
 	_queued = false
-	rebuild()
+	rebuild(true)
+
+
+## 24.11: сборка отдельного растения в фоне (правка скелета, новое дерево в сцене): генератор и атласы листвы — в
+## рабочем потоке, в главном — только сетки (finish) и узлы. Было: всё в главном потоке, замер — до 0,7 с на
+## атласы при первой сборке варианта, и так на каждую правку скелета. Пока считается — видна прежняя сетка.
+var _btask := -1
+var _bbox := {}                 ## {"sp", "opts", "lods": {lod: [ключ кэша, raw]}} — пишет задача, читает главный поток
+var _bstate := []               ## [sp, opts] запуска
+
+
+func building() -> bool:
+	return _queued or _btask >= 0
+
+
+func _lod_key(i: int, sp_over: Dictionary, opts: Dictionary) -> String:
+	var k := cache_key(species, age, vitality, seed, i, opts)
+	if not sp_over.is_empty():
+		k += "|%08x" % absi(JSON.stringify(sp_over).hash())
+	return k
+
+
+## Нужные LOD не в кэше сеток — посчитать в фоне и вернуть true (rebuild закончит сам по готовности).
+func _start_async(opts: Dictionary) -> bool:
+	if _btask >= 0:
+		_bagain = true
+		return true
+	var need := []
+	for i in 3:
+		if force_lod >= 0 and i != force_lod:
+			continue
+		var k := _lod_key(i, spec_override, opts)
+		if not _mesh_cache.has(k):
+			need.append([i, k])
+	if need.is_empty():
+		return false
+	var sp: Dictionary = spec_override if not spec_override.is_empty() else TerraPlantLab.spec(species)
+	if sp.is_empty():
+		return false
+	var a := age
+	var v := vitality
+	var s := seed
+	var box := {"lods": {}}
+	_bbox = box
+	_bstate = [sp, opts, a, v, s]
+	_btask = WorkerThreadPool.add_task(func() -> void:
+		for e in need:
+			var raw := TerraPlantLab.generate_raw(sp, a, v, s, e[0], opts)
+			TerraPlantLab.prewarm_textures(sp, raw)
+			box["lods"][e[0]] = [e[1], raw], false, "TerraPlant " + str(species))
+	set_process(true)
+	return true
+
+
+var _bagain := false
+
+
+## Фоновая сборка готова — сетки в кэш (как plant_lod) и rebuild (теперь из кэша).
+func _poll_build() -> void:
+	if _btask < 0 or not WorkerThreadPool.is_task_completed(_btask):
+		return
+	WorkerThreadPool.wait_for_task_completion(_btask)
+	_btask = -1
+	var sp: Dictionary = _bstate[0]
+	var opts: Dictionary = _bstate[1]
+	for i in _bbox["lods"]:
+		var e: Array = _bbox["lods"][i]
+		var raw: Dictionary = e[1]
+		if raw.is_empty():
+			continue
+		var r := TerraPlantLab.finish(sp, raw, _bstate[2], _bstate[3], _bstate[4], opts)
+		_mesh_cache[e[0]] = {"mesh": r["mesh"], "stats": r["stats"], "root_lines": r.get("root_lines", []),
+			"limb_lines": r.get("limb_lines", []), "params": r.get("params", {}), "near": r.get("near", {})}
+	if _mesh_cache.size() > 600:
+		_mesh_cache.erase(_mesh_cache.keys()[0])
+	_bbox = {}
+	_bstate = []
+	_bagain = false
+	if is_inside_tree():
+		rebuild(true)       # из кэша; параметры успели смениться — следующая фоновая сборка
+
+
 
 
 static func cache_key(sp_id: String, a: float, v: float, s: int, lod: int, opts := {}) -> String:
@@ -296,14 +377,9 @@ static func plant_lod(sp_id: String, a: float, v: float, s: int, lod: int, sp :=
 	return out
 
 
-func rebuild() -> void:
+func rebuild(async := false) -> void:
 	if not is_inside_tree():
 		return
-	_lods.clear()
-	for c in get_children(true):
-		if c.has_meta(&"terra_plant_lod"):
-			remove_child(c)
-			c.queue_free()
 	var meshes := []
 	if baked_dir != "" and FileAccess.file_exists(baked_dir.path_join("lod0.res")):
 		for i in 3:
@@ -324,6 +400,8 @@ func rebuild() -> void:
 			opts["obstacles"] = ob
 		if not bend_edits.is_empty():
 			opts["edits"] = bend_edits
+		if async and _start_async(opts):
+			return
 		for i in 3:
 			if force_lod >= 0 and i != force_lod:
 				meshes.append(null)
@@ -339,6 +417,11 @@ func rebuild() -> void:
 				near_data = r.get("near", {})
 				_params = r.get("params", {})
 				_skeleton = []
+	_lods.clear()
+	for c in get_children(true):
+		if c.has_meta(&"terra_plant_lod"):
+			remove_child(c)
+			c.queue_free()
 	for i in 3:
 		if meshes[i] == null:
 			continue
@@ -694,6 +777,7 @@ var _vk_t := 0.0
 
 func _process(dt: float) -> void:
 	TerraTime.tick()               # 24.11: ветер — terra_time (не TIME)
+	_poll_build()
 	if not managed_ranges and not _lods.is_empty():
 		# угол обзора или высота вида поменялись — дальности LOD заново
 		_vk_t += dt
@@ -783,6 +867,9 @@ var last_near_tufts := 0
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED:
 		_near_axes()
+	elif what == NOTIFICATION_PREDELETE and _btask >= 0:
+		WorkerThreadPool.wait_for_task_completion(_btask)      # 24.11: фоновая сборка ещё пишет в _bbox
+		_btask = -1
 
 
 ## Оси растения → шейдер хвоинок (MultiMesh: вершины — в мире, ветер и рост — в осях растения).

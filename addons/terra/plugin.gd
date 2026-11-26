@@ -86,6 +86,7 @@ static func simple_view_on() -> bool:
 
 func _enter_tree() -> void:
 	TerraSurfaceLibrary.editor_cap = SIMPLE_VIEW_CAP if simple_view_on() else 0
+	TerraRenderer.editor_quality_cap = 1 if simple_view_on() else 2
 	TerraTime.editor_still = simple_view_on()    # 24.11: в простом виде ветер и рябь в редакторе стоят
 	TerraTime.ensure_global()
 	brush = TerraBrush.new()
@@ -132,6 +133,14 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	TerraSurfaceLibrary.shutdown()
+	# 24.11: падение при закрытии — дождаться фоновых потоков и задач Terra до выгрузки скриптов
+	TerraFields._reap(true)
+	if brush != null and brush._etask >= 0:
+		WorkerThreadPool.wait_for_task_completion(brush._etask)
+		brush._etask = -1
+	if brush != null and brush._rp_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(brush._rp_task)
+		brush._rp_task = -1
 	remove_tool_menu_item("Terra: info")
 	if _toolbar != null:
 		remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, _toolbar)
@@ -479,7 +488,9 @@ func _forest_input(cam: Camera3D, event: InputEvent, t: TerraTerrain) -> int:
 		if mb.pressed:
 			if _hover == null:
 				return AFTER_GUI_INPUT_PASS
+			var tz := Time.get_ticks_usec()
 			_f_zone = fp.zone(true)          # нет леса или зоны — создать
+			TerraForest._slow("зона: найти / создать", tz)
 			if _f_zone == null:
 				return AFTER_GUI_INPUT_STOP
 			_f_stroking = true
@@ -513,7 +524,9 @@ func _forest_dab(t: TerraTerrain, fp) -> void:
 	if _f_zone == null or not is_instance_valid(_f_zone) or _f_zone.forest() == null:
 		return
 	var fl: Vector3 = _f_zone.forest().to_local(t.to_global(_hover))
+	var td := Time.get_ticks_usec()
 	_f_zone.paint(fl.x, fl.z, fp.radius(), not _f_erase, _f_before)
+	TerraForest._slow("мазок зоны", td)
 
 
 func _forest_hover(cam: Camera3D, pos: Vector2, t: TerraTerrain) -> void:
@@ -819,6 +832,10 @@ func _focus_for_tool(t: int) -> void:
 func _check_focus() -> void:
 	if tool == Tool.NONE or _focusing:
 		return
+	# 24.11: «Скелет» сам снимает выделение в редакторе после выбора дерева (дерево леса — не узел сцены для правки);
+	# без выделения инструмент сбрасывался в «нет», а с ним и выбранный скелет. «Скелет» от выделения не зависит.
+	if tool == Tool.SKELETON:
+		return
 	for n in EditorInterface.get_selection().get_selected_nodes():
 		if _handles(n):
 			return
@@ -880,14 +897,22 @@ func is_painting() -> bool:
 
 func _end() -> void:
 	_stroking = false
-	if brush.is_erode() and brush.erode_busy():
+	if (brush.is_erode() and brush.erode_busy()) or (brush.op == TerraBrush.Op.RIVER_PATH and brush.river_path_busy()):
 		_ending = true           # 24.11: очередь отпечатков досчитывается в фоне — конец мазка, когда опустеет
 		return
 	_end_finish()
 
 
 func _end_finish() -> void:
+	var te := Time.get_ticks_usec()
 	var snap := brush.end_stroke()
+	var ss: Dictionary = brush.stroke_stats
+	if not ss.is_empty():
+		# 24.11: сводка мазка в вывод — «медленно рисует»: что именно (главный поток / расчёт / очередь / конец мазка)
+		print("Terra: мазок «%s» %.1f с: отпечатков %d; главный поток — отпечатки %.0f мс (макс %.0f), подготовка %.0f мс, применение %.0f мс (макс %.0f); расчёт в фоне %.0f мс (макс %.0f); очередь до %d; конец мазка %.0f мс" % [
+			TerraBrush.OP_NAMES[_base_op], (te - int(ss["t0"])) / 1e6, ss["dabs"], ss["dab_ms"], ss["dab_max"], ss["prep_ms"],
+			ss["apply_ms"], ss["apply_max"], ss["comp_ms"], ss["comp_max"], ss["q_max"], (Time.get_ticks_usec() - te) / 1000.0])
+		brush.stroke_stats = {}
 	brush.op = _base_op
 	brush.strength = _base_strength
 	brush.direction = _base_dir
@@ -967,12 +992,15 @@ func _process(delta: float) -> void:
 			_sync_toolbar()
 	if _ending:
 		brush.erode_pump()
+		brush.river_path_pump()
 		_dock.show_stats()
-		if not brush.erode_busy():
+		if not brush.erode_busy() and not brush.river_path_busy():
 			_ending = false
 			_end_finish()
 	if _stroking and brush.is_erode():
 		brush.erode_pump()
+	if _stroking and brush.op == TerraBrush.Op.RIVER_PATH:
+		brush.river_path_pump()         # 24.11: русло считается в рабочем потоке
 	if _stroking and _hover != null and terrain() != null:
 		var op := brush.op
 		if op == TerraBrush.Op.RAISE or op == TerraBrush.Op.NOISE or op == TerraBrush.Op.SMOOTH \

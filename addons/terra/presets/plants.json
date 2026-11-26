@@ -7029,6 +7029,18 @@
 			"group": "grasses",
 			"shade": 0.35
 		},
+		"hair_grass": {
+			"extends": "wood_reed",
+			"name": "Луговик извилистый",
+			"latin": "Avenella flexuosa",
+			"growth": {
+				"height": 0.47
+			},
+			"herb": {
+				"len": 0.29,
+				"stem_h": 0.42
+			}
+		},
 		"moss": {
 			"name": "Мох (зелёные мхи)",
 			"latin": "Hylocomium, Pleurozium",

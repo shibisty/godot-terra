@@ -1,0 +1,2798 @@
+Godot Engine v4.7.2.stable.mariner.1eff60de5 (2026-11-20 22:36:04 UTC) - https://godotengine.org
+Vulkan 1.4.312 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2070 with Max-Q Design
+
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+WARNING: HDR output requested, but is not supported by the renderer or rendering device driver.
+   at: DisplayServerWindows::window_request_hdr_output (platform\windows\display_server_windows.cpp:5062)
+   GDScript backtrace (most recent call first):
+       [0] apply_hdr (res://stand/scripts/stand_settings.gd:342)
+       [1] load_and_apply (res://stand/scripts/stand_settings.gd:133)
+       [2] _start (res://test/veg_bench.gd:168)
+Terra: запекаются материалы лаборатории в фоне (16) — поверхности переключаются по одной по готовности
+WARNING: HDR output requested, but is not supported by the renderer or rendering device driver.
+   at: DisplayServerWindows::window_request_hdr_output (platform\windows\display_server_windows.cpp:5062)
+   GDScript backtrace (most recent call first):
+       [0] apply_hdr (res://stand/scripts/stand_settings.gd:342)
+       [1] apply_quality (res://stand/scripts/stand_game.gd:1204)
+       [2] _build (res://stand/scripts/stand_game.gd:237)
+Terra: материал granite готов (1/16, 3 с)
+Terra: материал scree готов (2/16, 3 с)
+Terra: материал soil_loam готов (3/16, 3 с)
+Terra: материал pebbles готов (4/16, 3 с)
+Terra: материал sand_beach готов (5/16, 3 с)
+Terra: материал turf готов (6/16, 3 с)
+Terra: материал snow_crust готов (7/16, 3 с)
+Terra: материал forest_litter готов (8/16, 3 с)
+Terra: материал peat готов (9/16, 3 с)
+Terra: материал sphagnum готов (10/16, 3 с)
+Terra: материал silt готов (11/16, 3 с)
+Terra: материал steppe_dry готов (12/16, 3 с)
+Terra: материал detail_stones готов (13/16, 3 с)
+ERROR: This function should never be used outside the editor, it can severely damage performance.
+   at: RendererRD::MaterialStorage::global_shader_parameter_get_list (servers\rendering\renderer_rd\storage_rd\material_storage.cpp:1875)
+   GDScript backtrace (most recent call first):
+       [0] ensure_global (res://addons/terra/core/terra_time.gd:30)
+       [1] tick (res://addons/terra/core/terra_time.gd:48)
+       [2] _process (res://addons/terra/runtime/terra_renderer.gd:659)
+ERROR: Condition "global_shader_uniforms.variables.has(p_name)" is true.
+   at: RendererRD::MaterialStorage::global_shader_parameter_add (servers\rendering\renderer_rd\storage_rd\material_storage.cpp:1820)
+   GDScript backtrace (most recent call first):
+       [0] ensure_global (res://addons/terra/core/terra_time.gd:32)
+       [1] tick (res://addons/terra/core/terra_time.gd:48)
+       [2] _process (res://addons/terra/runtime/terra_renderer.gd:659)
+Terra: материал detail_debris готов (14/16, 10 с)
+Terra: материал detail_straw готов (15/16, 10 с)
+Terra: материал detail_needles готов (16/16, 10 с)
+GPU PROFILE (total 0.0ms): 
+GPU PROFILE (total 39.776ms): 
+	-Update GPUParticles: 0.02150000073016ms
+	-Render Collider Heightfield: 1.40799999237061ms
+	-Setup Sky: 0.17025001347065ms
+	-Setup Sky Resolution Buffers: 0.35225000977516ms
+	-Render Depth Pre-Pass: 5.56075000762939ms
+	-Setup Shadows: 0.04700000211596ms
+	-Render Directional/SpotLight Shadows: 1.38524997234344ms
+	-Hi-Z Occlusion Depth: 0.09474999457598ms
+	-Render Opaque Pass: 0.04075000062585ms
+	-Render Motion Pass: 22.5202503204346ms
+	-Render Late Opaque Pass: 2.19300007820129ms
+	-Render Sky: 0.06374999880791ms
+	-Sub-Surface Scattering: 0.12375000119209ms
+	-Merge Specular: 0.07325000315905ms
+	-Copy Depth Texture: 0.05250000208616ms
+	-Render 3D Transparent Pass: 0.10374999791384ms
+	-Process Post Transparent Compositor Effects: 0.5302500128746ms
+	-пирамида Hi-Z>: 0.0472500026226ms
+	-DLSS: 1.23475003242493ms
+	-Tonemap: 0.46250000596046ms
+	-Lens Flare: 0.21850000321865ms
+	-CAS: 0.29275000095367ms
+GPU PROFILE (total 40.154ms): 
+	-Render Collider Heightfield: 1.13074994087219ms
+	-Setup Sky: 1.10350000858307ms
+	-Setup Sky Resolution Buffers: 0.35049998760223ms
+	-Render Depth Pre-Pass: 5.69874954223633ms
+	-Setup Shadows: 0.04700000211596ms
+	-Render Directional/SpotLight Shadows: 1.51875007152557ms
+	-Hi-Z Occlusion Depth: 0.08624999970198ms
+	-Render Opaque Pass: 0.04075000062585ms
+	-Render Motion Pass: 20.5697498321533ms
+	-Render Late Opaque Pass: 1.71850001811981ms
+	-Render Sky: 0.07199999690056ms
+	-Sub-Surface Scattering: 0.12375000119209ms
+	-Merge Specular: 0.07225000113249ms
+	-Copy Depth Texture: 0.05200000107288ms
+	-Render 3D Transparent Pass: 0.10424999892712ms
+	-Process Post Transparent Compositor Effects: 0.49300000071526ms
+	-пирамида Hi-Z>: 0.04700000211596ms
+	-DLSS: 4.19449996948242ms
+	-Tonemap: 0.46399998664856ms
+	-Lens Flare: 0.27050000429153ms
+	-CAS: 0.29324999451637ms
+GPU PROFILE (total 37.093ms): 
+	-Render Collider Heightfield: 0.70724993944168ms
+	-Setup Sky: 0.1714999973774ms
+	-Setup Sky Resolution Buffers: 0.3459999859333ms
+	-Render Depth Pre-Pass: 5.78650045394897ms
+	-Setup Shadows: 0.04675000160933ms
+	-Render Directional/SpotLight Shadows: 1.36250007152557ms
+	-Hi-Z Occlusion Depth: 0.08174999803305ms
+	-Render Opaque Pass: 0.04075000062585ms
+	-Render Motion Pass: 20.5279998779297ms
+	-Render Late Opaque Pass: 0.67550003528595ms
+	-Render Sky: 0.07299999892712ms
+	-Sub-Surface Scattering: 0.12449999898672ms
+	-Merge Specular: 0.07199999690056ms
+	-Copy Depth Texture: 0.0515000000596ms
+	-Render 3D Transparent Pass: 0.10324999690056ms
+	-Process Post Transparent Compositor Effects: 0.49099999666214ms
+	-пирамида Hi-Z>: 0.04650000110269ms
+	-DLSS: 4.19750022888184ms
+	-Tonemap: 0.46325001120567ms
+	-Lens Flare: 0.24674999713898ms
+	-CAS: 0.29175001382828ms
+GPU PROFILE (total 33.144ms): 
+	-Render Collider Heightfield: 0.66899998982747ms
+	-Setup Sky: 0.14633333683014ms
+	-Setup Sky Resolution Buffers: 0.28966667254766ms
+	-Render Depth Pre-Pass: 5.40166664123535ms
+	-Setup Shadows: 0.04500000178814ms
+	-Render Directional/SpotLight Shadows: 1.36100006103516ms
+	-Hi-Z Occlusion Depth: 0.07366666694482ms
+	-Render Opaque Pass: 0.04166666418314ms
+	-Render Motion Pass: 18.3793334960938ms
+	-Render Late Opaque Pass: 0.64499998092651ms
+	-Render Sky: 0.0616666674614ms
+	-Sub-Surface Scattering: 0.10299999515216ms
+	-Merge Specular: 0.06099999944369ms
+	-Copy Depth Texture: 0.04366666575273ms
+	-Render 3D Transparent Pass: 0.10466667016347ms
+	-Process Post Transparent Compositor Effects: 0.4386666615804ms
+	-пирамида Hi-Z>: 0.04399999976158ms
+	-DLSS: 4.17533334096273ms
+	-Tonemap: 0.46666665871938ms
+	-Lens Flare: 0.23866667350133ms
+	-CAS: 0.29233332475026ms
+GPU PROFILE (total 32.938ms): 
+	-Render Collider Heightfield: 0.61799999078115ms
+	-Setup Sky: 1.38033326466878ms
+	-Setup Sky Resolution Buffers: 0.28966667254766ms
+	-Render Depth Pre-Pass: 5.37199974060059ms
+	-Setup Shadows: 0.04800000290076ms
+	-Render Directional/SpotLight Shadows: 1.36166667938232ms
+	-Hi-Z Occlusion Depth: 0.07299999892712ms
+	-Render Opaque Pass: 0.0346666648984ms
+	-Render Motion Pass: 18.1406669616699ms
+	-Render Late Opaque Pass: 0.65899999936422ms
+	-Render Sky: 0.06200000147025ms
+	-Sub-Surface Scattering: 0.10366666316986ms
+	-Merge Specular: 0.06066666543484ms
+	-Copy Depth Texture: 0.04366666575273ms
+	-Render 3D Transparent Pass: 0.10233333706856ms
+	-Process Post Transparent Compositor Effects: 0.4363333384196ms
+	-пирамида Hi-Z>: 0.04366667071978ms
+	-DLSS: 4.18966674804688ms
+	-Tonemap: 0.46499999364217ms
+	-Lens Flare: 0.24000000953674ms
+	-CAS: 0.29166666666667ms
+GPU PROFILE (total 32.176ms): 
+	-Render Collider Heightfield: 0.57924997806549ms
+	-Setup Sky: 0.15250000357628ms
+	-Setup Sky Resolution Buffers: 0.28850001096725ms
+	-Render Depth Pre-Pass: 5.50999975204468ms
+	-Setup Shadows: 0.04450000077486ms
+	-Render Directional/SpotLight Shadows: 1.51749992370605ms
+	-Hi-Z Occlusion Depth: 0.07275000214577ms
+	-Render Opaque Pass: 0.035499997437ms
+	-Render Motion Pass: 17.8730010986328ms
+	-Render Late Opaque Pass: 0.64625000953674ms
+	-Render Sky: 0.06175000220537ms
+	-Sub-Surface Scattering: 0.10374999791384ms
+	-Merge Specular: 0.06075000017881ms
+	-Copy Depth Texture: 0.04350000247359ms
+	-Render 3D Transparent Pass: 0.10349999368191ms
+	-Process Post Transparent Compositor Effects: 0.44025000929832ms
+	-пирамида Hi-Z>: 0.04399999976158ms
+	-DLSS: 4.33799982070923ms
+	-Tonemap: 0.4655000269413ms
+	-Lens Flare: 0.23925000429153ms
+	-CAS: 0.29124999046326ms
+GPU PROFILE (total 18.057ms): 
+	-Render Collider Heightfield: 0.46657143320356ms
+	-Setup Sky: 0.78728566850935ms
+	-Setup Sky Resolution Buffers: 0.23842857565199ms
+	-Render Depth Pre-Pass: 4.37199974060059ms
+	-Setup Shadows: 0.03671428561211ms
+	-Render Directional/SpotLight Shadows: 1.10114281518119ms
+	-Hi-Z Occlusion Depth: 0.06457142744746ms
+	-Render Opaque Pass: 0.03000000119209ms
+	-Render Motion Pass: 14.4215698242188ms
+	-Render Late Opaque Pass: 0.5388571534838ms
+	-Render Sky: 0.05142857347216ms
+	-Sub-Surface Scattering: 0.09571428809847ms
+	-Merge Specular: 0.05299999884197ms
+	-Copy Depth Texture: 0.03671428561211ms
+	-Render 3D Transparent Pass: 0.08557142530169ms
+	-Process Post Transparent Compositor Effects: 0.37471430642264ms
+	-пирамида Hi-Z>: 0.03700000047684ms
+	-DLSS: 3.50399998256138ms
+	-Tonemap: 0.37785717419216ms
+	-Lens Flare: 0.20657140868051ms
+	-CAS: 0.24942856175559ms
+GPU PROFILE (total 28.955ms): 
+	-Render Collider Heightfield: 0.36899997877038ms
+	-Setup Sky: 0.42926083440366ms
+	-Setup Sky Resolution Buffers: 0.18952172735463ms
+	-Render Depth Pre-Pass: 3.52899999203889ms
+	-Setup Shadows: 0.07595652600993ms
+	-Render Directional/SpotLight Shadows: 0.5544782306837ms
+	-Hi-Z Occlusion Depth: 0.05721738545791ms
+	-Render Opaque Pass: 0.0257826084676ms
+	-Render Motion Pass: 11.6622181768003ms
+	-Render Late Opaque Pass: 0.53886948461118ms
+	-Render Sky: 0.04078260712002ms
+	-Sub-Surface Scattering: 0.0881304429925ms
+	-Merge Specular: 0.04543478592582ms
+	-Copy Depth Texture: 0.0305217374926ms
+	-Render 3D Transparent Pass: 0.07226087217746ms
+	-Process Post Transparent Compositor Effects: 0.31478261947632ms
+	-пирамида Hi-Z>: 0.03078260369923ms
+	-DLSS: 2.97486943783967ms
+	-Tonemap: 0.30382604184358ms
+	-Lens Flare: 0.17691303336102ms
+	-CAS: 0.21126085778941ms
+GPU PROFILE (total 17.507ms): 
+	-Render Collider Heightfield: 0.44266664981842ms
+	-Setup 3D Scene: 0.09933333595594ms
+	-Setup Sky: 0.69300007820129ms
+	-Setup Sky Resolution Buffers: 0.23216666777929ms
+	-Render Depth Pre-Pass: 4.27499993642171ms
+	-Setup Shadows: 0.03599999845028ms
+	-Render Directional/SpotLight Shadows: 0.62516661485036ms
+	-Hi-Z Occlusion Depth: 0.06299999852975ms
+	-Render Opaque Pass: 0.02900000164906ms
+	-Render Motion Pass: 14.8869997660319ms
+	-Render Late Opaque Pass: 0.6538333495458ms
+	-Render Sky: 0.04966666797797ms
+	-Sub-Surface Scattering: 0.0941666662693ms
+	-Merge Specular: 0.05133333305518ms
+	-Copy Depth Texture: 0.03599999845028ms
+	-Render 3D Transparent Pass: 0.08450000484784ms
+	-Process Post Transparent Compositor Effects: 0.36200002829234ms
+	-пирамида Hi-Z>: 0.03649999698003ms
+	-DLSS: 3.47166665395101ms
+	-Tonemap: 0.36133333047231ms
+	-Lens Flare: 0.19883332649867ms
+	-CAS: 0.24099999666214ms
+GPU PROFILE (total 17.442ms): 
+	-Render Collider Heightfield: 0.41468002319336ms
+	-Setup Sky: 0.5032799911499ms
+	-Setup Sky Resolution Buffers: 0.22492000579834ms
+	-Render Depth Pre-Pass: 4.20828002929688ms
+	-Setup Shadows: 0.0359600019455ms
+	-Render Directional/SpotLight Shadows: 0.62231998443604ms
+	-Hi-Z Occlusion Depth: 0.06352000236511ms
+	-Render Opaque Pass: 0.02863999843597ms
+	-Render Motion Pass: 8.35532043457031ms
+	-Render Late Opaque Pass: 0.63419994354248ms
+	-Render Sky: 0.04911999702454ms
+	-Sub-Surface Scattering: 0.09163999557495ms
+	-Merge Specular: 0.05047999858856ms
+	-Copy Depth Texture: 0.0363600063324ms
+	-Render 3D Transparent Pass: 0.08428000450134ms
+	-Process Post Transparent Compositor Effects: 0.3582799911499ms
+	-пирамида Hi-Z>: 0.03532000303268ms
+	-DLSS: 3.38832000732422ms
+	-Tonemap: 0.36ms
+	-Lens Flare: 0.1992799949646ms
+	-CAS: 0.23808002471924ms
+GPU PROFILE (total 15.871ms): 
+	-Render Collider Heightfield: 0.33799999952316ms
+	-Setup Sky: 0.09650000184774ms
+	-Setup Sky Resolution Buffers: 0.18499998748302ms
+	-Render Depth Pre-Pass: 3.39525008201599ms
+	-Setup Shadows: 0.02975000068545ms
+	-Render Directional/SpotLight Shadows: 0.5120000243187ms
+	-Hi-Z Occlusion Depth: 0.05599999800324ms
+	-Render Opaque Pass: 0.02549999952316ms
+	-Render Motion Pass: 6.79749965667725ms
+	-Render Late Opaque Pass: 0.52324998378754ms
+	-Render Sky: 0.0422499999404ms
+	-Sub-Surface Scattering: 0.09075000137091ms
+	-Merge Specular: 0.04600000008941ms
+	-Copy Depth Texture: 0.03200000151992ms
+	-Render 3D Transparent Pass: 0.0742500051856ms
+	-Process Post Transparent Compositor Effects: 0.32174998521805ms
+	-пирамида Hi-Z>: 0.03175000101328ms
+	-DLSS: 2.99825000762939ms
+	-Tonemap: 0.31099998950958ms
+	-Lens Flare: 0.1807499974966ms
+	-CAS: 0.21324999630451ms
+GPU PROFILE (total 17.936ms): 
+	-Render Collider Heightfield: 0.48099994659424ms
+	-Setup Sky: 0.6184118495268ms
+	-Setup Sky Resolution Buffers: 0.27305880714865ms
+	-Render Depth Pre-Pass: 4.92476474537569ms
+	-Setup Shadows: 0.0430000038708ms
+	-Render Directional/SpotLight Shadows: 0.76099996005788ms
+	-Hi-Z Occlusion Depth: 0.07070588364321ms
+	-Render Opaque Pass: 0.03341176229365ms
+	-Render Motion Pass: 10.3391768511604ms
+	-Render Late Opaque Pass: 0.73094115537756ms
+	-Render Sky: 0.0590588275124ms
+	-Sub-Surface Scattering: 0.10070588308222ms
+	-Merge Specular: 0.05799999657799ms
+	-Copy Depth Texture: 0.04182353791069ms
+	-Render 3D Transparent Pass: 0.09870588078218ms
+	-Process Post Transparent Compositor Effects: 0.41699998519ms
+	-пирамида Hi-Z>: 0.04176471163245ms
+	-DLSS: 3.95341222426471ms
+	-Tonemap: 0.43947057163014ms
+	-Lens Flare: 0.22847059193779ms
+	-CAS: 0.27894118252923ms
+GPU PROFILE (total 22.602ms): 
+	-Render Collider Heightfield: 0.43700002034505ms
+	-Setup Sky: 0.41526664098104ms
+	-Setup Sky Resolution Buffers: 0.25153334935506ms
+	-Render Depth Pre-Pass: 4.51133270263672ms
+	-Setup Shadows: 0.03966666857402ms
+	-Render Directional/SpotLight Shadows: 0.69673334757487ms
+	-Hi-Z Occlusion Depth: 0.06659999688466ms
+	-Render Opaque Pass: 0.03146666487058ms
+	-Render Motion Pass: 9.45773315429688ms
+	-Render Late Opaque Pass: 0.67466665903727ms
+	-Render Sky: 0.05446666876475ms
+	-Sub-Surface Scattering: 0.09706667264303ms
+	-Merge Specular: 0.05453333059947ms
+	-Copy Depth Texture: 0.03946666717529ms
+	-Render 3D Transparent Pass: 0.09333333174388ms
+	-Process Post Transparent Compositor Effects: 0.39146671295166ms
+	-пирамида Hi-Z>: 0.03913333813349ms
+	-DLSS: 3.69833348592122ms
+	-Tonemap: 0.40766665140788ms
+	-Lens Flare: 0.21493334770203ms
+	-CAS: 0.26160000165304ms
+GPU PROFILE (total 22.727ms): 
+	-Render Collider Heightfield: 0.47252941131592ms
+	-Setup Sky: 0.69091168571921ms
+	-Setup Sky Resolution Buffers: 0.26058819714714ms
+	-Render Depth Pre-Pass: 4.77738234576057ms
+	-Setup Shadows: 0.04067647106507ms
+	-Render Directional/SpotLight Shadows: 0.76558831158806ms
+	-Hi-Z Occlusion Depth: 0.06826470879947ms
+	-Render Opaque Pass: 0.03200000173905ms
+	-Render Motion Pass: 9.49247203153722ms
+	-Render Late Opaque Pass: 0.73735287610222ms
+	-Render Sky: 0.05570588742985ms
+	-Sub-Surface Scattering: 0.0970294195063ms
+	-Merge Specular: 0.05508823605145ms
+	-Copy Depth Texture: 0.04041177034378ms
+	-Render 3D Transparent Pass: 0.09423529400545ms
+	-Process Post Transparent Compositor Effects: 0.39623529770795ms
+	-пирамида Hi-Z>: 0.03938235254849ms
+	-DLSS: 3.76414714140051ms
+	-Tonemap: 0.41573530084947ms
+	-Lens Flare: 0.21858825403101ms
+	-CAS: 0.26676464080811ms
+Terra: растение ? — материалы 32 мс, сетка 2 мс
+Terra: растение ? — материалы 35 мс, сетка 4 мс
+Terra: растение ? — материалы 34 мс, сетка 1 мс
+Terra: растение ? — материалы 32 мс, сетка 1 мс
+Terra: растение ? — материалы 31 мс, сетка 1 мс
+Terra: растение ? — материалы 40 мс, сетка 0 мс
+Terra: растение ? — материалы 29 мс, сетка 1 мс
+Terra: растение ? — материалы 33 мс, сетка 2 мс
+Terra: растение ? — материалы 30 мс, сетка 1 мс
+Terra: растение ? — материалы 50 мс, сетка 3 мс
+Terra: растение ? — материалы 31 мс, сетка 0 мс
+Terra: растение ? — материалы 37 мс, сетка 0 мс
+Terra: растение ? — материалы 33 мс, сетка 0 мс
+Terra: растение ? — материалы 33 мс, сетка 1 мс
+GPU PROFILE (total 25.054ms): 
+	-Render Collider Heightfield: 0.44744003295898ms
+	-Setup Sky: 0.64071998596191ms
+	-Setup Sky Resolution Buffers: 0.28348001480103ms
+	-Render Depth Pre-Pass: 4.98763946533203ms
+	-Setup Shadows: 0.06300001144409ms
+	-Render Directional/SpotLight Shadows: 0.8457600402832ms
+	-Hi-Z Occlusion Depth: 0.07363999843597ms
+	-Render Opaque Pass: 0.03372000455856ms
+	-Render Motion Pass: 10.5382800292969ms
+	-Render Late Opaque Pass: 0.77732002258301ms
+	-Render Sky: 0.05980000019073ms
+	-Sub-Surface Scattering: 0.13479999542236ms
+	-Merge Specular: 0.06016000270844ms
+	-Copy Depth Texture: 0.04328000068665ms
+	-Render 3D Transparent Pass: 0.11715999603271ms
+	-Process Post Transparent Compositor Effects: 0.41652000427246ms
+	-пирамида Hi-Z>: 0.04063999652863ms
+	-DLSS: 3.85092010498047ms
+	-Tonemap: 0.43264003753662ms
+	-Lens Flare: 0.21727998733521ms
+	-CAS: 0.2650799369812ms
+Terra: растение ? — материалы 61 мс, сетка 4 мс
+Terra: растение ? — материалы 59 мс, сетка 1 мс
+GPU PROFILE (total 58.086ms): 
+	-деревья: генерация>: 0.15419999361038ms
+	-деревья: генерация<: 0.87799997329712ms
+	-Prepare Render Frame: 0.03660000264645ms
+	-Render Collider Heightfield: 0.50599999427795ms
+	-Setup Sky: 0.15319999456406ms
+	-Setup Sky Resolution Buffers: 0.32919998168945ms
+	-Render Depth Pre-Pass: 7.09219970703125ms
+	-Setup Shadows: 0.04640000164509ms
+	-Render Directional/SpotLight Shadows: 0.80719995498657ms
+	-Hi-Z Occlusion Depth: 0.08619999885559ms
+	-Render Opaque Pass: 0.03799999952316ms
+	-Render Motion Pass: 23.7442001342773ms
+	-Render Late Opaque Pass: 0.79139995574951ms
+	-Render Sky: 0.06920000314713ms
+	-Sub-Surface Scattering: 0.1182000041008ms
+	-Merge Specular: 0.06839999556541ms
+	-Copy Depth Texture: 0.05080000162125ms
+	-Render 3D Transparent Pass: 16.6099990844727ms
+	-Process Post Transparent Compositor Effects: 0.47659997940063ms
+	-пирамида Hi-Z>: 0.04740000367165ms
+	-DLSS: 4.42180023193359ms
+	-Tonemap: 0.46259999275208ms
+	-Lens Flare: 0.24159998893738ms
+	-CAS: 0.29620001316071ms
+	-Render CanvasItems: 0.12820000648499ms
+Terra: растение ? — материалы 47 мс, сетка 1 мс
+Terra: растение ? — материалы 61 мс, сетка 5 мс
+Terra: растение ? — материалы 54 мс, сетка 6 мс
+GPU PROFILE (total 51.316ms): 
+	-Prepare Render Frame: 0.01733333369096ms
+	-Render Collider Heightfield: 0.51366662979126ms
+	-Setup Sky: 0.88749996821086ms
+	-Setup Sky Resolution Buffers: 0.26000001033147ms
+	-Render Depth Pre-Pass: 6.1863333384196ms
+	-Setup Shadows: 0.0461666683356ms
+	-Render Directional/SpotLight Shadows: 0.8046665986379ms
+	-Hi-Z Occlusion Depth: 0.07566666603088ms
+	-Render Opaque Pass: 0.04599999884764ms
+	-Render Motion Pass: 21.632334391276ms
+	-Render Late Opaque Pass: 0.74916664759318ms
+	-Render Sky: 0.05666666229566ms
+	-Sub-Surface Scattering: 0.0936666627725ms
+	-Merge Specular: 0.0543333341678ms
+	-Copy Depth Texture: 0.04166666666667ms
+	-Render 3D Transparent Pass: 15.6636670430501ms
+	-Process Post Transparent Compositor Effects: 0.39616668224335ms
+	-пирамида Hi-Z>: 0.04283333321412ms
+	-DLSS: 2.20350011189779ms
+	-Tonemap: 0.46250001589457ms
+	-Lens Flare: 0.17450000842412ms
+	-CAS: 0.29616665840149ms
+	-деревья: генерация>: 1.91499996185303ms
+	-деревья: отбор Hi-Z>: 0.02466666698456ms
+	-деревья: отбор Hi-Z<: 1.13433329264323ms
+Terra: растение ? — материалы 59 мс, сетка 0 мс
+GPU PROFILE (total 49.979ms): 
+	-деревья: отбор Hi-Z>: 0.02879999876022ms
+	-деревья: отбор Hi-Z<: 1.4242000579834ms
+	-Prepare Render Frame: 0.0195999994874ms
+	-Render Collider Heightfield: 0.68099999427795ms
+	-Setup Sky: 0.88559999465942ms
+	-Setup Sky Resolution Buffers: 0.19240000247955ms
+	-Render Depth Pre-Pass: 5.38940010070801ms
+	-Setup Shadows: 0.04500000178814ms
+	-Render Directional/SpotLight Shadows: 0.80679998397827ms
+	-Hi-Z Occlusion Depth: 0.06159999966621ms
+	-Render Opaque Pass: 0.03039999902248ms
+	-Render Motion Pass: 19.2164001464844ms
+	-Render Late Opaque Pass: 0.73520002365112ms
+	-Render Sky: 0.04300000071526ms
+	-Sub-Surface Scattering: 0.18460000753403ms
+	-Merge Specular: 0.041400000453ms
+	-Copy Depth Texture: 0.0330000013113ms
+	-Render 3D Transparent Pass: 14.7570007324219ms
+	-Process Post Transparent Compositor Effects: 0.31679999828339ms
+	-пирамида Hi-Z>: 0.0386000007391ms
+	-DLSS: 4.03659973144531ms
+	-Tonemap: 0.46619997024536ms
+	-Lens Flare: 0.21579999923706ms
+	-CAS: 0.29619998931885ms
+	-деревья: генерация>: 2.5757999420166ms
+Terra: растение ? — материалы 58 мс, сетка 7 мс
+GPU PROFILE (total 49.608ms): 
+	-деревья: генерация>: 3.25399994850159ms
+	-деревья: отбор Hi-Z>: 0.02674999833107ms
+	-деревья: отбор Hi-Z<: 1.35075008869171ms
+	-Prepare Render Frame: 0.02100000157952ms
+	-Render Collider Heightfield: 0.56000000238419ms
+	-Setup Sky: 0.15124998986721ms
+	-Setup Sky Resolution Buffers: 0.19175000488758ms
+	-Render Depth Pre-Pass: 5.46974992752075ms
+	-Setup Shadows: 0.04450000077486ms
+	-Render Directional/SpotLight Shadows: 0.80674999952316ms
+	-Hi-Z Occlusion Depth: 0.06175000220537ms
+	-Render Opaque Pass: 0.03050000034273ms
+	-Render Motion Pass: 19.1215000152588ms
+	-Render Late Opaque Pass: 0.900750041008ms
+	-Render Sky: 0.04275000095367ms
+	-Sub-Surface Scattering: 0.06850000470877ms
+	-Merge Specular: 0.04149999842048ms
+	-Copy Depth Texture: 0.03350000083447ms
+	-Render 3D Transparent Pass: 14.6427507400513ms
+	-Process Post Transparent Compositor Effects: 0.31725001335144ms
+	-пирамида Hi-Z>: 0.03875000029802ms
+	-DLSS: 4.40799999237061ms
+	-Tonemap: 0.46325001120567ms
+	-Lens Flare: 0.24099999666214ms
+	-CAS: 0.44825002551079ms
+Terra: растение ? — материалы 57 мс, сетка 1 мс
+GPU PROFILE (total 49.881ms): 
+	-деревья: генерация>: 3.80820007324219ms
+	-деревья: отбор Hi-Z>: 0.025ms
+	-деревья: отбор Hi-Z<: 1.12080001831055ms
+	-Prepare Render Frame: 0.02380000054836ms
+	-Render Collider Heightfield: 0.59920001029968ms
+	-Setup Sky: 0.8960000038147ms
+	-Setup Sky Resolution Buffers: 0.17640000581741ms
+	-Render Depth Pre-Pass: 5.14980010986328ms
+	-Setup Shadows: 0.04420000016689ms
+	-Render Directional/SpotLight Shadows: 0.93179998397827ms
+	-Hi-Z Occlusion Depth: 0.0589999973774ms
+	-Render Opaque Pass: 0.03019999861717ms
+	-Render Motion Pass: 19.4391983032227ms
+	-Render Late Opaque Pass: 0.7311999797821ms
+	-Render Sky: 0.04060000181198ms
+	-Sub-Surface Scattering: 0.06299999952316ms
+	-Merge Specular: 0.03779999911785ms
+	-Copy Depth Texture: 0.03120000064373ms
+	-Render 3D Transparent Pass: 13.932600402832ms
+	-Process Post Transparent Compositor Effects: 0.2885999917984ms
+	-пирамида Hi-Z>: 0.0369999974966ms
+	-DLSS: 1.64360027313232ms
+	-Tonemap: 0.46259999275208ms
+	-Lens Flare: 0.15219999551773ms
+	-CAS: 0.41840000152588ms
+Terra: растение ? — материалы 69 мс, сетка 7 мс
+GPU PROFILE (total 60.98ms): 
+	-деревья: отбор Hi-Z>: 0.02749999985099ms
+	-деревья: отбор Hi-Z<: 1.12400007247925ms
+	-Prepare Render Frame: 0.02225000038743ms
+	-Render Collider Heightfield: 0.6452499628067ms
+	-Setup Sky: 0.14675000309944ms
+	-Setup Sky Resolution Buffers: 0.16574999690056ms
+	-Render Depth Pre-Pass: 5.38299989700317ms
+	-Setup Shadows: 0.04524999856949ms
+	-Render Directional/SpotLight Shadows: 0.80699998140335ms
+	-Hi-Z Occlusion Depth: 0.05874999985099ms
+	-Render Opaque Pass: 0.03050000034273ms
+	-Render Motion Pass: 20.048999786377ms
+	-Render Late Opaque Pass: 0.73224997520447ms
+	-Render Sky: 0.03700000047684ms
+	-Sub-Surface Scattering: 0.05949999764562ms
+	-Merge Specular: 0.03649999946356ms
+	-Copy Depth Texture: 0.17599999904633ms
+	-Render 3D Transparent Pass: 14.4392490386963ms
+	-Process Post Transparent Compositor Effects: 0.26974999904633ms
+	-пирамида Hi-Z>: 0.03600000217557ms
+	-DLSS: 6.26375007629395ms
+	-Tonemap: 0.4655000269413ms
+	-Lens Flare: 0.20724999904633ms
+	-CAS: 0.29875001311302ms
+	-деревья: генерация>: 3.37400007247925ms
+GPU PROFILE (total 54.929ms): 
+	-деревья: отбор Hi-Z>: 0.02699999883771ms
+	-деревья: отбор Hi-Z<: 1.14575004577637ms
+	-Prepare Render Frame: 0.02250000089407ms
+	-Render Collider Heightfield: 0.65125000476837ms
+	-Setup Sky: 1.0845000743866ms
+	-Setup Sky Resolution Buffers: 0.15974999964237ms
+	-Render Depth Pre-Pass: 5.23974990844727ms
+	-Setup Shadows: 0.04399999976158ms
+	-Render Directional/SpotLight Shadows: 0.77799999713898ms
+	-Hi-Z Occlusion Depth: 0.05824999883771ms
+	-Render Opaque Pass: 0.02950000017881ms
+	-Render Motion Pass: 19.732250213623ms
+	-Render Late Opaque Pass: 0.71899998188019ms
+	-Render Sky: 0.03525000065565ms
+	-Sub-Surface Scattering: 0.21950000524521ms
+	-Merge Specular: 0.03500000014901ms
+	-Copy Depth Texture: 0.02824999950826ms
+	-Render 3D Transparent Pass: 13.361499786377ms
+	-Process Post Transparent Compositor Effects: 0.26050001382828ms
+	-пирамида Hi-Z>: 0.03649999946356ms
+	-DLSS: 6.96049976348877ms
+	-Tonemap: 0.44425001740456ms
+	-Lens Flare: 0.23674999177456ms
+	-CAS: 0.43274998664856ms
+	-деревья: генерация>: 3.06474995613098ms
+Terra: растение ? — материалы 29 мс, сетка 4 мс
+GPU PROFILE (total 57.364ms): 
+	-деревья: отбор Hi-Z>: 0.02749999985099ms
+	-деревья: отбор Hi-Z<: 1.28374993801117ms
+	-Prepare Render Frame: 0.0232499986887ms
+	-Render Collider Heightfield: 0.7012500166893ms
+	-Setup Sky: 0.1402499973774ms
+	-Setup Sky Resolution Buffers: 0.1567499935627ms
+	-Render Depth Pre-Pass: 4.83550024032593ms
+	-Setup Shadows: 0.04300000146031ms
+	-Render Directional/SpotLight Shadows: 0.77450001239777ms
+	-Hi-Z Occlusion Depth: 0.05799999833107ms
+	-Render Opaque Pass: 0.02950000204146ms
+	-Render Motion Pass: 19.1907501220703ms
+	-Render Late Opaque Pass: 0.70450001955032ms
+	-Render Sky: 0.03525000065565ms
+	-Sub-Surface Scattering: 0.05950000137091ms
+	-Merge Specular: 0.03474999964237ms
+	-Copy Depth Texture: 0.02975000068545ms
+	-Render 3D Transparent Pass: 12.9897499084473ms
+	-Process Post Transparent Compositor Effects: 0.25824999809265ms
+	-пирамида Hi-Z>: 0.03474999964237ms
+	-DLSS: 6.86899995803833ms
+	-Tonemap: 0.44149997830391ms
+	-Lens Flare: 0.23450000584126ms
+	-CAS: 0.28749999403954ms
+	-деревья: генерация>: 3.04850006103516ms
+GPU PROFILE (total 58.76ms): 
+	-деревья: отбор Hi-Z>: 0.0285000000149ms
+	-деревья: отбор Hi-Z<: 1.150750041008ms
+	-Prepare Render Frame: 0.02374999970198ms
+	-Render Collider Heightfield: 0.7987499833107ms
+	-Setup Sky: 1.22575008869171ms
+	-Setup Sky Resolution Buffers: 0.16324999928474ms
+	-Render Depth Pre-Pass: 5.30499982833862ms
+	-Setup Shadows: 0.04399999976158ms
+	-Render Directional/SpotLight Shadows: 0.80524998903275ms
+	-Hi-Z Occlusion Depth: 0.06175000220537ms
+	-Render Opaque Pass: 0.03024999983609ms
+	-Render Motion Pass: 20.5739994049072ms
+	-Render Late Opaque Pass: 0.73649996519089ms
+	-Render Sky: 0.03449999913573ms
+	-Sub-Surface Scattering: 0.06100000068545ms
+	-Merge Specular: 0.03574999794364ms
+	-Copy Depth Texture: 0.03075000084937ms
+	-Render 3D Transparent Pass: 13.2034997940063ms
+	-Process Post Transparent Compositor Effects: 0.26824998855591ms
+	-пирамида Hi-Z>: 0.03624999895692ms
+	-DLSS: 7.36575031280518ms
+	-Tonemap: 0.46000000834465ms
+	-Lens Flare: 0.24175000190735ms
+	-CAS: 0.30000001192093ms
+	-деревья: генерация>: 3.23900008201599ms
+Terra: растение ? — материалы 58 мс, сетка 2 мс
+GPU PROFILE (total 55.356ms): 
+	-деревья: отбор Hi-Z>: 0.02675000019372ms
+	-деревья: отбор Hi-Z<: 1.17449998855591ms
+	-Prepare Render Frame: 0.02424999885261ms
+	-Render Collider Heightfield: 0.80750000476837ms
+	-Setup Sky: 0.14225000143051ms
+	-Setup Sky Resolution Buffers: 0.15774999558926ms
+	-Render Depth Pre-Pass: 5.30124998092651ms
+	-Setup Shadows: 0.04324999824166ms
+	-Render Directional/SpotLight Shadows: 0.77549999952316ms
+	-Hi-Z Occlusion Depth: 0.06024999916553ms
+	-Render Opaque Pass: 0.03024999983609ms
+	-Render Motion Pass: 19.4562511444092ms
+	-Render Late Opaque Pass: 0.8575000166893ms
+	-Render Sky: 0.03175000101328ms
+	-Sub-Surface Scattering: 0.05900000035763ms
+	-Merge Specular: 0.03500000014901ms
+	-Copy Depth Texture: 0.02999999932945ms
+	-Render 3D Transparent Pass: 12.7784996032715ms
+	-Process Post Transparent Compositor Effects: 0.26175001263618ms
+	-пирамида Hi-Z>: 0.03574999794364ms
+	-DLSS: 7.60050010681152ms
+	-Tonemap: 0.45374998450279ms
+	-Lens Flare: 0.23725000023842ms
+	-CAS: 0.29175001382828ms
+	-деревья: генерация>: 3.10174989700317ms
+Terra: растение ? — материалы 36 мс, сетка 3 мс
+GPU PROFILE (total 33.608ms): 
+	-деревья: отбор Hi-Z>: 0.02419999986887ms
+	-деревья: отбор Hi-Z<: 0.96040000915527ms
+	-Prepare Render Frame: 0.02539999783039ms
+	-Render Collider Heightfield: 0.70879998207092ms
+	-Setup Sky: 0.85220003128052ms
+	-Setup Sky Resolution Buffers: 0.13519999980927ms
+	-Render Depth Pre-Pass: 4.9423999786377ms
+	-Setup Shadows: 0.03740000128746ms
+	-Render Directional/SpotLight Shadows: 0.78379998207092ms
+	-Hi-Z Occlusion Depth: 0.05579999685287ms
+	-Render Opaque Pass: 0.02660000026226ms
+	-Render Motion Pass: 17.2970001220703ms
+	-Render Late Opaque Pass: 0.61579999923706ms
+	-Render Sky: 0.02800000011921ms
+	-Sub-Surface Scattering: 0.05799999833107ms
+	-Merge Specular: 0.03279999792576ms
+	-Copy Depth Texture: 0.02639999985695ms
+	-Render 3D Transparent Pass: 11.0307998657227ms
+	-Process Post Transparent Compositor Effects: 0.22839999198914ms
+	-пирамида Hi-Z>: 0.03199999928474ms
+	-DLSS: 6.62880020141602ms
+	-Tonemap: 0.38320002555847ms
+	-Lens Flare: 0.21199998855591ms
+	-CAS: 0.25920000076294ms
+	-деревья: генерация>: 2.30620002746582ms
+GPU PROFILE (total 35.549ms): 
+	-деревья: генерация>: 1.99175000190735ms
+	-деревья: отбор Hi-Z>: 0.01924999989569ms
+	-деревья: отбор Hi-Z<: 0.82924997806549ms
+	-Prepare Render Frame: 0.02675000019372ms
+	-Render Collider Heightfield: 0.58550000190735ms
+	-Setup Sky: 0.67925000190735ms
+	-Setup Sky Resolution Buffers: 0.10249999910593ms
+	-Render Depth Pre-Pass: 3.47850012779236ms
+	-Setup Shadows: 0.0285000000149ms
+	-Render Directional/SpotLight Shadows: 0.49700000882149ms
+	-Hi-Z Occlusion Depth: 0.04975000023842ms
+	-Render Opaque Pass: 0.02100000157952ms
+	-Render Motion Pass: 12.4324998855591ms
+	-Render Late Opaque Pass: 0.46149998903275ms
+	-Render Sky: 0.02150000073016ms
+	-Sub-Surface Scattering: 0.0502500012517ms
+	-Merge Specular: 0.02774999849498ms
+	-Copy Depth Texture: 0.02050000056624ms
+	-Render 3D Transparent Pass: 8.04425048828125ms
+	-Process Post Transparent Compositor Effects: 0.29374998807907ms
+	-пирамида Hi-Z>: 0.02549999952316ms
+	-DLSS: 5.11574983596802ms
+	-Tonemap: 0.31024998426437ms
+	-Lens Flare: 0.18574999272823ms
+	-CAS: 0.22349999845028ms
+Terra: растение ? — материалы 62 мс, сетка 4 мс
+GPU PROFILE (total 52.174ms): 
+	-деревья: генерация>: 2.40549993515015ms
+	-деревья: отбор Hi-Z>: 0.02349999919534ms
+	-деревья: отбор Hi-Z<: 1.05425000190735ms
+	-Prepare Render Frame: 0.02799999900162ms
+	-Render Collider Heightfield: 0.78324997425079ms
+	-Setup Sky: 0.15025000274181ms
+	-Setup Sky Resolution Buffers: 0.14624999463558ms
+	-Render Depth Pre-Pass: 5.02150011062622ms
+	-Setup Shadows: 0.03849999979138ms
+	-Render Directional/SpotLight Shadows: 0.86150002479553ms
+	-Hi-Z Occlusion Depth: 0.05925000086427ms
+	-Render Opaque Pass: 0.0245000012219ms
+	-Render Motion Pass: 17.8794994354248ms
+	-Render Late Opaque Pass: 0.65025001764297ms
+	-Render Sky: 0.02975000068545ms
+	-Sub-Surface Scattering: 0.05674999952316ms
+	-Merge Specular: 0.03424999862909ms
+	-Copy Depth Texture: 0.02800000086427ms
+	-Render 3D Transparent Pass: 11.6212501525879ms
+	-Process Post Transparent Compositor Effects: 0.24275000393391ms
+	-пирамида Hi-Z>: 0.03274999931455ms
+	-DLSS: 6.625ms
+	-Tonemap: 0.42399999499321ms
+	-Lens Flare: 0.22525000572205ms
+	-CAS: 0.27774998545647ms
+GPU PROFILE (total 57.156ms): 
+	-деревья: генерация>: 3.22924995422363ms
+	-деревья: отбор Hi-Z>: 0.0257500000298ms
+	-деревья: отбор Hi-Z<: 1.15425002574921ms
+	-Prepare Render Frame: 0.02824999950826ms
+	-Render Collider Heightfield: 0.88324999809265ms
+	-Setup Sky: 1.24849998950958ms
+	-Setup Sky Resolution Buffers: 0.1630000025034ms
+	-Render Depth Pre-Pass: 5.45275020599365ms
+	-Setup Shadows: 0.04399999976158ms
+	-Render Directional/SpotLight Shadows: 0.79750001430511ms
+	-Hi-Z Occlusion Depth: 0.2039999961853ms
+	-Render Opaque Pass: 0.02725000120699ms
+	-Render Motion Pass: 20.5527496337891ms
+	-Render Late Opaque Pass: 0.72949999570847ms
+	-Render Sky: 0.03299999982119ms
+	-Sub-Surface Scattering: 0.06075000017881ms
+	-Merge Specular: 0.03525000065565ms
+	-Copy Depth Texture: 0.03024999983609ms
+	-Render 3D Transparent Pass: 12.9217491149902ms
+	-Process Post Transparent Compositor Effects: 0.41524997353554ms
+	-пирамида Hi-Z>: 0.03649999946356ms
+	-DLSS: 7.44300031661987ms
+	-Tonemap: 0.45800000429153ms
+	-Lens Flare: 0.24050000309944ms
+	-CAS: 0.29675000905991ms
+GPU PROFILE (total 54.984ms): 
+	-деревья: генерация>: 3.26075005531311ms
+	-деревья: отбор Hi-Z>: 0.03950000181794ms
+	-деревья: отбор Hi-Z<: 1.15775001049042ms
+	-Prepare Render Frame: 0.0287499986589ms
+	-Render Collider Heightfield: 0.97649997472763ms
+	-Setup Sky: 0.17000000178814ms
+	-Setup Sky Resolution Buffers: 0.1630000025034ms
+	-Render Depth Pre-Pass: 5.68024969100952ms
+	-Setup Shadows: 0.0447500012815ms
+	-Render Directional/SpotLight Shadows: 0.80650001764297ms
+	-Hi-Z Occlusion Depth: 0.06424999982119ms
+	-Render Opaque Pass: 0.02950000017881ms
+	-Render Motion Pass: 21.8067493438721ms
+	-Render Late Opaque Pass: 0.73000001907349ms
+	-Render Sky: 0.03125ms
+	-Sub-Surface Scattering: 0.06075000017881ms
+	-Merge Specular: 0.03624999895692ms
+	-Copy Depth Texture: 0.03075000084937ms
+	-Render 3D Transparent Pass: 13.2297496795654ms
+	-Process Post Transparent Compositor Effects: 0.27300000190735ms
+	-пирамида Hi-Z>: 0.03649999946356ms
+	-DLSS: 7.33874988555908ms
+	-Tonemap: 0.46549999713898ms
+	-Lens Flare: 0.24300000071526ms
+	-CAS: 0.30025002360344ms
+GPU PROFILE (total 69.353ms): 
+	-деревья: генерация>: 3.00174999237061ms
+	-деревья: отбор Hi-Z>: 0.05175000056624ms
+	-деревья: отбор Hi-Z<: 1.12699997425079ms
+	-Prepare Render Frame: 0.02924999967217ms
+	-Render Collider Heightfield: 1.36199998855591ms
+	-Setup Sky: 1.29474997520447ms
+	-Setup Sky Resolution Buffers: 0.16025000810623ms
+	-Render Depth Pre-Pass: 6.7957501411438ms
+	-Setup Shadows: 0.04450000077486ms
+	-Render Directional/SpotLight Shadows: 0.940249979496ms
+	-Hi-Z Occlusion Depth: 0.07274999469519ms
+	-Render Opaque Pass: 0.02975000068545ms
+	-Render Motion Pass: 24.2859992980957ms
+	-Render Late Opaque Pass: 0.70749998092651ms
+	-Render Sky: 0.02325000055134ms
+	-Sub-Surface Scattering: 0.06150000169873ms
+	-Merge Specular: 0.03700000047684ms
+	-Copy Depth Texture: 0.03075000084937ms
+	-Render 3D Transparent Pass: 15.7702503204346ms
+	-Process Post Transparent Compositor Effects: 0.27099999785423ms
+	-пирамида Hi-Z>: 0.03700000047684ms
+	-DLSS: 6.92825031280518ms
+	-Tonemap: 0.46349999308586ms
+	-Lens Flare: 0.2424999922514ms
+	-CAS: 0.30099999904633ms
+Terra: растение ? — материалы 62 мс, сетка 4 мс
+GPU PROFILE (total 56.764ms): 
+	-деревья: генерация>: 2.69899988174438ms
+	-деревья: отбор Hi-Z>: 0.04399999976158ms
+	-деревья: отбор Hi-Z<: 1.04699993133545ms
+	-Prepare Render Frame: 0.02974999882281ms
+	-Render Collider Heightfield: 1.21924996376038ms
+	-Setup Sky: 0.14800000190735ms
+	-Setup Sky Resolution Buffers: 0.14274999499321ms
+	-Render Depth Pre-Pass: 6.38350009918213ms
+	-Setup Shadows: 0.03975000232458ms
+	-Render Directional/SpotLight Shadows: 0.69925004243851ms
+	-Hi-Z Occlusion Depth: 0.0692500025034ms
+	-Render Opaque Pass: 0.02750000171363ms
+	-Render Motion Pass: 23.2374992370605ms
+	-Render Late Opaque Pass: 0.62199997901917ms
+	-Render Sky: 0.01950000040233ms
+	-Sub-Surface Scattering: 0.05824999883771ms
+	-Merge Specular: 0.03649999946356ms
+	-Copy Depth Texture: 0.02775000035763ms
+	-Render 3D Transparent Pass: 13.8004989624023ms
+	-Process Post Transparent Compositor Effects: 0.24549999833107ms
+	-пирамида Hi-Z>: 0.03325000032783ms
+	-DLSS: 6.51075029373169ms
+	-Tonemap: 0.40700000524521ms
+	-Lens Flare: 0.35199999809265ms
+	-CAS: 0.26875001192093ms
+Terra: растение ? — материалы 62 мс, сетка 5 мс
+GPU PROFILE (total 56.673ms): 
+	-деревья: генерация>: 2.7572500705719ms
+	-деревья: отбор Hi-Z>: 0.04000000283122ms
+	-деревья: отбор Hi-Z<: 0.98100000619888ms
+	-Prepare Render Frame: 0.03249999880791ms
+	-Render Collider Heightfield: 1.22025001049042ms
+	-Setup 3D Scene: 0.1330000013113ms
+	-Setup Sky: 1.07074999809265ms
+	-Setup Sky Resolution Buffers: 0.13324999809265ms
+	-Render Depth Pre-Pass: 5.8769998550415ms
+	-Setup Shadows: 0.03749999776483ms
+	-Render Directional/SpotLight Shadows: 0.77450001239777ms
+	-Hi-Z Occlusion Depth: 0.06774999946356ms
+	-Render Opaque Pass: 0.02624999918044ms
+	-Render Motion Pass: 22.333251953125ms
+	-Render Late Opaque Pass: 0.72474998235703ms
+	-Render Sky: 0.01750000007451ms
+	-Sub-Surface Scattering: 0.05774999782443ms
+	-Merge Specular: 0.03649999946356ms
+	-Copy Depth Texture: 0.02624999918044ms
+	-Render 3D Transparent Pass: 14.746000289917ms
+	-Process Post Transparent Compositor Effects: 0.52999997138977ms
+	-пирамида Hi-Z>: 0.03200000151992ms
+	-DLSS: 6.30200004577637ms
+	-Tonemap: 0.37099999189377ms
+	-Lens Flare: 0.20999999344349ms
+	-CAS: 0.25599998235703ms
+GPU PROFILE (total 57.226ms): 
+	-деревья: генерация>: 2.97159996032715ms
+	-деревья: отбор Hi-Z>: 0.03799999952316ms
+	-деревья: отбор Hi-Z<: 0.92699995040894ms
+	-Prepare Render Frame: 0.03219999969006ms
+	-Render Collider Heightfield: 1.34499998092651ms
+	-Setup Sky: 0.12740000486374ms
+	-Setup Sky Resolution Buffers: 0.12460000514984ms
+	-Render Depth Pre-Pass: 5.88139991760254ms
+	-Setup Shadows: 0.03499999940395ms
+	-Render Directional/SpotLight Shadows: 0.61100001335144ms
+	-Hi-Z Occlusion Depth: 0.0660000026226ms
+	-Render Opaque Pass: 0.025ms
+	-Render Motion Pass: 21.8638000488281ms
+	-Render Late Opaque Pass: 0.57760000228882ms
+	-Render Sky: 0.01620000004768ms
+	-Sub-Surface Scattering: 0.05740000009537ms
+	-Merge Specular: 0.03700000047684ms
+	-Copy Depth Texture: 0.02600000202656ms
+	-Render 3D Transparent Pass: 13.6647994995117ms
+	-Process Post Transparent Compositor Effects: 0.3018000125885ms
+	-пирамида Hi-Z>: 0.03360000252724ms
+	-DLSS: 6.31599960327148ms
+	-Tonemap: 0.34739999771118ms
+	-Lens Flare: 0.33959999084473ms
+	-CAS: 0.24260001182556ms
+GPU PROFILE (total 61.415ms): 
+	-деревья: отбор Hi-Z>: 0.19824999570847ms
+	-деревья: отбор Hi-Z<: 0.94450002908707ms
+	-Prepare Render Frame: 0.03325000032783ms
+	-Render Collider Heightfield: 1.2664999961853ms
+	-Setup Sky: 0.77625000476837ms
+	-Setup Sky Resolution Buffers: 0.12649999558926ms
+	-Render Depth Pre-Pass: 5.90450000762939ms
+	-Setup Shadows: 0.03474999964237ms
+	-Render Directional/SpotLight Shadows: 0.79249995946884ms
+	-Hi-Z Occlusion Depth: 0.06624999642372ms
+	-Render Opaque Pass: 0.02449999935925ms
+	-Render Motion Pass: 22.2019996643066ms
+	-Render Late Opaque Pass: 0.57975000143051ms
+	-Render Sky: 0.01649999991059ms
+	-Sub-Surface Scattering: 0.05849999934435ms
+	-Merge Specular: 0.03649999946356ms
+	-Copy Depth Texture: 0.02674999833107ms
+	-Render 3D Transparent Pass: 14.0690002441406ms
+	-Process Post Transparent Compositor Effects: 0.31749999523163ms
+	-пирамида Hi-Z>: 0.13774999976158ms
+	-DLSS: 6.09625005722046ms
+	-Tonemap: 0.35174998641014ms
+	-Lens Flare: 0.20499999821186ms
+	-CAS: 0.24549999833107ms
+	-деревья: генерация>: 2.40949988365173ms
+GPU PROFILE (total 56.911ms): 
+	-деревья: отбор Hi-Z>: 0.04040000140667ms
+	-деревья: отбор Hi-Z<: 0.98559999465942ms
+	-Prepare Render Frame: 0.03400000035763ms
+	-Render Collider Heightfield: 1.30999994277954ms
+	-Setup Sky: 0.12539999485016ms
+	-Setup Sky Resolution Buffers: 0.13119999170303ms
+	-Render Depth Pre-Pass: 6.51220016479492ms
+	-Setup Shadows: 0.03740000128746ms
+	-Render Directional/SpotLight Shadows: 0.65560002326965ms
+	-Hi-Z Occlusion Depth: 0.07060000300407ms
+	-Render Opaque Pass: 0.02660000026226ms
+	-Render Motion Pass: 23.6568008422852ms
+	-Render Late Opaque Pass: 0.60700001716614ms
+	-Render Sky: 0.01739999949932ms
+	-Sub-Surface Scattering: 0.0595999956131ms
+	-Merge Specular: 0.03739999830723ms
+	-Copy Depth Texture: 0.02660000026226ms
+	-Render 3D Transparent Pass: 14.7916000366211ms
+	-Process Post Transparent Compositor Effects: 0.23540000915527ms
+	-пирамида Hi-Z>: 0.0330000013113ms
+	-DLSS: 5.8757999420166ms
+	-Tonemap: 0.37599999904633ms
+	-Lens Flare: 0.21459999084473ms
+	-CAS: 0.2558000087738ms
+	-деревья: генерация>: 2.36900005340576ms
+GPU PROFILE (total 68.283ms): 
+	-деревья: генерация>: 0.86853848970853ms
+	-деревья: отбор Hi-Z>: 0.0346153814059ms
+	-деревья: отбор Hi-Z<: 0.84792305872991ms
+	-Prepare Render Frame: 0.02569231161704ms
+	-Render Collider Heightfield: 1.6366156064547ms
+	-Setup Sky: 0.63907689314622ms
+	-Setup Sky Resolution Buffers: 0.14184614328238ms
+	-Render Depth Pre-Pass: 6.89500016432542ms
+	-Setup Shadows: 0.03969230560156ms
+	-Render Directional/SpotLight Shadows: 0.74423071054312ms
+	-Hi-Z Occlusion Depth: 0.07092307622616ms
+	-Render Opaque Pass: 0.02746153794802ms
+	-Render Motion Pass: 25.3771526630108ms
+	-Render Late Opaque Pass: 0.69638457665077ms
+	-Render Sky: 0.01807692073859ms
+	-Sub-Surface Scattering: 0.06023077322887ms
+	-Merge Specular: 0.03799999906467ms
+	-Copy Depth Texture: 0.02776922858678ms
+	-Render 3D Transparent Pass: 14.8213078425481ms
+	-Process Post Transparent Compositor Effects: 0.24592309731704ms
+	-пирамида Hi-Z>: 0.03361538281808ms
+	-DLSS: 6.53107687143179ms
+	-Tonemap: 0.41815383617695ms
+	-Lens Flare: 0.27715385877169ms
+	-CAS: 0.28192307398869ms
+	-Render CanvasItems: 0.05423077711692ms
+GPU PROFILE (total 74.224ms): 
+	-деревья: отбор Hi-Z>: 0.03733333448569ms
+	-деревья: отбор Hi-Z<: 1.14808328946431ms
+	-Prepare Render Frame: 0.02400000145038ms
+	-Render Collider Heightfield: 1.78691657384237ms
+	-Setup Sky: 0.45433326562246ms
+	-Setup Sky Resolution Buffers: 0.16258334120115ms
+	-Render Depth Pre-Pass: 8.44491640726725ms
+	-Setup Shadows: 0.09766667087873ms
+	-Render Directional/SpotLight Shadows: 0.88291668891907ms
+	-Hi-Z Occlusion Depth: 0.14916666348775ms
+	-Render Opaque Pass: 0.03066666672627ms
+	-Render Motion Pass: 30.9334182739258ms
+	-Render Late Opaque Pass: 0.75733335812887ms
+	-Render Sky: 0.02024999881784ms
+	-Sub-Surface Scattering: 0.15341667334239ms
+	-Merge Specular: 0.0392500013113ms
+	-Copy Depth Texture: 0.03100000073512ms
+	-Render 3D Transparent Pass: 19.3654174804688ms
+	-Process Post Transparent Compositor Effects: 0.35275002320608ms
+	-пирамида Hi-Z>: 0.03766666352749ms
+	-DLSS: 7.45749982198079ms
+	-Tonemap: 0.46308326721191ms
+	-Lens Flare: 0.24725000063578ms
+	-CAS: 0.35533332824707ms
+RmlUi: Loaded font face 'Roboto Condensed' [weight=100] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [weight=200] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [weight=300] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [regular] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [weight=500] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [weight=600] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [bold] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [weight=800] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+RmlUi: Loaded font face 'Roboto Condensed' [weight=900] from 'res://stand/ui/fonts/RobotoCondensed.ttf'.
+GPU PROFILE (total 78.339ms): 
+	-деревья: отбор Hi-Z>: 0.03922222057978ms
+	-деревья: отбор Hi-Z<: 0.9548888736301ms
+	-Prepare Render Frame: 0.02600000136428ms
+	-Render Collider Heightfield: 1.91844452752007ms
+	-Setup Sky: 1.04266675313314ms
+	-Setup Sky Resolution Buffers: 0.16466666592492ms
+	-Render Depth Pre-Pass: 8.05688900417752ms
+	-Setup Shadows: 0.0463333328565ms
+	-Render Directional/SpotLight Shadows: 1.10333336724175ms
+	-Hi-Z Occlusion Depth: 0.07811111211777ms
+	-Render Opaque Pass: 0.030888888571ms
+	-Render Motion Pass: 31.1662190755208ms
+	-Render Late Opaque Pass: 0.90500005086263ms
+	-Render Sky: 0.02022222181161ms
+	-Sub-Surface Scattering: 0.06377778450648ms
+	-Merge Specular: 0.03977777891689ms
+	-Copy Depth Texture: 0.03088889188237ms
+	-Render 3D Transparent Pass: 19.933110555013ms
+	-Process Post Transparent Compositor Effects: 0.28044443660312ms
+	-пирамида Hi-Z>: 0.03722222314941ms
+	-DLSS: 7.35411071777344ms
+	-Tonemap: 0.46600002712674ms
+	-Lens Flare: 0.24866665734185ms
+	-CAS: 0.37244444423252ms
+Замер растительности, стенд «Фудзи»
+настройки прогона (ADV): quality=0+ddgi=off+rt_shadows=off+contact_shadows=off+relief=off+grass_shadow=off
+видеокарта: NVIDIA GeForce RTX 2070 with Max-Q Design · vulkan · 1.4.312
+окно 1920x1080, 3D 960x540 (50 %, апскейлер dlss — работает DLSS, сглаживание taa), качество 0, деревья ×1.5, трава 90.0, дальность рельефа 2
+трава: GPU, радиус 90 м, тени нет
+  VP10b: тени травы — выкл (настройка «off»): до 14 м, растений 100 %, лент 100 %, срез к кончикам: травы-ленты (0.2, 3.0), прочие (0.4, 1.5)
+деревья (флора «island», GPU): пороги высоты на экране (800.0, 280.0, 60.0, 8.4) пикс. (вид 1080), сетки ×1.50, воксель 2.55 пикс., вдали воксели, тени нет до 0 м (сеткой от 280 пикс.), лес до 3110 м
+  VP10: воксели с клетки 2.50 вокселя (жердняк ×1.30, кусты ×1.15, круглые пятна), вдали — воксель ×1.60 ниже 22 пикс., реже ниже 22 пикс. (не реже 0.35); тень сеткой × по виду [2.2, 4.0, 6.0, 1.0], доля дальности теней по виду [1.0, 0.3, 0.12, 0.08]; травы под пологом — рассеянный ×(1 − 0.45 · полог)
+  вариантов 103 (воксели 103), сетки 401 МБ, воксели 11.8 МБ, сборка 14.0 с в потоках, готово через 30.4 с
+  варианты: деревья 54, жердняк 13, кусты 20, мёртвая древесина и камни 16; видов в правилах 85; кэш на диске: из кэша 1245, построено 0; время года 0.461 (summer); Hi-Z вкл; густота ярусов [1.0, 0.3, 1.0, 0.4, 0.35]
+загрузка 64.2 с (из них ждали постройки леса 0.1 с); сек на фазу 6.0
+
+ВИД 1 у земли, на гору (луг, ельник впереди)
+фаза                       кадр      p95      GPU   ЦП рнд   гл.пот   вызовы     треуг. выз.тень треуг.тень    трава
+GPU PROFILE (total 77.2ms): 
+	-деревья: отбор Hi-Z>: 0.04266666869322ms
+	-деревья: отбор Hi-Z<: 0.96633330980937ms
+	-Prepare Render Frame: 0.05566666523616ms
+	-Render Collider Heightfield: 1.63899993896484ms
+	-Setup Sky: 0.17200001080831ms
+	-Setup Sky Resolution Buffers: 0.14700000484784ms
+	-Render Depth Pre-Pass: 8.89766693115234ms
+	-Setup Shadows: 0.04666666686535ms
+	-Render Directional/SpotLight Shadows: 1.01799996693929ms
+	-Hi-Z Occlusion Depth: 0.07666666309039ms
+	-Render Opaque Pass: 0.02966666718324ms
+	-Render Motion Pass: 32.0016657511393ms
+	-Render Late Opaque Pass: 1.292999903361ms
+	-Render Sky: 0.02033333356182ms
+	-Sub-Surface Scattering: 0.06400000055631ms
+	-Merge Specular: 0.0389999995629ms
+	-Copy Depth Texture: 0.0316666662693ms
+	-Render 3D Transparent Pass: 21.1073328653971ms
+	-Process Post Transparent Compositor Effects: 0.27900000413259ms
+	-пирамида Hi-Z>: 0.03700000047684ms
+	-DLSS: 7.71633338928223ms
+	-Tonemap: 0.46466664473216ms
+	-Lens Flare: 0.24666666984558ms
+	-CAS: 0.30433334906896ms
+	-Render CanvasItems: 0.18766667445501ms
+GPU PROFILE (total 68.026ms): 
+	-Prepare Render Frame: 0.02278571682317ms
+	-Render Collider Heightfield: 1.59857150486537ms
+	-Update GPUParticles: 0.0683571440833ms
+	-Setup Sky: 0.94471434184483ms
+	-Setup Sky Resolution Buffers: 0.13721427747181ms
+	-Render Depth Pre-Pass: 7.03821400233677ms
+	-Setup Shadows: 0.0416428574494ms
+	-Render Directional/SpotLight Shadows: 0.79735721860613ms
+	-Hi-Z Occlusion Depth: 0.07499999659402ms
+	-Render Opaque Pass: 0.02907142681735ms
+	-Render Motion Pass: 28.5769980294364ms
+	-Render Late Opaque Pass: 0.84599999019078ms
+	-Render Sky: 0.01849999810968ms
+	-Sub-Surface Scattering: 0.06221428939274ms
+	-Merge Specular: 0.03828571523939ms
+	-Copy Depth Texture: 0.03042856923171ms
+	-Render 3D Transparent Pass: 16.6235711233956ms
+	-Process Post Transparent Compositor Effects: 0.33442854881287ms
+	-пирамида Hi-Z>: 0.03642857500485ms
+	-DLSS: 7.15828541346959ms
+	-Tonemap: 0.46178569112505ms
+	-Lens Flare: 0.28557142189571ms
+	-CAS: 0.34471433503287ms
+	-Render CanvasItems: 0.18642851284572ms
+	-деревья: отбор Hi-Z>: 0.03264286049775ms
+	-деревья: отбор Hi-Z<: 0.79207134246826ms
+GPU PROFILE (total 74.208ms): 
+	-деревья: отбор Hi-Z>: 0.03580000003179ms
+	-деревья: отбор Hi-Z<: 0.8632666905721ms
+	-Prepare Render Frame: 0.02253333528837ms
+	-Render Collider Heightfield: 1.57513326009115ms
+	-Setup Sky: 0.83953336079915ms
+	-Setup Sky Resolution Buffers: 0.14640000661214ms
+	-Render Depth Pre-Pass: 7.54193369547526ms
+	-Setup Shadows: 0.0440000017484ms
+	-Render Directional/SpotLight Shadows: 0.83566665649414ms
+	-Pre Opaque Render: 0.02186666925748ms
+	-Hi-Z Occlusion Depth: 0.07720000743866ms
+	-Render Opaque Pass: 0.02979999979337ms
+	-Render Motion Pass: 30.1229309082031ms
+	-Render Late Opaque Pass: 0.78326670328776ms
+	-Render Sky: 0.01886666615804ms
+	-Sub-Surface Scattering: 0.06273333628972ms
+	-Merge Specular: 0.03779999812444ms
+	-Copy Depth Texture: 0.0311999976635ms
+	-Render 3D Transparent Pass: 16.9384653727214ms
+	-Process Post Transparent Compositor Effects: 0.33473332722982ms
+	-пирамида Hi-Z>: 0.03606666723887ms
+	-DLSS: 7.20146636962891ms
+	-Tonemap: 0.46099993387858ms
+	-Lens Flare: 0.2443333307902ms
+	-CAS: 0.29893334706624ms
+	-Render CanvasItems: 0.18386662801107ms
+GPU PROFILE (total 68.857ms): 
+	-деревья: отбор Hi-Z>: 0.03621428779193ms
+	-деревья: отбор Hi-Z<: 0.94792856488909ms
+	-Prepare Render Frame: 0.02278571682317ms
+	-Render Collider Heightfield: 1.52178600856236ms
+	-Setup Sky: 0.52099997656686ms
+	-Setup Sky Resolution Buffers: 0.14371429170881ms
+	-Render Depth Pre-Pass: 7.48378590175084ms
+	-Setup Shadows: 0.04350000194141ms
+	-Render Directional/SpotLight Shadows: 0.79464285714286ms
+	-Hi-Z Occlusion Depth: 0.07714286020824ms
+	-Render Opaque Pass: 0.03014285862446ms
+	-Render Motion Pass: 30.2782854352679ms
+	-Render Late Opaque Pass: 0.78985711506435ms
+	-Render Sky: 0.01914285761969ms
+	-Sub-Surface Scattering: 0.06300000207765ms
+	-Merge Specular: 0.03821428758757ms
+	-Copy Depth Texture: 0.03099999896118ms
+	-Render 3D Transparent Pass: 17.070429120745ms
+	-Process Post Transparent Compositor Effects: 0.37557142121451ms
+	-пирамида Hi-Z>: 0.03607142397336ms
+	-DLSS: 7.0239998953683ms
+	-Tonemap: 0.45900004250663ms
+	-Lens Flare: 0.28235713073186ms
+	-CAS: 0.29850002697536ms
+	-Render CanvasItems: 0.18342855998448ms
+GPU PROFILE (total 72.141ms): 
+	-деревья: отбор Hi-Z>: 0.03542857510703ms
+	-деревья: отбор Hi-Z<: 0.9724999836513ms
+	-Prepare Render Frame: 0.02242857217789ms
+	-Render Collider Heightfield: 1.64421435764858ms
+	-Setup Sky: 0.93435709817069ms
+	-Setup Sky Resolution Buffers: 0.14764285087585ms
+	-Render Depth Pre-Pass: 7.36521475655692ms
+	-Setup Shadows: 0.08978571210589ms
+	-Render Directional/SpotLight Shadows: 0.84821421759469ms
+	-Hi-Z Occlusion Depth: 0.07764284951346ms
+	-Render Opaque Pass: 0.030500001141ms
+	-Render Motion Pass: 30.3217141287667ms
+	-Render Late Opaque Pass: 0.74714285986764ms
+	-Render Sky: 0.01899999805859ms
+	-Sub-Surface Scattering: 0.0625ms
+	-Merge Specular: 0.03828571523939ms
+	-Copy Depth Texture: 0.03071428196771ms
+	-Render 3D Transparent Pass: 17.3239277430943ms
+	-Process Post Transparent Compositor Effects: 0.33457139560155ms
+	-пирамида Hi-Z>: 0.03642857074738ms
+	-DLSS: 7.33721378871373ms
+	-Tonemap: 0.50585716111319ms
+	-Lens Flare: 0.24749997683934ms
+	-CAS: 0.30157147135053ms
+	-Render CanvasItems: 0.18757137230464ms
+GPU PROFILE (total 74.337ms): 
+	-деревья: отбор Hi-Z>: 0.03730769340809ms
+	-деревья: отбор Hi-Z<: 1.03115382561317ms
+	-Prepare Render Frame: 0.02292307752829ms
+	-Render Collider Heightfield: 1.88630764301007ms
+	-Setup Sky: 1.05223076160137ms
+	-Setup Sky Resolution Buffers: 0.14607692681826ms
+	-Render Depth Pre-Pass: 7.95192307692308ms
+	-Setup Shadows: 0.04453846124502ms
+	-Render Directional/SpotLight Shadows: 0.85246152144212ms
+	-Hi-Z Occlusion Depth: 0.13692306555234ms
+	-Render Opaque Pass: 0.02984615243398ms
+	-Render Motion Pass: 30.8885380671575ms
+	-Render Late Opaque Pass: 0.7296154315655ms
+	-Render Sky: 0.06561538347831ms
+	-Sub-Surface Scattering: 0.06269231209388ms
+	-Merge Specular: 0.03753845966779ms
+	-Copy Depth Texture: 0.03000000119209ms
+	-Render 3D Transparent Pass: 19.0630011925331ms
+	-Process Post Transparent Compositor Effects: 0.33476921228262ms
+	-пирамида Hi-Z>: 0.03615384835463ms
+	-DLSS: 7.52153836763822ms
+	-Tonemap: 0.46084613066453ms
+	-Lens Flare: 0.25176923091595ms
+	-CAS: 0.37192307985746ms
+	-Render CanvasItems: 0.19123071890611ms
+GPU PROFILE (total 68.864ms): 
+	-деревья: отбор Hi-Z>: 0.04076923315342ms
+	-деревья: отбор Hi-Z<: 1.05315384498009ms
+	-Prepare Render Frame: 0.02346153901174ms
+	-Render Collider Heightfield: 1.77723077627329ms
+	-Setup Sky: 0.53061536642221ms
+	-Setup Sky Resolution Buffers: 0.1491538469608ms
+	-Render Depth Pre-Pass: 8.10061586820162ms
+	-Setup Shadows: 0.04592307714316ms
+	-Render Directional/SpotLight Shadows: 0.94007690136249ms
+	-Hi-Z Occlusion Depth: 0.07815384864807ms
+	-Render Opaque Pass: 0.03038461391742ms
+	-Render Motion Pass: 32.0863060584435ms
+	-Render Late Opaque Pass: 0.79276928534875ms
+	-Render Sky: 0.06053845699017ms
+	-Sub-Surface Scattering: 0.10192308059106ms
+	-Merge Specular: 0.03730769340809ms
+	-Copy Depth Texture: 0.02984615472647ms
+	-Render 3D Transparent Pass: 18.946767953726ms
+	-Process Post Transparent Compositor Effects: 0.33569229566134ms
+	-пирамида Hi-Z>: 0.03723077132152ms
+	-DLSS: 7.29215299166166ms
+	-Tonemap: 0.45907691808847ms
+	-Lens Flare: 0.27384616778447ms
+	-CAS: 0.30138463240403ms
+	-Render CanvasItems: 0.20761532049913ms
+как в настройках           74.2     95.3     66.3      4.4    109.7     2296      62.0M        0       0.3M     7236
+  ↳ масштаб 3D 0.50 (960x540)
+  ↳ GPU по проходам (мс на кадр, кадров 80; проходы Godot всего 69.6): Render Motion Pass 30.65 · Render 3D Transparent Pass 17.70 · Render Depth Pre-Pass 7.64 · DLSS 7.27 · Render Collider Heightfield 1.68 · Render Directional/SpotLight Shadows 0.85 · Setup Sky 0.82 · Render Late Opaque Pass 0.78 · Tonemap 0.47 · Process Post Transparent Compositor Effects 0.34 · CAS 0.32 · Lens Flare 0.26 · Render CanvasItems 0.19 · Setup Sky Resolution Buffers 0.15 · Hi-Z Occlusion Depth 0.09 · Sub-Surface Scattering 0.07 · Setup Shadows 0.05
+  ↳ деревья в кадре 7668 (LOD 0 / 1 / 2: 15 / 81 / 42, воксели 7530; деревья / жердняк / кусты / мёртвая древесина: 7234 / 321 / 106 / 7), тень 0 · групп 206 из 296 (пустых видимых 90) · вызовов 219 / тень 0 · стволов 184 · Hi-Z: остаётся 4225 (2.25 млн тр.) · треугольников (настоящих) 2.4M / тень 0 на каскад
+  ↳ Hi-Z вкл: деревьев 7668 → 4131, треугольников 2.4M → 2.2M (кадров с отбором 218, без — 0, вызовов прохода 37)
+  ↳ экземпляров с instance-параметрами 537 из 16384 (предел буфера Godot): деревья 296, трава 240, прочие 1
+GPU PROFILE (total 20.624ms): 
+	-деревья: отбор Hi-Z>: 0.03886666695277ms
+	-деревья: отбор Hi-Z<: 0.73986663818359ms
+	-Prepare Render Frame: 0.02300000190735ms
+	-Render Collider Heightfield: 1.47893333435059ms
+	-Setup Sky: 0.84180005391439ms
+	-Setup Sky Resolution Buffers: 0.14593332608541ms
+	-Render Depth Pre-Pass: 6.49660034179688ms
+	-Setup Shadows: 0.04320000012716ms
+	-Render Directional/SpotLight Shadows: 0.77833334604899ms
+	-Hi-Z Occlusion Depth: 0.07280000050863ms
+	-Render Opaque Pass: 0.02986666560173ms
+	-Render Motion Pass: 25.5899332682292ms
+	-Render Late Opaque Pass: 0.7880667368571ms
+	-Render Sky: 0.02146666646004ms
+	-Sub-Surface Scattering: 0.06160000165304ms
+	-Merge Specular: 0.03606666723887ms
+	-Copy Depth Texture: 0.02893333236376ms
+	-Render 3D Transparent Pass: 13.5329986572266ms
+	-Process Post Transparent Compositor Effects: 0.32373336156209ms
+	-пирамида Hi-Z>: 0.03606666326523ms
+	-DLSS: 7.04413299560547ms
+	-Tonemap: 0.44546664555868ms
+	-Lens Flare: 0.26860001881917ms
+	-CAS: 0.33000001907349ms
+	-Render CanvasItems: 0.19986666043599ms
+GPU PROFILE (total 20.514ms): 
+	-Prepare Render Frame: 0.0226521751155ms
+	-Render Collider Heightfield: 0.44786959109099ms
+	-Setup Sky: 0.77786951479704ms
+	-Setup Sky Resolution Buffers: 0.14152174410613ms
+	-Render Depth Pre-Pass: 2.93221714185632ms
+	-Setup Shadows: 0.04239130538443ms
+	-Render Directional/SpotLight Shadows: 0.75204351673956ms
+	-Hi-Z Occlusion Depth: 0.05486956368322ms
+	-Render Opaque Pass: 0.05434781053792ms
+	-Render Motion Pass: 6.92382547129755ms
+	-Render Late Opaque Pass: 0.67099998308265ms
+	-Render Sky: 0.03347826004028ms
+	-Sub-Surface Scattering: 0.05978261387866ms
+	-Merge Specular: 0.03200000524521ms
+	-Copy Depth Texture: 0.02582608876021ms
+	-Render 3D Transparent Pass: 0.09586957226629ms
+	-Process Post Transparent Compositor Effects: 0.35069561004639ms
+	-пирамида Hi-Z>: 0.03269565364589ms
+	-DLSS: 6.44082641601562ms
+	-Tonemap: 0.41326091600501ms
+	-Lens Flare: 0.26578262577886ms
+	-CAS: 0.28652172503264ms
+	-Render CanvasItems: 0.18017387390137ms
+GPU PROFILE (total 21.712ms): 
+	-Prepare Render Frame: 0.0229545479471ms
+	-Render Collider Heightfield: 0.44836360758001ms
+	-Setup Sky: 0.82795463908802ms
+	-Setup Sky Resolution Buffers: 0.14213636788455ms
+	-Render Depth Pre-Pass: 2.91499987515536ms
+	-Setup Shadows: 0.04245454885743ms
+	-Render Directional/SpotLight Shadows: 0.80350000208074ms
+	-Hi-Z Occlusion Depth: 0.05486363714392ms
+	-Render Opaque Pass: 0.02840909090909ms
+	-Render Motion Pass: 6.83581751043146ms
+	-Render Late Opaque Pass: 0.69400002739646ms
+	-Render Sky: 0.03318181904879ms
+	-Sub-Surface Scattering: 0.05899999358437ms
+	-Merge Specular: 0.03159091147509ms
+	-Copy Depth Texture: 0.02536363764243ms
+	-Render 3D Transparent Pass: 0.0950909094377ms
+	-Process Post Transparent Compositor Effects: 0.30531816049056ms
+	-пирамида Hi-Z>: 0.03236363421787ms
+	-DLSS: 6.4773642800071ms
+	-Tonemap: 0.41199996254661ms
+	-Lens Flare: 0.24304546009411ms
+	-CAS: 0.31286363168196ms
+	-Render CanvasItems: 0.18009088256142ms
+GPU PROFILE (total 22.392ms): 
+	-Prepare Render Frame: 0.03345833470424ms
+	-Render Collider Heightfield: 0.49349999427795ms
+	-Setup Sky: 0.77850008010864ms
+	-Setup Sky Resolution Buffers: 0.14375000198682ms
+	-Render Depth Pre-Pass: 3.0201670328776ms
+	-Setup Shadows: 0.06874999900659ms
+	-Render Directional/SpotLight Shadows: 0.79650004704793ms
+	-Hi-Z Occlusion Depth: 0.05574999252955ms
+	-Render Opaque Pass: 0.02895833055178ms
+	-Render Motion Pass: 7.15074920654297ms
+	-Render Late Opaque Pass: 0.70670835177104ms
+	-Render Sky: 0.03466666986545ms
+	-Sub-Surface Scattering: 0.06149999797344ms
+	-Merge Specular: 0.03320833792289ms
+	-Copy Depth Texture: 0.05233334004879ms
+	-Render 3D Transparent Pass: 0.09874999523163ms
+	-Process Post Transparent Compositor Effects: 0.29091664155324ms
+	-пирамида Hi-Z>: 0.03337500244379ms
+	-DLSS: 6.69437535603841ms
+	-Tonemap: 0.43074993292491ms
+	-Lens Flare: 0.22658334175746ms
+	-CAS: 0.28904163837433ms
+	-Render CanvasItems: 0.1712916692098ms
+GPU PROFILE (total 21.609ms): 
+	-Prepare Render Frame: 0.02275000264247ms
+	-Render Collider Heightfield: 0.4521666765213ms
+	-Setup Sky: 0.78529167175293ms
+	-Setup Sky Resolution Buffers: 0.14083331823349ms
+	-Render Depth Pre-Pass: 3.04312483469645ms
+	-Setup Shadows: 0.06662499904633ms
+	-Render Directional/SpotLight Shadows: 0.81816681226095ms
+	-Hi-Z Occlusion Depth: 0.05537499984105ms
+	-Render Opaque Pass: 0.02887499580781ms
+	-Render Motion Pass: 7.06825065612793ms
+	-Render Late Opaque Pass: 0.7159583568573ms
+	-Render Sky: 0.03466666986545ms
+	-Sub-Surface Scattering: 0.06137500206629ms
+	-Merge Specular: 0.03320833792289ms
+	-Copy Depth Texture: 0.02691666781902ms
+	-Render 3D Transparent Pass: 0.09741665919622ms
+	-Process Post Transparent Compositor Effects: 0.33433330059052ms
+	-пирамида Hi-Z>: 0.03283332784971ms
+	-DLSS: 6.61329205830892ms
+	-Tonemap: 0.42170834541321ms
+	-Lens Flare: 0.21608332792918ms
+	-CAS: 0.26458334922791ms
+	-Render CanvasItems: 0.18429166078568ms
+GPU PROFILE (total 25.146ms): 
+	-Prepare Render Frame: 0.0226250042518ms
+	-Render Collider Heightfield: 0.54904170831045ms
+	-Setup Sky: 0.76250004768372ms
+	-Setup Sky Resolution Buffers: 0.16354166467985ms
+	-Render Depth Pre-Pass: 3.41783301035563ms
+	-Setup Shadows: 0.04375000794729ms
+	-Render Directional/SpotLight Shadows: 0.78637504577637ms
+	-Hi-Z Occlusion Depth: 0.06204166511695ms
+	-Render Opaque Pass: 0.02937499433756ms
+	-Render Motion Pass: 8.0966256459554ms
+	-Render Late Opaque Pass: 0.69374998410543ms
+	-Render Sky: 0.03729166587194ms
+	-Sub-Surface Scattering: 0.06754166881243ms
+	-Merge Specular: 0.03691666573286ms
+	-Copy Depth Texture: 0.02924999346336ms
+	-Render 3D Transparent Pass: 0.12258333961169ms
+	-Process Post Transparent Compositor Effects: 0.36283334096273ms
+	-пирамида Hi-Z>: 0.03479167322318ms
+	-DLSS: 7.55016708374023ms
+	-Tonemap: 0.45837501684825ms
+	-Lens Flare: 0.21987499793371ms
+	-CAS: 0.27054166793823ms
+	-Render CanvasItems: 0.15420828262965ms
+GPU PROFILE (total 25.523ms): 
+	-Prepare Render Frame: 0.02270833651225ms
+	-Render Collider Heightfield: 0.4684583346049ms
+	-Setup Sky: 0.87862499554952ms
+	-Setup Sky Resolution Buffers: 0.1721666653951ms
+	-Render Depth Pre-Pass: 3.60799980163574ms
+	-Setup Shadows: 0.04412500063578ms
+	-Render Directional/SpotLight Shadows: 0.84266670544942ms
+	-Hi-Z Occlusion Depth: 0.06391666829586ms
+	-Render Opaque Pass: 0.02974999447664ms
+	-Render Motion Pass: 8.49324989318848ms
+	-Render Late Opaque Pass: 0.76541670163472ms
+	-Render Sky: 0.0394166658322ms
+	-Sub-Surface Scattering: 0.07216666142146ms
+	-Merge Specular: 0.03987499823173ms
+	-Copy Depth Texture: 0.03162500013908ms
+	-Render 3D Transparent Pass: 0.10166666905085ms
+	-Process Post Transparent Compositor Effects: 0.34795832633972ms
+	-пирамида Hi-Z>: 0.03695832937956ms
+	-DLSS: 8.19562530517578ms
+	-Tonemap: 0.44566667079926ms
+	-Lens Flare: 0.24854169289271ms
+	-CAS: 0.2777916987737ms
+	-Render CanvasItems: 0.15649993220965ms
+GPU PROFILE (total 25.398ms): 
+	-Prepare Render Frame: 0.02275000264247ms
+	-Render Collider Heightfield: 0.4650000333786ms
+	-Setup Sky: 0.78645841280619ms
+	-Setup Sky Resolution Buffers: 0.1717916727066ms
+	-Render Depth Pre-Pass: 3.60195827484131ms
+	-Setup Shadows: 0.04387500385443ms
+	-Render Directional/SpotLight Shadows: 0.79400006930033ms
+	-Hi-Z Occlusion Depth: 0.06400000552336ms
+	-Render Opaque Pass: 0.02966666221619ms
+	-Render Motion Pass: 8.57083447774251ms
+	-Render Late Opaque Pass: 0.75516676902771ms
+	-Render Sky: 0.03954166918993ms
+	-Sub-Surface Scattering: 0.07220833500226ms
+	-Merge Specular: 0.03974999984105ms
+	-Copy Depth Texture: 0.03162500013908ms
+	-Render 3D Transparent Pass: 0.10154167811076ms
+	-Process Post Transparent Compositor Effects: 0.36974998315175ms
+	-пирамида Hi-Z>: 0.03658333172401ms
+	-DLSS: 8.19237518310547ms
+	-Tonemap: 0.44458333651225ms
+	-Lens Flare: 0.22516665856043ms
+	-CAS: 0.27754165728887ms
+	-Render CanvasItems: 0.17912493149439ms
+GPU PROFILE (total 25.169ms): 
+	-Prepare Render Frame: 0.02344000101089ms
+	-Render Collider Heightfield: 0.47335994720459ms
+	-Setup Sky: 0.77592002868652ms
+	-Setup Sky Resolution Buffers: 0.17308000564575ms
+	-Render Depth Pre-Pass: 3.59179992675781ms
+	-Setup Shadows: 0.04412000179291ms
+	-Render Directional/SpotLight Shadows: 0.8465599822998ms
+	-Hi-Z Occlusion Depth: 0.06428000926971ms
+	-Render Opaque Pass: 0.0298799943924ms
+	-Render Motion Pass: 8.52491943359375ms
+	-Render Late Opaque Pass: 0.73388000488281ms
+	-Render Sky: 0.03939999818802ms
+	-Sub-Surface Scattering: 0.07203999519348ms
+	-Merge Specular: 0.03939999580383ms
+	-Copy Depth Texture: 0.03087999582291ms
+	-Render 3D Transparent Pass: 0.1015599822998ms
+	-Process Post Transparent Compositor Effects: 0.34508003234863ms
+	-пирамида Hi-Z>: 0.03611999750137ms
+	-DLSS: 8.17887939453125ms
+	-Tonemap: 0.46760005950928ms
+	-Lens Flare: 0.22507999420166ms
+	-CAS: 0.27756000518799ms
+	-Render CanvasItems: 0.15663991928101ms
+GPU PROFILE (total 25.528ms): 
+	-Prepare Render Frame: 0.03392000198364ms
+	-Render Collider Heightfield: 0.48203998565674ms
+	-Setup Sky: 0.77223991394043ms
+	-Setup Sky Resolution Buffers: 0.17192001342773ms
+	-Render Depth Pre-Pass: 3.60287963867188ms
+	-Setup Shadows: 0.06907999515533ms
+	-Render Directional/SpotLight Shadows: 0.81092002868652ms
+	-Pre Opaque Render: 0.01384000062943ms
+	-Hi-Z Occlusion Depth: 0.06364000797272ms
+	-Render Opaque Pass: 0.0296399974823ms
+	-Render Motion Pass: 8.47767883300781ms
+	-Render Late Opaque Pass: 0.72176002502441ms
+	-Render Sky: 0.03936000823975ms
+	-Sub-Surface Scattering: 0.07264000415802ms
+	-Merge Specular: 0.03992000341415ms
+	-Copy Depth Texture: 0.03095999956131ms
+	-Render 3D Transparent Pass: 0.12632001876831ms
+	-Process Post Transparent Compositor Effects: 0.37096000671387ms
+	-пирамида Hi-Z>: 0.0370399928093ms
+	-DLSS: 8.27715881347656ms
+	-Tonemap: 0.44856006622314ms
+	-Lens Flare: 0.25052000045776ms
+	-CAS: 0.27956003189087ms
+	-Render CanvasItems: 0.18023996353149ms
+GPU PROFILE (total 25.358ms): 
+	-Prepare Render Frame: 0.0229166696469ms
+	-Render Collider Heightfield: 0.49124995867411ms
+	-Setup Sky: 0.77050002415975ms
+	-Setup Sky Resolution Buffers: 0.19816666841507ms
+	-Render Depth Pre-Pass: 3.61979166666667ms
+	-Setup Shadows: 0.04370833436648ms
+	-Render Directional/SpotLight Shadows: 0.79037499427795ms
+	-Hi-Z Occlusion Depth: 0.06370833516121ms
+	-Render Opaque Pass: 0.02941666046778ms
+	-Render Motion Pass: 8.47554143269857ms
+	-Render Late Opaque Pass: 0.76587494214376ms
+	-Render Sky: 0.03970833371083ms
+	-Sub-Surface Scattering: 0.07220833500226ms
+	-Merge Specular: 0.03937499970198ms
+	-Copy Depth Texture: 0.03091666847467ms
+	-Render 3D Transparent Pass: 0.10170832276344ms
+	-Process Post Transparent Compositor Effects: 0.3456666469574ms
+	-пирамида Hi-Z>: 0.03620833158493ms
+	-DLSS: 8.12070846557617ms
+	-Tonemap: 0.44466662406921ms
+	-Lens Flare: 0.24358336130778ms
+	-CAS: 0.30108332633972ms
+	-Render CanvasItems: 0.15579162041346ms
+GPU PROFILE (total 25.348ms): 
+	-Prepare Render Frame: 0.02295833577712ms
+	-Render Collider Heightfield: 0.46562500794729ms
+	-Setup Sky: 0.81774997711182ms
+	-Setup Sky Resolution Buffers: 0.17154169082642ms
+	-Render Depth Pre-Pass: 3.60529136657715ms
+	-Setup Shadows: 0.04391666750113ms
+	-Render Directional/SpotLight Shadows: 0.79679171244303ms
+	-Hi-Z Occlusion Depth: 0.06462500492732ms
+	-Render Opaque Pass: 0.02983333170414ms
+	-Render Motion Pass: 8.58258438110352ms
+	-Render Late Opaque Pass: 0.77358341217041ms
+	-Render Sky: 0.0396666675806ms
+	-Sub-Surface Scattering: 0.07295833031336ms
+	-Merge Specular: 0.03987500071526ms
+	-Copy Depth Texture: 0.0314166645209ms
+	-Render 3D Transparent Pass: 0.12479165196419ms
+	-Process Post Transparent Compositor Effects: 0.35183330376943ms
+	-пирамида Hi-Z>: 0.03708333025376ms
+	-DLSS: 8.22616704305013ms
+	-Tonemap: 0.44879158337911ms
+	-Lens Flare: 0.22633332014084ms
+	-CAS: 0.30204168955485ms
+	-Render CanvasItems: 0.18029165267944ms
+GPU PROFILE (total 25.911ms): 
+	-Prepare Render Frame: 0.02295833577712ms
+	-Render Collider Heightfield: 0.46512500445048ms
+	-Setup Sky: 0.8222500483195ms
+	-Setup Sky Resolution Buffers: 0.17170834541321ms
+	-Render Depth Pre-Pass: 3.51020844777425ms
+	-Setup Shadows: 0.04404167334239ms
+	-Render Directional/SpotLight Shadows: 0.92462499936422ms
+	-Hi-Z Occlusion Depth: 0.06408333778381ms
+	-Render Opaque Pass: 0.02941666543484ms
+	-Render Motion Pass: 8.58654022216797ms
+	-Render Late Opaque Pass: 0.72508335113525ms
+	-Render Sky: 0.04020833720764ms
+	-Sub-Surface Scattering: 0.07316666344802ms
+	-Merge Specular: 0.04000000158946ms
+	-Copy Depth Texture: 0.03170833736658ms
+	-Render 3D Transparent Pass: 0.10262500246366ms
+	-Process Post Transparent Compositor Effects: 0.35158332188924ms
+	-пирамида Hi-Z>: 0.03708333025376ms
+	-DLSS: 8.29599952697754ms
+	-Tonemap: 0.45029159386953ms
+	-Lens Flare: 0.25016667445501ms
+	-CAS: 0.2807083328565ms
+	-Render CanvasItems: 0.20516669750214ms
+GPU PROFILE (total 25.128ms): 
+	-Prepare Render Frame: 0.02332000255585ms
+	-Render Collider Heightfield: 0.47159999847412ms
+	-Setup Sky: 0.75059997558594ms
+	-Setup Sky Resolution Buffers: 0.17223999023438ms
+	-Render Depth Pre-Pass: 3.55684020996094ms
+	-Setup Shadows: 0.04448000431061ms
+	-Render Directional/SpotLight Shadows: 0.87704010009766ms
+	-Hi-Z Occlusion Depth: 0.06408000946045ms
+	-Render Opaque Pass: 0.03ms
+	-Render Motion Pass: 8.56188049316406ms
+	-Render Late Opaque Pass: 0.76519996643066ms
+	-Render Sky: 0.04007999897003ms
+	-Sub-Surface Scattering: 0.09279999732971ms
+	-Merge Specular: 0.04007999897003ms
+	-Copy Depth Texture: 0.03136000394821ms
+	-Render 3D Transparent Pass: 0.10236000061035ms
+	-Process Post Transparent Compositor Effects: 0.35056003570557ms
+	-пирамида Hi-Z>: 0.03711999893188ms
+	-DLSS: 8.30136047363281ms
+	-Tonemap: 0.4488399887085ms
+	-Lens Flare: 0.22680002212524ms
+	-CAS: 0.30175998687744ms
+	-Render CanvasItems: 0.15715993881226ms
+GPU PROFILE (total 25.588ms): 
+	-Prepare Render Frame: 0.02265217770701ms
+	-Render Collider Heightfield: 0.49417396213697ms
+	-Setup Sky: 0.82656512053117ms
+	-Setup Sky Resolution Buffers: 0.16978260745173ms
+	-Render Depth Pre-Pass: 3.56760837720788ms
+	-Setup Shadows: 0.04352174116218ms
+	-Render Directional/SpotLight Shadows: 0.80939127051312ms
+	-Hi-Z Occlusion Depth: 0.0633043465407ms
+	-Render Opaque Pass: 0.02952174000118ms
+	-Render Motion Pass: 8.41939047108526ms
+	-Render Late Opaque Pass: 0.71982607634171ms
+	-Render Sky: 0.03908695863641ms
+	-Sub-Surface Scattering: 0.07178260969079ms
+	-Merge Specular: 0.03926086944083ms
+	-Copy Depth Texture: 0.03108695538148ms
+	-Render 3D Transparent Pass: 0.10030434442603ms
+	-Process Post Transparent Compositor Effects: 0.34456518422002ms
+	-пирамида Hi-Z>: 0.03634782459425ms
+	-DLSS: 8.11426112962806ms
+	-Tonemap: 0.46269570226255ms
+	-Lens Flare: 0.22321738367495ms
+	-CAS: 0.27573915149855ms
+	-Render CanvasItems: 0.15465210831684ms
+GPU PROFILE (total 23.637ms): 
+	-Prepare Render Frame: 0.0229583332936ms
+	-Render Collider Heightfield: 0.47170829772949ms
+	-Setup Sky: 0.7692084312439ms
+	-Setup Sky Resolution Buffers: 0.1724166671435ms
+	-Render Depth Pre-Pass: 3.57375017801921ms
+	-Setup Shadows: 0.04412500560284ms
+	-Render Directional/SpotLight Shadows: 0.82137489318848ms
+	-Hi-Z Occlusion Depth: 0.06370834012826ms
+	-Render Opaque Pass: 0.02995833506187ms
+	-Render Motion Pass: 8.66358184814453ms
+	-Render Late Opaque Pass: 0.74429154396057ms
+	-Render Sky: 0.03933333357175ms
+	-Sub-Surface Scattering: 0.07220833003521ms
+	-Merge Specular: 0.0396666675806ms
+	-Copy Depth Texture: 0.03141666700443ms
+	-Render 3D Transparent Pass: 0.10179165999095ms
+	-Process Post Transparent Compositor Effects: 0.34808333714803ms
+	-пирамида Hi-Z>: 0.03666666398446ms
+	-DLSS: 8.204833984375ms
+	-Tonemap: 0.44866661230723ms
+	-Lens Flare: 0.25066663821538ms
+	-CAS: 0.27908333142598ms
+	-Render CanvasItems: 0.20487491289775ms
+GPU PROFILE (total 24.223ms): 
+	-Prepare Render Frame: 0.02266667038202ms
+	-Render Collider Heightfield: 0.46745832761129ms
+	-Setup Sky: 0.79470825195312ms
+	-Setup Sky Resolution Buffers: 0.17208335796992ms
+	-Render Depth Pre-Pass: 3.60141626993815ms
+	-Setup Shadows: 0.04350000619888ms
+	-Render Directional/SpotLight Shadows: 0.84166669845581ms
+	-Hi-Z Occlusion Depth: 0.06358334422112ms
+	-Render Opaque Pass: 0.02954166134199ms
+	-Render Motion Pass: 8.44087473551432ms
+	-Render Late Opaque Pass: 0.73520835240682ms
+	-Render Sky: 0.0394583294789ms
+	-Sub-Surface Scattering: 0.07183333734671ms
+	-Merge Specular: 0.0395833303531ms
+	-Copy Depth Texture: 0.0308333337307ms
+	-Render 3D Transparent Pass: 0.10141664743423ms
+	-Process Post Transparent Compositor Effects: 0.36866668860118ms
+	-пирамида Hi-Z>: 0.03641666968664ms
+	-DLSS: 8.13962554931641ms
+	-Tonemap: 0.44512498378754ms
+	-Lens Flare: 0.22483330965042ms
+	-CAS: 0.27762500445048ms
+	-Render CanvasItems: 0.15612494945526ms
+GPU PROFILE (total 24.358ms): 
+	-Prepare Render Frame: 0.02296000003815ms
+	-Render Collider Heightfield: 0.47200000762939ms
+	-Setup 3D Scene: 0.02980000257492ms
+	-Setup Sky: 0.78363998413086ms
+	-Setup Sky Resolution Buffers: 0.17307998657227ms
+	-Render Depth Pre-Pass: 3.61795959472656ms
+	-Setup Shadows: 0.04424000263214ms
+	-Render Directional/SpotLight Shadows: 0.79995994567871ms
+	-Hi-Z Occlusion Depth: 0.06424000263214ms
+	-Render Opaque Pass: 0.02979999780655ms
+	-Render Motion Pass: 8.69188049316406ms
+	-Render Late Opaque Pass: 0.73483993530273ms
+	-Render Sky: 0.03943999528885ms
+	-Sub-Surface Scattering: 0.07204000473022ms
+	-Merge Specular: 0.03939999580383ms
+	-Copy Depth Texture: 0.03111999988556ms
+	-Render 3D Transparent Pass: 0.10052000999451ms
+	-Process Post Transparent Compositor Effects: 0.3464400100708ms
+	-пирамида Hi-Z>: 0.03636000394821ms
+	-DLSS: 8.11496032714844ms
+	-Tonemap: 0.46676002502441ms
+	-Lens Flare: 0.22363998413086ms
+	-CAS: 0.29839996337891ms
+	-Render CanvasItems: 0.15591994285583ms
+GPU PROFILE (total 25.384ms): 
+	-Prepare Render Frame: 0.02279167125622ms
+	-Render Collider Heightfield: 0.49862496058146ms
+	-Setup Sky: 0.82254163424174ms
+	-Setup Sky Resolution Buffers: 0.17279167970022ms
+	-Render Depth Pre-Pass: 3.65574995676676ms
+	-Setup Shadows: 0.04437500238419ms
+	-Render Directional/SpotLight Shadows: 0.8267916838328ms
+	-Hi-Z Occlusion Depth: 0.06395834187667ms
+	-Render Opaque Pass: 0.02991666644812ms
+	-Render Motion Pass: 8.57150014241537ms
+	-Render Late Opaque Pass: 0.71600000063578ms
+	-Render Sky: 0.03941666831573ms
+	-Sub-Surface Scattering: 0.09654166301092ms
+	-Merge Specular: 0.03937499970198ms
+	-Copy Depth Texture: 0.03104166934888ms
+	-Render 3D Transparent Pass: 0.10170833269755ms
+	-Process Post Transparent Compositor Effects: 0.34716665744781ms
+	-пирамида Hi-Z>: 0.03679166734219ms
+	-DLSS: 8.1394583384196ms
+	-Tonemap: 0.44470830758413ms
+	-Lens Flare: 0.22445829709371ms
+	-CAS: 0.30162501335144ms
+	-Render CanvasItems: 0.15666659673055ms
+GPU PROFILE (total 24.432ms): 
+	-Prepare Render Frame: 0.02340000152588ms
+	-Render Collider Heightfield: 0.4738399887085ms
+	-Setup Sky: 0.76808006286621ms
+	-Setup Sky Resolution Buffers: 0.17343999862671ms
+	-Render Depth Pre-Pass: 3.652119140625ms
+	-Setup Shadows: 0.04428000450134ms
+	-Render Directional/SpotLight Shadows: 0.84851997375488ms
+	-Hi-Z Occlusion Depth: 0.06376000404358ms
+	-Render Opaque Pass: 0.05159999370575ms
+	-Render Motion Pass: 8.51380004882813ms
+	-Render Late Opaque Pass: 0.70983993530273ms
+	-Render Sky: 0.03943999767303ms
+	-Sub-Surface Scattering: 0.09519999504089ms
+	-Merge Specular: 0.03956000089645ms
+	-Copy Depth Texture: 0.05559998989105ms
+	-Render 3D Transparent Pass: 0.10111999511719ms
+	-Process Post Transparent Compositor Effects: 0.34884002685547ms
+	-пирамида Hi-Z>: 0.03644000291824ms
+	-DLSS: 8.27527954101562ms
+	-Tonemap: 0.44800003051758ms
+	-Lens Flare: 0.22612001419067ms
+	-CAS: 0.30007999420166ms
+	-Render CanvasItems: 0.15691996574402ms
+GPU PROFILE (total 25.044ms): 
+	-Prepare Render Frame: 0.02445833633343ms
+	-Render Collider Heightfield: 0.49508333206177ms
+	-Setup Sky: 0.75120838483175ms
+	-Setup Sky Resolution Buffers: 0.1721250017484ms
+	-Render Depth Pre-Pass: 3.55479208628337ms
+	-Setup Shadows: 0.04375000794729ms
+	-Render Directional/SpotLight Shadows: 0.87200005849202ms
+	-Hi-Z Occlusion Depth: 0.06412501136462ms
+	-Render Opaque Pass: 0.02962499360243ms
+	-Render Motion Pass: 8.66595776875814ms
+	-Render Late Opaque Pass: 0.75883340835571ms
+	-Render Sky: 0.03995834042629ms
+	-Sub-Surface Scattering: 0.07308333118757ms
+	-Merge Specular: 0.04041667282581ms
+	-Copy Depth Texture: 0.03191666801771ms
+	-Render 3D Transparent Pass: 0.10316667954127ms
+	-Process Post Transparent Compositor Effects: 0.35354165236155ms
+	-пирамида Hi-Z>: 0.03695832937956ms
+	-DLSS: 8.2766653696696ms
+	-Tonemap: 0.48049994309743ms
+	-Lens Flare: 0.25087501605352ms
+	-CAS: 0.28237501780192ms
+	-Render CanvasItems: 0.20608333746592ms
+GPU PROFILE (total 24.941ms): 
+	-Prepare Render Frame: 0.02300000190735ms
+	-Render Collider Heightfield: 0.47028003692627ms
+	-Setup Sky: 0.74200004577637ms
+	-Setup Sky Resolution Buffers: 0.17320001602173ms
+	-Render Depth Pre-Pass: 3.68444000244141ms
+	-Setup Shadows: 0.04424000740051ms
+	-Render Directional/SpotLight Shadows: 0.79852005004883ms
+	-Hi-Z Occlusion Depth: 0.06412000179291ms
+	-Render Opaque Pass: 0.02983999729156ms
+	-Render Motion Pass: 8.67039978027344ms
+	-Render Late Opaque Pass: 0.7878800201416ms
+	-Render Sky: 0.03960000514984ms
+	-Sub-Surface Scattering: 0.07303999900818ms
+	-Merge Specular: 0.04007999897003ms
+	-Copy Depth Texture: 0.03163999795914ms
+	-Render 3D Transparent Pass: 0.10272000312805ms
+	-Process Post Transparent Compositor Effects: 0.37555999755859ms
+	-пирамида Hi-Z>: 0.03699999809265ms
+	-DLSS: 8.22699890136719ms
+	-Tonemap: 0.47472003936768ms
+	-Lens Flare: 0.25047996520996ms
+	-CAS: 0.28075998306274ms
+	-Render CanvasItems: 0.18035997390747ms
+GPU PROFILE (total 29.886ms): 
+	-Prepare Render Frame: 0.02276000261307ms
+	-Render Collider Heightfield: 0.47152000427246ms
+	-Setup Sky: 1.04356002807617ms
+	-Setup Sky Resolution Buffers: 0.17319999694824ms
+	-Render Depth Pre-Pass: 3.63472015380859ms
+	-Setup Shadows: 0.04420001029968ms
+	-Render Directional/SpotLight Shadows: 0.82791999816895ms
+	-Hi-Z Occlusion Depth: 0.06404000282288ms
+	-Render Opaque Pass: 0.03003999710083ms
+	-Render Motion Pass: 8.5726806640625ms
+	-Render Late Opaque Pass: 0.74048011779785ms
+	-Render Sky: 0.03996000289917ms
+	-Sub-Surface Scattering: 0.07279999732971ms
+	-Merge Specular: 0.0400800037384ms
+	-Copy Depth Texture: 0.03136000156403ms
+	-Render 3D Transparent Pass: 0.10267999649048ms
+	-Process Post Transparent Compositor Effects: 0.39860004425049ms
+	-пирамида Hi-Z>: 0.06043999195099ms
+	-DLSS: 8.2847607421875ms
+	-Tonemap: 0.47783996582031ms
+	-Lens Flare: 0.24987998962402ms
+	-CAS: 0.28263999938965ms
+	-Render CanvasItems: 0.15759996414185ms
+GPU PROFILE (total 29.803ms): 
+	-Prepare Render Frame: 0.0227916687727ms
+	-Render Collider Heightfield: 0.49229168891907ms
+	-Setup Sky: 0.7542499701182ms
+	-Setup Sky Resolution Buffers: 0.1715416709582ms
+	-Render Depth Pre-Pass: 3.61033312479655ms
+	-Setup Shadows: 0.04387499888738ms
+	-Render Directional/SpotLight Shadows: 0.82383338610331ms
+	-Hi-Z Occlusion Depth: 0.06433333953222ms
+	-Render Opaque Pass: 0.02983332922061ms
+	-Render Motion Pass: 8.64829190572103ms
+	-Render Late Opaque Pass: 0.71558340390523ms
+	-Render Sky: 0.04012500494719ms
+	-Sub-Surface Scattering: 0.09666666388512ms
+	-Merge Specular: 0.04000000407298ms
+	-Copy Depth Texture: 0.03133333474398ms
+	-Render 3D Transparent Pass: 0.10191666086515ms
+	-Process Post Transparent Compositor Effects: 0.35037501653035ms
+	-пирамида Hi-Z>: 0.03662500033776ms
+	-DLSS: 8.20041656494141ms
+	-Tonemap: 0.45020834604899ms
+	-Lens Flare: 0.27254164218903ms
+	-CAS: 0.3300833106041ms
+	-Render CanvasItems: 0.20491669575373ms
+GPU PROFILE (total 29.177ms): 
+	-Prepare Render Frame: 0.02291666716337ms
+	-Render Collider Heightfield: 0.46879164377848ms
+	-Setup Sky: 0.81808336575826ms
+	-Setup Sky Resolution Buffers: 0.17229167620341ms
+	-Render Depth Pre-Pass: 3.57041613260905ms
+	-Setup Shadows: 0.04395834108194ms
+	-Render Directional/SpotLight Shadows: 0.82137489318848ms
+	-Hi-Z Occlusion Depth: 0.06420833369096ms
+	-Render Opaque Pass: 0.02966666718324ms
+	-Render Motion Pass: 8.65691757202148ms
+	-Render Late Opaque Pass: 0.7480833530426ms
+	-Render Sky: 0.03945833692948ms
+	-Sub-Surface Scattering: 0.07224999864896ms
+	-Merge Specular: 0.0393750021855ms
+	-Copy Depth Texture: 0.03104166686535ms
+	-Render 3D Transparent Pass: 0.10108333826065ms
+	-Process Post Transparent Compositor Effects: 0.34745832284292ms
+	-пирамида Hi-Z>: 0.03637499858936ms
+	-DLSS: 8.18879127502441ms
+	-Tonemap: 0.44833334287008ms
+	-Lens Flare: 0.22649999459585ms
+	-CAS: 0.27912503480911ms
+	-Render CanvasItems: 0.16804162661235ms
+GPU PROFILE (total 29.583ms): 
+	-Prepare Render Frame: 0.02275000264247ms
+	-Render Collider Heightfield: 0.47079173723857ms
+	-Setup Sky: 0.81850004196167ms
+	-Setup Sky Resolution Buffers: 0.17345833778381ms
+	-Render Depth Pre-Pass: 3.62245877583822ms
+	-Setup Shadows: 0.04387500385443ms
+	-Render Directional/SpotLight Shadows: 0.84483321507772ms
+	-Hi-Z Occlusion Depth: 0.06379166742166ms
+	-Render Opaque Pass: 0.02966666718324ms
+	-Render Motion Pass: 8.41866683959961ms
+	-Render Late Opaque Pass: 0.75104173024495ms
+	-Render Sky: 0.04000000407298ms
+	-Sub-Surface Scattering: 0.07258333762487ms
+	-Merge Specular: 0.03995833049218ms
+	-Copy Depth Texture: 0.03125ms
+	-Render 3D Transparent Pass: 0.10149999459585ms
+	-Process Post Transparent Compositor Effects: 0.37341666221619ms
+	-пирамида Hi-Z>: 0.03658333669106ms
+	-DLSS: 8.26766777038574ms
+	-Tonemap: 0.47437500953674ms
+	-Lens Flare: 0.2499583363533ms
+	-CAS: 0.2802500128746ms
+	-Render CanvasItems: 0.15691658854485ms
+GPU PROFILE (total 30.003ms): 
+	-Prepare Render Frame: 0.0229583332936ms
+	-Render Collider Heightfield: 0.47012503941854ms
+	-Setup Sky: 0.78312500317891ms
+	-Setup Sky Resolution Buffers: 0.17275001605352ms
+	-Render Depth Pre-Pass: 3.53254191080729ms
+	-Setup Shadows: 0.04408333698908ms
+	-Render Directional/SpotLight Shadows: 0.81795827547709ms
+	-Hi-Z Occlusion Depth: 0.06333333750566ms
+	-Render Opaque Pass: 0.03004166483879ms
+	-Render Motion Pass: 8.60920842488607ms
+	-Render Late Opaque Pass: 0.74208323160807ms
+	-Render Sky: 0.039291664958ms
+	-Sub-Surface Scattering: 0.07225000361602ms
+	-Merge Specular: 0.03950000305971ms
+	-Copy Depth Texture: 0.05708332856496ms
+	-Render 3D Transparent Pass: 0.10012500484784ms
+	-Process Post Transparent Compositor Effects: 0.34612500667572ms
+	-пирамида Hi-Z>: 0.03658333172401ms
+	-DLSS: 8.10312525431315ms
+	-Tonemap: 0.46866663297017ms
+	-Lens Flare: 0.22508331139882ms
+	-CAS: 0.32745836178462ms
+	-Render CanvasItems: 0.15670826037725ms
+GPU PROFILE (total 30.75ms): 
+	-Prepare Render Frame: 0.02287500351667ms
+	-Render Collider Heightfield: 0.49662498633067ms
+	-Setup Sky: 0.83424997329712ms
+	-Setup Sky Resolution Buffers: 0.17345833778381ms
+	-Render Depth Pre-Pass: 3.56883335113525ms
+	-Setup Shadows: 0.04395833611488ms
+	-Render Directional/SpotLight Shadows: 0.82020831108093ms
+	-Hi-Z Occlusion Depth: 0.06379167238871ms
+	-Render Opaque Pass: 0.02970833331347ms
+	-Render Motion Pass: 8.41724967956543ms
+	-Render Late Opaque Pass: 0.75012501080831ms
+	-Render Sky: 0.03987500319878ms
+	-Sub-Surface Scattering: 0.12449999650319ms
+	-Merge Specular: 0.04004166771968ms
+	-Copy Depth Texture: 0.0313333372275ms
+	-Render 3D Transparent Pass: 0.10229165355364ms
+	-Process Post Transparent Compositor Effects: 0.35033333301544ms
+	-пирамида Hi-Z>: 0.03712499638398ms
+	-DLSS: 8.25666681925456ms
+	-Tonemap: 0.47449994087219ms
+	-Lens Flare: 0.22691665093104ms
+	-CAS: 0.2800833384196ms
+	-Render CanvasItems: 0.15683328111966ms
+GPU PROFILE (total 25.535ms): 
+	-Prepare Render Frame: 0.02324000120163ms
+	-Render Collider Heightfield: 0.46608001708984ms
+	-Setup 3D Scene: 0.01444000124931ms
+	-Setup Sky: 0.81495994567871ms
+	-Setup Sky Resolution Buffers: 0.17208000183105ms
+	-Render Depth Pre-Pass: 3.60720001220703ms
+	-Setup Shadows: 0.06915999412537ms
+	-Render Directional/SpotLight Shadows: 0.81935997009277ms
+	-Hi-Z Occlusion Depth: 0.06428000926971ms
+	-Render Opaque Pass: 0.02999999761581ms
+	-Render Motion Pass: 8.4793603515625ms
+	-Render Late Opaque Pass: 0.73368003845215ms
+	-Render Sky: 0.03951999902725ms
+	-Sub-Surface Scattering: 0.07280000209808ms
+	-Merge Specular: 0.04003999710083ms
+	-Copy Depth Texture: 0.03156000137329ms
+	-Render 3D Transparent Pass: 0.10215998649597ms
+	-Process Post Transparent Compositor Effects: 0.37504001617432ms
+	-пирамида Hi-Z>: 0.03720000267029ms
+	-DLSS: 8.34415954589844ms
+	-Tonemap: 0.45188003540039ms
+	-Lens Flare: 0.22759998321533ms
+	-CAS: 0.28128002166748ms
+	-Render CanvasItems: 0.15771995544434ms
+GPU PROFILE (total 25.669ms): 
+	-Prepare Render Frame: 0.02335999965668ms
+	-Render Collider Heightfield: 0.47083999633789ms
+	-Setup Sky: 0.77655990600586ms
+	-Setup Sky Resolution Buffers: 0.17340002059937ms
+	-Render Depth Pre-Pass: 3.63332000732422ms
+	-Setup Shadows: 0.04432000637054ms
+	-Render Directional/SpotLight Shadows: 0.82659996032715ms
+	-Hi-Z Occlusion Depth: 0.06436001777649ms
+	-Render Opaque Pass: 0.02983999729156ms
+	-Render Motion Pass: 8.75819885253906ms
+	-Render Late Opaque Pass: 0.77171989440918ms
+	-Render Sky: 0.03956000566483ms
+	-Sub-Surface Scattering: 0.09431999206543ms
+	-Merge Specular: 0.03980000019073ms
+	-Copy Depth Texture: 0.03156000137329ms
+	-Render 3D Transparent Pass: 0.10364000320435ms
+	-Process Post Transparent Compositor Effects: 0.3502799987793ms
+	-пирамида Hi-Z>: 0.03707999944687ms
+	-DLSS: 8.10599975585938ms
+	-Tonemap: 0.51803997039795ms
+	-Lens Flare: 0.24767995834351ms
+	-CAS: 0.27891998291016ms
+	-Render CanvasItems: 0.15679993629456ms
+GPU PROFILE (total 25.297ms): 
+	-Prepare Render Frame: 0.02292000055313ms
+	-Render Collider Heightfield: 0.47100002288818ms
+	-Setup Sky: 0.78863998413086ms
+	-Setup Sky Resolution Buffers: 0.17296001434326ms
+	-Render Depth Pre-Pass: 3.52743927001953ms
+	-Setup Shadows: 0.04392000675201ms
+	-Render Directional/SpotLight Shadows: 0.79616004943848ms
+	-Hi-Z Occlusion Depth: 0.06432000160217ms
+	-Render Opaque Pass: 0.03007999658585ms
+	-Render Motion Pass: 8.77084045410156ms
+	-Render Late Opaque Pass: 0.81332008361816ms
+	-Render Sky: 0.04004000663757ms
+	-Sub-Surface Scattering: 0.07368000507355ms
+	-Merge Specular: 0.0407600069046ms
+	-Copy Depth Texture: 0.03196000099182ms
+	-Render 3D Transparent Pass: 0.10424000740051ms
+	-Process Post Transparent Compositor Effects: 0.37959995269775ms
+	-пирамида Hi-Z>: 0.03739999055862ms
+	-DLSS: 8.30252014160156ms
+	-Tonemap: 0.45680004119873ms
+	-Lens Flare: 0.27515995025635ms
+	-CAS: 0.28332002639771ms
+	-Render CanvasItems: 0.15847996711731ms
+GPU PROFILE (total 25.779ms): 
+	-Prepare Render Frame: 0.02300000190735ms
+	-Render Collider Heightfield: 0.46876003265381ms
+	-Setup Sky: 0.78695999145508ms
+	-Setup Sky Resolution Buffers: 0.17304002761841ms
+	-Render Depth Pre-Pass: 3.65447967529297ms
+	-Setup Shadows: 0.04400000095367ms
+	-Render Directional/SpotLight Shadows: 0.80095993041992ms
+	-Hi-Z Occlusion Depth: 0.06416000843048ms
+	-Render Opaque Pass: 0.02988000154495ms
+	-Render Motion Pass: 8.70364074707031ms
+	-Render Late Opaque Pass: 0.75671989440918ms
+	-Render Sky: 0.03976000070572ms
+	-Sub-Surface Scattering: 0.07340000629425ms
+	-Merge Specular: 0.0403200006485ms
+	-Copy Depth Texture: 0.03168000221252ms
+	-Render 3D Transparent Pass: 0.10308000564575ms
+	-Process Post Transparent Compositor Effects: 0.35380001068115ms
+	-пирамида Hi-Z>: 0.03711999893188ms
+	-DLSS: 8.35223999023438ms
+	-Tonemap: 0.477080078125ms
+	-Lens Flare: 0.22936002731323ms
+	-CAS: 0.30584003448486ms
+	-Render CanvasItems: 0.15859993934631ms
+GPU PROFILE (total 25.103ms): 
+	-Prepare Render Frame: 0.02291304650514ms
+	-Render Collider Heightfield: 0.46291297415028ms
+	-Setup Sky: 0.80830433057702ms
+	-Setup Sky Resolution Buffers: 0.16960869664731ms
+	-Render Depth Pre-Pass: 3.59073937457541ms
+	-Setup Shadows: 0.0435652266378ms
+	-Render Directional/SpotLight Shadows: 0.84039124198582ms
+	-Hi-Z Occlusion Depth: 0.06373913910078ms
+	-Render Opaque Pass: 0.02939130689787ms
+	-Render Motion Pass: 8.18399910304857ms
+	-Render Late Opaque Pass: 0.69608688354492ms
+	-Render Sky: 0.03860869614974ms
+	-Sub-Surface Scattering: 0.07086957019308ms
+	-Merge Specular: 0.03843478275382ms
+	-Copy Depth Texture: 0.03052174267562ms
+	-Render 3D Transparent Pass: 0.125434761462ms
+	-Process Post Transparent Compositor Effects: 0.33865217540575ms
+	-пирамида Hi-Z>: 0.03534782969433ms
+	-DLSS: 7.97034752887228ms
+	-Tonemap: 0.45973906309708ms
+	-Lens Flare: 0.22165219680123ms
+	-CAS: 0.29786955791971ms
+	-Render CanvasItems: 0.16308692227239ms
+GPU PROFILE (total 25.997ms): 
+	-Prepare Render Frame: 0.0228800034523ms
+	-Render Collider Heightfield: 0.46752006530762ms
+	-Setup 3D Scene: 0.01436000108719ms
+	-Setup Sky: 0.79508003234863ms
+	-Setup Sky Resolution Buffers: 0.17188003540039ms
+	-Render Depth Pre-Pass: 3.56684051513672ms
+	-Setup Shadows: 0.0439599943161ms
+	-Render Directional/SpotLight Shadows: 0.79571998596191ms
+	-Hi-Z Occlusion Depth: 0.06364000320435ms
+	-Render Opaque Pass: 0.02983999967575ms
+	-Render Motion Pass: 8.66280090332031ms
+	-Render Late Opaque Pass: 0.77847999572754ms
+	-Render Sky: 0.03984000444412ms
+	-Sub-Surface Scattering: 0.07303999900818ms
+	-Merge Specular: 0.0402399969101ms
+	-Copy Depth Texture: 0.03180000066757ms
+	-Render 3D Transparent Pass: 0.10308000564575ms
+	-Process Post Transparent Compositor Effects: 0.35215999603271ms
+	-пирамида Hi-Z>: 0.03719999790192ms
+	-DLSS: 8.24868041992188ms
+	-Tonemap: 0.50056011199951ms
+	-Lens Flare: 0.22851997375488ms
+	-CAS: 0.32808002471924ms
+	-Render CanvasItems: 0.18015998840332ms
+GPU PROFILE (total 25.178ms): 
+	-Prepare Render Frame: 0.0228400015831ms
+	-Render Collider Heightfield: 0.52284000396729ms
+	-Setup Sky: 0.77164001464844ms
+	-Setup Sky Resolution Buffers: 0.17380001068115ms
+	-Render Depth Pre-Pass: 3.61835998535156ms
+	-Setup Shadows: 0.04412000656128ms
+	-Render Directional/SpotLight Shadows: 0.84944000244141ms
+	-Hi-Z Occlusion Depth: 0.06452000617981ms
+	-Render Opaque Pass: 0.02967999219894ms
+	-Render Motion Pass: 8.61787963867187ms
+	-Render Late Opaque Pass: 0.77235992431641ms
+	-Render Sky: 0.03979999780655ms
+	-Sub-Surface Scattering: 0.07308000564575ms
+	-Merge Specular: 0.04035999774933ms
+	-Copy Depth Texture: 0.0315199971199ms
+	-Render 3D Transparent Pass: 0.10259998321533ms
+	-Process Post Transparent Compositor Effects: 0.37363994598389ms
+	-пирамида Hi-Z>: 0.03716000080109ms
+	-DLSS: 8.23471923828125ms
+	-Tonemap: 0.4743200302124ms
+	-Lens Flare: 0.22711999893188ms
+	-CAS: 0.2799599647522ms
+	-Render CanvasItems: 0.15695992469788ms
+GPU PROFILE (total 25.657ms): 
+	-Prepare Render Frame: 0.02279166628917ms
+	-Render Collider Heightfield: 0.49699993928274ms
+	-Setup Sky: 0.81870834032694ms
+	-Setup Sky Resolution Buffers: 0.17212502161662ms
+	-Render Depth Pre-Pass: 3.58962535858154ms
+	-Setup Shadows: 0.07020832101504ms
+	-Render Directional/SpotLight Shadows: 0.84366655349731ms
+	-Hi-Z Occlusion Depth: 0.06400000055631ms
+	-Render Opaque Pass: 0.02974999696016ms
+	-Render Motion Pass: 8.54637591044108ms
+	-Render Late Opaque Pass: 0.71637503306071ms
+	-Render Sky: 0.0395416667064ms
+	-Sub-Surface Scattering: 0.07220834493637ms
+	-Merge Specular: 0.03945833444595ms
+	-Copy Depth Texture: 0.03108333051205ms
+	-Render 3D Transparent Pass: 0.10125000278155ms
+	-Process Post Transparent Compositor Effects: 0.34804165363312ms
+	-пирамида Hi-Z>: 0.03645833581686ms
+	-DLSS: 8.18933359781901ms
+	-Tonemap: 0.4456665913264ms
+	-Lens Flare: 0.24695831537247ms
+	-CAS: 0.27812498807907ms
+	-Render CanvasItems: 0.15762495001157ms
+GPU PROFILE (total 25.161ms): 
+	-Prepare Render Frame: 0.02283333490292ms
+	-Render Collider Heightfield: 0.46870831648509ms
+	-Setup Sky: 0.81037505467733ms
+	-Setup Sky Resolution Buffers: 0.17275001605352ms
+	-Render Depth Pre-Pass: 3.59358374277751ms
+	-Setup Shadows: 0.04450000325839ms
+	-Render Directional/SpotLight Shadows: 0.82316668828328ms
+	-Hi-Z Occlusion Depth: 0.06429167091846ms
+	-Render Opaque Pass: 0.02991666396459ms
+	-Render Motion Pass: 8.61899948120117ms
+	-Render Late Opaque Pass: 0.75454179445903ms
+	-Render Sky: 0.03941666831573ms
+	-Sub-Surface Scattering: 0.07254166404406ms
+	-Merge Specular: 0.04004166523616ms
+	-Copy Depth Texture: 0.03141666700443ms
+	-Render 3D Transparent Pass: 0.10183332363764ms
+	-Process Post Transparent Compositor Effects: 0.34929172197978ms
+	-пирамида Hi-Z>: 0.03683333098888ms
+	-DLSS: 8.25062497456869ms
+	-Tonemap: 0.4474583864212ms
+	-Lens Flare: 0.24829167127609ms
+	-CAS: 0.27945836385091ms
+	-Render CanvasItems: 0.15666661659877ms
+GPU PROFILE (total 23.104ms): 
+	-Prepare Render Frame: 0.02287500103315ms
+	-Render Collider Heightfield: 0.46895829836528ms
+	-Setup Sky: 0.80049999554952ms
+	-Setup Sky Resolution Buffers: 0.1712083419164ms
+	-Render Depth Pre-Pass: 3.54108333587646ms
+	-Setup Shadows: 0.04391666750113ms
+	-Render Directional/SpotLight Shadows: 0.87166674931844ms
+	-Hi-Z Occlusion Depth: 0.06362500786781ms
+	-Render Opaque Pass: 0.02991666148106ms
+	-Render Motion Pass: 8.60970815022787ms
+	-Render Late Opaque Pass: 0.74425005912781ms
+	-Render Sky: 0.03941666334867ms
+	-Sub-Surface Scattering: 0.07204167048136ms
+	-Merge Specular: 0.0394166658322ms
+	-Copy Depth Texture: 0.03104166438182ms
+	-Render 3D Transparent Pass: 0.10149999459585ms
+	-Process Post Transparent Compositor Effects: 0.36795834700267ms
+	-пирамида Hi-Z>: 0.03675000121196ms
+	-DLSS: 8.10120836893717ms
+	-Tonemap: 0.49129172166189ms
+	-Lens Flare: 0.22537501653035ms
+	-CAS: 0.27712500095367ms
+	-Render CanvasItems: 0.18108326196671ms
+GPU PROFILE (total 25.946ms): 
+	-Prepare Render Frame: 0.02412499984105ms
+	-Render Collider Heightfield: 0.46520833174388ms
+	-Setup Sky: 0.74849994977315ms
+	-Setup Sky Resolution Buffers: 0.17158335447311ms
+	-Render Depth Pre-Pass: 3.57800006866455ms
+	-Setup Shadows: 0.04375000794729ms
+	-Render Directional/SpotLight Shadows: 0.92079170544942ms
+	-Hi-Z Occlusion Depth: 0.06383333106836ms
+	-Render Opaque Pass: 0.02912500003974ms
+	-Render Motion Pass: 8.40737469991048ms
+	-Render Late Opaque Pass: 0.75158333778381ms
+	-Render Sky: 0.03962500145038ms
+	-Sub-Surface Scattering: 0.07262500623862ms
+	-Merge Specular: 0.03970833619436ms
+	-Copy Depth Texture: 0.05695833265781ms
+	-Render 3D Transparent Pass: 0.10208333532015ms
+	-Process Post Transparent Compositor Effects: 0.34883332252502ms
+	-пирамида Hi-Z>: 0.03691666324933ms
+	-DLSS: 8.30329195658366ms
+	-Tonemap: 0.44945832093557ms
+	-Lens Flare: 0.22645831108093ms
+	-CAS: 0.2797916730245ms
+	-Render CanvasItems: 0.15745825568835ms
+GPU PROFILE (total 25.462ms): 
+	-Prepare Render Frame: 0.02370833605528ms
+	-Render Collider Heightfield: 0.47350001335144ms
+	-Setup Sky: 0.79191668828328ms
+	-Setup Sky Resolution Buffers: 0.17370833953222ms
+	-Render Depth Pre-Pass: 3.77870814005534ms
+	-Setup Shadows: 0.04425000150998ms
+	-Render Directional/SpotLight Shadows: 0.79854170481364ms
+	-Hi-Z Occlusion Depth: 0.06408333778381ms
+	-Render Opaque Pass: 0.03012499958277ms
+	-Render Motion Pass: 8.67612584431966ms
+	-Render Late Opaque Pass: 0.75462500254313ms
+	-Render Sky: 0.04041667034229ms
+	-Sub-Surface Scattering: 0.07333333790302ms
+	-Merge Specular: 0.04050000260274ms
+	-Copy Depth Texture: 0.03191666801771ms
+	-Render 3D Transparent Pass: 0.10383333762487ms
+	-Process Post Transparent Compositor Effects: 0.35433332125346ms
+	-пирамида Hi-Z>: 0.03733332951864ms
+	-DLSS: 8.37683359781901ms
+	-Tonemap: 0.5060000816981ms
+	-Lens Flare: 0.2522083123525ms
+	-CAS: 0.30812501907349ms
+	-Render CanvasItems: 0.15862491726875ms
+GPU PROFILE (total 25.874ms): 
+	-Prepare Render Frame: 0.02284000396729ms
+	-Render Collider Heightfield: 0.50019996643066ms
+	-Setup Sky: 0.7400399017334ms
+	-Setup Sky Resolution Buffers: 0.17388000488281ms
+	-Render Depth Pre-Pass: 3.60287994384766ms
+	-Setup Shadows: 0.04440000534058ms
+	-Render Directional/SpotLight Shadows: 0.90479995727539ms
+	-Hi-Z Occlusion Depth: 0.06436000347137ms
+	-Render Opaque Pass: 0.02999999761581ms
+	-Render Motion Pass: 8.684560546875ms
+	-Render Late Opaque Pass: 0.75295989990234ms
+	-Render Sky: 0.03996000289917ms
+	-Sub-Surface Scattering: 0.07296000003815ms
+	-Merge Specular: 0.04032000541687ms
+	-Copy Depth Texture: 0.03160000085831ms
+	-Render 3D Transparent Pass: 0.10275999069214ms
+	-Process Post Transparent Compositor Effects: 0.35256000518799ms
+	-пирамида Hi-Z>: 0.03728000164032ms
+	-DLSS: 8.36919982910156ms
+	-Tonemap: 0.48000003814697ms
+	-Lens Flare: 0.25343997955322ms
+	-CAS: 0.30772001266479ms
+	-Render CanvasItems: 0.18175998687744ms
+GPU PROFILE (total 25.411ms): 
+	-Prepare Render Frame: 0.0227916687727ms
+	-Render Collider Heightfield: 0.46620829900106ms
+	-Setup Sky: 0.77545833587646ms
+	-Setup Sky Resolution Buffers: 0.17250001430511ms
+	-Render Depth Pre-Pass: 3.60370858510335ms
+	-Setup Shadows: 0.04362500210603ms
+	-Render Directional/SpotLight Shadows: 0.82141653696696ms
+	-Hi-Z Occlusion Depth: 0.06454167266687ms
+	-Render Opaque Pass: 0.02954166382551ms
+	-Render Motion Pass: 8.68850008646647ms
+	-Render Late Opaque Pass: 0.75658337275187ms
+	-Render Sky: 0.03995834042629ms
+	-Sub-Surface Scattering: 0.09491667151451ms
+	-Merge Specular: 0.04041667034229ms
+	-Copy Depth Texture: 0.03195833414793ms
+	-Render 3D Transparent Pass: 0.10337500770887ms
+	-Process Post Transparent Compositor Effects: 0.35454165935516ms
+	-пирамида Hi-Z>: 0.03741666177909ms
+	-DLSS: 8.37145868937174ms
+	-Tonemap: 0.45504168669383ms
+	-Lens Flare: 0.23004168272018ms
+	-CAS: 0.33162504434586ms
+	-Render CanvasItems: 0.15870828429858ms
+GPU PROFILE (total 24.736ms): 
+	-Prepare Render Frame: 0.023208335042ms
+	-Render Collider Heightfield: 0.51908326148987ms
+	-Setup Sky: 0.77279170354207ms
+	-Setup Sky Resolution Buffers: 0.17108333110809ms
+	-Render Depth Pre-Pass: 3.52195835113525ms
+	-Setup Shadows: 0.04354166487853ms
+	-Render Directional/SpotLight Shadows: 0.81183322270711ms
+	-Hi-Z Occlusion Depth: 0.06383334100246ms
+	-Render Opaque Pass: 0.02987499535084ms
+	-Render Motion Pass: 8.43095906575521ms
+	-Render Late Opaque Pass: 0.72650003433228ms
+	-Render Sky: 0.03958333780368ms
+	-Sub-Surface Scattering: 0.07291666666667ms
+	-Merge Specular: 0.04016666859388ms
+	-Copy Depth Texture: 0.0562499910593ms
+	-Render 3D Transparent Pass: 0.10220832626025ms
+	-Process Post Transparent Compositor Effects: 0.37583331267039ms
+	-пирамида Hi-Z>: 0.03724999477466ms
+	-DLSS: 8.3105837504069ms
+	-Tonemap: 0.47712496916453ms
+	-Lens Flare: 0.22779166698456ms
+	-CAS: 0.28054165840149ms
+	-Render CanvasItems: 0.15845828255018ms
+GPU PROFILE (total 25.432ms): 
+	-Prepare Render Frame: 0.02332000255585ms
+	-Render Collider Heightfield: 0.47092002868652ms
+	-Setup Sky: 0.70967994689941ms
+	-Setup Sky Resolution Buffers: 0.17219999313354ms
+	-Render Depth Pre-Pass: 3.57776031494141ms
+	-Setup Shadows: 0.04452000141144ms
+	-Render Directional/SpotLight Shadows: 0.87400001525879ms
+	-Hi-Z Occlusion Depth: 0.0640399980545ms
+	-Render Opaque Pass: 0.03031999826431ms
+	-Render Motion Pass: 8.69656005859375ms
+	-Render Late Opaque Pass: 0.74164001464844ms
+	-Render Sky: 0.03980000495911ms
+	-Sub-Surface Scattering: 0.09647999763489ms
+	-Merge Specular: 0.04024000167847ms
+	-Copy Depth Texture: 0.03152000188828ms
+	-Render 3D Transparent Pass: 0.10295999526978ms
+	-Process Post Transparent Compositor Effects: 0.37715999603271ms
+	-пирамида Hi-Z>: 0.03735999584198ms
+	-DLSS: 8.30996032714844ms
+	-Tonemap: 0.50272003173828ms
+	-Lens Flare: 0.22892002105713ms
+	-CAS: 0.28208000183105ms
+	-Render CanvasItems: 0.15815993309021ms
+GPU PROFILE (total 25.667ms): 
+	-Prepare Render Frame: 0.02291666716337ms
+	-Render Collider Heightfield: 0.47312502066294ms
+	-Setup Sky: 0.88629166285197ms
+	-Setup Sky Resolution Buffers: 0.17350000143051ms
+	-Render Depth Pre-Pass: 3.61837514241536ms
+	-Setup Shadows: 0.04429167509079ms
+	-Render Directional/SpotLight Shadows: 0.88170830408732ms
+	-Hi-Z Occlusion Depth: 0.06504167119662ms
+	-Render Opaque Pass: 0.03004166483879ms
+	-Render Motion Pass: 8.66412544250488ms
+	-Render Late Opaque Pass: 0.71712509791056ms
+	-Render Sky: 0.03958333283663ms
+	-Sub-Surface Scattering: 0.07245833178361ms
+	-Merge Specular: 0.03966666509708ms
+	-Copy Depth Texture: 0.0311249991258ms
+	-Render 3D Transparent Pass: 0.10237500071526ms
+	-Process Post Transparent Compositor Effects: 0.37320832411448ms
+	-пирамида Hi-Z>: 0.03645833333333ms
+	-DLSS: 8.09900093078613ms
+	-Tonemap: 0.46987497806549ms
+	-Lens Flare: 0.22508329153061ms
+	-CAS: 0.27741668621699ms
+	-Render CanvasItems: 0.15566663940748ms
+GPU PROFILE (total 25.573ms): 
+	-Prepare Render Frame: 0.0229166696469ms
+	-Render Collider Heightfield: 0.47108332316081ms
+	-Setup Sky: 0.84708340962728ms
+	-Setup Sky Resolution Buffers: 0.17358332872391ms
+	-Render Depth Pre-Pass: 3.59545803070068ms
+	-Setup Shadows: 0.04408333698908ms
+	-Render Directional/SpotLight Shadows: 0.82554173469543ms
+	-Hi-Z Occlusion Depth: 0.06383333603541ms
+	-Render Opaque Pass: 0.03008333345254ms
+	-Render Motion Pass: 8.6670831044515ms
+	-Render Late Opaque Pass: 0.73329170544942ms
+	-Render Sky: 0.03929165999095ms
+	-Sub-Surface Scattering: 0.07187500099341ms
+	-Merge Specular: 0.03933333108823ms
+	-Copy Depth Texture: 0.03079166760047ms
+	-Render 3D Transparent Pass: 0.1260416607062ms
+	-Process Post Transparent Compositor Effects: 0.36733333269755ms
+	-пирамида Hi-Z>: 0.03625000019868ms
+	-DLSS: 8.0247917175293ms
+	-Tonemap: 0.44358328978221ms
+	-Lens Flare: 0.22400001684825ms
+	-CAS: 0.27637495597204ms
+	-Render CanvasItems: 0.17916655540466ms
+GPU PROFILE (total 24.938ms): 
+	-Prepare Render Frame: 0.02270833899577ms
+	-Render Collider Heightfield: 0.49670835336049ms
+	-Setup Sky: 0.81341671943665ms
+	-Setup Sky Resolution Buffers: 0.1724166671435ms
+	-Render Depth Pre-Pass: 3.5896250406901ms
+	-Setup Shadows: 0.04400000472864ms
+	-Render Directional/SpotLight Shadows: 0.82108346621195ms
+	-Hi-Z Occlusion Depth: 0.06450000405312ms
+	-Render Opaque Pass: 0.02970833579699ms
+	-Render Motion Pass: 8.51229159037272ms
+	-Render Late Opaque Pass: 0.73091665903727ms
+	-Render Sky: 0.03908333927393ms
+	-Sub-Surface Scattering: 0.07258333762487ms
+	-Merge Specular: 0.03962500393391ms
+	-Copy Depth Texture: 0.03120833386978ms
+	-Render 3D Transparent Pass: 0.10058332482974ms
+	-Process Post Transparent Compositor Effects: 0.37100001176198ms
+	-пирамида Hi-Z>: 0.03637499858936ms
+	-DLSS: 8.15312512715658ms
+	-Tonemap: 0.44470834732056ms
+	-Lens Flare: 0.22562497854233ms
+	-CAS: 0.30162501335144ms
+	-Render CanvasItems: 0.18083328008652ms
+GPU PROFILE (total 25.055ms): 
+	-Prepare Render Frame: 0.02287500103315ms
+	-Render Collider Heightfield: 0.46587498982747ms
+	-Setup Sky: 0.78437503178914ms
+	-Setup Sky Resolution Buffers: 0.17154169082642ms
+	-Render Depth Pre-Pass: 3.61783313751221ms
+	-Setup Shadows: 0.04425000647704ms
+	-Render Directional/SpotLight Shadows: 0.7937916914622ms
+	-Hi-Z Occlusion Depth: 0.06375000377496ms
+	-Render Opaque Pass: 0.02970833331347ms
+	-Render Motion Pass: 8.65570894877116ms
+	-Render Late Opaque Pass: 0.79962507883708ms
+	-Render Sky: 0.03950000057618ms
+	-Sub-Surface Scattering: 0.07254166404406ms
+	-Merge Specular: 0.03975000232458ms
+	-Copy Depth Texture: 0.03137499839067ms
+	-Render 3D Transparent Pass: 0.10241666436195ms
+	-Process Post Transparent Compositor Effects: 0.34941665331523ms
+	-пирамида Hi-Z>: 0.03683332850536ms
+	-DLSS: 8.16845830281576ms
+	-Tonemap: 0.47516667842865ms
+	-Lens Flare: 0.22670835256577ms
+	-CAS: 0.2794583439827ms
+	-Render CanvasItems: 0.18224998315175ms
+GPU PROFILE (total 25.735ms): 
+	-Prepare Render Frame: 0.02295833577712ms
+	-Render Collider Heightfield: 0.52350004514058ms
+	-Setup Sky: 0.78033336003621ms
+	-Setup Sky Resolution Buffers: 0.17254169782003ms
+	-Render Depth Pre-Pass: 3.63741620381673ms
+	-Setup Shadows: 0.04445833464464ms
+	-Render Directional/SpotLight Shadows: 0.8690832455953ms
+	-Hi-Z Occlusion Depth: 0.06429167588552ms
+	-Render Opaque Pass: 0.02958333492279ms
+	-Render Motion Pass: 8.60325050354004ms
+	-Render Late Opaque Pass: 0.75737500190735ms
+	-Render Sky: 0.03950000554323ms
+	-Sub-Surface Scattering: 0.07295833031336ms
+	-Merge Specular: 0.04033333559831ms
+	-Copy Depth Texture: 0.03141666700443ms
+	-Render 3D Transparent Pass: 0.10266665617625ms
+	-Process Post Transparent Compositor Effects: 0.35087502002716ms
+	-пирамида Hi-Z>: 0.03683333098888ms
+	-DLSS: 8.25841585795085ms
+	-Tonemap: 0.47708332538605ms
+	-Lens Flare: 0.22820830345154ms
+	-CAS: 0.32995833953222ms
+	-Render CanvasItems: 0.18262493610382ms
+GPU PROFILE (total 30.941ms): 
+	-Prepare Render Frame: 0.02376000165939ms
+	-Render Collider Heightfield: 0.46727993011475ms
+	-Setup Sky: 1.00495994567871ms
+	-Setup Sky Resolution Buffers: 0.17211999893188ms
+	-Render Depth Pre-Pass: 3.60268035888672ms
+	-Setup Shadows: 0.04404000282288ms
+	-Render Directional/SpotLight Shadows: 0.84672004699707ms
+	-Hi-Z Occlusion Depth: 0.06383999824524ms
+	-Render Opaque Pass: 0.0297200012207ms
+	-Render Motion Pass: 8.73971923828125ms
+	-Render Late Opaque Pass: 0.76823997497559ms
+	-Render Sky: 0.06364000320435ms
+	-Sub-Surface Scattering: 0.07380000591278ms
+	-Merge Specular: 0.04084000110626ms
+	-Copy Depth Texture: 0.0322000002861ms
+	-Render 3D Transparent Pass: 0.10416000366211ms
+	-Process Post Transparent Compositor Effects: 0.35691997528076ms
+	-пирамида Hi-Z>: 0.03755999326706ms
+	-DLSS: 8.491279296875ms
+	-Tonemap: 0.4592399597168ms
+	-Lens Flare: 0.23191999435425ms
+	-CAS: 0.28564002990723ms
+	-Render CanvasItems: 0.15963994026184ms
+GPU PROFILE (total 25.838ms): 
+	-Prepare Render Frame: 0.02288000106812ms
+	-Render Collider Heightfield: 0.47171997070312ms
+	-Setup Sky: 0.84127998352051ms
+	-Setup Sky Resolution Buffers: 0.17340002059937ms
+	-Render Depth Pre-Pass: 3.64496002197266ms
+	-Setup Shadows: 0.04440000534058ms
+	-Render Directional/SpotLight Shadows: 0.80279983520508ms
+	-Hi-Z Occlusion Depth: 0.06420001029968ms
+	-Render Opaque Pass: 0.03011999845505ms
+	-Render Motion Pass: 8.71568054199219ms
+	-Render Late Opaque Pass: 0.73835998535156ms
+	-Render Sky: 0.03948000431061ms
+	-Sub-Surface Scattering: 0.09515999794006ms
+	-Merge Specular: 0.03992000341415ms
+	-Copy Depth Texture: 0.03132000207901ms
+	-Render 3D Transparent Pass: 0.10228001594543ms
+	-Process Post Transparent Compositor Effects: 0.34896003723145ms
+	-пирамида Hi-Z>: 0.03687999725342ms
+	-DLSS: 8.21220031738281ms
+	-Tonemap: 0.45087997436523ms
+	-Lens Flare: 0.22695999145508ms
+	-CAS: 0.34860000610352ms
+	-Render CanvasItems: 0.15767990112305ms
+GPU PROFILE (total 25.02ms): 
+	-Prepare Render Frame: 0.02276000261307ms
+	-Render Collider Heightfield: 0.47176002502441ms
+	-Setup Sky: 0.76155982971191ms
+	-Setup Sky Resolution Buffers: 0.17304000854492ms
+	-Render Depth Pre-Pass: 3.61520050048828ms
+	-Setup Shadows: 0.06971999168396ms
+	-Render Directional/SpotLight Shadows: 0.80195991516113ms
+	-Hi-Z Occlusion Depth: 0.06420001029968ms
+	-Render Opaque Pass: 0.03007999420166ms
+	-Render Motion Pass: 8.58856079101563ms
+	-Render Late Opaque Pass: 0.7450399017334ms
+	-Render Sky: 0.03972000360489ms
+	-Sub-Surface Scattering: 0.09439999580383ms
+	-Merge Specular: 0.04ms
+	-Copy Depth Texture: 0.03139999866486ms
+	-Render 3D Transparent Pass: 0.12624001502991ms
+	-Process Post Transparent Compositor Effects: 0.34928001403809ms
+	-пирамида Hi-Z>: 0.03691999435425ms
+	-DLSS: 8.22872009277344ms
+	-Tonemap: 0.4481600189209ms
+	-Lens Flare: 0.22623996734619ms
+	-CAS: 0.30200000762939ms
+	-Render CanvasItems: 0.15639995574951ms
+GPU PROFILE (total 25.553ms): 
+	-Prepare Render Frame: 0.02283333490292ms
+	-Render Collider Heightfield: 0.54720830917358ms
+	-Setup Sky: 0.79020833969116ms
+	-Setup Sky Resolution Buffers: 0.1720833381017ms
+	-Render Depth Pre-Pass: 3.5418332417806ms
+	-Setup Shadows: 0.04408333698908ms
+	-Render Directional/SpotLight Shadows: 0.81862489382426ms
+	-Hi-Z Occlusion Depth: 0.06354167560736ms
+	-Render Opaque Pass: 0.02974999696016ms
+	-Render Motion Pass: 8.68858400980631ms
+	-Render Late Opaque Pass: 0.72891672452291ms
+	-Render Sky: 0.04000000407298ms
+	-Sub-Surface Scattering: 0.07341667513053ms
+	-Merge Specular: 0.04045833647251ms
+	-Copy Depth Texture: 0.03204166640838ms
+	-Render 3D Transparent Pass: 0.10445834199588ms
+	-Process Post Transparent Compositor Effects: 0.40350000063578ms
+	-пирамида Hi-Z>: 0.03762499243021ms
+	-DLSS: 8.4156665802002ms
+	-Tonemap: 0.47841668128967ms
+	-Lens Flare: 0.23141666253408ms
+	-CAS: 0.28329167763392ms
+	-Render CanvasItems: 0.20870838562648ms
+GPU PROFILE (total 25.988ms): 
+	-Prepare Render Frame: 0.02344000101089ms
+	-Render Collider Heightfield: 0.50156002044678ms
+	-Setup Sky: 0.7626000213623ms
+	-Setup Sky Resolution Buffers: 0.17364000320435ms
+	-Render Depth Pre-Pass: 3.64660095214844ms
+	-Setup Shadows: 0.09487998962402ms
+	-Render Directional/SpotLight Shadows: 0.8802799987793ms
+	-Hi-Z Occlusion Depth: 0.064359998703ms
+	-Render Opaque Pass: 0.03023999452591ms
+	-Render Motion Pass: 8.81351989746094ms
+	-Render Late Opaque Pass: 0.78492004394531ms
+	-Render Sky: 0.04056000232697ms
+	-Sub-Surface Scattering: 0.0746399974823ms
+	-Merge Specular: 0.04124000072479ms
+	-Copy Depth Texture: 0.0325200009346ms
+	-Render 3D Transparent Pass: 0.10583998680115ms
+	-Process Post Transparent Compositor Effects: 0.38551998138428ms
+	-пирамида Hi-Z>: 0.03839999437332ms
+	-DLSS: 8.68044067382812ms
+	-Tonemap: 0.46328014373779ms
+	-Lens Flare: 0.25876001358032ms
+	-CAS: 0.28840002059937ms
+	-Render CanvasItems: 0.16227998733521ms
+GPU PROFILE (total 24.913ms): 
+	-Prepare Render Frame: 0.0229583332936ms
+	-Render Collider Heightfield: 0.47245832284292ms
+	-Setup Sky: 0.88016661008199ms
+	-Setup Sky Resolution Buffers: 0.17254167795181ms
+	-Render Depth Pre-Pass: 3.57083320617676ms
+	-Setup Shadows: 0.04470833639304ms
+	-Render Directional/SpotLight Shadows: 0.82645837465922ms
+	-Hi-Z Occlusion Depth: 0.06412500143051ms
+	-Render Opaque Pass: 0.02995832761129ms
+	-Render Motion Pass: 8.84491729736328ms
+	-Render Late Opaque Pass: 0.80191667874654ms
+	-Render Sky: 0.04050000756979ms
+	-Sub-Surface Scattering: 0.07449999948343ms
+	-Merge Specular: 0.04112500449022ms
+	-Copy Depth Texture: 0.05674998958906ms
+	-Render 3D Transparent Pass: 0.10637499888738ms
+	-Process Post Transparent Compositor Effects: 0.38495834668477ms
+	-пирамида Hi-Z>: 0.06316666305065ms
+	-DLSS: 8.42112414042155ms
+	-Tonemap: 0.45966672897339ms
+	-Lens Flare: 0.25883332888285ms
+	-CAS: 0.28724992275238ms
+	-Render CanvasItems: 0.1612082918485ms
+GPU PROFILE (total 24.94ms): 
+	-Prepare Render Frame: 0.02299999952316ms
+	-Render Collider Heightfield: 0.49631996154785ms
+	-Setup Sky: 0.7805199432373ms
+	-Setup Sky Resolution Buffers: 0.1718399810791ms
+	-Render Depth Pre-Pass: 3.58096008300781ms
+	-Setup Shadows: 0.06936000347137ms
+	-Render Directional/SpotLight Shadows: 0.82195991516113ms
+	-Hi-Z Occlusion Depth: 0.06360000610352ms
+	-Render Opaque Pass: 0.05316000461578ms
+	-Render Motion Pass: 8.77536010742188ms
+	-Render Late Opaque Pass: 0.76763999938965ms
+	-Render Sky: 0.0404000043869ms
+	-Sub-Surface Scattering: 0.07415999889374ms
+	-Merge Specular: 0.04096000671387ms
+	-Copy Depth Texture: 0.03223999977112ms
+	-Render 3D Transparent Pass: 0.10631999015808ms
+	-Process Post Transparent Compositor Effects: 0.35895992279053ms
+	-пирамида Hi-Z>: 0.03815999269485ms
+	-DLSS: 8.53619995117188ms
+	-Tonemap: 0.50479999542236ms
+	-Lens Flare: 0.2335599899292ms
+	-CAS: 0.31087999343872ms
+	-Render CanvasItems: 0.16115995407104ms
+GPU PROFILE (total 25.254ms): 
+	-Prepare Render Frame: 0.0239166667064ms
+	-Render Collider Heightfield: 0.53004165490468ms
+	-Setup Sky: 0.79195841153463ms
+	-Setup Sky Resolution Buffers: 0.17354170481364ms
+	-Render Depth Pre-Pass: 3.65329265594482ms
+	-Setup Shadows: 0.07095831632614ms
+	-Render Directional/SpotLight Shadows: 0.80324991544088ms
+	-Hi-Z Occlusion Depth: 0.06450000405312ms
+	-Render Opaque Pass: 0.03045832614104ms
+	-Render Motion Pass: 8.83204205830892ms
+	-Render Late Opaque Pass: 0.74070827166239ms
+	-Render Sky: 0.04083333661159ms
+	-Sub-Surface Scattering: 0.09891666968664ms
+	-Merge Specular: 0.04112500449022ms
+	-Copy Depth Texture: 0.03229166567326ms
+	-Render 3D Transparent Pass: 0.10654166340828ms
+	-Process Post Transparent Compositor Effects: 0.3618749777476ms
+	-пирамида Hi-Z>: 0.03833332906167ms
+	-DLSS: 8.63166618347168ms
+	-Tonemap: 0.48920826117198ms
+	-Lens Flare: 0.2350416580836ms
+	-CAS: 0.28833335638046ms
+	-Render CanvasItems: 0.23754183451335ms
+GPU PROFILE (total 26.096ms): 
+	-Prepare Render Frame: 0.02290909127756ms
+	-Render Collider Heightfield: 0.53331821615046ms
+	-Setup 3D Scene: 0.03290909528732ms
+	-Setup Sky: 0.85545453158292ms
+	-Setup Sky Resolution Buffers: 0.17295453765176ms
+	-Render Depth Pre-Pass: 3.6758637861772ms
+	-Setup Shadows: 0.04468182542107ms
+	-Render Directional/SpotLight Shadows: 0.83172737468373ms
+	-Hi-Z Occlusion Depth: 0.06363636797125ms
+	-Render Opaque Pass: 0.03018181161447ms
+	-Render Motion Pass: 8.80986300381747ms
+	-Render Late Opaque Pass: 0.77281821857799ms
+	-Render Sky: 0.04022727229378ms
+	-Sub-Surface Scattering: 0.07404545220462ms
+	-Merge Specular: 0.0411363650452ms
+	-Copy Depth Texture: 0.03249999880791ms
+	-Render 3D Transparent Pass: 0.10581817410209ms
+	-Process Post Transparent Compositor Effects: 0.38740908015858ms
+	-пирамида Hi-Z>: 0.03827271949161ms
+	-DLSS: 8.6121826171875ms
+	-Tonemap: 0.51695455204357ms
+	-Lens Flare: 0.23522728139704ms
+	-CAS: 0.31595459851352ms
+	-Render CanvasItems: 0.19027269970287ms
+GPU PROFILE (total 25.412ms): 
+	-Prepare Render Frame: 0.0228421076348ms
+	-Render Collider Heightfield: 0.47747376090602ms
+	-Setup Sky: 0.72084211048327ms
+	-Setup Sky Resolution Buffers: 0.17436843169363ms
+	-Render Depth Pre-Pass: 3.7227369609632ms
+	-Setup Shadows: 0.04478948053561ms
+	-Render Directional/SpotLight Shadows: 0.87152641697934ms
+	-Hi-Z Occlusion Depth: 0.06531579243509ms
+	-Render Opaque Pass: 0.03031578816866ms
+	-Render Motion Pass: 8.93021111739309ms
+	-Render Late Opaque Pass: 0.74942106949656ms
+	-Render Sky: 0.04068421376379ms
+	-Sub-Surface Scattering: 0.07489473568766ms
+	-Merge Specular: 0.04121053218842ms
+	-Copy Depth Texture: 0.03236842155457ms
+	-Render 3D Transparent Pass: 0.10568420510543ms
+	-Process Post Transparent Compositor Effects: 0.36257891905935ms
+	-пирамида Hi-Z>: 0.03847367826261ms
+	-DLSS: 8.65478917172081ms
+	-Tonemap: 0.46563153517874ms
+	-Lens Flare: 0.23610526637027ms
+	-CAS: 0.32152632663124ms
+	-Render CanvasItems: 0.19489470281099ms
+GPU PROFILE (total 25.936ms): 
+	-Prepare Render Frame: 0.0229545452378ms
+	-Render Collider Heightfield: 0.47154552286321ms
+	-Setup Sky: 0.85222721099854ms
+	-Setup Sky Resolution Buffers: 0.17250002514232ms
+	-Render Depth Pre-Pass: 3.66163635253906ms
+	-Setup Shadows: 0.04468182271177ms
+	-Render Directional/SpotLight Shadows: 0.82813635739413ms
+	-Hi-Z Occlusion Depth: 0.06445455551147ms
+	-Render Opaque Pass: 0.03018181161447ms
+	-Render Motion Pass: 8.78890921852805ms
+	-Render Late Opaque Pass: 0.74068182164972ms
+	-Render Sky: 0.0672727227211ms
+	-Sub-Surface Scattering: 0.07427273013375ms
+	-Merge Specular: 0.04072727398439ms
+	-Copy Depth Texture: 0.03218181837689ms
+	-Render 3D Transparent Pass: 0.1062272678722ms
+	-Process Post Transparent Compositor Effects: 0.38686362179843ms
+	-пирамида Hi-Z>: 0.03795453906059ms
+	-DLSS: 8.61831734397195ms
+	-Tonemap: 0.51336362145164ms
+	-Lens Flare: 0.23381820592013ms
+	-CAS: 0.28677272796631ms
+	-Render CanvasItems: 0.16199994087219ms
+GPU PROFILE (total 25.49ms): 
+	-Prepare Render Frame: 0.02281818335707ms
+	-Render Collider Heightfield: 0.53709095174616ms
+	-Setup Sky: 0.84236370433461ms
+	-Setup Sky Resolution Buffers: 0.17477275024761ms
+	-Render Depth Pre-Pass: 3.62440976229581ms
+	-Setup Shadows: 0.04459091208198ms
+	-Render Directional/SpotLight Shadows: 0.80609087510542ms
+	-Hi-Z Occlusion Depth: 0.06445456093008ms
+	-Render Opaque Pass: 0.03018181703307ms
+	-Render Motion Pass: 9.01145518909801ms
+	-Render Late Opaque Pass: 0.77968181263317ms
+	-Render Sky: 0.04045455022292ms
+	-Sub-Surface Scattering: 0.07440909472379ms
+	-Merge Specular: 0.04118182171475ms
+	-Copy Depth Texture: 0.03222727233713ms
+	-Render 3D Transparent Pass: 0.10618181662126ms
+	-Process Post Transparent Compositor Effects: 0.3621818152341ms
+	-пирамида Hi-Z>: 0.03827272491022ms
+	-DLSS: 8.56836284290661ms
+	-Tonemap: 0.57631822065874ms
+	-Lens Flare: 0.23577269640836ms
+	-CAS: 0.31636363809759ms
+	-Render CanvasItems: 0.16195447878404ms
+GPU PROFILE (total 26.118ms): 
+	-Prepare Render Frame: 0.02300000190735ms
+	-Render Collider Heightfield: 0.5030833085378ms
+	-Setup 3D Scene: 0.03041667242845ms
+	-Setup Sky: 0.79770827293396ms
+	-Setup Sky Resolution Buffers: 0.17375000317891ms
+	-Render Depth Pre-Pass: 3.6650005976359ms
+	-Setup Shadows: 0.04483333726724ms
+	-Render Directional/SpotLight Shadows: 0.80454174677531ms
+	-Hi-Z Occlusion Depth: 0.06408334275087ms
+	-Render Opaque Pass: 0.03029166162014ms
+	-Render Motion Pass: 8.8164602915446ms
+	-Render Late Opaque Pass: 0.85562507311503ms
+	-Render Sky: 0.04050000260274ms
+	-Sub-Surface Scattering: 0.07483333845933ms
+	-Merge Specular: 0.04116666813691ms
+	-Copy Depth Texture: 0.03224999954303ms
+	-Render 3D Transparent Pass: 0.10708333055178ms
+	-Process Post Transparent Compositor Effects: 0.36179169019063ms
+	-пирамида Hi-Z>: 0.03845832745234ms
+	-DLSS: 8.61587524414062ms
+	-Tonemap: 0.53995835781097ms
+	-Lens Flare: 0.2350833217303ms
+	-CAS: 0.31304168701172ms
+	-Render CanvasItems: 0.16237498323123ms
+GPU PROFILE (total 26.717ms): 
+	-Prepare Render Frame: 0.02295238205365ms
+	-Render Collider Heightfield: 0.47361909775507ms
+	-Setup Sky: 0.68785712832496ms
+	-Setup Sky Resolution Buffers: 0.17328573408581ms
+	-Render Depth Pre-Pass: 3.67223794119699ms
+	-Setup Shadows: 0.04485715003241ms
+	-Render Directional/SpotLight Shadows: 0.80428568522135ms
+	-Hi-Z Occlusion Depth: 0.06423810550145ms
+	-Render Opaque Pass: 0.03028571038019ms
+	-Render Motion Pass: 8.84185573032924ms
+	-Render Late Opaque Pass: 0.74176193418957ms
+	-Render Sky: 0.04038095758075ms
+	-Sub-Surface Scattering: 0.07433333851042ms
+	-Merge Specular: 0.04123809791747ms
+	-Copy Depth Texture: 0.03261904773258ms
+	-Render 3D Transparent Pass: 0.10619047709874ms
+	-Process Post Transparent Compositor Effects: 0.36142855598813ms
+	-пирамида Hi-Z>: 0.03819046985535ms
+	-DLSS: 8.56985691615513ms
+	-Tonemap: 0.46133327484131ms
+	-Lens Flare: 0.2349047887893ms
+	-CAS: 0.34614283697946ms
+	-Render CanvasItems: 0.21771430969238ms
+GPU PROFILE (total 26.067ms): 
+	-Prepare Render Frame: 0.02339999914169ms
+	-Render Collider Heightfield: 0.47560001373291ms
+	-Setup Sky: 0.77463989257813ms
+	-Setup Sky Resolution Buffers: 0.17416000366211ms
+	-Render Depth Pre-Pass: 3.96247955322266ms
+	-Setup Shadows: 0.04484000205994ms
+	-Render Directional/SpotLight Shadows: 0.83103988647461ms
+	-Hi-Z Occlusion Depth: 0.06404001235962ms
+	-Render Opaque Pass: 0.03023999452591ms
+	-Render Motion Pass: 9.14260009765625ms
+	-Render Late Opaque Pass: 0.78919998168945ms
+	-Render Sky: 0.04044000148773ms
+	-Sub-Surface Scattering: 0.07524000167847ms
+	-Merge Specular: 0.04088000297546ms
+	-Copy Depth Texture: 0.03244000196457ms
+	-Render 3D Transparent Pass: 0.1318000125885ms
+	-Process Post Transparent Compositor Effects: 0.3625199508667ms
+	-пирамида Hi-Z>: 0.03819999217987ms
+	-DLSS: 8.66064025878906ms
+	-Tonemap: 0.51300006866455ms
+	-Lens Flare: 0.25904001235962ms
+	-CAS: 0.28824001312256ms
+	-Render CanvasItems: 0.16163993835449ms
+без растений               42.8     68.1     25.4      1.5     70.6        4       0.9M        0       0.3M     7236
+  ↳ масштаб 3D 0.55 (1056x594)
+  ↳ GPU по проходам (мс на кадр, кадров 130; проходы Godot всего 26.5): Render Motion Pass 8.93 · DLSS 8.62 · Render Depth Pre-Pass 3.72 · Render Directional/SpotLight Shadows 0.83 · Setup Sky 0.80 · Render Late Opaque Pass 0.78 · Tonemap 0.51 · Render Collider Heightfield 0.49 · Process Post Transparent Compositor Effects 0.37 · CAS 0.31 · Lens Flare 0.24 · Render CanvasItems 0.18 · Setup Sky Resolution Buffers 0.17 · Render 3D Transparent Pass 0.11 · Sub-Surface Scattering 0.07 · Hi-Z Occlusion Depth 0.06
+  ↳ внимание: фаза не устоялась за 60 с (трава или деревья перегенерируются) — цифры фазы могут быть завышены
+
+кадр/GPU/ЦП — мс (медиана; p95 — кадра); вызовы и треугольники — наибольшие за фазу; трава — растений.
+VRAM 3389 МБ, ОЗУ 2455 МБ
+отчёт: C:/Users/Alexander/AppData/Roaming/Godot/app_userdata/terrain/veg_bench_2026-11-25T05-20-11_adv4.txt
