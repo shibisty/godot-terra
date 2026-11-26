@@ -41,6 +41,30 @@ func _init():
 	sun.rotation_degrees = Vector3(-35, 160 if back else (float(OS.get_environment("SUN_Y")) if OS.get_environment("SUN_Y") != "" else -20.0), 0)
 	sun.shadow_enabled = true
 	root.add_child(sun)
+	# 24.11: опыт «просвет листвы» — LEAF_SSS=1: вариант шейдера листа с TERRA_LEAF_SSS; солнце — в глобальную
+	# terra_canopy_sun (в игре её ставит TerraSky): L.x / L.y, L.z / L.y, доля прямого света, начало карты полога
+	var sd := Basis.from_euler(sun.rotation).z      # узел ещё не в дереве: global_transform пустой
+	RenderingServer.global_shader_parameter_set(&"terra_canopy_sun", Vector4(sd.x / maxf(sd.y, 0.05), sd.z / maxf(sd.y, 0.05), 0.8, 1e6))
+	if OS.get_environment("LEAF_SSS") == "1":
+		var done := {}
+		for si in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(si)
+			if m is ShaderMaterial and (m as ShaderMaterial).shader != null and "leaf_tex" in (m as ShaderMaterial).shader.code \
+					and "TERRA_LEAF_SSS" in (m as ShaderMaterial).shader.code:
+				var src: Shader = (m as ShaderMaterial).shader
+				if not done.has(src):
+					var sh := Shader.new()
+					sh.code = src.code.replace("shader_type spatial;", "shader_type spatial;\n#define TERRA_LEAF_SSS")
+					done[src] = sh
+				(m as ShaderMaterial).shader = done[src]
+				if OS.get_environment("LEAF_SSS_DBG") != "":
+					(m as ShaderMaterial).set_shader_parameter("leaf_sss_dbg", int(OS.get_environment("LEAF_SSS_DBG")))
+				for k in ["LEAF_SSS_A", "LEAF_SSS_B"]:
+					if OS.get_environment(k) != "":
+						var p := OS.get_environment(k).split_floats(",")
+						if p.size() == 3:
+							(m as ShaderMaterial).set_shader_parameter("leaf_sss" if k == "LEAF_SSS_A" else "leaf_sss_crown", Vector3(p[0], p[1], p[2]))
+		print("leaf sss: шейдеров ", done.size())
 	var H := float(st["height"])
 	var R := maxf(1.0, float(st.get("crown_radius", H * 0.3)))
 	var cam := Camera3D.new()

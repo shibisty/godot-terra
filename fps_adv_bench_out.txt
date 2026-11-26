@@ -1,0 +1,11 @@
+ 
+== запуск 0 (): код выхода -1073741819 
+0
+== запуск 1 (ddgi=off+rt_shadows=off): код выхода -1073741819 
+0
+== запуск 2 (contact_shadows=off+relief=off+canopy=off+canopy_sun=off): код выхода -1073741819 
+0
+== запуск 3 (grass=40+grass_shadow=off): код выхода -1073741819 
+0
+== запуск 4 (quality=0+ddgi=off+rt_shadows=off+contact_shadows=off+relief=off+grass_shadow=off): код выхода -1073741819 
+0

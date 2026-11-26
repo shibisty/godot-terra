@@ -141,7 +141,7 @@ void fragment() {
 	ALBEDO = c;
 	imp_a = c;
 	imp_leaf = 1.0 - step(0.5, v_twig);
-	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
+	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	// хвоинка тоньше пикселя уже в паре метров: блик — мельтешащая серая пыль; шероховатее карточек
 	ROUGHNESS = mix(v_twig > 0.5 ? 0.85 : mix(0.8, 0.55, top_gloss), 0.62, sn);
 	SPECULAR = 0.3 * terra_look_leaf_gloss();      // VOL: в пасмурно - матовее

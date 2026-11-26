@@ -83,6 +83,16 @@ var _stroke_rect := Rect2()
 var _stroke_pts := PackedVector2Array()    ## центры отпечатков мазка (RIVER — признаки только у пути)
 var erode_params := {}
 var last_erode_ms := 0.0
+## 24.11: сводка мазка (плагин печатает в конце): отпечатки, время главного потока и рабочего, очередь.
+var stroke_stats := {}
+
+
+func _stat_dab(us: int) -> void:
+	if stroke_stats.is_empty():
+		return
+	stroke_stats["dabs"] += 1
+	stroke_stats["dab_ms"] += us / 1000.0
+	stroke_stats["dab_max"] = maxf(stroke_stats["dab_max"], us / 1000.0)
 var last_erode_delta := 0.0
 var _erode_parents := {}
 var _erode_flush_t := 0        ## м, наибольшее изменение последнего отпечатка эрозии
@@ -262,6 +272,13 @@ func stamp_build() -> void:
 
 
 func begin_stroke(x: float, z: float) -> void:
+	stroke_stats = {"t0": Time.get_ticks_usec(), "dabs": 0, "dab_ms": 0.0, "dab_max": 0.0, "comp_ms": 0.0, "comp_max": 0.0,
+		"prep_ms": 0.0, "apply_ms": 0.0, "apply_max": 0.0, "q_max": 0}
+	if _rp_task >= 0:                 # расчёт прошлого мазка (его результат уже не нужен) — дождаться и бросить
+		WorkerThreadPool.wait_for_task_completion(_rp_task)
+		_rp_task = -1
+		_rp_job = {}
+	_rp_dirty = false
 	_rp = PackedVector2Array()
 	_rp_t = 0
 	erode_drain()                     # недосчитанное прошлым мазком — до нового
@@ -306,8 +323,27 @@ func stroke_to(x: float, z: float, dt: float) -> int:
 		else:
 			dab(_last.x, _last.y, dt / n)
 	if is_erode():
+		_thin_queue()
 		erode_pump()
 	return n
+
+
+## 24.11: очередь отпечатков эрозии не длиннее EQ_MAX. Отпечаток считается ~50–140 мс в фоне, по одному (каждый —
+## по рельефу после прошлого); быстрая мышь клала их быстрее: мазок осыпей 22 с — 347 отпечатков, очередь до 275,
+## рельеф догонял кисть секунды («сильное подвисание»). Длиннее — убираем каждый второй (кроме самого свежего): путь
+## тот же, отпечатки реже (шаг 0,6 R → 1,2 R — круги радиуса R ещё перекрываются).
+const EQ_MAX := 6
+
+
+func _thin_queue() -> void:
+	while _eq.size() > EQ_MAX:
+		var o := PackedVector2Array()
+		for i in _eq.size():
+			if i % 2 == 1 or i == _eq.size() - 1:
+				o.append(_eq[i])
+		if o.size() >= _eq.size():
+			break
+		_eq = o
 
 
 func is_paint() -> bool:
@@ -420,6 +456,7 @@ func dab(x: float, z: float, dt: float) -> int:
 	if Time.get_ticks_msec() - _erode_flush_t > 250:
 		_flush_erode_parents()
 	last_dab_us = Time.get_ticks_usec() - t0
+	_stat_dab(last_dab_us)
 	last_dab_tiles = tiles.size()
 	return changed
 
@@ -476,6 +513,7 @@ func _dab_paint(x: float, z: float) -> int:
 	if not parents.is_empty():
 		world.update_parents(level, parents, false)
 	last_dab_us = Time.get_ticks_usec() - t0
+	_stat_dab(last_dab_us)
 	last_dab_tiles = tiles.size()
 	return changed
 
@@ -551,10 +589,23 @@ static func _erode_compute(job: Dictionary) -> void:
 	if jop == Op.ERODE:
 		# явные русла по стоку (stream power): врезание по водосбору и уклону, наносы — на выполаживании;
 		# порог водосбора — от размера участка (малая кисть тоже режет)
+		# 24.11: «русла не рисуются» — на ровном склоне сток MFD набирает не больше длины склона × клетку (≈ wc клеток),
+		# а порог был 0,03·wc² клеток (при wc 100 — 150 м² против ~100): врез 0,00 м (проверка terra::carve_channels на
+		# склоне 100×100, уклон 0,1). Порог — четверть длины участка (наше допущение), и шероховатость ±0,05 клетки, чтобы
+		# сток собирался в струи (на идеальной плоскости он течёт листом); разность считается от шероховатого — сама
+		# шероховатость в рельеф не попадает. Проверка: врез 0,00 → 0,18 м на отпечаток.
 		var cp := {"cell": cell, "iters": 4 + int(4.0 * clampf(st, 0.0, 20.0)), "k": 0.01 * ed,
-			"a0": clampf(0.03 * wc * wc, 6.0, 150.0) * cell * cell, "widen": 0.35}
+			"a0": maxf(0.25 * wc, 6.0) * cell * cell, "widen": 0.35}
 		cp.merge(ep, true)
-		res = core.call("carve_channels", src, wc, wc, cp)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector2i(int(job["x"]), int(job["z"])))
+		var rough := src.duplicate()
+		for i in rough.size():
+			rough[i] += rng.randf_range(-0.05, 0.05) * cell
+		var carved: PackedFloat32Array = core.call("carve_channels", rough, wc, wc, cp)
+		res = src.duplicate()
+		for i in res.size():
+			res[i] += carved[i] - rough[i]
 	elif jop == Op.ERODE_RIDGE:
 		var rp := {"cell": cell, "iters": mini(4 + int(clampf(st, 0.0, 20.0)), 16),
 			"uplift": 0.02 * ed, "k_ridge": 0.25 * ed, "k_valley": 0.025 * ed,
@@ -640,19 +691,87 @@ func _river_path_dab(x: float, z: float) -> int:
 	_stroke_pts.append(p)
 	var dr := Rect2(x - radius, z - radius, 2.0 * radius, 2.0 * radius)
 	_stroke_rect = dr if _stroke_rect.size == Vector2.ZERO else _stroke_rect.merge(dr)
-	if _rp.size() >= 2 and Time.get_ticks_msec() - _rp_t >= RP_UPDATE_MS:
-		river_path_update()
+	_rp_dirty = true
+	river_path_pump()
 	return 1
 
 
-## Перестроить русло по всему пути (тайлы — из снимка «до» мазка).
+static func _chaikin(p: PackedVector2Array, passes: int) -> PackedVector2Array:
+	var c := p
+	for _k in passes:
+		if c.size() < 3:
+			return c
+		var o := PackedVector2Array([c[0]])
+		for i in c.size() - 1:
+			var a := c[i]
+			var b := c[i + 1]
+			o.append(a.lerp(b, 0.25))
+			o.append(a.lerp(b, 0.75))
+		o.append(c[c.size() - 1])
+		c = o
+	return c
+
+
+## 24.11 (вечер): русло считается в рабочем потоке. Было — всё в главном (до 158 мс за перестройку на длинном пути,
+## сводки мазков 24.11). Главный поток: путь, высоты по оси (из снимка «до»), список тайлов; рабочий: врезка каждого
+## тайла по его снимку «до» (terracore river_path + region_add); главный: готовые высоты — в тайлы, и только в те, где
+## они изменились (тайлы у начала длинной реки не перезаливаются и не будят воксельные куски).
+var _rp_task := -1
+var _rp_job := {}
+var _rp_dirty := false
+
+
+func river_path_busy() -> bool:
+	return _rp_task >= 0 or (_rp_dirty and _rp.size() >= 2)
+
+
+## Звать каждый кадр во время мазка: готовое — применить, путь изменился — следующий расчёт.
+func river_path_pump() -> void:
+	if _rp_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_rp_task):
+			return
+		_rp_finish()
+	if _rp_dirty and _rp.size() >= 2 and Time.get_ticks_msec() - _rp_t >= RP_UPDATE_MS:
+		_rp_start()
+
+
+## Досчитать русло сейчас по всему пути (конец мазка, тесты).
 func river_path_update() -> void:
+	_rp_finish()
+	if _rp_dirty or _touched.is_empty():
+		if _rp_start():
+			_rp_finish()
+
+
+## Высота рельефа «до мазка»: тайл уже тронут — из снимка, иначе — как есть.
+func _rp_ground(x: float, z: float) -> float:
+	var c := world.tile_coord(level, x, z)
+	var b = _before.get(TerraWorld.make_key(level, c.x, c.y))
+	var n := world.n
+	if b is PackedFloat32Array and (b as PackedFloat32Array).size() == n * n:
+		var a: PackedFloat32Array = b
+		var m := n - 1
+		var sp := world.spacing_at(level)
+		var ts := world.tile_size(level)
+		var u := clampf((x - float(c.x) * ts) / sp, 0.0, m)       # как TerraTile.sample
+		var v := clampf((z - float(c.y) * ts) / sp, 0.0, m)
+		var i := mini(int(u), m - 1)
+		var j := mini(int(v), m - 1)
+		var k := j * n + i
+		var h := lerpf(lerpf(a[k], a[k + 1], u - i), lerpf(a[k + n], a[k + n + 1], u - i), v - j)
+		if not is_nan(h):
+			return h
+	return world.height_at(x, z, level, -1, true)
+
+
+func _rp_start() -> bool:
 	_rp_t = Time.get_ticks_msec()
+	_rp_dirty = false
 	var core := TerraNative.core()
 	if core == null or not core.has_method("river_path") or _rp.size() < 2 or world == null:
 		if core != null and not core.has_method("river_path"):
 			push_error("TerraBrush: река по пути — нужна библиотека terracore 0.55+")
-		return
+		return false
 	var t0 := Time.get_ticks_usec()
 	var sp := world.spacing_at(level)
 	var depth := maxf(2.0 * erode_depth, 0.2)
@@ -661,16 +780,14 @@ func river_path_update() -> void:
 	var bank := depth / maxf(half_top - half_bed, sp)
 	# откос продолжается до рельефа: в каньоне (дно глубже рельефа больше depth) — дальше радиуса
 	var reach := minf(half_top * 3.0 + 10.0, half_top + 30.0 / maxf(bank, 0.05))
-	# 1) тайлы, тронутые мазком, — к снимку «до»: русло всегда считается по исходному рельефу
-	for k in _touched:
-		var tt := world.cached_by_key(k)
-		if tt != null and _before.has(k) and _before[k] is PackedFloat32Array:
-			tt.heights = (_before[k] as PackedFloat32Array).duplicate()
-	# 2) путь с шагом клетки, рельеф по оси
-	var pts := PackedVector2Array([_rp[0]])
-	for i in range(1, _rp.size()):
-		var a := _rp[i - 1]
-		var b := _rp[i]
+	# путь с шагом клетки, рельеф по оси. Точки мыши — ломаная, на каждой точке резкий угол русла (видео 24.11) —
+	# сглаживание срезкой углов Чайкина (G. Chaikin, «An algorithm for high speed curve generation», 1974:
+	# каждый отрезок PQ → точки 3/4·P + 1/4·Q и 1/4·P + 3/4·Q; концы остаются), 3 прохода
+	var sm := _chaikin(_rp, 3)
+	var pts := PackedVector2Array([sm[0]])
+	for i in range(1, sm.size()):
+		var a := sm[i - 1]
+		var b := sm[i]
 		var nseg := maxi(1, int(ceil(a.distance_to(b) / sp)))
 		for q in range(1, nseg + 1):
 			pts.append(a.lerp(b, float(q) / nseg))
@@ -678,7 +795,7 @@ func river_path_update() -> void:
 	g.resize(pts.size())
 	var last := NAN
 	for i in pts.size():
-		var h := world.height_at(pts[i].x, pts[i].y, level, -1, true)
+		var h := _rp_ground(pts[i].x, pts[i].y)
 		if is_nan(h):
 			h = last if not is_nan(last) else 0.0
 		g[i] = h
@@ -702,7 +819,8 @@ func river_path_update() -> void:
 			v = minf(v, prev - 0.0005 * sp)     # вниз по течению — не выше (уклон дна не меньше 0,05 %)
 		bed[i] = v
 		prev = v
-	# 3) тайлы в рамке пути ± reach — врезка (каждый тайл — по своим отсчётам)
+	var t_path := Time.get_ticks_usec()
+	# тайлы в рамке пути ± reach, до которых русло дотягивается (точка пути ближе reach к тайлу)
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for p in pts:
@@ -711,34 +829,125 @@ func river_path_update() -> void:
 	var ts := world.tile_size(level)
 	var n := world.n
 	var m := n - 1
-	var prm := {"cell": sp, "half_bed": half_bed, "bank_slope": bank, "reach": reach}
-	var parents := []
+	var stride := maxi(1, int(reach / (2.0 * sp)))
+	var tiles := []
 	for tz in range(floori((lo.y - reach) / ts), floori((hi.y + reach) / ts) + 1):
 		for tx in range(floori((lo.x - reach) / ts), floori((hi.x + reach) / ts) + 1):
+			var rect := Rect2(tx * ts, tz * ts, ts, ts).grow(reach * 1.5 + sp)
+			var hit := rect.has_point(pts[pts.size() - 1])
+			var i := 0
+			while not hit and i < pts.size():
+				hit = rect.has_point(pts[i])
+				i += stride
+			if not hit:
+				continue
 			var t := world.editable_tile(level, tx, tz)
 			var k := t.key()
 			if not _before.has(k):
 				_before[k] = t.heights.duplicate()
-			var loc := PackedFloat32Array()
-			loc.resize(pts.size() * 3)
-			for i in pts.size():
-				loc[i * 3] = pts[i].x / sp - tx * m
-				loc[i * 3 + 1] = pts[i].y / sp - tz * m
-				loc[i * 3 + 2] = bed[i]
-			var d: PackedFloat32Array = core.call("river_path", t.heights, n, n, loc, prm)
-			if d.size() != n * n:
-				continue
-			t.heights = core.call("region_add", t.heights, n, tx * m, tz * m, 1, d, n, n, tx * m, tz * m)
-			_touched[k] = true
+			tiles.append([tx, tz, k, _before[k]])
+	# 24.11 (20:20): в ядро — путь с шагом четверти дна, не клетки. terracore river_path на каждый отрезок обходит
+	# окно (2·reach)² клеток: при радиусе 30 м reach — 100 м, отрезков — по клетке пути → расчёт до 524 мс (сводка
+	# мазка). Дно между точками — линейно (оно монотонно: ошибка не больше перепада на шаге), ось — хорда
+	# сглаженной кривой (шаг ≤ 0,22 R).
+	var kdec := maxi(1, int(half_bed * 0.5 / sp))
+	var jp := pts
+	var jb := bed
+	if kdec > 1:
+		jp = PackedVector2Array()
+		jb = PackedFloat32Array()
+		for i in range(0, pts.size(), kdec):
+			jp.append(pts[i])
+			jb.append(bed[i])
+		if (pts.size() - 1) % kdec != 0:
+			jp.append(pts[pts.size() - 1])
+			jb.append(bed[pts.size() - 1])
+	var job := {"pts": jp, "bed": jb, "sp": sp, "n": n, "tiles": tiles, "out": {},
+		"prm": {"cell": sp, "half_bed": half_bed, "bank_slope": bank, "reach": reach}}
+	_rp_job = job
+	_rp_task = WorkerThreadPool.add_task(func(): _rp_compute(job), false, "terra river path")
+	last_dab_us = Time.get_ticks_usec() - t0
+	_stat_dab(last_dab_us)
+	if last_dab_us > 50000:
+		print("Terra: река — подготовка %.0f мс: путь и высоты %.0f мс (точек %d), тайлы %.0f мс (%d шт.)" % [last_dab_us / 1000.0,
+			(t_path - t0) / 1000.0, pts.size(), (Time.get_ticks_usec() - t_path) / 1000.0, tiles.size()])
+	return true
+
+
+## Рабочий поток: только job (снимки «до» не меняются) и чистые функции ядра.
+static func _rp_compute(job: Dictionary) -> void:
+	var tc := Time.get_ticks_usec()
+	var core := TerraNative.core()
+	var pts: PackedVector2Array = job["pts"]
+	var bed: PackedFloat32Array = job["bed"]
+	var sp: float = job["sp"]
+	var n: int = job["n"]
+	var m := n - 1
+	var out: Dictionary = job["out"]
+	for e in job["tiles"]:
+		var tx: int = e[0]
+		var tz: int = e[1]
+		var before: PackedFloat32Array = e[3]
+		var loc := PackedFloat32Array()
+		loc.resize(pts.size() * 3)
+		for i in pts.size():
+			loc[i * 3] = pts[i].x / sp - tx * m
+			loc[i * 3 + 1] = pts[i].y / sp - tz * m
+			loc[i * 3 + 2] = bed[i]
+		var d: PackedFloat32Array = core.call("river_path", before, n, n, loc, job["prm"])
+		if d.size() != n * n:
+			continue
+		out[e[2]] = core.call("region_add", before, n, tx * m, tz * m, 1, d, n, n, tx * m, tz * m)
+	job["compute_us"] = Time.get_ticks_usec() - tc
+
+
+## Дождаться расчёта и применить: высоты — в тайлы, где изменились; тайл, до которого русло больше не достаёт, —
+## к снимку «до».
+func _rp_finish() -> void:
+	if _rp_task < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_rp_task)
+	_rp_task = -1
+	var job := _rp_job
+	_rp_job = {}
+	if world == null:
+		return
+	var ta := Time.get_ticks_usec()
+	var out: Dictionary = job["out"]
+	var seen := {}
+	var parents := []
+	for e in job["tiles"]:
+		var k: int = e[2]
+		seen[k] = true
+		if not out.has(k):
+			continue
+		var t := world.editable_tile(level, e[0], e[1])
+		_touched[k] = true
+		if t.heights == out[k]:
+			continue
+		t.heights = out[k]
+		world.mark_dirty(t)
+		parents.append(t.coord)
+	for k in _touched:
+		if seen.has(k) or not (_before.get(k) is PackedFloat32Array):
+			continue
+		var t := world.cached_by_key(k)
+		if t != null and t.heights != _before[k]:
+			t.heights = (_before[k] as PackedFloat32Array).duplicate()
 			world.mark_dirty(t)
 			parents.append(t.coord)
 	for c in parents:
 		_erode_parents[c] = true
 	if Time.get_ticks_msec() - _erode_flush_t > 250:
 		_flush_erode_parents()
-	last_rp_ms = (Time.get_ticks_usec() - t0) / 1000.0
-	last_dab_us = Time.get_ticks_usec() - t0
+	last_rp_ms = float(job.get("compute_us", 0)) / 1000.0
 	last_dab_tiles = parents.size()
+	if not stroke_stats.is_empty():
+		var am := (Time.get_ticks_usec() - ta) / 1000.0
+		stroke_stats["apply_ms"] += am
+		stroke_stats["apply_max"] = maxf(stroke_stats["apply_max"], am)
+		stroke_stats["comp_ms"] += last_rp_ms
+		stroke_stats["comp_max"] = maxf(stroke_stats["comp_max"], last_rp_ms)
 
 
 # ---------------- 24.11: очередь отпечатков эрозии ----------------
@@ -767,19 +976,42 @@ func erode_pump() -> void:
 	if _etask >= 0:
 		if not WorkerThreadPool.is_task_completed(_etask):
 			return
-		WorkerThreadPool.wait_for_task_completion(_etask)
-		_etask = -1
-		_erode_apply(_ejob)
-		_ejob = {}
+		_erode_finish()
 	if _eq.is_empty() or world == null:
 		return
+	if not stroke_stats.is_empty():
+		stroke_stats["q_max"] = maxi(stroke_stats["q_max"], _eq.size())
 	var p := _eq[0]
 	_eq.remove_at(0)
+	var tp := Time.get_ticks_usec()
 	var job := _erode_prepare(p.x, p.y)
+	if not stroke_stats.is_empty():
+		stroke_stats["prep_ms"] += (Time.get_ticks_usec() - tp) / 1000.0
+		stroke_stats["dabs"] += 1
 	if job.is_empty():
 		return
 	_ejob = job
 	_etask = WorkerThreadPool.add_task(func(): _erode_compute(job), false, "terra erode dab")
+
+
+## Дождаться текущего расчёта (номер задачи после ожидания недействителен — сразу -1) и применить.
+## 24.11: раньше erode_drain ждал задачу, а erode_pump затем спрашивал is_task_completed по тому же номеру —
+## «Invalid Task ID» в цикле до 10000 раз, редактор падал (журнал editor_log 24.11).
+func _erode_finish() -> void:
+	if _etask < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_etask)
+	_etask = -1
+	var ta := Time.get_ticks_usec()
+	_erode_apply(_ejob)
+	if not stroke_stats.is_empty():
+		var am := (Time.get_ticks_usec() - ta) / 1000.0
+		var cm := float(_ejob.get("compute_us", 0)) / 1000.0
+		stroke_stats["apply_ms"] += am
+		stroke_stats["apply_max"] = maxf(stroke_stats["apply_max"], am)
+		stroke_stats["comp_ms"] += cm
+		stroke_stats["comp_max"] = maxf(stroke_stats["comp_max"], cm)
+	_ejob = {}
 
 
 ## Досчитать очередь сейчас (конец мазка без ожидания, новый мазок поверх недосчитанного).
@@ -787,8 +1019,7 @@ func erode_drain() -> void:
 	var guard := 0
 	while erode_busy() and guard < 10000:
 		guard += 1
-		if _etask >= 0:
-			WorkerThreadPool.wait_for_task_completion(_etask)
+		_erode_finish()
 		erode_pump()
 
 
@@ -1057,13 +1288,20 @@ func _flush_erode_parents() -> void:
 
 func end_stroke() -> Dictionary:
 	erode_drain()                     # обычно уже пусто: плагин ждёт очередь (erode_busy) перед концом мазка
+	var te0 := Time.get_ticks_usec()
 	if op == Op.RIVER_PATH and _rp.size() >= 2:
 		river_path_update()           # окончательно — по всему пути
 	_active = false
+	var te1 := Time.get_ticks_usec()
 	_flush_erode_parents()
+	var te2 := Time.get_ticks_usec()
 	river_features = []
 	if (op == Op.RIVER or op == Op.RIVER_PATH) and river_voxels and not _touched.is_empty() and _stroke_rect.size != Vector2.ZERO:
 		river_features = river_features_in(_stroke_rect.grow(radius), 24, _stroke_pts, radius)
+	var te3 := Time.get_ticks_usec()
+	if te3 - te0 > 50000:
+		print("Terra: конец мазка — русло %.0f мс, предки (грубые уровни) %.0f мс, подмывы (поиск) %.0f мс; тайлов %d, радиус %.0f м" % [
+			(te1 - te0) / 1000.0, (te2 - te1) / 1000.0, (te3 - te2) / 1000.0, _touched.size(), radius])
 	_stroke_rect = Rect2()
 	_stroke_pts = PackedVector2Array()
 	var before := {}
@@ -1116,3 +1354,15 @@ static func apply_snapshot(p_world: TerraWorld, snap: Dictionary) -> void:
 		by_level[lv].append(Vector2i(x, z))
 	for lv in by_level:
 		p_world.update_parents(lv, by_level[lv], heights)
+
+
+## 24.11: падение при закрытии редактора (код -1073741819, «A Thread object is being destroyed without its completion»):
+## объект освобождается, пока его фоновая задача ещё считает. Дождаться её.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		if _etask >= 0:
+			WorkerThreadPool.wait_for_task_completion(_etask)
+			_etask = -1
+		if _rp_task >= 0:
+			WorkerThreadPool.wait_for_task_completion(_rp_task)
+			_rp_task = -1

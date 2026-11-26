@@ -97,6 +97,14 @@ terra_look_amb={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+terra_flutter_k={
+"type": "float",
+"value": 1.0
+}
+terra_leaf_tone={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
 terra_canopy_map={
 "type": "sampler2D",
 "value": ""

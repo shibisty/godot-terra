@@ -200,7 +200,7 @@ void fragment() {
 		alb = mix(alb, snow_color.rgb, sn);
 	}
 	ALBEDO = alb;
-	ALBEDO *= terra_cloud_albedo_view(VERTEX, nv, INV_VIEW_MATRIX);   // CL3: тени облаков
+	ALBEDO *= terra_cloud_albedo_view(VERTEX, nv, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	NORMAL = nv;
 	ROUGHNESS = mix(mix(0.9, mix(0.82, 0.6, top_gloss), leaf), 0.62, sn);
 	SPECULAR = 0.3 * mix(0.6, 1.0, leaf) * terra_look_leaf_gloss();

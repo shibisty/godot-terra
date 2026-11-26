@@ -334,6 +334,10 @@ static func set_rt_sun_shadow(env: Environment, light: DirectionalLight3D, on: b
 
 ## Экранные зонды (L1) и трассированные отражения (L2) включаются вместе с DDGI; выключатели — для замеров.
 static var screen_probes := true
+## 26.11: клетка экранных зондов, пикс. 3D (8 или 16; у движка по умолчанию 16). С 16 на тонких стволах на фоне дальней
+## листвы появлялись и пропадали тёмные пятна (замер sprobe_bench, время остановлено, 59 пар кадров: клеток со
+## вспышкой вне краёв 10 → 0, наибольшая 25 → 4 из 255; накопление 0.98 не помогло). Цена: 0.8 → 2.9 мс при 960×540.
+static var screen_probe_size := 8
 static var reflections := true
 
 
@@ -349,6 +353,7 @@ static func set_ddgi(env: Environment, on: bool, sea_level := 0.0, sea := true) 
 	# мокрый грунт и лужи отражают то, что над ними, а не небо. Обоим нужен DDGI.
 	if has("l1"):
 		env.set("ddgi_screen_probes_enabled", on and screen_probes)
+		env.set("ddgi_screen_probes_size", screen_probe_size)
 	if has("l2"):
 		env.set("ddgi_reflections_enabled", on and screen_probes and reflections)
 	return true
@@ -459,6 +464,12 @@ static var pom_depth := false
 static var material_prepass := false
 
 
+## 25.11, опыт «просвет листвы» (terra_plant_leaf.gdshader, TERRA_LEAF_SSS): направленный просвет и свет сквозь крону
+## (пропускание Godot по карте теней; листва идёт через проход экранного рассеяния). Ставить ДО создания леса
+## (варианты шейдеров кэшируются); для замера — переменная окружения TERRA_LEAF_SSS=1.
+static var leaf_sss := OS.get_environment("TERRA_LEAF_SSS") == "1"
+
+
 static func pom_depth_on() -> bool:
 	return pom_depth and has("e16")
 
@@ -468,6 +479,8 @@ static func variant_defines() -> PackedStringArray:
 	for f in VARIANT_DEFS:
 		if has(f):
 			out.append(VARIANT_DEFS[f])
+	if leaf_sss:
+		out.append("TERRA_LEAF_SSS")
 	if pom_depth_on():
 		out.append("TERRA_POMZ")
 		# 19.11 (патч E16b): глубина параллакса — только дальше сетки; движок объявляет это видеокарте, и закрытые
@@ -497,6 +510,69 @@ static func e16_shader(base: Shader) -> Shader:
 		sh = base
 	_variants[key] = sh
 	return sh
+
+
+## 25.11: кайма листвы (TERRA_AA1, render_mode alpha_fringe) — третий проход той же геометрии (замер fps_fill: ~35 мс
+## у земли и от числа пикселей почти не зависит). Кайму держат только LOD ниже fringe_lods (1 — только LOD 0; 3 — все,
+## как было); у остальных поверхности листвы, цветов и плодов получают материал-двойник без каймы (strip_fringe).
+## Ставить ДО создания леса: сетки в кэше правятся на месте.
+static var fringe_lods := 1
+## 26.11: то же для травы отдельно (0 — трава без каймы): разделить цену каймы травы и деревьев
+static var fringe_lods_grass := 1
+## 26.11: дальняя трава ковром в шейдере рельефа (terra_terrain.gdshader, herb_carpet): вкл 1/0, начало (м), полный (м),
+## высота трав (м). Ставить ДО создания леса; геометрию травы дальше «полного» убирает тот, кто включает (стенд).
+static var herb_carpet := Vector4(0.0, 18.0, 36.0, 0.45)
+const FRINGE_FILES := ["terra_plant_leaf.gdshader", "terra_plant_flower.gdshader", "terra_plant_fruit.gdshader"]
+
+
+## Вариант шейдера base без TERRA_AA1 (остальные определения — как у e16_shader). Звать в главном потоке (сборка).
+static func plain_shader(base: Shader) -> Shader:
+	if base == null:
+		return base
+	var defs := variant_defines()
+	var i := defs.find("TERRA_AA1")
+	if i < 0:
+		return e16_shader(base)
+	defs.remove_at(i)
+	if defs.is_empty():
+		return base
+	var key := (base.resource_path if base.resource_path != "" else str(base.get_instance_id())) + "|plain"
+	if _variants.has(key):
+		return _variants[key]
+	var sh := Shader.new()
+	sh.code = variant_code(base.code, defs)
+	sh.set_meta(&"terra_base", base.resource_path)
+	sh.set_meta(&"terra_plain", true)
+	if not shader_compiled(sh):
+		push_warning("TerraEngine: вариант без каймы шейдера %s не собрался — с каймой" % key)
+		sh = e16_shader(base)
+	_variants[key] = sh
+	return sh
+
+
+## Сетка дальнего LOD: поверхности с каймой → материал-двойник без каймы (двойник хранится у исходного материала).
+static func strip_fringe(m: Mesh, lod: int, grass := false) -> void:
+	if m == null or lod < (fringe_lods_grass if grass else fringe_lods) or not has("aa1"):
+		return
+	for si in m.get_surface_count():
+		var mat := m.surface_get_material(si) as ShaderMaterial
+		if mat == null or mat.shader == null or mat.shader.has_meta(&"terra_plain"):
+			continue
+		if not (shader_file(mat.shader) in FRINGE_FILES):
+			continue
+		var tw = mat.get_meta(&"terra_plain_twin", null)
+		if tw == null:
+			var base_path := str(mat.shader.get_meta(&"terra_base", mat.shader.resource_path))
+			var base: Shader = null
+			if base_path != "":
+				base = load(base_path) as Shader
+			var key := base_path + "|plain"
+			if base == null or not _variants.has(key):
+				continue                    # вариант без каймы не собран (plain_shader не звали) — как есть
+			tw = mat.duplicate()
+			(tw as ShaderMaterial).shader = _variants[key]
+			mat.set_meta(&"terra_plain_twin", tw)
+		m.surface_set_material(si, tw)
 
 
 ## Уже собранный вариант (e16_shader звали в главном потоке) или base — для потоков сборки растений.

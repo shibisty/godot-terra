@@ -10,7 +10,7 @@ render_mode world_vertex_coords, cull_disabled, unshaded;
 uniform vec4 terra_cam = vec4(0.0);
 uniform float planet_radius = 6371000.0;
 uniform int vox_count = 0;
-uniform vec4 vox_rect[8];
+uniform vec4 vox_rect[16];
 uniform sampler2D vox_atlas : filter_linear, repeat_disable;
 
 float terra_sinc(float x) {
@@ -22,14 +22,14 @@ float terra_sinc(float x) {
 }
 
 float vox_mask(vec2 p) {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < 16; i++) {
 		if (i >= vox_count) {
 			break;
 		}
 		vec2 uv = (p - vox_rect[i].xy) * vox_rect[i].zw;
 		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
 			vec2 ts = vec2(textureSize(vox_atlas, 0));
-			float w = ts.x / 8.0;
+			float w = ts.x / 16.0;
 			float u = (float(i) * w + clamp(uv.x * w, 0.5, w - 0.5)) / ts.x;
 			return textureLod(vox_atlas, vec2(u, uv.y), 0.0).r;
 		}

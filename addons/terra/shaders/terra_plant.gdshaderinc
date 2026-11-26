@@ -93,6 +93,10 @@ float plant_gust(float t) {
 // 12.11: актор (игрок) — капсула в мире: xyz — ступни, w — радиус (0 — нет); terra_actor_k: x — сила, y — рост.
 // Травы и мелкое (до ~1.6 м) примиаются от него вниз и наружу, кусты — раздвигаются вбок; деревья — нет (стволы —
 // коллизия). Работает и в MultiMesh травы GPU (instance uniform push* там общие на группу).
+// 26.11: трепет листьев при низкой частоте кадров (TerraTime): период трепета 0.6–1.25 с; когда на период приходится
+// меньше ~4 кадров, лист между кадрами поворачивается скачком — блики и тень на нём мерцают. Множитель гасит трепет
+// (качание ветвей и ствола медленнее — остаётся). 1 — как было.
+global uniform float terra_flutter_k;
 global uniform vec4 terra_actor;
 global uniform vec4 terra_actor_k;
 // 13.11: след (примятая трава за игроком, stand_player.gd): кольцевая карта мира 256×256 клеток по terra_trample_p.y м —
@@ -377,7 +381,7 @@ void plant_deform_rigid_lod(inout vec3 v, inout vec3 n, vec3 tan, float flutter,
 	if (wind > 0.0 && flutter > 0.0) {
 		float fl = plant_hash(c1.xyz);
 		float w = wind * plant_gust(t);
-		float ang = w * wind_leaf * flutter * (0.25 + 0.45 * w) * sin(t * (5.0 + fl * 5.0) + fl * 6.2831);
+		float ang = w * wind_leaf * flutter * terra_flutter_k * (0.25 + 0.45 * w) * sin(t * (5.0 + fl * 5.0) + fl * 6.2831);
 		// ось трепета — своя у места крепления (у креста хвои и свечи — общая для обеих плоскостей)
 		vec3 ax = length(tan) > 1e-3 ? normalize(tan) : normalize(vec3(fl - 0.5, 0.25, fract(fl * 7.13) - 0.5));
 		rel = plant_rot(rel, ax, ang);

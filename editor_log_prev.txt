@@ -1,0 +1,60 @@
+Godot Engine v4.7.2.stable.mariner.1eff60de5 (2026-11-20 22:36:04 UTC) - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2070 with Max-Q Design
+
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Terra: plugin loaded, core: terracore 0.56 (Ð³Ð»Ð°Ð´ÐºÐ¸Ðµ Ð¿ÑÐ°Ð²ÐºÐ¸ ÑÐºÐµÐ»ÐµÑÐ°)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Terra: растение ? — материалы 280 мс, сетка 31 мс
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+WARNING: UID duplicate detected between res://worlds/zaton_roads/xray/classes.png and res://worlds/zaton/xray/classes.png.
+   at: EditorFileSystem::_process_file_system (editor\file_system\editor_file_system.cpp:1405)
+WARNING: UID duplicate detected between res://worlds/zaton_roads/xray/color.png and res://worlds/zaton/xray/color.png.
+   at: EditorFileSystem::_process_file_system (editor\file_system\editor_file_system.cpp:1405)
+WARNING: UID duplicate detected between res://worlds/zaton_roads/xray/covered.png and res://worlds/zaton/xray/covered.png.
+   at: EditorFileSystem::_process_file_system (editor\file_system\editor_file_system.cpp:1405)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Terra: запекаются материалы лаборатории в фоне (16) — поверхности переключаются по одной по готовности
+Terra: материал granite готов (1/16, 4 с)
+Terra: материал scree готов (2/16, 4 с)
+Terra: материал soil_loam готов (3/16, 4 с)
+Terra: материал pebbles готов (4/16, 4 с)
+Terra: материал sand_beach готов (5/16, 4 с)
+Terra: материал turf готов (6/16, 4 с)
+Terra: материал snow_crust готов (7/16, 4 с)
+Terra: материал forest_litter готов (8/16, 4 с)
+Terra: материал peat готов (9/16, 4 с)
+Terra: материал sphagnum готов (10/16, 4 с)
+Terra: материал silt готов (11/16, 4 с)
+Terra: материал steppe_dry готов (12/16, 4 с)
+Terra: материал detail_stones готов (13/16, 4 с)
+Terra: материал detail_debris готов (14/16, 4 с)
+Terra: материал detail_straw готов (15/16, 4 с)
+Terra: материал detail_needles готов (16/16, 4 с)
+Terra: лес — кусок 2007410757064|6,0 39 мс
+Terra: лес — кусок 2007410757064|6,1 54 мс
+Terra: растение ? — материалы 97 мс, сетка 4 мс
+Terra: лес — вариант birch|0.57|0.14|29|0|-1 (birch): LOD0 сетка 102 мс, LOD1 сетка 2 мс, LOD2 сетка 1 мс, вокс. запуск 0 мс, расстановка 8 — 0 мс, подсчёт и сигнал 0 мс
+Terra: лес — готовые сборки (_poll_tasks) 106 мс
+Terra: мазок «Река по пути мыши» 4.9 с: отпечатков 18; главный поток — отпечатки 356 мс (макс 288), подготовка 0 мс, применение 206 мс (макс 48); расчёт в фоне 1992 мс (макс 524); очередь до 0; конец мазка 570 мс
+Terra: world res://worlds/synthetic saved (OK)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: RendererCanvasCull::_free_rids (servers\rendering\renderer_canvas_cull.cpp:2733)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: ObjectDB::cleanup (core\object\object.cpp:2536)
+File 'C:\ProgramData\NVIDIA/NGX/models/sl_common_0\versions\134672\files\160_E658703.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\ProgramData\NVIDIA/NGX/models/sl_dlss_0\versions\134672\files\160_E658703.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\ProgramData\NVIDIA/NGX/models/sl_pcl_0\versions\134672\files\160_E658703.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\Users\Alexander\Documents\ship-simulator\engine\bin\/sl.common.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\ProgramData\NVIDIA/NGX/models/sl_common_0\versions\134672\files\160_E658703.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\Users\Alexander\Documents\ship-simulator\engine\bin\/sl.dlss.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\ProgramData\NVIDIA/NGX/models/sl_dlss_0\versions\134672\files\160_E658703.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\Users\Alexander\Documents\ship-simulator\engine\bin\/sl.dlss_g.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\Users\Alexander\Documents\ship-simulator\engine\bin\/sl.pcl.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\ProgramData\NVIDIA/NGX/models/sl_pcl_0\versions\134672\files\160_E658703.dll' is signed by NVIDIA and the signature was verified.
+File 'C:\Users\Alexander\Documents\ship-simulator\engine\bin\/sl.reflex.dll' is signed by NVIDIA and the signature was verified.
+Редактор закрылся, код выхода 0 

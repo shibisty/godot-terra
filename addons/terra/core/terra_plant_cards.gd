@@ -330,7 +330,17 @@ static func mesh_data(cls: Array, cards: Array, dens: float) -> Dictionary:
 
 
 ## Сетка карточек по данным mesh_data (их и кладём в кэш на диске).
-static func mesh_from(d: Dictionary) -> ArrayMesh:
+## 27.11: skip_trunk — без карточек ствола (их вершины помечены COLOR.r = 0): ствол рисуется сеткой (add_trunk).
+static func mesh_from(d: Dictionary, skip_trunk := false) -> ArrayMesh:
+	var d_idx: PackedInt32Array = d["idx"]
+	if skip_trunk:
+		var cols: PackedColorArray = d["col"]
+		var keep := PackedInt32Array()
+		for q in d_idx.size() / 6:
+			if cols[d_idx[q * 6]].r > 0.1:
+				keep.append_array(d_idx.slice(q * 6, q * 6 + 6))
+		if not keep.is_empty():
+			d_idx = keep
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = d["v"]
@@ -338,12 +348,47 @@ static func mesh_from(d: Dictionary) -> ArrayMesh:
 	arr[Mesh.ARRAY_TEX_UV] = d["uv"]
 	arr[Mesh.ARRAY_COLOR] = d["col"]
 	arr[Mesh.ARRAY_CUSTOM0] = d["c0"]
-	arr[Mesh.ARRAY_INDEX] = d["idx"]
+	arr[Mesh.ARRAY_INDEX] = d_idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
 		Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	m.custom_aabb = d["aabb"]
 	return m
+
+
+## 27.11: ствол сеткой. Карточки ствола — две плоские картинки крест-накрест: вблизи ствол плоский, с зубчатым краем,
+## под углом двоится (снимки lodcmp 26.11: у берёзы «два ствола»), и при смене LOD 0 → 1 у кустов и подроста в 4–20 м
+## это видно. Здесь в сетку карточек добавляются треугольники ствола и корней (CUSTOM0.w ≤ 0) поверхностей коры сетки
+## src (LOD 1) с её материалами. Возвращает число добавленных треугольников.
+static func add_trunk(mesh: ArrayMesh, src: Mesh) -> int:
+	var n := 0
+	if mesh == null or src == null:
+		return 0
+	for s in src.get_surface_count():
+		var mat := src.surface_get_material(s) as ShaderMaterial
+		if mat == null or mat.shader == null or TerraEngine.shader_file(mat.shader) != "terra_plant_bark.gdshader":
+			continue
+		var arr := src.surface_get_arrays(s)
+		var c0v = arr[Mesh.ARRAY_CUSTOM0]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if not (c0v is PackedFloat32Array) or idx.is_empty():
+			continue
+		var c0: PackedFloat32Array = c0v
+		var tri := PackedInt32Array()
+		for t in idx.size() / 3:
+			if c0[idx[t * 3] * 4 + 3] <= 0.0:
+				tri.append_array(idx.slice(t * 3, t * 3 + 3))
+		if tri.is_empty():
+			continue
+		var fmt := int(src.surface_get_format(s))
+		var fl: int = fmt & (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT \
+			| Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT \
+			| Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT \
+			| Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _compact(arr, tri), [], {}, fl)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+		n += tri.size() / 3
+	return n
 
 
 static func cards_mesh(cls: Array, cards: Array, dens: float) -> ArrayMesh:

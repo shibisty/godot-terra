@@ -743,8 +743,15 @@ void river_carve(float *h, int W, int H, const RiverParams &p, std::vector<float
 
 void river_path(float *h, int W, int H, const float *pts, int n, float cell, float half_bed, float bank_slope, float reach) {
 	if (n < 2 || W < 1 || H < 1 || cell <= 0) return;
+	// 24.11 (0.57): гладкий поперечный профиль. Было: дно + прямой откос (dist − half_bed) · bank_slope и жёсткий
+	// минимум с рельефом — два излома (у края дна и у бровки), пользователь: «срезы слишком резкие». Теперь, как в
+	// river_carve: в клетке — ближайшая точка оси (расстояние d, дно там b); высота = b + (h − b) · smoothstep(t),
+	// t = (d − half_bed) / ширина откоса: у дна и у бровки наклон нулевой, изломов нет (smoothstep 3t² − 2t³ — Perlin).
+	// Ширина откоса — не уже номинальной (глубина врезки / bank_slope по рельефу клетки: каньон шире), не дальше reach.
+	// Наибольший уклон smoothstep — 1,5 среднего.
 	const float rc = reach / cell;
-	std::vector<float> tgt((size_t)W * H, std::numeric_limits<float>::infinity());
+	const float inf = std::numeric_limits<float>::infinity();
+	std::vector<float> bd((size_t)W * H, inf), bb_((size_t)W * H, 0.0f);
 	for (int s = 0; s + 1 < n; s++) {
 		const float ax = pts[s * 3], az = pts[s * 3 + 1], ab = pts[s * 3 + 2];
 		const float bx = pts[s * 3 + 3], bz = pts[s * 3 + 4], bb = pts[s * 3 + 5];
@@ -757,17 +764,28 @@ void river_path(float *h, int W, int H, const float *pts, int n, float cell, flo
 				float t = l2 > 1e-12f ? ((i - ax) * dx + (j - az) * dz) / l2 : 0.0f;
 				t = std::clamp(t, 0.0f, 1.0f);
 				const float px = ax + dx * t - i, pz = az + dz * t - j;
-				const float dist = std::sqrt(px * px + pz * pz) * cell;
-				if (dist > reach) continue;
-				const float bed = ab + (bb - ab) * t;
-				const float v = bed + std::max(0.0f, dist - half_bed) * bank_slope;
-				float &q = tgt[(size_t)j * W + i];
-				if (v < q) q = v;
+				const float d2 = px * px + pz * pz;
+				const size_t k = (size_t)j * W + i;
+				if (d2 < bd[k]) {
+					bd[k] = d2;
+					bb_[k] = ab + (bb - ab) * t;
+				}
 			}
 		}
 	}
-	for (size_t k = 0; k < tgt.size(); k++) {
-		if (!std::isnan(h[k]) && tgt[k] < h[k]) h[k] = tgt[k];
+	const float w0 = std::max(cell, cell * 2.0f);       // запас от деления на ноль
+	const float slope = std::max(bank_slope, 1e-3f);
+	const float wmax = std::max(w0, reach - half_bed);
+	for (size_t k = 0; k < bd.size(); k++) {
+		if (bd[k] == inf || std::isnan(h[k])) continue;
+		const float d = std::sqrt(bd[k]) * cell;
+		if (d > reach) continue;
+		const float cut = h[k] - bb_[k];
+		if (cut <= 0.0f) continue;                       // рельеф уже ниже дна — не насыпаем
+		const float w = std::clamp(cut / slope, w0, wmax);
+		const float t = std::clamp((d - half_bed) / w, 0.0f, 1.0f);
+		const float sm = t * t * (3.0f - 2.0f * t);
+		h[k] = bb_[k] + cut * sm;
 	}
 }
 

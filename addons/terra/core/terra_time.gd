@@ -13,6 +13,15 @@ const NAME := &"terra_time"
 const ROLLOVER := 3600.0
 
 static var editor_still := false
+## 26.11: время стоит (замеры: ветер остановлен, узоры по кадрам не меняются)
+static var freeze := false
+## 26.11: шаг времени на кадр, с (0 — по часам): съёмка роликов по кадрам (--fixed-fps) — ветер идёт со скоростью ролика
+static var fixed_dt := 0.0
+## 26.11: гасить трепет листьев при низкой частоте кадров (выкл — замеры «как было»)
+static var flutter_auto := true
+const FLUTTER := &"terra_flutter_k"
+static var _dt_s := 0.0
+static var _fk_sent := -1.0
 static var _frame := -1
 static var _run_frame := -10
 static var _last_us := 0
@@ -27,6 +36,8 @@ static func ensure_global() -> void:
 	if _registered:
 		return
 	_registered = true
+	if not (FLUTTER in RenderingServer.global_shader_parameter_get_list()):
+		RenderingServer.global_shader_parameter_add(FLUTTER, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
 	if NAME in RenderingServer.global_shader_parameter_get_list():
 		return
 	RenderingServer.global_shader_parameter_add(NAME, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
@@ -49,7 +60,18 @@ static func tick() -> void:
 	var now := Time.get_ticks_usec()
 	var dt := 0.0 if _last_us == 0 else clampf((now - _last_us) / 1e6, 0.0, 0.25)
 	_last_us = now
-	var run := not Engine.is_editor_hint() or not editor_still or f - _run_frame <= 1
+	if fixed_dt > 0.0:
+		dt = fixed_dt
+	# 26.11: трепет листьев гаснет при низкой частоте кадров (terra_flutter_k, terra_plant.gdshaderinc): самый быстрый
+	# трепет — 10 рад/с (период 0.63 с); полный при ≥ 12 кадрах на период (19 кадр/с), ноль при ≤ 4 (6.4 кадр/с).
+	if dt > 0.0:
+		_dt_s = dt if _dt_s <= 0.0 else lerpf(_dt_s, dt, 0.1)
+		var fk := 1.0 if not flutter_auto else smoothstep(4.0, 12.0, 0.628 / _dt_s)
+		if absf(fk - _fk_sent) > 0.02:
+			_fk_sent = fk
+			if FLUTTER in RenderingServer.global_shader_parameter_get_list():
+				RenderingServer.global_shader_parameter_set(FLUTTER, fk)
+	var run := (not Engine.is_editor_hint() or not editor_still or f - _run_frame <= 1) and not freeze
 	if run:
 		_t = fmod(_t + dt, ROLLOVER)
 	if _t != _sent:

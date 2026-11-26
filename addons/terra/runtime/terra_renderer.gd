@@ -58,6 +58,9 @@ var blend_ragged := true
 @export var water_level := -100000.0
 ## Детализация материалов: 0 — только цвета, 1 — текстуры, 2 — + анти-тайлинг и трипланар.
 @export_range(0, 2) var material_quality := 2
+## 24.11: предел качества материала в редакторе («Простой вид» — 1: текстуры без анти-тайлинга и бипланара; замер
+## стенда: ~1,5 мс кадра). Игра и сохранённое свойство не меняются.
+static var editor_quality_cap := 2
 
 var world: TerraWorld = null:
 	set = set_world
@@ -563,23 +566,21 @@ func _on_fields_ready(keys: Array) -> void:
 ## inner — внутреннее кольцо (доля радиуса, жёсткость; 1 — одно кольцо).
 # ---------------- T1: воксельные куски ----------------
 
-const VOX_SLOTS := 8
+const VOX_SLOTS := 16
 const VOX_SLOT_PX := 128
 var _vox: Array = []                 ## TerraVoxelChunk (до 8)
 var _vox_img: Image = null
 var _vox_tex: ImageTexture = null
 var _vox_dirty := false
-var _vox_warned := false
+var _vox_cam := Vector3.INF
+const VOX_REPICK_M := 6.0
 
 
 ## Кусок сообщает о себе (и о новой маске): дыра в рельефе по его маске «верх изменён».
 func voxel_register(ch: Node) -> void:
+	# 24.11: помним все куски; дыры в рельефе — у VOX_SLOTS ближайших к камере (_vox_update). Было: первые 8
+	# зарегистрированных навсегда, остальные (подмывы рек — десятки кусков) — без дыры: рельеф закрывал выемку.
 	if not _vox.has(ch):
-		if _vox.size() >= VOX_SLOTS:
-			if not _vox_warned:      # 23.11: раньше — на каждую пересборку куска (сотни строк в вывод при мазке)
-				_vox_warned = true
-				push_warning("Terra: больше %d воксельных кусков рядом — лишние без дыры в рельефе" % VOX_SLOTS)
-			return
 		_vox.append(ch)
 	_vox_queue()
 
@@ -608,9 +609,22 @@ func _vox_update() -> void:
 	rects.resize(VOX_SLOTS)
 	tols.resize(VOX_SLOTS)
 	var n := 0
+	var order := []
+	var cp := camera.global_position if camera != null and is_instance_valid(camera) and camera.is_inside_tree() else Vector3.INF
+	_vox_cam = cp
 	for ch in _vox:
 		if not is_instance_valid(ch) or not ch.is_inside_tree():
 			continue
+		var c: Vector3 = ch.global_position + ch.size * 0.5
+		order.append([c.distance_squared_to(cp) if cp.is_finite() else 0.0, ch])
+	if order.size() > VOX_SLOTS:
+		order.sort_custom(func(a, b): return a[0] < b[0])
+	for e in order:
+		if n >= VOX_SLOTS:
+			break
+		var ch = e[1]
+		if ch.hole_fraction() <= 0.0:
+			continue                 # верх не тронут (правки под землёй) — слот не занимает
 		var info: Dictionary = ch.hole_info()
 		if info.is_empty():
 			continue
@@ -650,6 +664,10 @@ func _process(delta: float) -> void:
 		if camera == null:
 			return
 	update_now()
+	# кусков больше, чем слотов дыр — ближайшие выбираются заново, когда камера ушла на VOX_REPICK_M
+	if _vox.size() > VOX_SLOTS and not _vox_dirty and (not _vox_cam.is_finite()
+			or _vox_cam.distance_squared_to(camera.global_position) > VOX_REPICK_M * VOX_REPICK_M):
+		_vox_queue()
 	_stream_t += delta
 	if _stream_t >= 0.15 and not _stream.is_empty():
 		_stream_t = 0.0
@@ -832,7 +850,10 @@ func update_now() -> void:
 		_moving_t = now
 	var light := force_light or (motion_quality and _moving_t >= 0.0 and now - _moving_t < 0.3)
 	_light = light
-	_p(material, "material_quality", mini(material_quality, 1) if light else material_quality)
+	var mq := mini(material_quality, 1) if light else material_quality
+	if Engine.is_editor_hint():
+		mq = mini(mq, editor_quality_cap)
+	_p(material, "material_quality", mq)
 	_p(material, "det_far", 0.01 if light else 1500.0)
 	if light:
 		_p(material, "pom_distance", 0.0)

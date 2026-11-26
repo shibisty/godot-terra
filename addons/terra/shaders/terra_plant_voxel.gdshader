@@ -94,6 +94,8 @@ varying flat float v_rough;
 varying flat vec3 v_nhat;
 varying flat vec2 v_rw;   // длина средней нормали, доля коры (сплошное: видимая сторона)
 varying vec2 v_cr;        // VP10: место в квадрате пятна (−1…1)
+// 26.11: собственная тень кроны — место вокселя в кроне (вид): направление от середины кроны, длина — доля радиуса
+varying flat vec3 v_cs;
 
 vec3 vox_oct(vec2 e) {
 	vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
@@ -260,6 +262,12 @@ void vertex() {
 		v_bl = (tl * leaf * vec3(1.15, 1.2, 0.6) * translucency * mix(0.4, 1.0, ao) + tf * flw * 0.6) * it;
 		v_rough = mix(0.85, 0.62 - 0.1 * top_gloss, (tl + tf) * it);
 		v_rw = vec2(t2.z, (tw + tr) * it);
+		// 26.11: собственная тень кроны (сила — terra_leaf_tone.w): у дальних деревьев не было тёмной стороны — каждый
+		// воксель получал не меньше четверти солнца, кроны сливались (замер по кадрам KCD2: светлое к тёмному 10–13,
+		// у нашего дальнего леса 3.6). Середина кроны — 0.6 высоты растения (допущение), радиус — 0.45 высоты.
+		vec3 coff = c - vec3(0.0, 0.6 * plant_height, 0.0);
+		v_cs = normalize((MODELVIEW_MATRIX * vec4(coff, 0.0)).xyz + vec3(0.0, 0.0, 1e-5))
+			* clamp(length(coff) / max(0.45 * plant_height, 0.1), 0.0, 1.0);
 		}
 		// ветер — наклон ствола (ветви вдали не видны)
 		c = plant_move_free(c, vec4(0.0), vec2(0.0), vec4(0.0), terra_time * time_scale);
@@ -299,7 +307,7 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = v_alb;
-	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
+	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	NORMAL = v_nrm;
 	ROUGHNESS = v_rough;
 	SPECULAR = 0.4;
@@ -322,10 +330,12 @@ void light() {
 	float d_soft = v_rw.x * max(dot(v_nhat, LIGHT), 0.0) + (1.0 - v_rw.x) * 0.25;
 	float d_view = max(dot(NORMAL, LIGHT), 0.0);
 	float d = mix(mix(d_soft, d_view, vox_view_light), d_view, v_rw.y);
-	DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * (vec3(d) + BACKLIGHT * (1.0 - d));
+	// 26.11: собственная тень кроны: сторона от света и глубина — темнее (v_cs · LIGHT: −1 — дальний от света край)
+	float crown_sh = mix(1.0, smoothstep(-0.55, 0.35, dot(v_cs, LIGHT)), terra_leaf_tone.w);
+	DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * (vec3(d) + BACKLIGHT * (1.0 - d)) * crown_sh;
 	// блик (листья с глянцем): нормированный Блинн — Фонг по шероховатости, Шлик с F0 = 0.16 · 0.4²
 	vec3 hv = normalize(VIEW + LIGHT);
 	float sh = 2.0 / max(0.02, pow(ROUGHNESS, 4.0)) - 2.0;
 	float fr = 0.0256 + (1.0 - 0.0256) * pow(1.0 - max(dot(hv, VIEW), 0.0), 5.0);
-	SPECULAR_LIGHT += ATTENUATION * LIGHT_COLOR * fr * (sh + 8.0) / (8.0 * PI) * pow(max(dot(NORMAL, hv), 0.0), sh) * d_view * vox_spec;
+	SPECULAR_LIGHT += ATTENUATION * LIGHT_COLOR * fr * (sh + 8.0) / (8.0 * PI) * pow(max(dot(NORMAL, hv), 0.0), sh) * d_view * vox_spec * crown_sh;
 }
