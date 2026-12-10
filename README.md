@@ -1,5 +1,7 @@
 # Terra — Terrain Studio for Godot
 
+## Status: experimental
+
 Terra is a family of Godot 4.7 editor and runtime plugins for large outdoor worlds: a streamed multi-level terrain
 up to the horizon, rule-based surfaces and biomes, a material lab, a plant lab with procedural trees and forests,
 sky with volumetric clouds, an FFT ocean with surf, rivers and lakes, and a weather model that drives all of them.
