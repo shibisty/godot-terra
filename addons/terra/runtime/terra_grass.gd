@@ -128,6 +128,11 @@ var cells_built := 0                 ## клеток собрано на ЦП (�
 var crowns_override: Array = []
 
 # ---------------- GPU (VP4) ----------------
+const _GCards := preload("res://addons/terra/core/terra_grass_cards.gd")
+## 27.11: виды с "card" — карточками (false — сеткой травинок, как было)
+static var cards := true
+## 27.11: тень травы до края геометрической травы (стенд; false — до near, как было)
+static var shadow_far := false   # 28.11: назад — тень до края геометрии стоила 25 млн треугольников в тенях (37 → 12), пользы на кадрах не подтверждено
 const _GEN := preload("res://addons/terra/shaders/terra_grass_gen.glsl")
 const _SCATTER := preload("res://addons/terra/shaders/terra_grass_scatter.glsl")
 const MOVE_EPS := 0.25               ## м — камера сдвинулась больше — перегенерация
@@ -346,6 +351,11 @@ func _mesh(sp_id: String, zd: TerraPlantZone, vi: int, lod: int) -> Mesh:
 	if _meshes.has(key):
 		return _meshes[key]
 	var sp: Dictionary = spec_override[sp_id] if spec_override.has(sp_id) else TerraPlantLab.spec(sp_id)
+	# 27.11: дёрн карточками (вид с "card" в plants.json): кустик — скрещённые плоскости, травинки рисует шейдер
+	if cards and _GCards.wanted(sp):
+		var cm: Mesh = _GCards.build(sp, 11 + vi * 97 + int(zd.param("seed")), lod)
+		_meshes[key] = cm
+		return cm
 	var ar: Array = zd.param("age")
 	var vr: Array = zd.param("vitality")
 	var h := TerraForest._h(vi, sp_id.hash(), int(zd.param("seed")))

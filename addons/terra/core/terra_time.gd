@@ -19,6 +19,11 @@ static var freeze := false
 static var fixed_dt := 0.0
 ## 26.11: гасить трепет листьев при низкой частоте кадров (выкл — замеры «как было»)
 static var flutter_auto := true
+## 27.11: наибольший шаг времени ветра на кадр, с (0 — без предела). Замер flick2_bench: мерцание света и теней на
+## кронах — это ход листвы за кадр при 4–5 кадрах/с (кроны 2.0–2.5 из 255, время стоит — 1.2–1.4; вспышек 500–2600
+## против 0–2; лес в лучах, зонды, тени лучами — без разницы). При кадре длиннее предела ветер идёт медленнее
+## (за кадр растение сдвигается не больше, чем при 12 кадрах/с): рывков нет. При 12 кадрах/с и выше — как было.
+static var max_step := 1.0 / 12.0
 const FLUTTER := &"terra_flutter_k"
 static var _dt_s := 0.0
 static var _fk_sent := -1.0
@@ -73,7 +78,7 @@ static func tick() -> void:
 				RenderingServer.global_shader_parameter_set(FLUTTER, fk)
 	var run := (not Engine.is_editor_hint() or not editor_still or f - _run_frame <= 1) and not freeze
 	if run:
-		_t = fmod(_t + dt, ROLLOVER)
+		_t = fmod(_t + (minf(dt, max_step) if max_step > 0.0 and fixed_dt <= 0.0 else dt), ROLLOVER)
 	if _t != _sent:
 		_sent = _t
 		RenderingServer.global_shader_parameter_set(NAME, _t)

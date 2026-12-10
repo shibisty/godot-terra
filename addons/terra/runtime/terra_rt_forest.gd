@@ -44,7 +44,10 @@ static var reuse := true
 ## 26.11: trunk_k снова 0.7. Причина 14.11 — геометрия (кора внутри цилиндра-заместителя), а не числа light_dbg; откат
 ## 25.11 вернул и её: на стволах появлялись и пропадали тёмные участки (пара кадров при остановленном времени:
 ## участок ствола 141 → 122 из 255). Рассеяние и двусторонность крон остаются как 25.11.
-static var trunk_k := 0.7
+## 28.11: 0 — стволов-заместителей в сцене лучей нет. Прямой цилиндр торчит из изогнутого ствола (берёза): на изгибе —
+## тёмный участок коры, который появляется и пропадает при качании (снимки dk0/cl0/lf0/bh6 — есть; rtf_trunk=0, без леса в
+## лучах, без DDGI — нет). На темноту леса стволы-заместители почти не влияют (trunk_dark_bench: 15.4 → 14.0 %).
+static var trunk_k := 0.0
 ## 14.11: альбедо кроны-заместителя к цвету листвы: лист отражает и пропускает (~0.3 в зелёном вместе), а для лучей
 ## заместитель непрозрачен (стохастически) — пропущенный листом свет пропадал. Без этого DDGI под пологом втрое темнее
 ## света под пологом FL1 (у того рассеяние листвы canopy_scatter 0.18): ельник 15 против 51 (light_dbg 14.11).
@@ -66,6 +69,7 @@ static var crown_two_sided := false
 static var crown_scatter := 0.0
 var built := 0                     ## построений (проверки)
 var crown_count := 0
+var bin_counts := PackedInt32Array()   ## 27.11: крон по корзинам непрозрачности (замер)
 var trunk_count := 0
 var last_build_ms := 0.0           ## время build() на главном потоке, мс
 var _crowns: Array[MultiMeshInstance3D] = []
@@ -115,6 +119,8 @@ func build(data: PackedFloat32Array, cells: Array, coff: Array, vinfo: Array, or
 	var t0 := Time.get_ticks_usec()
 	_ensure_assets()
 	var per_bin: Array[PackedFloat32Array] = []
+	bin_counts.resize(BINS.size())
+	bin_counts.fill(0)
 	for b in BINS.size():
 		per_bin.append(PackedFloat32Array())
 	var trunks := PackedFloat32Array()
@@ -147,6 +153,7 @@ func build(data: PackedFloat32Array, cells: Array, coff: Array, vinfo: Array, or
 				var ca := Color(minf(col.r * crown_albedo_k, 0.6), minf(col.g * crown_albedo_k, 0.6), minf(col.b * crown_albedo_k, 0.6))
 				_put(per_bin[bi], Basis.from_scale(Vector3(r, hh, r)), Vector3(x, gy + 0.5 * (lo + hi), z), ca)
 				nc += 1
+				bin_counts[bi] += 1
 			var rk := float(vi.get("r", 0.0))
 			var tr := float(vi.get("trunk", 0.0)) * (r / rk if rk > 0.0 else 0.0) * trunk_k
 			var th := lo + 0.5 * (hi - lo)

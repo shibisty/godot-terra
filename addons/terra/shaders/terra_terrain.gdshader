@@ -192,6 +192,34 @@ uniform float herb_ground_ao = 0.0;
 // основания и у кончика (доли клетки), сила ветра (м). Высота, клетка и ширины — допущения, подгонять по снимкам.
 uniform vec4 herb_carpet = vec4(0.0, 18.0, 36.0, 0.45);
 uniform vec4 herb_carpet_k = vec4(0.07, 0.30, 0.10, 0.04);
+// 27.11: ковёр и вблизи, под геометрическим дёрном (подложка: земля между травинками не видна): x — сила вблизи
+// (0 — ковра вблизи нет, как было), y — высота ковра вблизи, доля herb_carpet.w (ниже дёрна: травинки сеткой — поверх).
+uniform vec2 herb_carpet_near = vec2(1.0, 0.8);
+// 27.11: травинки ковра вблизи. Луч зрения идёт сквозь слой трав от его верха до земли по клеткам herb_carpet_blade.x
+// (в клетке одна травинка: отрезок от основания до кончика, наклон — общий для места (шум 0.4 м, ветер) плюс свой);
+// попадание — расстояние от луча до отрезка меньше полуширины (у основания herb_carpet_blade.y, к кончику — уже).
+// Клеток вдоль луча больше 14–26 (пологий взгляд, дальше ~5 м) — переход к срезам с густотой (как вдали).
+// x — клетка (м), y — полуширина у основания (м), z — наклон кончика (доля высоты), w — разброс высот (0..1).
+// Числа — допущения, подгонять по снимкам.
+// 27.11 04:30: числа — по расчёту шейдера вне движка (тот же код на numpy, кадр 960×540 с роста): при 0.025 / 0.004 /
+// 0.45 травинка у камеры — около пикселя, наклон общий на 0.4 м («расчёсанная шерсть») — в кадре заливка цветом травы.
+uniform vec4 herb_carpet_blade = vec4(0.032, 0.0075, 0.2, 0.65);
+// цвет травинок вблизи (линейный; как у злаков plants.json #5a8a34) и сухой кончик; доля своего цвета против цвета карты
+// 04:35: по снимку low_f травинки вышли сине-зелёными и тёмными рядом с жёлто-зелёной геометрической травой (та
+// светится на просвет, ковёр освещён как земля — небом): тон теплее и светлее, доля цвета карты покрова 0.25 → 0.1
+// 27.11 10:20: тон — цвет дёрна plants.json (grass_turf #4e8432, линейный 0.077, 0.23, 0.032) × 1.5 (у карточек дёрна —
+// просвет и градиент к кончику, ковёр освещён как земля): был желтее и светлее карточного дёрна рядом
+uniform vec3 herb_carpet_tint = vec3(0.115, 0.345, 0.048);
+uniform vec3 herb_carpet_dry = vec3(0.52, 0.36, 0.08);       // сухой кончик — как color_dry дёрна (#c0a050)
+// 27.11: виды в ковре. Пятнами ~5 м (шум) — широколистные травы (клевер, подорожник: лист шире и ниже, темнее);
+// у доли травинок — цветок на кончике (белый / жёлтый). x — порог шума пятен (больше — пятен меньше), y — доля
+// травинок с цветком, z — во сколько раз лист шире, w — во сколько раз ниже.
+// 10:25: пятна — клевер (по фото «микроклевер»): куртины в несколько метров с чёткой границей, лист — кружок на
+// черешке, темнее и ниже травы, цветёт густо (белые и розоватые головки выше листьев); между куртинами — светлая
+// трава с редкими цветками. clover: доля цветущих черешков в куртине, во сколько раз головка выше листа.
+uniform vec4 herb_carpet_kinds = vec4(0.52, 0.03, 3.2, 0.5);
+uniform vec2 herb_carpet_clover = vec2(0.2, 1.3);
+uniform vec3 herb_carpet_broad = vec3(0.07, 0.24, 0.06);
 // VP9: проверка покрова травами (test/flora_gpu_check.gd): a > 0.5 — рельеф светится ключевым цветом rgb (видна
 // голая земля — пиксели этого цвета)
 uniform vec4 debug_key = vec4(0.0);
@@ -1711,14 +1739,16 @@ void fragment() {
 			col = mix(col, fg.rgb * fg.rgb * mix(0.85, 1.15, pn) * mix(1.0, 0.62, rain_wet), gk);
 			rough = mix(rough, mix(0.85, 0.3, rain_wet), gk);
 			// 26.11: ковёр трав (см. herb_carpet)
-			float hc_ck = herb_carpet.x > 0.5 ? herb_cov * smoothstep(herb_carpet.y, herb_carpet.z, dist) * (1.0 - pud_k) : 0.0;
+			float hc_fark = smoothstep(herb_carpet.y, herb_carpet.z, dist);
+			float hc_hgt = herb_carpet.w * mix(herb_carpet_near.y, 1.0, hc_fark);
+			float hc_ck = herb_carpet.x > 0.5 ? herb_cov * max(hc_fark, herb_carpet_near.x) * (1.0 - pud_k) : 0.0;
 			if (hc_ck > 0.01) {
 				vec3 hc_vdir = normalize(v_pos - terra_cam.xyz);
 				float hc_cosn = max(dot(-hc_vdir, n), 0.06);
 				float hc_cellm = herb_carpet_k.x;
 				float hc_pixm_c = length(fwidth(v_pos));
 				float hc_far_w = smoothstep(0.6, 2.0, hc_pixm_c / hc_cellm);       // травинка мельче пикселя — только густота
-				float hc_dt = herb_carpet.w / (6.0 * hc_cosn);                    // длина луча на срез
+				float hc_dt = hc_hgt / (6.0 * hc_cosn);                    // длина луча на срез
 				float hc_ncross = hc_dt * length(hc_vdir.xz) / hc_cellm;                // клеток на срез
 				float hc_stat_w = max(hc_far_w, smoothstep(0.5, 2.0, hc_ncross));
 				float hc_clf = smoothstep(0.5, 2.0, hc_pixm_c / 0.35);
@@ -1727,34 +1757,118 @@ void fragment() {
 				// где травинок и куртин не видно, луг не должен быть ровным сукном (снимок carpet2 с 60 м). Доли — допущения.
 				vec3 hc_gcol = fg.rgb * fg.rgb * mix(0.78, 1.22, smoothstep(0.3, 0.7, pn));
 				hc_gcol = mix(hc_gcol, hc_gcol * vec3(1.18, 1.08, 0.78), 0.6 * smoothstep(0.5, 0.75, fbm(q * 0.05 + 31.0)));
+				// 27.11 09:10: один цвет у травинок вблизи и у густоты вдали. Было: вблизи — свой тон (herb_carpet_tint), дальше
+				// (где травинка тоньше пикселя, 5–10 м) — цвет карты покрова: на земле кольцо вокруг камеры, светлая трава
+				// «дорисовывалась» на ходу (видео lodfade6). Доля своего тона убывает плавно с 20 до 80 м.
+				vec3 hc_ncol = mix(hc_gcol, herb_carpet_tint * mix(0.8, 1.2, smoothstep(0.3, 0.7, pn)), 0.9 * (1.0 - smoothstep(20.0, 80.0, dist)));
+				// куртины клевера: шум 7 м и 2.5 м, граница узкая
+				float hc_brd = smoothstep(herb_carpet_kinds.x, herb_carpet_kinds.x + 0.04, vnoise(q / 7.0 + 23.0) * 0.7 + vnoise(q / 2.5 + 5.0) * 0.3);
+				// клевер — на свету: под пологом леса куртин нет (снимок grass_g1: белые пятна цветения в тёмном лесу)
+				hc_brd *= smoothstep(0.6, 0.85, terra_canopy_sky(v_pos, 0.0));
 				vec3 hc_acc = vec3(0.0);
 				float hc_tr = 1.0;
-				for (int hc_li = 0; hc_li < 6; hc_li++) {
-					float hc_hf = 1.0 - (float(hc_li) + 0.5) / 6.0;               // высота среза, доля высоты трав
-					vec2 hc_x = q - hc_vdir.xz * (hc_hf * herb_carpet.w / hc_cosn);
-					hc_x += vec2(sin(terra_time * 1.3 + q.x * 0.35), cos(terra_time * 1.1 + q.y * 0.31)) * herb_carpet_k.w * hc_hf * hc_hf;
-					vec2 hc_ci = floor(hc_x / hc_cellm);
-					vec2 hc_cf = fract(hc_x / hc_cellm) - 0.5;
-					float hc_h1 = hash2(hc_ci);
-					float hc_bh = mix(0.45, 1.0, hc_h1);                           // высота травинки клетки
-					float hc_rr = mix(herb_carpet_k.y, herb_carpet_k.z, clamp(hc_hf / hc_bh, 0.0, 1.0));
-					vec2 hc_off = (vec2(hash2(hc_ci + 17.3), hash2(hc_ci + 41.7)) - 0.5) * 0.5
-						+ (vec2(hash2(hc_ci + 5.1), hash2(hc_ci + 9.7)) - 0.5) * 0.9 * hc_hf;
-					float hc_c_cell = (hc_hf < hc_bh && length(hc_cf - hc_off) < hc_rr) ? 1.0 : 0.0;
-					// 26.11: куртины — трава пятнами выше и ниже (шум 0.35 м), светлее и темнее (шум 1.3 м): при пологом
-					// взгляде высокие куртины заслоняют низкие — у сплошной заливки появляется рисунок до горизонта.
-					// Мельче пикселя — среднее.
-					float hc_cl = mix(vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * hc_x / 0.35), 0.5, hc_clf);
-					float hc_top = mix(0.6, 1.0, hc_cl);                           // высота куртины, доля высоты трав
-					float hc_alive = clamp((hc_top - hc_hf) / 0.55, 0.0, 1.0);    // доля травинок выше среза
-					hc_c_cell = hc_hf < hc_bh * hc_top ? hc_c_cell : 0.0;
-					float hc_c_stat = 1.0 - exp(-hc_alive * (hc_ncross * 2.0 * hc_rr + 0.5 * hc_rr));
-					float hc_c = mix(hc_c_cell, hc_c_stat, hc_stat_w);
-					float hc_hvar = mix(mix(0.85, 1.15, hc_h1), 1.0, hc_stat_w) * mix(0.82, 1.14, mix(vnoise(mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * hc_x / 1.3 + 7.0), 0.5, hc_clf2));
-					hc_acc += hc_tr * hc_c * hc_gcol * mix(0.45, 1.15, hc_hf) * hc_hvar;
-					hc_tr *= 1.0 - hc_c;
+				// 27.11: вблизи — травинки (см. herb_carpet_blade); hc_oldk — доля срезов с густотой
+				float hc_bcell = herb_carpet_blade.x;
+				float hc_smax = hc_hgt / hc_cosn;                                   // путь луча в слое трав, м
+				float hc_nc = hc_smax * length(hc_vdir.xz) / hc_bcell;             // клеток вдоль луча
+				float hc_px = max(length(fwidth(hc_vdir)) * dist, 1e-4);              // пиксель поперёк луча, м
+				// срезы с густотой — когда травинка тоньше пикселя (а не по числу клеток: под пологим взглядом луч гаснет в верхних)
+				float hc_oldk = max(smoothstep(1.0, 2.5, hc_px / (2.0 * herb_carpet_blade.y)), 1.0 - herb_carpet_near.x);
+				vec3 hc_bacc = vec3(0.0);
+				float hc_btr = 1.0;
+				if (hc_oldk < 0.999) {
+					vec3 hc_rd = vec3(-hc_vdir.x, hc_cosn, -hc_vdir.z);                 // луч от земли к камере: x, высота, z на метр пути
+					vec2 hc_lean = (vec2(vnoise(q / 0.13 + 3.0), vnoise(q / 0.13 + 57.0)) - 0.5) * 2.0 * herb_carpet_blade.z
+						+ vec2(sin(terra_time * 1.3 + q.x * 0.35), cos(terra_time * 1.1 + q.y * 0.31)) * herb_carpet_k.w * 0.35 / max(hc_hgt, 0.01);
+					float hc_bcl = mix(0.6, 1.0, vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q / 0.35));   // куртины: выше и ниже
+					hc_bcl *= mix(1.0, herb_carpet_kinds.w, hc_brd);
+					float hc_ncm = min(hc_nc, 28.0);                                     // клеток по травинкам (от верха слоя), ниже — густотой
+					float hc_s0 = hc_smax * (1.0 - hc_ncm / max(hc_nc, 1e-3));           // до какой точки луча (от земли) идём по травинкам
+					int hc_bn = int(clamp(ceil(hc_ncm * 2.0) + 2.0, 4.0, 58.0));          // шаг — полклетки
+					vec2 hc_prev = vec2(1e9);
+					for (int hc_bi = 0; hc_bi < 58; hc_bi++) {
+						if (hc_bi >= hc_bn || hc_btr < 0.04) {
+							break;
+						}
+						float hc_s = mix(hc_smax, hc_s0, (float(hc_bi) + 0.5) / float(hc_bn));   // от верха слоя (ближе к камере) к земле
+						float hc_hh = hc_s * hc_cosn;                                     // высота точки луча над землёй
+						vec2 hc_xb = q - hc_vdir.xz * hc_s - hc_lean * hc_hh;              // где основание травинки, проходящей здесь
+						vec2 hc_bci = floor(hc_xb / hc_bcell);
+						if (all(equal(hc_bci, hc_prev))) {
+							continue;
+						}
+						hc_prev = hc_bci;
+						vec2 hc_hk = mod(hc_bci, 4096.0);                                  // хеш — по малым числам (точность float вдали от нуля)
+						float hc_r1 = hash2(hc_hk);
+						float hc_r2 = hash2(hc_hk + 17.3);
+						float hc_r3 = hash2(hc_hk + 41.7);
+						float hc_bh = hc_hgt * hc_bcl * mix(1.0 - herb_carpet_blade.w, 1.0, hc_r1)
+							* mix(1.0, herb_carpet_clover.y, hc_brd * step(1.0 - herb_carpet_clover.x, fract(hc_r1 * 13.7)));   // высота травинки
+						vec2 hc_ba = (hc_bci + 0.5 + (vec2(hc_r2, hc_r3) - 0.5) * 0.7) * hc_bcell;       // основание
+						vec2 hc_bl = (hc_lean + (vec2(hc_r3, hc_r1) - 0.5) * 0.3) * hc_bh;                 // кончик относительно основания
+						vec3 hc_e = vec3(hc_bl.x, hc_bh, hc_bl.y);                         // отрезок травинки
+						vec3 hc_w0 = vec3(q.x - hc_ba.x, 0.0, q.y - hc_ba.y);              // от основания до начала луча (точка земли)
+						float hc_da = dot(hc_rd, hc_rd);
+						float hc_db = dot(hc_rd, hc_e);
+						float hc_dc = dot(hc_e, hc_e);
+						float hc_dd = dot(hc_rd, hc_w0);
+						float hc_de = dot(hc_e, hc_w0);
+						float hc_t = clamp((hc_da * hc_de - hc_db * hc_dd) / max(hc_da * hc_dc - hc_db * hc_db, 1e-8), 0.0, 1.0);   // вдоль травинки
+						float hc_sr = clamp((hc_db * hc_t - hc_dd) / hc_da, 0.0, hc_smax);                                       // вдоль луча
+						float hc_dist = length(hc_w0 + hc_rd * hc_sr - hc_e * hc_t);
+						// трава — лента, сужается к кончику; клевер — тонкий черешок и кружок листа наверху
+						float hc_hw_g = herb_carpet_blade.y * (1.0 - 0.8 * hc_t);
+						float hc_hw_c = herb_carpet_blade.y * (0.25 + herb_carpet_kinds.z * sqrt(max(sin(3.14159 * clamp((hc_t - 0.55) / 0.45, 0.0, 1.0)), 0.0)));
+						float hc_hw = mix(hc_hw_g, hc_hw_c, hc_brd);
+						// цветок: у травы — редкий, на кончике; в куртине клевера — головка у доли черешков
+						float hc_fsh = mix(herb_carpet_kinds.y, herb_carpet_clover.x, hc_brd);
+						float hc_isf = step(1.0 - hc_fsh, fract(hc_r1 * 13.7));
+						float hc_flw = hc_isf * smoothstep(0.78, 0.88, hc_t);
+						hc_hw = mix(hc_hw, max(herb_carpet_blade.y * 0.25, hc_flw * 0.009), hc_isf * hc_brd);
+						hc_hw = max(hc_hw, hc_flw * 0.007);
+						float hc_cv = clamp((hc_hw - hc_dist) / hc_px + 0.5, 0.0, 1.0) * clamp(2.0 * hc_hw / hc_px, 0.0, 1.0);
+						vec3 hc_bcol = mix(mix(hc_ncol, herb_carpet_broad, hc_brd * 0.8), herb_carpet_dry, smoothstep(0.55, 1.0, hc_t) * smoothstep(0.55, 0.95, hc_r3) * 0.7 * (1.0 - hc_brd));
+						vec3 hc_fc = mix(hc_r2 > 0.6 ? vec3(0.8, 0.62, 0.05) : vec3(0.85, 0.85, 0.8), mix(vec3(0.86, 0.86, 0.8), vec3(0.82, 0.62, 0.68), smoothstep(0.5, 0.9, hc_r2)), hc_brd);
+						hc_bcol = mix(hc_bcol, hc_fc, hc_flw);
+						hc_bacc += hc_btr * hc_cv * hc_bcol * mix(0.28, 1.3, hc_t) * mix(0.62, 1.38, hc_r2);
+						hc_btr *= 1.0 - hc_cv;
+					}
+					// ниже пройденного — основания травинок густотой (на клетку ~ ширина / клетка)
+					float hc_rem = exp(-max(hc_nc - hc_ncm, 0.0) * 2.0 * herb_carpet_blade.y / hc_bcell);
+					hc_bacc += hc_btr * (1.0 - hc_rem) * hc_ncol * 0.4;
+					hc_btr *= hc_rem;
+				}
+				if (hc_oldk > 0.001) {
+					for (int hc_li = 0; hc_li < 6; hc_li++) {
+						float hc_hf = 1.0 - (float(hc_li) + 0.5) / 6.0;               // высота среза, доля высоты трав
+						vec2 hc_x = q - hc_vdir.xz * (hc_hf * hc_hgt / hc_cosn);
+						hc_x += vec2(sin(terra_time * 1.3 + q.x * 0.35), cos(terra_time * 1.1 + q.y * 0.31)) * herb_carpet_k.w * hc_hf * hc_hf;
+						vec2 hc_ci = floor(hc_x / hc_cellm);
+						vec2 hc_cf = fract(hc_x / hc_cellm) - 0.5;
+						float hc_h1 = hash2(hc_ci);
+						float hc_bh = mix(0.45, 1.0, hc_h1);                           // высота травинки клетки
+						float hc_rr = mix(herb_carpet_k.y, herb_carpet_k.z, clamp(hc_hf / hc_bh, 0.0, 1.0));
+						vec2 hc_off = (vec2(hash2(hc_ci + 17.3), hash2(hc_ci + 41.7)) - 0.5) * 0.5
+							+ (vec2(hash2(hc_ci + 5.1), hash2(hc_ci + 9.7)) - 0.5) * 0.9 * hc_hf;
+						float hc_c_cell = (hc_hf < hc_bh && length(hc_cf - hc_off) < hc_rr) ? 1.0 : 0.0;
+						// 26.11: куртины — трава пятнами выше и ниже (шум 0.35 м), светлее и темнее (шум 1.3 м): при пологом
+						// взгляде высокие куртины заслоняют низкие — у сплошной заливки появляется рисунок до горизонта.
+						// Мельче пикселя — среднее.
+						float hc_cl = mix(vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * hc_x / 0.35), 0.5, hc_clf);
+						float hc_top = mix(0.6, 1.0, hc_cl);                           // высота куртины, доля высоты трав
+						float hc_alive = clamp((hc_top - hc_hf) / 0.55, 0.0, 1.0);    // доля травинок выше среза
+						hc_c_cell = hc_hf < hc_bh * hc_top ? hc_c_cell : 0.0;
+						float hc_c_stat = 1.0 - exp(-hc_alive * (hc_ncross * 2.0 * hc_rr + 0.5 * hc_rr));
+						float hc_c = mix(hc_c_cell, hc_c_stat, hc_stat_w);
+						float hc_hvar = mix(mix(0.85, 1.15, hc_h1), 1.0, hc_stat_w) * mix(0.82, 1.14, mix(vnoise(mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * hc_x / 1.3 + 7.0), 0.5, hc_clf2));
+						hc_acc += hc_tr * hc_c * mix(hc_ncol, mix(herb_carpet_broad, vec3(0.8, 0.74, 0.74), 0.4 * smoothstep(0.55, 1.0, hc_hf)), hc_brd * 0.85) * mix(0.45, 1.15, hc_hf) * hc_hvar;
+						hc_tr *= 1.0 - hc_c;
+					}
 				}
 				vec3 hc_ccol = hc_acc + hc_tr * col * 0.6;                           // в просветах — земля в тени трав
+				// вблизи земля под травинками — как есть (без покраски), чуть темнее там, где травинки её закрывают от неба
+				hc_ccol = mix(hc_bacc + hc_btr * col * mix(0.55, 1.0, hc_btr), hc_ccol, hc_oldk);
+				hc_tr = mix(hc_btr, hc_tr, hc_oldk);
 				col = mix(col, hc_ccol * mix(1.0, 0.62, rain_wet), hc_ck);
 				rough = mix(rough, 0.8, hc_ck * (1.0 - hc_tr));
 				nd = normalize(mix(nd, n, hc_ck * (1.0 - hc_tr)));

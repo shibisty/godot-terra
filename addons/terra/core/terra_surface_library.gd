@@ -373,6 +373,10 @@ func _gen_detail(id: String, p_rec := {}, p_key := "") -> void:
 		_cache_mutex.unlock()
 
 
+## 28.11 (решение пользователя по прогону fl6): листья и ветки лежат на земле постоянно — плотность «везде» у слоёв,
+## предложенных материалами (в своих поверхностях — как было, 0.9), и разнос за край подстилки шире.
+const AUTO_BASE := {"detail_leaves": 0.55, "detail_debris": 0.45}
+const AUTO_REACH := {"detail_leaves": 12.0, "detail_debris": 8.0}
 ## Слои деталей: свои + предложенные материалами поверхностей (auto_details), до 4.
 func effective_details() -> Array:
 	var out: Array = []
@@ -384,30 +388,35 @@ func effective_details() -> Array:
 				covered[i] = true
 	if not auto_details:
 		return out
+	# 28.11: у поверхности берутся ВСЕ предложенные детали (было — только первая: у подстилки листья не попадали вовсе),
+	# слои — по важности для вида (листья, ветки, хвоя, потом камни и солома), пока есть место (до 4)
+	var want := {}        # рецепт деталей → поверхности
 	for i in count():
-		if out.size() >= 4:
-			break
 		var s := surfaces[i]
 		if s == null or covered.has(i) or s.lab_material() == "":
 			continue
-		var sugg: Array = TerraMaterialLab.recipe(s.lab_material()).get("details", [])
-		if sugg.is_empty():
-			continue
-		# тот же рецепт деталей у нескольких поверхностей — одним слоем с общей маской
-		var merged := false
-		for dl in out:
-			if dl.has_meta("auto") and dl.material_id == str(sugg[0]):
-				var sa: PackedInt32Array = dl.source_surfaces
-				sa.append(i)
-				dl.source_surfaces = sa
-				merged = true
-		if merged:
-			continue
+		for sg in TerraMaterialLab.recipe(s.lab_material()).get("details", []):
+			if not want.has(str(sg)):
+				want[str(sg)] = PackedInt32Array()
+			var wa: PackedInt32Array = want[str(sg)]
+			wa.append(i)
+			want[str(sg)] = wa
+	var order: Array = want.keys()
+	var prio := ["detail_leaves", "detail_debris", "detail_needles", "detail_stones", "detail_straw"]
+	order.sort_custom(func(a, b):
+		var ia := prio.find(a)
+		var ib := prio.find(b)
+		return (ia if ia >= 0 else 99) < (ib if ib >= 0 else 99))
+	for id in order:
+		if out.size() >= 4:
+			break
 		var nd := TerraDetailLayer.new()
 		nd.set_meta("auto", true)
-		nd.material_id = str(sugg[0])
-		nd.name = str(sugg[0])
-		nd.source_surfaces = PackedInt32Array([i])
+		nd.material_id = id
+		nd.name = id
+		nd.source_surfaces = want[id]
+		nd.base_density = float(AUTO_BASE.get(id, 0.0))
+		nd.reach_m = float(AUTO_REACH.get(id, nd.reach_m))
 		out.append(nd)
 	return out
 

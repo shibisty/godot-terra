@@ -294,6 +294,14 @@ void main() {
 	if (rank >= max(keep * edge_fade(d2), keep_s)) {
 		return;
 	}
+	// 27.11: растение не возникает разом, а вырастает. Половина растений есть только в полосе LOD 0 (ранг ≥ половины
+	// доли), четверть — только до конца LOD 1: у своей границы (с её разбросом) такое растение растёт от 0 до полного
+	// размера на последних 45 % пути к ней (было 25 %: на бегу рост был виден). Тень — так же у границы тени. Было: трава и её тени «рисовались на
+	// глазах» кругами в 14 и 28 м от камеры.
+	float kf = ff * P.misc.w;
+	float dapp = rank >= 0.5 * kf ? P.band.x * lj : (rank >= 0.25 * kf ? P.band.y * lj : 1.0e9);
+	float grow = dapp < 1.0e8 ? 1.0 - smoothstep(dapp * 0.55, dapp, d2) : 1.0;
+	float grow_s = min(grow, 1.0 - smoothstep(SD * 0.55, SD, d2));
 	bool flora = Z.c.y == 1;
 	int si = -1;
 	float g = NONE;
@@ -392,7 +400,7 @@ void main() {
 	float fw = clamp(pow(ff, -P.band.w), 1.0, 3.0);
 	float fh = clamp(pow(ff, -P.band.w * 0.4), 1.0, 1.6);
 	if (vis) {
-		float sc = s0 * (1.0 + 0.15 * float(lod));
+		float sc = s0 * (1.0 + 0.15 * float(lod)) * max(grow, 0.02);
 		float wx = sc * fw;
 		float wy = sc * fh;
 		if (hmax < 1.0e29) {
@@ -417,7 +425,7 @@ void main() {
 		}
 	}
 	if (shd) {
-		float sc = s0 * (1.0 + 0.15 * P.shadow.z);
+		float sc = s0 * (1.0 + 0.15 * P.shadow.z) * max(grow_s, 0.02);
 		float wx = sc * fw;
 		float wy = sc * fh;
 		if (hmax < 1.0e29) {

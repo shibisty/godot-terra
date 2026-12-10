@@ -187,7 +187,7 @@ static func _copy_colors(m: ShaderMaterial, mats: Array) -> void:
 			m.set_shader_parameter("leaf_tex_color", atlas_mean(lt))
 			m.set_shader_parameter("tex_color", 1.0)
 	_copy_map(m, bm, {"tint": "bark_tint", "tint_top": "bark_tint_top",
-		"top_from": "bark_top_from", "tint_base": "bark_tint_base", "base_to": "bark_base_to",
+		"top_from": "bark_top_from", "top_blend": "bark_top_blend", "tint_base": "bark_tint_base", "base_to": "bark_base_to",
 		"young_color": "young_color", "twig_tint": "twig_tint", "dead_tint": "dead_tint"})
 	if bm != null:
 		# средний цвет коры: среднее линейных по всей текстуре (TerraPlantLab.mean_color, как bark_mean)

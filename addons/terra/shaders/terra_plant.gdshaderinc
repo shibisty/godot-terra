@@ -60,6 +60,8 @@ uniform vec2 leaf_fall = vec2(0.8, 0.9);
 // крепления (вершинный проход — вдвое меньше вызовов plant_move_free; на LOD ≥ 1 поворот листа не виден). Травы — −1:
 // лента качается только поворотом от корня (место крепления — у земли), дешёвый путь оставил бы её неподвижной.
 uniform int plant_lod = 0;
+global uniform vec4 terra_lod_cam;      // 27.11: камера последнего размещения леса (мир), w — полоса смены LOD
+global uniform float terra_lod_dbg;     // 27.11: отладка плавной смены LOD (1 — растения в полосе цветом)
 
 vec3 plant_rot(vec3 v, vec3 k, float a) {
 	float c = cos(a);
@@ -69,6 +71,68 @@ vec3 plant_rot(vec3 v, vec3 k, float a) {
 
 float plant_hash(vec3 p) {
 	return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+
+// 27.11: плавная смена LOD деревьев леса (terra_flora_gen.glsl). У порога дерево рисуют оба представления, и каждое
+// гасит свою часть. Размещение считается не каждый кадр (камера ушла на 2 м или повернулась), поэтому доля считается
+// здесь, каждый кадр: ширина экземпляра (оси x, z матрицы длиннее оси y в r раз) несёт u — высоту дерева на экране к
+// порогу на момент размещения (1.01–1.49: порог LOD 0 ↔ 1; 1.52–2: LOD 1 ↔ 2; u = 1.6^(2e − 1)); с тех пор камера
+// сдвинулась — u × (дальность тогда / дальность сейчас), камера размещения — terra_lod_cam.xyz, полоса — .w.
+// t = smoothstep по полосе (1 — подробнее порога). Элемент (лист, ветвь) с хешем hsh выше доли стягивается в опору
+// pivot; solid (ствол) — целиком: рисует подробное представление, пока t > 0. Затем ширина возвращается (xz / r).
+// Звать после ветра. lodv — уровень сетки (0, 1; < 0 — травы: у них ширина экземпляра своя). Возвращает долю (вне
+// полосы 1; порог LOD 1 ↔ 2 — доля + 2: для отладки terra_lod_dbg).
+float plant_lod_near(float d) {
+	return 1.0 + 2.0 * (1.0 - smoothstep(8.0, 30.0, d));
+}
+
+float plant_lod_t(mat4 mm, vec3 cam, float e) {
+	float u = pow(1.6, 2.0 * e - 1.0);
+	vec3 bp = mm[3].xyz;
+	u *= max(distance(bp, terra_lod_cam.xyz), 0.1) / max(distance(bp, cam), 0.1);
+	// множитель «вблизи подробнее» (terra_flora_gen.glsl) — по горизонтальной дальности: тогда и сейчас
+	u *= plant_lod_near(distance(bp.xz, cam.xz)) / plant_lod_near(distance(bp.xz, terra_lod_cam.xz));
+	float b = max(terra_lod_cam.w, 0.01);
+	return smoothstep(1.0 / (1.0 + b), 1.0 + b, u);
+}
+
+float plant_lod_blend(mat4 mm, vec3 cam, int lodv, vec3 pivot, float hsh, bool solid, inout vec3 v) {
+	if (lodv < 0) {
+		return 1.0;
+	}
+	float r = length(mm[0].xyz) / max(length(mm[1].xyz), 1e-6);
+	if (r < 1.004 || r > 2.02) {
+		return 1.0;
+	}
+	bool b2 = r > 1.505;
+	float t = plant_lod_t(mm, cam, clamp((b2 ? r - 1.52 : r - 1.01) / 0.48, 0.0, 1.0));
+	// порог 0 ↔ 1: LOD 0 — доля t, LOD 1 — 1 − t; порог 1 ↔ 2: сетка / карточки LOD 1 — доля t (импостер — 1 − t)
+	float keep = (b2 || lodv == 0) ? t : 1.0 - t;
+	bool drop = hsh > keep;
+	if (solid) {
+		drop = b2 ? false : (lodv == 0 ? t <= 0.0 : t > 0.0);
+	}
+	if (drop) {
+		v = pivot;
+	}
+	v.xz /= r;
+	return b2 ? keep + 2.0 : keep;
+}
+
+// отладка: цвет по доле в полосе смены LOD (LOD 0 ↔ 1: красный — почти нет, жёлтый — почти весь; LOD 1 ↔ 2: синий —
+// почти нет, голубой — почти весь)
+vec3 plant_lod_dbg_color(float k) {
+	return k >= 2.0 ? mix(vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 1.0), k - 2.0) : mix(vec3(1.0, 0.0, 0.0), vec3(1.0, 1.0, 0.0), k);
+}
+
+// то же для импостера (LOD 2): r — во сколько раз оси x, z экземпляра длиннее оси y, доля покрытия (1 − t)
+float plant_lod_keep2(mat4 mm, vec3 cam, out float r) {
+	r = length(mm[0].xyz) / max(length(mm[1].xyz), 1e-6);
+	if (r < 1.505 || r > 2.02) {
+		r = 1.0;
+		return 1.0;
+	}
+	return 1.0 - plant_lod_t(mm, cam, clamp((r - 1.52) / 0.48, 0.0, 1.0));
 }
 
 // окно по времени года: 0 до a, рост a → b, 1 до c, спад c → d, 0 после (j — сдвиг экземпляра / органа)

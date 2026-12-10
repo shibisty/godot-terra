@@ -11,6 +11,8 @@ render_mode cull_disabled, depth_draw_opaque;
 // вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
 global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
+// 27.11: замер тёмных пятен: x — нижняя граница AO листа кроны (0 — нет), y — доля гашения пологом у листьев крон (1 — как есть)
+global uniform vec4 terra_leaf_fill;
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
 #include "res://addons/terra/shaders/terra_plant.gdshaderinc"
@@ -120,6 +122,7 @@ uniform int herb_dbg = 0;
 // VP10c: травы — наименьший косинус нормали видимой стороны к взгляду (у перегиба ленты — доворот до него).
 uniform float herb_nv_min = 0.15;
 
+varying flat float v_lodk;   // 27.11: доля в полосе смены LOD (отладка)
 varying float v_health;
 varying float v_ao;
 varying float v_var;
@@ -175,6 +178,7 @@ void vertex() {
 	}
 	// VP10: LOD ≥ 1 и тень — лист за местом крепления без поворота побега (terra_plant.gdshaderinc)
 	plant_deform_rigid_lod(VERTEX, NORMAL, vec3(0.0), 1.0, COLOR, UV2, CUSTOM0, CUSTOM1, terra_time * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+	v_lodk = plant_lod_blend(MODEL_MATRIX, CAMERA_POSITION_WORLD, plant_lod, CUSTOM1.xyz, plant_hash(CUSTOM1.xyz + vec3(12.7)), false, VERTEX);   // 27.11: плавная смена LOD
 	if (v_burn > 0.0) {      // 13.11: горящий лист скручивается к черешку, сгоревший — исчезает
 		VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * (1.0 - smoothstep(0.2, 1.3, v_burn / max(burn_b.x, 0.1)));
 	}
@@ -346,6 +350,9 @@ void fragment() {
 		c = mix(c, snow_color.rgb, sn);
 	}
 	ALBEDO = c;
+	if (terra_lod_dbg > 0.5 && v_lodk != 1.0) {
+		ALBEDO = plant_lod_dbg_color(v_lodk);
+	}
 	imp_a = c;
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	float gl = top_gloss * (0.8 + 0.4 * fract(v_leaf * 3.7)) * terra_look_leaf_gloss();   // VOL: в пасмурно - матовее
@@ -383,7 +390,10 @@ void fragment() {
 	float cv = terra_canopy_sky(v_world, v_hag);
 	bool canopy_map = terra_canopy_rect.z > 0.0;
 	if (canopy_map) {
-		AO *= herb ? cv : pow(cv, 0.6);
+		AO *= herb ? cv : pow(cv, 0.6 * terra_leaf_fill.y);
+		if (!herb) {
+			AO = max(AO, terra_leaf_fill.x);        // 27.11 (замер тёмных пятен листвы): нижняя граница окружающего света листа кроны
+		}
 		AO_LIGHT_AFFECT = 0.6 * (1.0 - ao_leaf) / max(1e-3, 1.0 - AO);
 		// FL2: солнце сквозь полог дальше карт теней
 		ALBEDO *= terra_canopy_albedo(v_world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), v_hag,

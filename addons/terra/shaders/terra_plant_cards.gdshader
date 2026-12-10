@@ -33,6 +33,7 @@ instance uniform float shadow_keep : instance_index(12) = 1.0;
 // остаётся) — сквозь крону на землю проходят пятна солнца, как у листовых сеток (там выпадают карточки).
 varying flat float v_sh_keep;
 
+varying flat float v_lodk;   // 27.11: доля в полосе смены LOD
 varying flat vec3 v_keys;   // слой a, слой b, вес b
 varying vec3 v_world;
 varying vec3 v_cn;          // нормаль карточки (вид)
@@ -54,6 +55,8 @@ void vertex() {
 	v_sh_keep = IN_SHADOW_PASS ? shadow_keep : 1.0;
 	// ветер: ветвь — поворот вокруг своей опоры, ствол — наклон (как у сеток)
 	VERTEX = plant_move_free(VERTEX, COLOR, vec2(0.0), CUSTOM0, terra_time * time_scale);
+	// карточек у дерева десяток-другой: выпадая по одной, они щёлкали бы — доля гасится по пикселям (fragment)
+	v_lodk = plant_lod_blend(MODEL_MATRIX, CAMERA_POSITION_WORLD, 1, CUSTOM0.xyz, 0.0, false, VERTEX);   // 27.11: плавная смена LOD
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_cn = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float s = fract(season);
@@ -104,6 +107,13 @@ void fragment() {
 	if (a0.a * face < thr) {
 		discard;
 	}
+	float lodk = fract(v_lodk);      // 1.0 → 0: вне полосы
+	if (v_lodk != 1.0 && v_lodk != 3.0) {      // в полосе смены LOD — узор точек по пикселю (TAA сглаживает)
+		vec2 lp = floor(FRAGCOORD.xy) + fract(MODEL_MATRIX[3].xz * 0.61) * 53.0;
+		if (fract(sin(dot(lp, vec2(39.3468, 11.135))) * 43758.5453) > lodk) {
+			discard;
+		}
+	}
 	vec3 alb = a0.rgb / max(a0.a, 1e-4);
 	vec3 no = imp_oct_dec(a1.xy);
 	vec3 nw = normalize(mat3(MODEL_MATRIX) * no);
@@ -116,6 +126,9 @@ void fragment() {
 		alb = mix(alb, snow_color.rgb, sn);
 	}
 	ALBEDO = alb;
+	if (terra_lod_dbg > 0.5 && v_lodk != 1.0) {
+		ALBEDO = plant_lod_dbg_color(v_lodk);
+	}
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, nv, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	NORMAL = nv;
 	ROUGHNESS = mix(mix(0.9, mix(0.82, 0.6, top_gloss), leaf), 0.62, sn);

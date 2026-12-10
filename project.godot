@@ -101,6 +101,26 @@ terra_flutter_k={
 "type": "float",
 "value": 1.0
 }
+terra_lod_cam={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0.18)
+}
+terra_carpet_org={
+"type": "vec4",
+"value": Vector4(0, 0, 0.52, 1)
+}
+terra_bark_dbg={
+"type": "float",
+"value": 0.0
+}
+terra_leaf_fill={
+"type": "vec4",
+"value": Vector4(0, 1, 1, 0)
+}
+terra_lod_dbg={
+"type": "float",
+"value": 0.0
+}
 terra_leaf_tone={
 "type": "vec4",
 "value": Vector4(1, 1, 1, 0)

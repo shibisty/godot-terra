@@ -71,6 +71,7 @@ void vertex() {
 	} else {
 		plant_deform_rigid_lod(VERTEX, NORMAL, vec3(0.0), 0.2, COLOR, UV2, CUSTOM0, CUSTOM1, terra_time * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
 	}
+	plant_lod_blend(MODEL_MATRIX, CAMERA_POSITION_WORLD, plant_lod, CUSTOM1.xyz, plant_hash(CUSTOM1.xyz + vec3(12.7)), false, VERTEX);   // 27.11: плавная смена LOD
 	if (v_burn > 0.0) {      // 13.11: сгорает — к месту крепления
 		VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * (1.0 - smoothstep(0.0, 0.8, v_burn / max(burn_b.x, 0.1)));
 	}

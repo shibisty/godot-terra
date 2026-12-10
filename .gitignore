@@ -45,3 +45,4 @@ native/terracore/tests/build/
 
 # Копии DLL, которые Windows держит при замене (терракор / shipcore)
 **/bin/~*
+./*.txt

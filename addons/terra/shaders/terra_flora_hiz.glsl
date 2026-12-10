@@ -268,7 +268,8 @@ void main() {
 					keep = false;
 				}
 			}
-			if (P.misc2.z > 0.5) {
+			// 27.11: misc2.z = 2 — считать только растения в полосах смены LOD (ось x длиннее оси y: terra_flora_gen.glsl)
+			if (P.misc2.z > 0.5 && (P.misc2.z < 1.5 || sx > sy * 1.004)) {
 				uint sl = min(G2.z, 7u) * 12u;
 				if (!keep) {
 					atomicAdd(occ.c[sl + 11u], 1u);

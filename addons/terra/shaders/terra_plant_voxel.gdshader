@@ -65,6 +65,7 @@ uniform vec3 bark_color = vec3(0.3, 0.25, 0.2);      // линейный (bark_m
 uniform vec3 bark_tint : source_color = vec3(1.0);
 uniform vec3 bark_tint_top : source_color = vec3(1.0);
 uniform float bark_top_from = 0.5;
+uniform float bark_top_blend = 0.25;
 uniform vec3 bark_tint_base : source_color = vec3(1.0);
 uniform float bark_base_to = 0.06;
 uniform vec3 young_color : source_color = vec3(0.42, 0.33, 0.26);
@@ -244,7 +245,7 @@ void vertex() {
 		float yb = floor(t3.y * 255.0 + 0.5);
 		float young = mod(yb, 16.0) / 15.0;
 		float drya = floor(yb / 16.0) / 15.0;
-		vec3 bt = bark_tint * mix(vec3(1.0), bark_tint_top, smoothstep(bark_top_from - 0.1, bark_top_from + 0.15, hy));
+		vec3 bt = bark_tint * mix(vec3(1.0), bark_tint_top, smoothstep(bark_top_from - 0.4 * max(bark_top_blend, 0.01), bark_top_from + 0.6 * max(bark_top_blend, 0.01), hy));
 		bt *= mix(bark_tint_base, vec3(1.0), smoothstep(bark_base_to * 0.3, bark_base_to, hy));
 		vec3 wood = bark_color * bt;
 		wood *= mix(vec3(1.0), twig_tint, smoothstep(0.2, 0.8, young));

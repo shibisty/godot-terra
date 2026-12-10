@@ -260,6 +260,8 @@ const SHADOW_K_VP9 := [1.0, 0.5, 0.2, 0.12]
 ## IM0 (замер для импостеров): разбор закрытости деревьев в проходе Hi-Z (terra_flora_hiz.glsl: occ_frac) — только для
 ## замеров (hiz_occ_reset / hiz_occ_read), в игре выкл.
 var hiz_occ_diag := false
+## 27.11: разбор закрытости — только растения в полосах смены LOD (замер: сколько переходов уже за заслоном)
+static var hiz_occ_band := false
 ## IM0b (замер): средние деревья (сетки LOD 0–2, воксели 0–1), закрытые не меньше этой доли, не рисуются — верхняя
 ## граница выигрыша их удешевления; 0 — выкл (в игре всегда 0).
 var hiz_occ_drop := 0.0
@@ -1184,6 +1186,15 @@ func _pend(e: Dictionary, vox: bool, pv: float) -> float:
 	return minf(lod_pixels.w * float((e["place"] as Vector4).w), pv) if vox else pv
 
 
+## 27.11: плавная смена LOD 0 ↔ 1: полоса перехода, доля высоты дерева на экране (±; 0 — резко, как было). В полосе
+## дерево рисуют оба представления: листья LOD 0 выпадают по одному, карточки / листья LOD 1 появляются
+## (terra_flora_gen.glsl, terra_plant.gdshaderinc: plant_lod_blend). Только путь GPU.
+static var lod_band := 0.18
+## 27.11: подробнее по взгляду: в конусе ±23° от направления взгляда пороги сеток LOD 0, 1 и импостера — как для
+## дерева в (1 + lod_focus) раз выше на экране (LOD 0 дальше), к ±57° — до × 0.8 (terra_flora_gen.glsl). 0 — нет.
+static var lod_focus := 0.35        # 0.8 — замер walk_f3: +18 млн треугольников, GPU 126 → 180 мс
+
+
 ## Дальность конца представления slot варианта (м; для рамок групп и радиуса прохода).
 func _slot_reach(e: Dictionary, slot: int) -> float:
 	var k := float(e["H"]) * SCALE_MAX * _vk * (1.0 + jitter)
@@ -1191,8 +1202,8 @@ func _slot_reach(e: Dictionary, slot: int) -> float:
 	var pv := _pv(e)
 	var far := k / maxf(0.5, _pend(e, vox, pv))
 	match slot:
-		0: return minf(far, k * lod_scale * float(lod_k[int(e["kind"])]) / maxf(1.0, lod_pixels.x))
-		1: return minf(far, k * lod_scale * float(lod_k[int(e["kind"])]) / maxf(1.0, lod_pixels.y))
+		0: return minf(far, k * lod_scale * float(lod_k[int(e["kind"])]) * 1.6 * (1.0 + lod_focus) / maxf(1.0, lod_pixels.x))
+		1: return minf(far, k * lod_scale * float(lod_k[int(e["kind"])]) * 1.6 * (1.0 + lod_focus) / maxf(1.0, lod_pixels.y))
 		2: return minf(far, k / maxf(0.5, pv))
 		SH_MESH, SH_VOX: return minf(shadow_dist * _shadow_share(int(e["kind"])), far) + float(e["H"]) * SCALE_MAX
 	var lv := slot - VOX0
@@ -1630,12 +1641,17 @@ func _gpu_run(cam: Camera3D, cxf: Transform3D, gh: TerraGpuHeights, hrid: RID, o
 	f.append_array([shadow_dist, shadow_mesh_px, shadow_margin, 1.0 if sh else 0.0])
 	f.append_array([CULL_M, 1.0 if cull else 0.0, 1.0 if hrid.is_valid() else 0.0, float(gh.levels) if gh else 0.0])
 	f.append_array([sink.x, sink.y, float(rules.bio_level), 1.0 if voxels else 0.0])
-	f.append_array([cp.y - ground, minf(ground, cp.y) - R * 0.5 - 100.0, maxf(ground, cp.y) + R * 0.5 + 100.0, 0.0])
+	# 27.11: плавная смена LOD — шейдеры растений считают долю от камеры этого размещения (terra_plant.gdshaderinc)
+	var lcw := cam.global_transform.origin
+	RenderingServer.global_shader_parameter_set(&"terra_lod_cam", Vector4(lcw.x, lcw.y, lcw.z, lod_band))
+	var fw := Vector2(-cxf.basis.z.x, -cxf.basis.z.z)        # 27.11: подробнее по взгляду (lod_focus)
+	fw = fw.normalized() * lod_focus if fw.length() > 0.3 else Vector2.ZERO
+	f.append_array([cp.y - ground, minf(ground, cp.y) - R * 0.5 - 100.0, maxf(ground, cp.y) + R * 0.5 + 100.0, fw.x])
 	f.append_array([far_thin.x, far_thin.y, far_thin.z, far_coarse])
 	f.append_array([occlusion_from, float(occlusion_samples), 1.0, 1.0 if terrain_occlusion and hrid.is_valid() else 0.0])
 	var ld: Array = layer_density
 	f.append_array([float(ld[0]), float(ld[1]), float(ld[2]), float(ld[3])])
-	f.append_array([float(ld[4]), voxel_start, 0.0, 0.0])
+	f.append_array([float(ld[4]), voxel_start, lod_band, fw.y])
 	for pl in TerraGrass._frustum_planes(cam, cxf, CULL_DEG):
 		var p: Plane = pl
 		f.append_array([p.normal.x, p.normal.y, p.normal.z, p.d])
@@ -2110,7 +2126,7 @@ func _rt_hiz(cam_w: Transform3D, node_xf: Transform3D, want: bool, near: float) 
 	# VP10: ближний заслон (м от глаза кадра пирамиды): hiz_near + hiz_near_move × сдвиг камеры с того кадра → обратный Z
 	# (raw = P32 / D − P22: проекция кадра — с поправкой Godot)
 	var dn := hiz_near + hiz_near_move * hc.origin.distance_to(cam_w.origin)
-	f.append_array([HIZ_DEPTH_B, pr.w.z / maxf(0.05, dn) - pr.z.z, 1.0 if hiz_occ_diag else 0.0, hiz_occ_drop])
+	f.append_array([HIZ_DEPTH_B, pr.w.z / maxf(0.05, dn) - pr.z.z, (2.0 if hiz_occ_band else 1.0) if hiz_occ_diag else 0.0, hiz_occ_drop])
 	var pb := f.to_byte_array()
 	_rd.buffer_update(_b["hiz_params"], 0, pb.size(), pb)
 	TerraEngine.gpu_mark(_rd, "деревья: отбор Hi-Z", true)
@@ -2566,6 +2582,7 @@ func _map_update(gh: TerraGpuHeights, hrid: RID, org: Vector3, cp: Vector3) -> v
 	mat.set_shader_parameter("flora_ground_k", Vector4(1.0 if ground_tint > 0.0 else 0.0, ground_tint, ground_patches, ground_tint_near))
 	mat.set_shader_parameter("herb_ground_ao", herb_ground_ao)
 	mat.set_shader_parameter("herb_carpet", TerraEngine.herb_carpet)        # 26.11: дальняя трава ковром
+	mat.set_shader_parameter("herb_carpet_near", TerraEngine.herb_carpet_near)
 	_map_mat = mat
 	_map_rect = Vector4(x0, z0, map_size * map_texel, 1.0)
 	_herb_canopy_push()
@@ -3298,9 +3315,18 @@ func _canopy_has_globals() -> bool:
 ## только изменившиеся.
 ## terra_canopy_k: гашение неба, сила тени солнца, рассеяние, ширина. FL5: что уже дают лучи с лесом для лучей
 ## (построен, rt_covers) — 0: иначе двойное затемнение.
+## 27.11 (замер dark_bench): гашение неба по карте полога и вместе с зондами DDGI. Зонды под пологом тень не
+## затемняют (плотность, альбедо и само наличие крон в лучах — без разницы: 0.056 → 0.051), а сетка зондов — 46 м у камеры.
+static var canopy_with_rt := true
+## 28.11 (замеры dark_leaf_bench, crown_light_bench): когда небо уже гасят лучи (DDGI), карта полога гасила листья крон
+## второй раз — почти чёрных точек листвы 12.5 % против 6.5 % без неё, земля та же (0.029 → 0.027). Доля гашения пологом у
+## листьев крон и у коры при лучах (1 — как было), нижняя граница AO листа кроны (0 — нет). Без лучей — как было.
+static var leaf_canopy_rt := 0.0
+static var bark_canopy_rt := 1.0
+static var leaf_ao_floor := 0.0
 func canopy_k() -> Vector4:
 	var rt_ok := rt_forest_node != null and rt_forest_node.is_built() and _rtf_want()
-	return Vector4(0.0 if rt_ok and (rt_covers & 2) != 0 else canopy_sky_k,
+	return Vector4(0.0 if rt_ok and (rt_covers & 2) != 0 and not canopy_with_rt else canopy_sky_k,
 		0.0 if rt_ok and (rt_covers & 1) != 0 else canopy_sun, canopy_scatter, canopy_spread)
 
 
@@ -3319,7 +3345,11 @@ func _canopy_globals(force_map := false) -> void:
 		RenderingServer.global_shader_parameter_set(&"terra_canopy_rect", r)
 	if _cmap_pushed.get("k") != k:
 		RenderingServer.global_shader_parameter_set(&"terra_canopy_k", k)
-	_cmap_pushed = {"r": r, "k": k}
+	var rt_sky := rt_forest_node != null and rt_forest_node.is_built() and _rtf_want() and (rt_covers & 2) != 0 and canopy_with_rt
+	var lf := Vector4(leaf_ao_floor, leaf_canopy_rt if rt_sky else 1.0, bark_canopy_rt if rt_sky else 1.0, 0.0)
+	if _cmap_pushed.get("lf") != lf:
+		RenderingServer.global_shader_parameter_set(&"terra_leaf_fill", lf)
+	_cmap_pushed = {"r": r, "k": k, "lf": lf}
 
 
 ## Карта полога вокруг камеры: заново, когда камера ушла на четверть окна, сменились правила, время года, густота
