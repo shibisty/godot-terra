@@ -8,13 +8,39 @@ It targets the Forward+ renderer of stock Godot 4.7.2. A custom engine build (Ma
 (ray-traced shadows, engine GTAO with thickness, color grading, FSR 3.1, …); without it every feature falls back to
 stock behavior — see [Optional engine features](#optional-engine-features).
 
+Documentation: **English** (this file) · [Русский](docs/README.ru.md) · [Українська](docs/README.ua.md)
+
+### Related projects
+
+* [Game Model Viewer](https://chromewebstore.google.com/detail/game-model-viewer/fekpkhcdiimdfjhiamaadhpmfiikknof?authuser=0&hl=en)
+  — browser extension for viewing game resources (models, textures).
+* [shibisty/godot](https://github.com/shibisty/godot) — fork of the Godot engine.
+
+[![Patreon](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/cw/shibisty)
+
+## Project status
+
+Active development (v0.1.0, all addons). Implemented and in use: streamed terrain with brushes, erosion, zones and
+surfaces; material, plant and rock labs; procedural forests with a full LOD chain (mesh → branch cards → impostors →
+voxels) and smooth LOD blending; sky, ocean, rivers, lakes and puddles; weather with rain; physically based
+outdoor sound. Recent work (November–December 2026):
+
+* **Vegetation LOD**: impostors (IM1) and branch cards (IM2) for far trees, smooth dithered LOD transitions,
+  consistent trunk shape across LODs, grass cards (`TerraGrassCards`) and a near-camera herb carpet with clover.
+* **Editor performance**: async erosion and river brushes, voxel chunks built on worker threads (terracore block
+  meshing), a light "simple view" for the editor viewport, no idle redraw of static scenes (`TerraTime`).
+* **New tools**: river along the mouse path, custom brushes from images, rock lab, tree breaking, DDS image plugin.
+* **Sound** (`terra_sound`): weather soundscape, terrain/forest sound propagation, echoes, reverb, synthesized
+  thunder.
+
 | Addon | What it is |
 |---|---|
 | `addons/terra` | **Terrain Studio**: world data, LOD pyramid, streaming, CDLOD rendering, brushes, areas, fields, zones and layers, surfaces, roads, plant lab, forests (`TerraForest`), flora rules, canopy light |
 | `addons/terra_map` | Main screen **Terra**: whole-map view (**Map**) and the **Materials** lab |
 | `addons/terra_sky` | **Sky** (`TerraSky`): sun and moon by date, place and time, stars, volumetric clouds in layers by the 10 WMO genera, cloud shadows, Hi-Z pyramid |
 | `addons/terra_water` | **Water** (`TerraOcean`, `TerraRiver`, `TerraLake`, puddles): FFT waves, foam, shallow water over Terra relief, surf zone and breaking waves, spray, underwater view |
-| `addons/terra_weather` | **Weather** (`TerraWeather`): pressure, temperature, humidity, wind, precipitation, visibility and cloud genera over time; fronts, storms, fog; local fog and forest haze, forest god rays, environment color grading |
+| `addons/terra_weather` | **Weather** (`TerraWeather`): pressure, temperature, humidity, wind, precipitation, visibility and cloud genera over time; fronts, storms, fog; ground water; rain particles and drips (`TerraRain`, `TerraRainEdge`); local fog and forest haze, forest god rays, environment color grading |
+| `addons/terra_sound` | **Sound** (`TerraSoundscape`, `TerraSoundBank`): weather soundscape; sound over terrain and through forest, slope echoes, environment reverb, hearing threshold shift, synthesized thunder |
 
 ## Requirements
 
@@ -28,7 +54,7 @@ stock behavior — see [Optional engine features](#optional-engine-features).
 ## Quick start
 
 1. Open the project in Godot 4.7.2 and enable the plugins (Project Settings → Plugins): Terra, Terra map,
-   Terra sky, Terra water, Terra weather.
+   Terra sky, Terra water, Terra weather, Terra sound.
 2. Run `scenes/demo_streaming.tscn`: a synthetic world (12 levels: level-0 tile 256 m, top level 524 km) streamed
    around the camera.
    * RMB — look, WASD, Q/E — down/up, Shift — ×4, wheel — speed; **1–5** — walk / car / helicopter / plane / jet
@@ -98,6 +124,15 @@ Cursor, Relief, Channels, Scree, Zone, Select zone, Road and brush radius — sy
 * **Falloff**: smooth, linear, sphere, flat, needle (with sharpness), gaussian. **Terraces** with step and short
   riser. **Erosion brushes**: channels along the flow (incision by catchment and slope, deposits on flats) and
   scree (slumping steeper than the angle of repose).
+* **Direction** (extrude / dent, Ctrl inverts) for raise, noise, stamp and spectral brushes.
+* **Own brush from an image**: height map or bump, normalized to −1…1 (up to 512 px); the image is copied to
+  `res://presets/brush_images` when the preset is saved (`res://presets/my_brushes.json`). Images load through the
+  plugin registry, so DDS works too (see [Plugins](#plugins)).
+* **River along the mouse path**: the channel follows the whole stroke (source at the higher end, bed never rises
+  downstream, smooth cross-section to the banks), computed on a worker thread from per-tile snapshots (terracore
+  `river_path`). The flow-based river brush (with undercuts) stays in the list.
+* Erosion dabs are queued and computed one at a time on `WorkerThreadPool`; the queue is capped so the terrain does
+  not lag behind the cursor.
 
 ### Areas: pen, rules by mask, relief operations
 
@@ -176,6 +211,24 @@ The whole relief of the selected TerraTerrain from above: hypsometry + hillshade
 surfaces, sediment. Wheel — zoom at cursor, MMB / RMB / Space+LMB — pan, F — fit, *To 3D camera*. Select / move /
 scale / rotate areas, pen, brush — all with Ctrl+Z.
 
+### Rock lab (RK1) — main screen **Terra** → **Rocks**
+
+`TerraRockLab` builds a rock from a rock type (`addons/terra/presets/rocks.json`), seed and size with one formula
+for all sizes (terracore `rock_generate`), triplanar rock shaders. **TerraStones** (DG1/DG2) draws scatter / crumble
+layers of a material as real rock meshes sunk into the ground, built in the background nearest-first.
+
+### Editor performance
+
+* **Simple view** (EditorSetting `terra/editor/simple_view`, on by default): material atlases capped in the editor,
+  3D view scale capped to ~Full HD, half-resolution light terrain material while a Terra stroke is active, flat
+  ocean plane (`TerraOcean.editor_flat`), sky recompute skipped while nothing changes.
+* Plant and rain shaders use the global `terra_time` (`TerraTime`) instead of `TIME`, so a static scene does not
+  redraw every frame in the editor.
+* Voxel chunks (overhangs, river undercuts) are meshed in 16³ blocks by terracore and rebuilt on worker threads only
+  for touched blocks; the top face that matches the heightmap is skipped.
+* Background work (brushes, erosion, zones, fields, water map) is drained before the plugin unloads — no exit-time
+  crashes.
+
 ### Roads (TS11)
 
 **TerraRoad** — a Path3D curve inside TerraTerrain (*Roads* tab → *New road*, or the *Road* tool: click adds points).
@@ -229,6 +282,19 @@ a cultivar inherits a species and stores only differences):
   rendered as **voxels** (`TerraPlantVoxels`, terracore `plant_voxelize`).
 * *Bake* writes `res://plants/<species>/<state>/` (LODs, materials, textures, `plant.tscn`).
 
+### Tree LOD chain
+
+* **LOD 0** — full mesh; **LOD 1** (140–400 px) — `TerraPlantCards` (IM2): cards of main branches with the trunk as
+  real triangles; **LOD 2** (45–140 px) — `TerraPlantImpostor` (IM1): hemisphere view atlas baked on the GPU (albedo,
+  normal, AO) per season and cached on disk; farthest — voxels.
+* **Smooth transitions**: near LOD thresholds an instance is emitted in both representations — leaves and branches
+  drop one by one, cards and impostors dither out (`TerraFloraTrees.lod_band`, `lod_focus` for finer LOD in the view
+  cone). The trunk axis is grown once and thinned per LOD, so trunk shape does not jump.
+* **Grass**: `TerraGrassCards` — tufts from crossed cards with blades drawn in the shader (incl. umbellifers);
+  near-camera herb carpet with clover patches in the terrain shader; plants grow in at LOD / shadow borders.
+* **Interaction**: tree breaking (`TerraPlantBreak`, felled trees persist in `TerraFloraRules.cuts`), grass and
+  shrubs pushed by the player, trampled trails, fire front, wet plants.
+
 ### Forests by zones: `TerraForest`
 
 `TerraForest` inside the terrain; each zone is a child **`TerraPlantZone`** node: composition (species and
@@ -272,6 +338,35 @@ wins on overlaps. Layout is deterministic, built in 64 m chunks within ~6 ms per
   the canopy map with cloud shadows and temporal accumulation (compositor effect, `drive(sun, local_fog, trees, …)`
   every frame). **TerraGrading** — environment color grading blended by weights (open / forest / underwater) on
   engines with color grading.
+* **Rain**: `TerraRain` — GPU rain around the camera with wind gusts, no rain under roofs (height-field shelter),
+  splashes by surface; `TerraRainEdge` — drips and streams from roof edges. The weather model tracks ground water in
+  three soil classes; `TerraPuddles` fills depressions by catchment volume (turbid / green puddles by age).
+* **Night sky**: meteors — sporadic and calendar showers (Perseids, Geminids, Quadrantids), moonlight sky tint,
+  moon halo.
+
+## Sound
+
+`addons/terra_sound` (plugin **Terra sound**):
+
+* **Soundscape** (`TerraSoundscape` + `TerraSoundBank`, `terra_sound_bank.tres`): rules per weather event (rain,
+  wind, snow, hail, drips) with strength-range layers and equal-power crossfades; dock panel for editing and preview.
+* **Sound paths** (`terra_sound_paths.gd`): for `AudioStreamPlayer3D` in the `terra_sound_path` group — terrain
+  screening (ISO 9613-2), ground effect, foliage attenuation, upwind shadow zone.
+* **Echo** (`terra_sound_echo.gd`): reflections from slopes (Lambert + specular, Delany–Bazley absorption) played as
+  delayed copies of loud sounds.
+* **Environment** (`terra_sound_env.gd`): probe rays → reverb time (Eyring with air absorption) on a reverb bus;
+  forest reverb uses impulse responses from `sounds/ir`.
+* **Hearing** (`terra_sound_hearing.gd`): temporary threshold shift after loud impulses, with recovery.
+* **Thunder** (`terra_sound_thunder.gd`): synthesized from N-waves of a tortuous lightning channel — no recordings.
+* Air absorption from weather temperature, humidity and pressure needs the engine patch AU1
+  (`AudioServer.set_air_conditions`); without it this step is skipped.
+
+## Plugins
+
+`TerraPlugins` scans `res://addons/terra/plugins` and `res://terra_plugins` for `plugin.gd` (`TerraPlugin`
+subclasses). Extension point **image**: brush images and material photos load through `TerraPlugins.load_image`.
+Bundled: **DDS** reader (legacy and DX10 headers, BC1–BC7, R16 / R32F / L8 / BGRA / 565; mip 0, first face/layer).
+Project plugins override bundled ones for the same file extension.
 
 ## Optional engine features
 
@@ -342,3 +437,15 @@ Without the library everything runs in GDScript (slower; the generator uses floa
 * Published methods implemented from papers: hydraulic erosion (Mei et al. 2007), alpha mip coverage (Castaño 2010),
   GTAO, Henyey–Greenstein phase, Wang tiles, image quilting / hex-tiling, among others — cited in the source.
 * pysheds (GPL) is used only by the optional reference script `tools/terrain/fields_ref.py` and is not shipped.
+* Star / constellation data after [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause) —
+  `addons/terra_sky/data/sky/LICENSE-d3-celestial.txt`.
+* Roboto Condensed font (SIL Open Font License 1.1) — `addons/terra_weather/ui/fonts/OFL.txt`.
+* Forest impulse responses (Koli National Park, summer / winter) — `sounds/ir/koli-national-park-*/Read Me.txt`.
+* Acoustics and thunder models follow published work (ISO 9613-2, Delany–Bazley, Eyring, Ribner & Roy, Few) —
+  cited in the source.
+
+## Support
+
+[![Patreon](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/cw/shibisty)
+
+If this project helps you, consider supporting its development on Patreon ❤️
