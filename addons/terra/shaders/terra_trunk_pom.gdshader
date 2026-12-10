@@ -5,6 +5,9 @@ shader_type spatial;
 // тайлов по окружности (шов на ветвлении угла невиден), вдоль — длина / период тайла.
 render_mode cull_back, depth_draw_opaque;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
+// 28.11: z — доля гашения неба пологом у коры при лучах (TerraFloraTrees.bark_canopy_rt; 1 — как было)
+global uniform vec4 terra_leaf_fill;
+global uniform float terra_bark_dbg;
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
 #include "res://addons/terra/shaders/terra_pom.gdshaderinc"
@@ -139,10 +142,27 @@ void fragment() {
 	v_sh_on = (horizon_shadow && !wood) ? 1.0 : 0.0;
 	// FL1 / FL2: под пологом — рассеянный × видимость неба, солнце сквозь кроны дальше карт теней
 	{
-		vec3 cl = terra_canopy_light(VERTEX, NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX[3].y, CAMERA_POSITION_WORLD, AO, AO_LIGHT_AFFECT, 1.0);
+		vec3 cl = terra_canopy_light(VERTEX, NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX[3].y, CAMERA_POSITION_WORLD, AO, AO_LIGHT_AFFECT, terra_leaf_fill.z);
 		ALBEDO *= cl.x;
 		AO = cl.y;
 		AO_LIGHT_AFFECT = cl.z;
+	}
+	// 28.11 (замер чёрных стволов, veg_bench ADV bark_dbg): 1 — серая кора 0.5 без своего AO (чистый свет сцены),
+	// 2 — AO шейдера как свечение, 3 — итоговое альбедо как свечение, 4 — какой шейдер рисует (vec3(0.0, 0.0, 1.0))
+	if (terra_bark_dbg > 0.5) {
+		vec3 dbg_a = ALBEDO;
+		float dbg_ao = AO;
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		if (terra_bark_dbg < 1.5) {
+			ALBEDO = vec3(0.5);
+			AO = 1.0;
+			AO_LIGHT_AFFECT = 0.0;
+		} else {
+			ALBEDO = vec3(0.0);
+			AO = 1.0;
+			EMISSION = terra_bark_dbg < 2.5 ? vec3(dbg_ao) : (terra_bark_dbg < 3.5 ? dbg_a : vec3(0.0, 0.0, 1.0));
+		}
 	}
 }
 

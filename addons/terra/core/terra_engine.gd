@@ -521,7 +521,11 @@ static var fringe_lods := 1
 static var fringe_lods_grass := 1
 ## 26.11: дальняя трава ковром в шейдере рельефа (terra_terrain.gdshader, herb_carpet): вкл 1/0, начало (м), полный (м),
 ## высота трав (м). Ставить ДО создания леса; геометрию травы дальше «полного» убирает тот, кто включает (стенд).
-static var herb_carpet := Vector4(0.0, 18.0, 36.0, 0.45)
+## 27.11: высота 0.45 → 0.28 — основа травостоя теперь низкий дёрн (flora.json: grass_turf), высокие злаки — пятнами
+static var herb_carpet := Vector4(0.0, 18.0, 36.0, 0.28)
+static var herb_carpet_allow := false   ## 28.11: ковёр в шейдере рельефа разрешён (стенд; false — убран)
+## 27.11: ковёр и вблизи, подложкой под дёрн: сила (0 — нет), высота вблизи — доля высоты ковра
+static var herb_carpet_near := Vector2(1.0, 0.8)
 const FRINGE_FILES := ["terra_plant_leaf.gdshader", "terra_plant_flower.gdshader", "terra_plant_fruit.gdshader"]
 
 

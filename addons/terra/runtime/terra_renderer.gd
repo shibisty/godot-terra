@@ -820,6 +820,8 @@ func update_now() -> void:
 	_p2("terra_cam", Vector4(cp.x, cp.y, cp.z, cam_h))
 	_update_detail(cp)
 	_p(material, "terra_origin_mod", Vector2(fposmod(ox, 8192.0), fposmod(oz, 8192.0)))
+	# 27.11: то же начало — шейдеру карточного дёрна (куртины клевера совпадают с ковром рельефа)
+	RenderingServer.global_shader_parameter_set(&"terra_carpet_org", Vector4(fposmod(ox, 8192.0), fposmod(oz, 8192.0), 0.52, 1.0 if TerraEngine.herb_carpet.x > 0.5 else 0.0))        # 28.11: без ковра — и клевера на карточках нет
 	_p(material, "origin_y", oy)
 	_p(material, "show_lod", show_lod)
 	_p(material, "snowline", snowline)

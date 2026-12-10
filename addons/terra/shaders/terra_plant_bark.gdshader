@@ -12,6 +12,9 @@ render_mode cull_back, depth_draw_opaque;
 // вид каждый кадр, даже когда всё стоит (замер стенда: 60 кадр/с в простое). TIME * x - как раньше (сек., сброс 3600).
 global uniform float terra_time;
 #include "res://addons/terra/shaders/terra_cloud_shadow.gdshaderinc"   // CL3: тени облаков
+// 28.11: z — доля гашения неба пологом у коры при лучах (TerraFloraTrees.bark_canopy_rt; 1 — как было)
+global uniform vec4 terra_leaf_fill;
+global uniform float terra_bark_dbg;
 #include "res://addons/terra/shaders/terra_canopy.gdshaderinc"         // FL1 / FL2: свет под пологом
 
 #include "res://addons/terra/shaders/terra_plant.gdshaderinc"
@@ -37,6 +40,9 @@ uniform float trunk_r = 0.3;          // радиус ствола у земли
 uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 tint_top : source_color = vec3(1.0);
 uniform float top_from = 0.5;
+// 28.11: ширина перехода к верхнему оттенку, доля высоты (0.25 — как было: от top_from − 0.1 до + 0.15); 1 — градация
+// от старой коры к молодой по всему стволу
+uniform float top_blend = 0.25;
 uniform vec3 tint_base : source_color = vec3(1.0);
 uniform float base_to = 0.06;
 uniform vec3 dead_tint : source_color = vec3(0.6);
@@ -162,6 +168,8 @@ void vertex() {
 	}
 	// VP10: LOD ≥ 1 и тень — без пересчёта нормали по ветру (terra_plant.gdshaderinc)
 	plant_deform_lod(VERTEX, NORMAL, COLOR, UV2, CUSTOM0, CUSTOM1, terra_time * time_scale, plant_lod >= 1 || (IN_SHADOW_PASS && plant_lod >= 0));
+	// ветви и побеги (CUSTOM0.w > 0, опора — CUSTOM0.xyz) выпадают по одной, как листья; ствол — целиком (у LOD ≥ 1 в полосе 0 ↔ 1 не рисуется)
+	plant_lod_blend(MODEL_MATRIX, CAMERA_POSITION_WORLD, plant_lod, CUSTOM0.w > 0.0 ? CUSTOM0.xyz : vec3(0.0), plant_hash(CUSTOM0.xyz + vec3(5.9)), CUSTOM0.w <= 0.0, VERTEX);   // 27.11: плавная смена LOD (кора LOD 1 в полосе не рисуется)
 	if (v_rock < 0.5) {
 		if (CUSTOM0.w > 0.0) {         // 13.11: ветви и побеги — к земле у упавшего куска (ствол — нет)
 			VERTEX = plant_ground_press(VERTEX, CUSTOM1.xyz, MODEL_MATRIX, ground_plane, ground_press);
@@ -348,6 +356,16 @@ void fragment() {
 	vec3 rgx = dFdx(v_rest);
 	vec3 rgy = dFdy(v_rest);
 	float pom_sh = 1.0;
+	// 28.11 (bark_dbg=6): цвет коры по шагам — полосами по ширине кадра
+	vec3 dbg_s0 = vec3(1.0, 0.0, 1.0);
+	vec3 dbg_t = vec3(1.0, 0.0, 1.0);
+	vec3 dbg_s1 = dbg_s0;
+	vec3 dbg_s2 = dbg_s0;
+	vec3 dbg_s3 = dbg_s0;
+	vec3 dbg_s4 = dbg_s0;
+	vec3 dbg_s5 = dbg_s0;
+	vec3 dbg_s6 = dbg_s0;
+	vec3 dbg_s7 = dbg_s0;
 	if (v_dead > 1.5) {
 		// трутовик: концентрические зоны, светлая кромка (UV.x — от корня полки к кромке)
 		float r = UV.x;
@@ -396,18 +414,23 @@ void fragment() {
 			rough = mix(rough, rough2, jk);
 			ao = mix(ao, ao2, jk);
 		}
-		vec3 t = tint * mix(vec3(1.0), tint_top, smoothstep(top_from - 0.1, top_from + 0.15, v_h));
+		vec3 t = tint * mix(vec3(1.0), tint_top, smoothstep(top_from - 0.4 * max(top_blend, 0.01), top_from + 0.6 * max(top_blend, 0.01), v_h));
 		t *= mix(tint_base, vec3(1.0), smoothstep(base_to * 0.3, base_to, v_h));
+		dbg_s0 = c;
+		dbg_t = t;
 		c *= t;
+		dbg_s1 = c;
 		// молодая кора: гладкая, ровного цвета, с чечевичками (по радиусу коры: у стыка — как у родителя, без скачка)
 		float young = 1.0 - smoothstep(young_r.x, young_r.y * mix(1.6, 1.0, tree_age), v_r);
 		c *= mix(vec3(1.0), twig_tint, smoothstep(0.2, 0.8, young));
 		float lent = step(0.93, b_noise3(v_rest * vec3(90.0, 30.0, 90.0)));
 		vec3 yc = young_color * (0.9 + 0.2 * b_noise3(v_rest * 6.0)) * (1.0 + 0.35 * lent);
 		c = mix(c, yc, young);
+		dbg_s2 = c;
 		float bump_k = 1.0 - 0.8 * young;
 		rough = mix(rough, 0.55, young);
 		c = mix(c, c * dead_tint * 1.3, clamp(max(v_dead, dead), 0.0, 1.0));
+		dbg_s3 = c;
 		float lum = dot(c, vec3(0.3, 0.55, 0.15));
 		float nz = b_noise3(v_rest * 2.2) * 0.65 + b_noise3(v_rest * 7.0) * 0.35;
 		// волокна: полосы вдоль поля — шум, сжатый вдоль волокон
@@ -429,6 +452,7 @@ void fragment() {
 			bump_k *= 1.0 - 0.7 * peel;
 		}
 		c = mix(c, c * vec3(0.7, 0.62, 0.52), rot_k * 0.4);
+		dbg_s4 = c;
 		// стык: складки коры кольцами вокруг оси ветви — лёгкий рельеф и тень в бороздах поверх общей текстуры
 		if (jk > 0.01) {
 			// складки — кольцами вокруг своей оси ветви (al), у самого стыка
@@ -452,6 +476,7 @@ void fragment() {
 		region = max(region, north * 0.45 * smoothstep(0.6, 1.6, ma));
 		float mk = ma > 0.001 ? smoothstep(0.35, 0.65, region * (0.4 + nz) * min(1.8, 0.45 + 1.4 * ma)) : 0.0;
 		c = mix(c, moss_color * (0.55 + 0.45 * b_noise3(v_rest * 30.0)), mk);
+		dbg_s5 = c;
 		// лишайник: корочки по всей поверхности (больше на ветвях и с одной стороны), листоватые пятна, жёлтые точки
 		float lich = bark_fx.y;
 		if (lich > 0.0) {
@@ -466,6 +491,7 @@ void fragment() {
 		}
 		// земля на корнях и у комля (снизу больше)
 		c = mix(c, soil_color * (0.8 + 0.4 * nz), v_soil * (1.0 - mk) * mix(0.9, 0.45, clamp(v_up, 0.0, 1.0)));
+		dbg_s6 = c;
 		// сгоревшее: нагар — до char_h, неровно; трещины-«крокодил»
 		if (char_k > 0.0) {
 			float ch = char_k * (1.0 - smoothstep(char_h - 0.08, char_h + 0.06, v_h + (nz - 0.5) * 0.25));
@@ -543,6 +569,7 @@ void fragment() {
 			c *= mix(1.0, pom_sh, bark_pom.w * smoothstep(0.0, 0.3, dot(normalize(v_sun), normalize(v_rn))));
 		}
 #endif
+		dbg_s7 = c;
 		ALBEDO = c;
 		imp_a = c;
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, NORMAL, INV_VIEW_MATRIX);   // CL3: тени облаков
@@ -570,10 +597,39 @@ void fragment() {
 #endif
 	// FL1 / FL2: под пологом — рассеянный × видимость неба, солнце сквозь кроны дальше карт теней
 	{
-		vec3 cl = terra_canopy_light(VERTEX, NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX[3].y, CAMERA_POSITION_WORLD, AO, AO_LIGHT_AFFECT, 1.0);
+		vec3 cl = terra_canopy_light(VERTEX, NORMAL, INV_VIEW_MATRIX, MODEL_MATRIX[3].y, CAMERA_POSITION_WORLD, AO, AO_LIGHT_AFFECT, terra_leaf_fill.z);
 		ALBEDO *= cl.x;
 		AO = cl.y;
 		AO_LIGHT_AFFECT = cl.z;
+	}
+	// 28.11 (замер чёрных стволов, veg_bench ADV bark_dbg): 1 — серая кора 0.5 без своего AO (чистый свет сцены),
+	// 2 — AO шейдера как свечение, 3 — итоговое альбедо как свечение, 4 — какой шейдер рисует (vec3(1.0, 0.0, 0.0))
+	if (terra_bark_dbg > 0.5) {
+		vec3 dbg_a = ALBEDO;
+		float dbg_ao = AO;
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		if (terra_bark_dbg < 1.5) {
+			ALBEDO = vec3(0.5);
+			AO = 1.0;
+			AO_LIGHT_AFFECT = 0.0;
+		} else {
+			ALBEDO = vec3(0.0);
+			AO = 1.0;
+			EMISSION = terra_bark_dbg < 2.5 ? vec3(dbg_ao) : (terra_bark_dbg < 3.5 ? dbg_a : (terra_bark_dbg < 4.5 ? vec3(1.0, 0.0, 0.0) : vec3(v_ao, clamp(v_dead, 0.0, 2.0) * 0.5, v_rock > 0.5 ? 1.0 : v_lvl)));
+			if (terra_bark_dbg > 5.5) {
+				float dbg_u = clamp((FRAGCOORD.x / VIEWPORT_SIZE.x - 0.21) / 0.45, 0.0, 0.999) * 8.0;
+				int dbg_i = int(dbg_u);
+				EMISSION = dbg_i == 0 ? dbg_s0 : (dbg_i == 1 ? dbg_s1 : (dbg_i == 2 ? dbg_s2 : (dbg_i == 3 ? dbg_s3 : (dbg_i == 4 ? dbg_s4 : (dbg_i == 5 ? dbg_s5 : (dbg_i == 6 ? dbg_s6 : dbg_s7))))));
+				if (terra_bark_dbg > 6.5) {
+					// 7: оттенки породы полосами — общий, верхний, комлевой, base_to × 5, доля высоты, высота / 30 м, итог t, текстура
+					EMISSION = dbg_i == 0 ? tint : (dbg_i == 1 ? tint_top : (dbg_i == 2 ? tint_base : (dbg_i == 3 ? vec3(base_to * 5.0) : (dbg_i == 4 ? vec3(v_h, v_h < 0.0 ? 1.0 : 0.0, v_h != v_h ? 1.0 : 0.0) : (dbg_i == 5 ? vec3(plant_height / 30.0) : (dbg_i == 6 ? dbg_t : dbg_s0))))));
+				}
+				if (fract(dbg_u) < 0.03) {
+					EMISSION = vec3(1.0);
+				}
+			}   // 5: затенение генератора, мёртвое, камень / уровень побега
+		}
 	}
 	if (v_burn > -0.5) {     // 13.11: огонь — кора чернеет, по трещинам тлеют угли (полоса за фронтом), потом — зола
 		float bw = max(burn_b.x, 0.1);

@@ -39,11 +39,13 @@ const PRESETS := {
 		"c_top": Color(0.50, 0.45, 0.39), "c_fissure": Color(0.16, 0.13, 0.10), "c_inner": Color(0.60, 0.36, 0.22),
 		"c_wood": Color(0.76, 0.64, 0.46), "color_var": 0.18, "weather": 0.12, "streaks": 0.15},
 	# берёза: белая береста с чечевичками, тёмные пятна старой коры с трещинами
+	# 28.11: пятен 0.2 → 0.06 (ствол выходил «леопардом» по всей высоте; доля — на глаз, допущение), трещины 0.08 → 0.145
+	# (значение подгонки по снимку, presets/bark/volume_fit.json bark_birch c_fissure 252424)
 	"birch": {"name": "Берёза", "size_x": 0.3, "size_y": 0.4, "depth": 0.03, "plate": 0.02, "ridge": 1.5,
 		"aspect": 1.5, "jitter": 0.85, "plate_hvar": 0.002, "dome": 0.002, "plate_noise": 0.0004, "flake": 0.0,
 		"fissure_depth": 0.008, "fissure_w": 0.0018, "undercut": 0.0015, "lip": 0.002, "shoulder": 0.001,
-		"branch": 0.2, "bark_t": 0.012, "inner_t": 0.002, "patches": 0.2, "lenticels": 0.6, "lenticel_len": 0.012,
-		"lenticel_gap": 0.01, "c_top": Color(0.9, 0.89, 0.86), "c_fissure": Color(0.08, 0.07, 0.07),
+		"branch": 0.2, "bark_t": 0.012, "inner_t": 0.002, "patches": 0.06, "lenticels": 0.6, "lenticel_len": 0.012,
+		"lenticel_gap": 0.01, "c_top": Color(0.9, 0.89, 0.86), "c_fissure": Color(0.145, 0.14, 0.14),
 		"c_inner": Color(0.62, 0.45, 0.3), "c_wood": Color(0.82, 0.74, 0.6), "color_var": 0.05, "weather": 0.0,
 		"streaks": 0.0, "c_streak": Color(0.22, 0.16, 0.13)},
 	# тополь / ива / ольха — от дуба: блоки, наклонные верхи

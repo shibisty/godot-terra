@@ -317,11 +317,44 @@ void main() {
 	float R = D.w * s;
 	vec3 c = p + T[1] * (D.z * s);
 	float ls = P.view.z * A.y;          // VP9: дальности сеток LOD 0–1 × по виду (A.y = LOD_K)
+	// 27.11: подробнее по взгляду. Вектор (yr.w, lk1.w) — направление взгляда по горизонтали × прибавка k: в конусе
+	// ±23° от взгляда пороги сеток и импостера считаются как для дерева в (1 + k) раз выше на экране (LOD 0 — дальше),
+	// к ±57° — плавно до × 0.8 (по бокам и за спиной — грубее); ближе 4–10 м — как в конусе (у ног не переключать
+	// поворотом головы). На конец леса, воксели и тени не действует.
+	float lsv = ls;
+	vec2 fv = vec2(P.yr.w, P.lk1.w);
+	float fk = length(fv);
+	vec2 td = p.xz - P.cam.xz;
+	float tl = length(td);
+	// 27.11: вблизи — подробнее: пороги сеток × (1 + 2 · (1 − smoothstep(8, 30, дальность))). Мелкие растения (куст 3 м
+	// менял сетку в 8.6 м, а запаса окна плавной смены на ход камеры между размещениями там не хватало — щелчок прямо
+	// перед лицом) меняют её не ближе ~18 м. Тот же множитель — в terra_plant.gdshaderinc (plant_lod_near).
+	if (P.lk1.z > 0.0) {
+		lsv *= 1.0 + 2.0 * (1.0 - smoothstep(8.0, 30.0, tl));
+	}
+	if (fk > 1e-3) {
+		float ca = tl > 1e-3 ? dot(td / tl, fv / fk) : 1.0;
+		float w = max(smoothstep(0.55, 0.92, ca), 1.0 - smoothstep(10.0, 30.0, tl));
+		lsv *= mix(0.8, 1.0 + fk, w);
+	}
 	if (may_vis && hk >= pend && (!cull || sphere_in(c, R + P.cull.x))) {
 		int slot = -1;
-		if (hk * ls >= P.px.x) {
+		// 27.11: плавная смена LOD. У порогов сеток (px.x: LOD 0 ↔ 1, px.y: LOD 1 ↔ 2) дерево идёт в оба представления;
+		// ширина экземпляра несёт uA / uB — высоту на экране к порогу (terra_plant.gdshaderinc: plant_lod_blend считает
+		// по ней долю каждый кадр). Окно шире полосы lk1.z на запас хода камеры между размещениями (2.5 м), не шире 1.6.
+		float uA = hk * lsv / max(P.px.x, 1e-3);
+		float uB = hk * lsv / max(P.px.y, 1e-3);
+		float win = P.lk1.z > 0.0 ? min((1.0 + P.lk1.z) * (1.0 + 2.5 / max(d - 2.5, 1.0)), 1.6) : 1.0;
+		int pair = 0;
+		if (win > 1.0 && uA > 1.0 / win && uA < win) {
 			slot = 0;
-		} else if (hk * ls >= P.px.y) {
+			pair = 1;
+		} else if (uA >= 1.0) {
+			slot = 0;
+		} else if (win > 1.0 && hk >= pv && uB > 1.0 / win && uB < win) {
+			slot = 1;
+			pair = 2;
+		} else if (uB >= 1.0) {
 			slot = 1;
 		} else if (hk >= pv) {
 			slot = 2;
@@ -351,13 +384,24 @@ void main() {
 			}
 			sw = s * min(1.6, inversesqrt(keep));
 		}
-		if (slot >= 0) {
+		if (slot >= 0 && pair == 1) {
+			float ew = s * (1.01 + 0.48 * clamp(log(uA) / (2.0 * log(1.6)) + 0.5, 0.0, 1.0));
+			put(sv * SLOTS + 0, p, s, ew, cs, sn, T);
+			put(sv * SLOTS + 1, p, s, ew, cs, sn, T);
+		} else if (slot >= 0 && pair == 2) {
+			float ew = s * (1.52 + 0.48 * clamp(log(uB) / (2.0 * log(1.6)) + 0.5, 0.0, 1.0));
+			put(sv * SLOTS + 1, p, s, ew, cs, sn, T);
+			put(sv * SLOTS + 2, p, s, ew, cs, sn, T);
+		} else if (slot >= 0) {
 			put(sv * SLOTS + slot, p, s, sw, cs, sn, T);
 		}
 	}
 	// тень — ближе shadow_dist × доля вида (D.x: жердняк, кусты, мёртвая древесина — ближе)
 	if (may_sh && length(p.xz - P.cam.xz) < P.shadow.x * D.x && (!cull || sphere_in(c, R + P.shadow.z))) {
 		bool mesh = !vox || C.z < 0.0 || hk * ls >= P.shadow.y * A.z;     // A.z — порог тени сеткой × по виду
-		put(sv * SLOTS + (mesh ? SH_MESH : SH_VOX), p, s, s, cs, sn, T);
+		// 27.11: тень не возникает разом на границе своей дальности (кусты — 30 м, жердняк — 75 м): растение-тень
+		// вырастает от 0 на последних 20 % пути к границе
+		float sg = s * max(1.0 - smoothstep(0.8, 1.0, length(p.xz - P.cam.xz) / max(P.shadow.x * D.x, 1.0)), 0.02);
+		put(sv * SLOTS + (mesh ? SH_MESH : SH_VOX), p, sg, sg, cs, sn, T);
 	}
 }

@@ -42,6 +42,7 @@ varying vec4 v_uv23;
 varying flat vec4 v_w;    // веса видов
 varying flat vec4 v_cell; // клетка вида 0 (i, j), ключи (слой a, слой b)
 varying flat float v_kb;  // вес ключа b
+varying flat float v_lod_keep;   // 27.11: плавная смена LOD 1 ↔ 2 — доля покрытия (1 — весь)
 varying vec3 v_world;
 
 vec3 imp_oct_dec(vec2 u) {
@@ -89,6 +90,13 @@ float imp_key(int k) {
 void vertex() {
 	v_sh_keep = IN_SHADOW_PASS ? shadow_keep : 1.0;
 	vec3 c = imp_sphere.xyz;
+	// 27.11: плавная смена LOD 1 ↔ 2 (plant_lod_keep2): ширина экземпляра несёт долю, оси x, z — вернуть
+	float lod_r;
+	v_lod_keep = plant_lod_keep2(MODEL_MATRIX, CAMERA_POSITION_WORLD, lod_r);
+	mat3 mv3 = mat3(MODELVIEW_MATRIX);
+	mv3[0] = mv3[0] / lod_r;
+	mv3[2] = mv3[2] / lod_r;
+	c.xz /= lod_r;
 	// ветер — наклон ствола (как у вокселей: ветви вдали не видны)
 	vec3 cw = plant_move_free(c, vec4(0.0), vec2(0.0), vec4(0.0), terra_time * time_scale);
 	vec3 cv = (MODELVIEW_MATRIX * vec4(cw, 1.0)).xyz;
@@ -99,12 +107,12 @@ void vertex() {
 		rv = vec3(1.0, 0.0, 0.0);
 	}
 	vec3 uv_ = cross(V, rv);
-	float sc = length(MODELVIEW_MATRIX[0].xyz);
+	float sc = length(mv3[0]);
 	vec2 corner = UV * 2.0 - 1.0;
 	float R = imp_sphere.w * sc;
 	VERTEX = cv + (rv * corner.x + uv_ * corner.y) * R;
 	// направление на зрителя и точка вершины — в осях растения
-	mat3 inv = inverse(mat3(MODELVIEW_MATRIX));
+	mat3 inv = inverse(mv3);
 	vec3 d = normalize(inv * V);
 	vec3 q = inv * (VERTEX - cv);
 	vec2 f = imp_hemi(d) * float(IMP_N - 1);
@@ -187,6 +195,12 @@ void fragment() {
 	if (a0.a < thr) {
 		discard;
 	}
+	if (v_lod_keep < 0.999) {      // в полосе смены LOD — узор точек по пикселю (TAA сглаживает до полупрозрачного)
+		vec2 lp = floor(FRAGCOORD.xy) + fract(MODEL_MATRIX[3].xz * 0.61) * 53.0;
+		if (fract(sin(dot(lp, vec2(39.3468, 11.135))) * 43758.5453) > v_lod_keep) {
+			discard;
+		}
+	}
 	vec3 alb = a0.rgb / max(a0.a, 1e-4);
 	vec3 no = imp_oct_dec(at.xy);
 	vec3 nw = normalize(mat3(MODEL_MATRIX) * no);
@@ -200,6 +214,9 @@ void fragment() {
 		alb = mix(alb, snow_color.rgb, sn);
 	}
 	ALBEDO = alb;
+	if (terra_lod_dbg > 0.5 && v_lod_keep < 0.999) {
+		ALBEDO = mix(vec3(1.0, 0.0, 1.0), vec3(1.0, 0.6, 1.0), v_lod_keep);      // импостер в полосе — пурпурный
+	}
 	ALBEDO *= terra_cloud_albedo_view(VERTEX, nv, INV_VIEW_MATRIX) * terra_leaf_tone.rgb;   // CL3: тени облаков; 25.11: тон листвы
 	NORMAL = nv;
 	ROUGHNESS = mix(mix(0.9, mix(0.82, 0.6, top_gloss), leaf), 0.62, sn);

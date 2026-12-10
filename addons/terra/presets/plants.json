@@ -113,7 +113,8 @@
 				"tile": 0.55,
 				"tint": "#ffffff",
 				"tint_top": "#f0a066",
-				"top_from": 0.38,
+				"top_from": 0.45,
+				"top_blend": 0.7,
 				"tint_base": "#8f857c",
 				"dead_tint": "#9b958e",
 				"twig_tint": "#9a7a5a",
@@ -1042,7 +1043,7 @@
 				"tint": "#ffffff",
 				"tint_top": "#f0ece6",
 				"top_from": 0.6,
-				"tint_base": "#4a4038",
+				"tint_base": "#b29c8a",
 				"base_to": 0.1,
 				"dead_tint": "#a8a096",
 				"twig_tint": "#6b4a3a",
@@ -1258,7 +1259,7 @@
 				"tint": "#ffffff",
 				"tint_top": "#e8e4dc",
 				"top_from": 0.55,
-				"tint_base": "#3a332c",
+				"tint_base": "#af9d8a",
 				"base_to": 0.08,
 				"dead_tint": "#9c958a",
 				"twig_tint": "#5c4a3a",
@@ -1477,7 +1478,7 @@
 				"tint": "#ffffff",
 				"tint_top": "#ece8e0",
 				"top_from": 0.55,
-				"tint_base": "#3c352e",
+				"tint_base": "#af9d8b",
 				"base_to": 0.08,
 				"dead_tint": "#a09a90",
 				"twig_tint": "#6a4a36",
@@ -4182,7 +4183,7 @@
 				"tile": 0.6,
 				"tint": "#8f8d87",
 				"tint_top": "#ffffff",
-				"tint_base": "#55524c",
+				"tint_base": "#a59f94",
 				"moss": 0.3,
 				"young_color": "#6a6a5a"
 			},
@@ -4622,7 +4623,7 @@
 				"volume": "alder_grown",
 				"tint": "#6a6058",
 				"tint_top": "#ffffff",
-				"tint_base": "#3a3430",
+				"tint_base": "#807870",
 				"moss": 0.35,
 				"young_color": "#5a4a3a"
 			},
@@ -4694,7 +4695,7 @@
 				"volume": "poplar",
 				"tint": "#a3ab98",
 				"tint_top": "#ffffff",
-				"tint_base": "#4a4840",
+				"tint_base": "#a4a090",
 				"base_to": 0.15,
 				"young_color": "#6a7058"
 			},
@@ -4909,7 +4910,7 @@
 				"volume": "poplar",
 				"tint": "#8e8c86",
 				"tint_top": "#ffffff",
-				"tint_base": "#5a5650",
+				"tint_base": "#a69f95",
 				"base_to": 0.08,
 				"moss": 0.3
 			},
@@ -5565,6 +5566,123 @@
 				"trunk": 0.6,
 				"branch": 0.7,
 				"leaf": 0.8
+			}
+		},
+		"leaf_litter": {
+			"extends": "clover",
+			"name": "Опад: листья и веточки",
+			"latin": "",
+			"group": "ferns",
+			"growth": {
+				"height": 0.04,
+				"height_var": 0.1
+			},
+			"herb": {
+				"blades": 22,
+				"len": 0.07,
+				"len_var": 0.4,
+				"width": 0.045,
+				"tilt": 87,
+				"tilt_var": 0.08,
+				"curve": 6,
+				"droop": 0.0,
+				"twist": 70,
+				"spread": 0.45,
+				"stems": 5,
+				"stem_h": 0.3,
+				"stem_var": 0.5,
+				"stem_r": 0.004,
+				"stem_tilt": 87
+			},
+			"foliage": {
+				"size": 0.06,
+				"aspect": 0.6,
+				"leaflets": 0,
+				"tip": 0.6,
+				"serration": 0.3,
+				"fold": 0.05,
+				"spots": 0.6,
+				"color": "#7a5428",
+				"color_dry": "#a67a3c",
+				"color_dead": "#4e3a24"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"wind": {
+				"trunk": 0.05,
+				"branch": 0.05,
+				"leaf": 0.1
+			}
+		},
+		"thyme": {
+			"extends": "bilberry",
+			"name": "Тимьян ползучий",
+			"latin": "Thymus serpyllum",
+			"growth": {
+				"height": 0.09,
+				"height_var": 0.2
+			},
+			"herb": {
+				"stems": 26,
+				"stem_h": 0.09,
+				"stem_tilt": 55,
+				"spread": 0.24
+			},
+			"foliage": {
+				"size": 0.013,
+				"aspect": 0.6,
+				"density": 90.0,
+				"start": 0.05,
+				"serration": 0.0,
+				"color": "#7ea43a"
+			},
+			"fruits": {
+				"type": "none"
+			}
+		},
+		"velvet_grass": {
+			"extends": "timothy",
+			"name": "Бухарник (злак с метёлками)",
+			"latin": "Holcus lanatus",
+			"growth": {
+				"height": 0.85
+			},
+			"herb": {
+				"blades": 30,
+				"stems": 10,
+				"stem_h": 0.85,
+				"stem_var": 0.3,
+				"spread": 0.1
+			},
+			"fruits": {
+				"size": 0.022,
+				"aspect": 5.0,
+				"color_unripe": "#cdbca6",
+				"color_ripe": "#dcc6b4",
+				"color_cup": "#b89a8a"
+			}
+		},
+		"clover_white": {
+			"extends": "clover",
+			"name": "Клевер ползучий (белый)",
+			"latin": "Trifolium repens",
+			"growth": {
+				"height": 0.16,
+				"height_var": 0.2
+			},
+			"herb": {
+				"blades": 70,
+				"len": 0.09,
+				"spread": 0.26,
+				"stems": 3,
+				"stem_h": 0.15
+			},
+			"flowers": {
+				"color": "#f2efe4",
+				"color_base": "#f2efe4",
+				"center": "#e6dcc8",
+				"center2": "#d8c8b0"
 			}
 		},
 		"clover": {
@@ -7504,21 +7622,48 @@
 				"height": 0.22
 			},
 			"herb": {
-				"blades": 56,
-				"len": 0.24,
-				"len_var": 0.4,
-				"width": 0.035,
-				"tilt": 82,
-				"curve": 40,
-				"droop": 0.5,
-				"spread": 0.22,
-				"stems": 2,
-				"stem_h": 0.25
+				"blades": 70,
+				"len": 0.2,
+				"len_var": 0.45,
+				"width": 0.012,
+				"tilt": 34,
+				"tilt_var": 0.5,
+				"curve": 45,
+				"droop": 0.35,
+				"spread": 0.2,
+				"stems": 1,
+				"stem_h": 0.24
 			},
 			"foliage": {
-				"color": "#5a8a34"
+				"color": "#4e8432"
+			},
+			"card": {
+				"count": 60,
+				"width": 0.2,
+				"height_k": 1.15,
+				"spread": 0.2,
+				"blades": 18
 			},
 			"group": "grasses"
+		},
+		"hogweed": {
+			"extends": "cow_parsley",
+			"name": "Борщевик обыкновенный",
+			"latin": "Heracleum sphondylium",
+			"growth": {
+				"height": 1.7
+			},
+			"card": {
+				"count": 3,
+				"width": 1.1,
+				"height_k": 1.0,
+				"spread": 0.1,
+				"blades": 3,
+				"style": 1,
+				"lean": 0.12,
+				"height_var": 0.0,
+				"wind": 0.06
+			}
 		},
 		"stones_small": {
 			"name": "Щебень, мелкие камни",
