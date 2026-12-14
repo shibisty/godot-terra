@@ -17,6 +17,10 @@ Documentation: **English** (this file) · [Русский](docs/README.ru.md) ·
 * [Game Model Viewer](https://chromewebstore.google.com/detail/game-model-viewer/fekpkhcdiimdfjhiamaadhpmfiikknof?authuser=0&hl=en)
   — browser extension for viewing game resources (models, textures).
 * [shibisty/godot](https://github.com/shibisty/godot) — fork of the Godot engine.
+* **Particle editor** – [shibisty/particles-editor](https://github.com/shibisty/particles-editor)
+* **Material editor** – [shibisty/material-editor](https://github.com/shibisty/material-editor)
+* **Shader editor** – [shibisty/shader-editor](https://github.com/shibisty/shader-editor)
+* **Sound generator** – [shibisty/sound-generator](https://github.com/shibisty/sound-generator)
 
 [![Patreon](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/cw/shibisty)
 
