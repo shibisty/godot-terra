@@ -4,7 +4,7 @@ setlocal
 rem 25.11: покрытие кронами сверху (test/cover_probe.gd): по правилам и по кадрам строго сверху - сетки / импостеры / воксели / прореженные воксели; снимки с высоты 60 м над поясами.
 rem Около 5-8 минут после загрузки леса. Вывод - cover_probe_out.txt рядом, отчёт и снимки: %APPDATA%\Godot\app_userdata\terrain\cover_probe
 rem Закройте редактор Godot - он делит видеокарту.
-set GODOT=%USERPROFILE%\Documents\ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe
+set GODOT=%USERPROFILE%\Documents\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist "%GODOT%" (
   echo Не найден %GODOT% - поправьте путь в cover_probe.bat
   pause

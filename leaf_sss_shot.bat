@@ -6,7 +6,7 @@ rem против солнца, крона целиком. 0 - без просв�
 rem усиленный; b - только свет сквозь крону, усиленный (видно, работает ли каждая часть на этой сборке).
 rem d1 - лепесток пурпурным, d2 - BACKLIGHT 0, d3 - BACKLIGHT x10 (проверка, что просвет вообще доходит до света).
 rem Снимки: %APPDATA%\Godot\app_userdata\terrain\leaf_sss
-set GODOT=%USERPROFILE%\Documents\ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe
+set GODOT=%USERPROFILE%\Documents\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist "%GODOT%" (
   echo Не найден %GODOT% - поправьте путь в leaf_sss_shot.bat
   pause

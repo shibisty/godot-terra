@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal
 rem 12.11: кусты с ягодами крупно - слева сетка LOD 0, в середине сетка LOD 1, справа карточки ветвей (IM2).
 rem Ищем куст, у которого вдали чёрные квадраты над листвой. Картинки - в %APPDATA%\Godot\app_userdata\terrain\shrub_shot.
-set GODOT=%USERPROFILE%\Documents\ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe
+set GODOT=%USERPROFILE%\Documents\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist "%GODOT%" (
   echo Не найден %GODOT% - поправьте путь в shrub_shot.bat
   pause

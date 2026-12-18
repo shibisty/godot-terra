@@ -3,7 +3,8 @@ extends RefCounted
 ## VP11: возможности движка Mariner (патченный Godot 4.7.2) — по наличию свойств и методов, без сравнения версий:
 ## на стоковом Godot всего этого нет, и ничего не включается (вызовы — через set() / call(), скрипты разбираются везде).
 ##   E10 — кэш теней солнца (RenderingServer.directional_shadow_cache_*);
-##   E11 — контактные тени (DirectionalLight3D.contact_shadow_length);
+##   E11 — контактные тени (DirectionalLight3D.contact_shadow_length); на Godot 4.8 — его экранные контактные тени
+##         (настройка проекта rendering/lights_and_shadows/contact_shadow/enabled, Light3D.shadow_contact_shadows_allow);
 ##   E13 — отсечение закрытого по Hi-Z для всех экземпляров (Viewport.use_hiz_occlusion_culling);
 ##   E14b — отсечение экземпляров indirect MultiMesh по каскадам теней (multimesh_set_indirect_shadow_culling);
 ##   E15a — размытие движением, E15b — блики объектива (CameraAttributes.motion_blur_* / lens_*);
@@ -78,7 +79,7 @@ static func _detect(f: String) -> bool:
 		"e10":
 			return ClassDB.class_has_method("RenderingServer", "directional_shadow_cache_set_enabled")
 		"e11":
-			return _has_prop("DirectionalLight3D", "contact_shadow_length")
+			return _has_prop("DirectionalLight3D", "contact_shadow_length") or _has_prop("DirectionalLight3D", "shadow_contact_shadows_allow")
 		"e13":
 			return _has_prop("Viewport", "use_hiz_occlusion_culling")
 		"e14b":
@@ -229,11 +230,27 @@ static func shadow_cache_stats() -> Dictionary:
 
 # ---------------- E11: контактные тени ----------------
 
+static var _contact_m := 0.0 ## Godot 4.8: длина не задаётся (качество «Medium» проекта) - что просили, для строк состояния
+
+
 static func set_contact_shadow(light: DirectionalLight3D, length_m: float) -> bool:
 	if light == null or not has("e11"):
 		return false
-	light.set("contact_shadow_length", maxf(length_m, 0.0))
+	if "contact_shadow_length" in light:
+		light.set("contact_shadow_length", maxf(length_m, 0.0))
+	elif "shadow_contact_shadows_allow" in light:
+		# Godot 4.8 (решение D1 переноса): экранные контактные тени на весь проект, солнцу - разрешить.
+		light.set("shadow_contact_shadows_allow", true)
+		ProjectSettings.set_setting("rendering/lights_and_shadows/contact_shadow/enabled", length_m > 0.0)
+	_contact_m = maxf(length_m, 0.0)
 	return true
+
+
+## Длина контактных теней солнца (м; 0 - выкл): E11 - со свойства, Godot 4.8 - последняя заданная.
+static func contact_shadow_length(light: DirectionalLight3D) -> float:
+	if light != null and "contact_shadow_length" in light:
+		return float(light.get("contact_shadow_length"))
+	return _contact_m if has("e11") else 0.0
 
 
 # ---------------- E13: Hi-Z для всех экземпляров ----------------

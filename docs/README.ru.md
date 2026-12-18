@@ -1,7 +1,7 @@
 # Terrain Studio (terrain)
 
 Многоуровневый инструмент рельефа, зон поверхностей и деталей на своей сборке Godot 4.7.2 (Mariner,
-`..\ship-simulator\engine\bin`). План — проект xray-1.7, `claude/terrain_tool_plan.md` (этапы TS0–TS15, флора FL).
+`..\godot\mariner\bin`). План — проект xray-1.7, `claude/terrain_tool_plan.md` (этапы TS0–TS15, флора FL).
 
 Сделано: **TS0** (каркас), **TS1** (данные мира, пирамида LOD, подгрузка, плавающее начало, импорт/экспорт, DEM),
 **TS2** (рельеф CDLOD до горизонта с морфингом, высоты на GPU, процедурный материал, коллизия Jolt),

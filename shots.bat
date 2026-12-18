@@ -6,7 +6,7 @@ rem Наборы - в test/stand_shots.gd (SETS): cover - покров у зем
 rem sky - небо: солнце и луна днём и ночью, лунный свет, облака, Персеиды, ярусы облаков; views - три вида замера; break - излом дерева ЛКМ; fire - поджог СКМ днём и ночью; wet - мокрость и снег движка на поляне и под навесом; aa / aa_off - край листвы движка (AA1) и прежний порог; aa_fsr3 / aa_dlaa - тот же край с FSR 3.1 и с DLAA; forest - лес по референсам: против солнца, по солнцу, опушка, вдаль, кора и мох вблизи; light_dbg - ствол без части света (FL1, DDGI, GTAO); ground - земля в лесу: пятна солнца, тени, основание. Кадры и index.txt - в %APPDATA%\Godot\app_userdata\terrain\shots\<набор>_<время>.
 set SET=%1
 if "%SET%"=="" set SET=cover
-set GODOT=%USERPROFILE%\Documents\ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe
+set GODOT=%USERPROFILE%\Documents\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist "%GODOT%" (
   echo Не найден %GODOT% - поправьте путь в shots.bat
   pause

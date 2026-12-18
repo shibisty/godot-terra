@@ -1744,7 +1744,7 @@ func _begin() -> void:
 			sn.directional_shadow_max_distance, sn.directional_shadow_split_1, sn.directional_shadow_split_2,
 			sn.directional_shadow_split_3, sn.shadow_blur,
 			int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", -1)),
-			str(sn.get("contact_shadow_length")) if "contact_shadow_length" in sn else "-",
+			str(TerraEngine.contact_shadow_length(sn)) if TerraEngine.has("e11") else "-",
 			str(_g.forest.grass.cast_shadows) if _g.forest and _g.forest.grass else "-", str(StandSettings.adv.get("grass_shadow", "-")),
 			str(StandSettings.adv.get("gtao", "-")), str(StandSettings.adv.get("rt_shadows", "-")), str(StandSettings.adv.get("ddgi", "-"))])
 
@@ -3228,7 +3228,7 @@ func _apply_off(v: Dictionary) -> void:
 		"alb": RT_FOREST.crown_albedo_k, "rtf": tr.rt_forest if tr else false, "op": RT_FOREST.opacity_k,
 		"ts": RT_FOREST.crown_two_sided, "amt": _g.exposure.amount if _g.exposure else 0.6,
 		"sc": RT_FOREST.crown_scatter, "blur": _g.sun.shadow_blur if _g.sun else 1.5,
-		"contact": float(_g.sun.get("contact_shadow_length")) if _g.sun and "contact_shadow_length" in _g.sun else 0.0,
+		"contact": TerraEngine.contact_shadow_length(_g.sun),
 		"gsh": _g.forest.grass.cast_shadows if _g.forest and _g.forest.grass else false,
 		"split1": _g.sun.directional_shadow_split_1 if _g.sun else 0.025, "matq": _g.terrain.material_quality,
 		"tpom": _g.terrain.parallax_distance, "psh": _g.terrain.parallax_shadow, "pao": _g.terrain.parallax_ao, "micro": _g.terrain.renderer.get("micro_distance"),

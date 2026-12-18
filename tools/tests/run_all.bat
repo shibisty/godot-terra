@@ -1,11 +1,11 @@
 @echo off
 rem Тесты GDScript (tests\unit\test_*.gd) в godot --headless.
 rem   tools\tests\run_all.bat [путь к godot ...console.exe] [--filter подстрока]
-rem По умолчанию — своя сборка ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe.
+rem По умолчанию — своя сборка godot\mariner\bin\godot.windows.editor.x86_64.console.exe.
 setlocal
 set ROOT=%~dp0..\..
 set GODOT=%1
-if "%GODOT%"=="" set GODOT=%USERPROFILE%\Documents\ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe
+if "%GODOT%"=="" set GODOT=%USERPROFILE%\Documents\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not "%1"=="" shift
 set UD=%TEMP%\terra_test_userdata
 if exist "%UD%" rmdir /s /q "%UD%"

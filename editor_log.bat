@@ -2,7 +2,7 @@
 chcp 65001 >nul
 rem 24.11: редактор с записью всего вывода (и отчёта о падении: CrashHandlerException + обратная трасса) в файл
 rem editor_log.txt рядом с этим bat. Работайте как обычно; после вылета пришлите «готово» - файл прочитаю сам.
-set GODOT=%USERPROFILE%\Documents\ship-simulator\engine\bin\godot.windows.editor.x86_64.console.exe
+set GODOT=%USERPROFILE%\Documents\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist "%GODOT%" (
   echo Не найден %GODOT% - поправьте путь в editor_log.bat
   pause
