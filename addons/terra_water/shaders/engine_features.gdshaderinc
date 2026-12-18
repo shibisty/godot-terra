@@ -1,2 +1,0 @@
-#define MARINER_ENGINE
-#define MARINER_OPAQUE_LATE
