@@ -1,0 +1,3160 @@
+[
+ {
+  "name": "Mud",
+  "label": "app.packMud",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm8igysap",
+   "name": "Mud",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "pos": [
+      440,
+      0
+     ],
+     "props": {
+      "Scale": 2.2,
+      "ClusterSize": 0.6,
+      "Entropy": 0.55,
+      "Decay": 0.6,
+      "Gain": 0.56,
+      "Lacunarity": 2.1,
+      "Ridged": 0,
+      "GenEntropy": 0.35,
+      "levels": 11,
+      "seed": 3
+     },
+     "title": "Relief: 0.45 m … 0.3 mm, entropy per cluster"
+    },
+    {
+     "id": "basin",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      380
+     ],
+     "props": {
+      "Scale": 0.55,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Basins (where water stands)"
+    },
+    {
+     "id": "basinK",
+     "type": "cv.maprange",
+     "pos": [
+      680,
+      380
+     ],
+     "props": {
+      "FromMin": 0.3,
+      "FromMax": 0.7,
+      "ToMin": -0.25,
+      "ToMax": 0.25
+     }
+    },
+    {
+     "id": "sand",
+     "type": "tex.grain",
+     "pos": [
+      440,
+      560
+     ],
+     "props": {
+      "Size": 0.0018,
+      "Spread": 0.6,
+      "seed": 2
+     },
+     "title": "Sand grains (1.8 mm)"
+    },
+    {
+     "id": "sandK",
+     "type": "cv.math",
+     "pos": [
+      680,
+      560
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.04
+     }
+    },
+    {
+     "id": "h0",
+     "type": "cv.math",
+     "pos": [
+      900,
+      300
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      300
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Height"
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "pos": [
+      1300,
+      0
+     ],
+     "props": {
+      "stops": "0.3:#2a2018, 0.6:#47372a, 0.9:#685541"
+     },
+     "title": "Mud colour"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      -80
+     ],
+     "props": {
+      "stops": "0:#a6978a, 0.5:#e4dbd0, 1:#ffffff"
+     },
+     "title": "Cluster tint"
+    },
+    {
+     "id": "tint",
+     "type": "col.mix",
+     "pos": [
+      1520,
+      0
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "sandR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      680
+     ],
+     "props": {
+      "stops": "0:#8e857d, 0.45:#eee9e2, 0.8:#ffffff, 1:#fff3e2"
+     },
+     "title": "Grain tone"
+    },
+    {
+     "id": "tint2",
+     "type": "col.mix",
+     "pos": [
+      1740,
+      0
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "poros",
+     "type": "cv.maprange",
+     "pos": [
+      900,
+      100
+     ],
+     "props": {
+      "ToMin": 0.6,
+      "ToMax": 0.95
+     },
+     "title": "Porosity by cluster"
+    },
+    {
+     "id": "rough",
+     "type": "cv.maprange",
+     "pos": [
+      1080,
+      100
+     ],
+     "props": {
+      "ToMin": 0.9,
+      "ToMax": 0.72
+     },
+     "title": "Roughness by cluster"
+    },
+    {
+     "id": "fine",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      200
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Detail below the pixel"
+    },
+    {
+     "id": "fineK",
+     "type": "cv.math",
+     "pos": [
+      1300,
+      200
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.08
+     }
+    },
+    {
+     "id": "roughT",
+     "type": "cv.math",
+     "pos": [
+      1520,
+      160
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "nrm",
+     "type": "nrm.bump",
+     "pos": [
+      1300,
+      420
+     ],
+     "props": {
+      "Depth": 0.06
+     },
+     "title": "Relief: 6 cm"
+    },
+    {
+     "id": "nb",
+     "type": "nrm.blend",
+     "pos": [
+      1520,
+      460
+     ],
+     "props": {
+      "mode": "rnm",
+      "Factor": 0.35
+     },
+     "title": "Grains on it"
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      1980,
+      120
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2240,
+      160
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "basin",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "sand",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "basin",
+      "Fac"
+     ],
+     "to": [
+      "basinK",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Height"
+     ],
+     "to": [
+      "sandK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "h0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "basinK",
+      "Result"
+     ],
+     "to": [
+      "h0",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h0",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sandK",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "tint",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "tint",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Fac"
+     ],
+     "to": [
+      "sandR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "tint",
+      "Result"
+     ],
+     "to": [
+      "tint2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sandR",
+      "Color"
+     ],
+     "to": [
+      "tint2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "poros",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "rough",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Fine"
+     ],
+     "to": [
+      "fine",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Fine"
+     ],
+     "to": [
+      "fine",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "fine",
+      "Value"
+     ],
+     "to": [
+      "fineK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "rough",
+      "Result"
+     ],
+     "to": [
+      "roughT",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fineK",
+      "Value"
+     ],
+     "to": [
+      "roughT",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nrm",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "nrm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "nrm",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Detail"
+     ]
+    },
+    {
+     "from": [
+      "tint2",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nb",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "poros",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Porosity"
+     ]
+    },
+    {
+     "from": [
+      "roughT",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Roughness"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   }
+  },
+  "names": {
+   "ru": "Грязь",
+   "uk": "Багнюка"
+  }
+ },
+ {
+  "name": "Dry",
+  "label": "app.packDry",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm8itx5gq",
+   "name": "Dry",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      -160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "inv",
+     "type": "cv.math",
+     "pos": [
+      440,
+      40
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     },
+     "title": "High first"
+    },
+    {
+     "id": "wetAgain",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      -200
+     ],
+     "props": {
+      "Scale": 2.5,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Re-wetting spots"
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "pos": [
+      700,
+      0
+     ],
+     "props": {
+      "Width": 0.15
+     },
+     "title": "Drying front"
+    },
+    {
+     "id": "cn",
+     "type": "tex.cracknet",
+     "pos": [
+      440,
+      260
+     ],
+     "props": {
+      "Scale": 3,
+      "Width": 0.02,
+      "Warp": 0.35,
+      "Erosion": 0.45,
+      "Detail": 0.65,
+      "levels": 3,
+      "seed": 2
+     },
+     "title": "Crust cracks: natural"
+    },
+    {
+     "id": "late",
+     "type": "cv.smoothstep",
+     "pos": [
+      700,
+      200
+     ],
+     "props": {
+      "Min": 0.55,
+      "Max": 0.95
+     },
+     "title": "Cracks when nearly dry"
+    },
+    {
+     "id": "crkA",
+     "type": "cv.math",
+     "pos": [
+      940,
+      260
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "crH",
+     "type": "cv.math",
+     "pos": [
+      940,
+      380
+     ],
+     "props": {
+      "op": "multiply"
+     },
+     "title": "Curled plates"
+    },
+    {
+     "id": "crkN",
+     "type": "nrm.bump",
+     "pos": [
+      1160,
+      380
+     ],
+     "props": {
+      "Depth": 0.01
+     }
+    },
+    {
+     "id": "grain",
+     "type": "tex.grain",
+     "pos": [
+      440,
+      560
+     ],
+     "props": {
+      "Size": 0.0012,
+      "Spread": 0.7,
+      "seed": 5
+     },
+     "title": "Silt and sand (1.2 mm)"
+    },
+    {
+     "id": "fineN",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      740
+     ],
+     "props": {
+      "Scale": 900,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Fine noise"
+    },
+    {
+     "id": "gK",
+     "type": "cv.math",
+     "pos": [
+      700,
+      560
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.75
+     }
+    },
+    {
+     "id": "nK",
+     "type": "cv.math",
+     "pos": [
+      700,
+      740
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.25
+     }
+    },
+    {
+     "id": "g",
+     "type": "cv.math",
+     "pos": [
+      940,
+      620
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Grainy crust"
+    },
+    {
+     "id": "nb",
+     "type": "nrm.blend",
+     "pos": [
+      1380,
+      440
+     ],
+     "props": {
+      "mode": "rnm",
+      "Factor": 0.4
+     }
+    },
+    {
+     "id": "dry",
+     "type": "state.dry",
+     "pos": [
+      1620,
+      100
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1880,
+      120
+     ],
+     "props": {
+      "preview": "Mud"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "inv",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "inv",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "wetAgain",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "wetAgain",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "cn",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "late",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "late",
+      "Result"
+     ],
+     "to": [
+      "crkA",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "cn",
+      "Mask"
+     ],
+     "to": [
+      "crkA",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "late",
+      "Result"
+     ],
+     "to": [
+      "crH",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "cn",
+      "Height"
+     ],
+     "to": [
+      "crH",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "crH",
+      "Value"
+     ],
+     "to": [
+      "crkN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "crkN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "grain",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "fineN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "grain",
+      "Fac"
+     ],
+     "to": [
+      "gK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fineN",
+      "Fac"
+     ],
+     "to": [
+      "nK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "gK",
+      "Value"
+     ],
+     "to": [
+      "g",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "nK",
+      "Value"
+     ],
+     "to": [
+      "g",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "crkN",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "grain",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Detail"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "dry",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "dry",
+      "Dryness"
+     ]
+    },
+    {
+     "from": [
+      "crkA",
+      "Value"
+     ],
+     "to": [
+      "dry",
+      "Cracks"
+     ]
+    },
+    {
+     "from": [
+      "nb",
+      "Normal"
+     ],
+     "to": [
+      "dry",
+      "CrackNormal"
+     ]
+    },
+    {
+     "from": [
+      "g",
+      "Value"
+     ],
+     "to": [
+      "dry",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "dry",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Dry": {
+     "target": 1,
+     "up": 20,
+     "down": 6,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Сухо",
+   "uk": "Сухо"
+  }
+ },
+ {
+  "name": "Wet",
+  "label": "app.packWet",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm8inwksr",
+   "name": "Wet",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      120
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -120
+     ]
+    },
+    {
+     "id": "drops",
+     "type": "tex.noise",
+     "pos": [
+      300,
+      -160
+     ],
+     "props": {
+      "Scale": 30,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Where drops land first"
+    },
+    {
+     "id": "wetF",
+     "type": "state.front",
+     "pos": [
+      600,
+      -60
+     ],
+     "props": {
+      "Width": 0.15
+     },
+     "title": "Wetting / drying front"
+    },
+    {
+     "id": "level",
+     "type": "cv.maprange",
+     "pos": [
+      600,
+      160
+     ],
+     "props": {
+      "FromMin": 0.3,
+      "FromMax": 1,
+      "ToMin": -0.6,
+      "ToMax": 0.62
+     },
+     "title": "Water level rises from 30 %"
+    },
+    {
+     "id": "rate",
+     "type": "cv.maprange",
+     "pos": [
+      600,
+      400
+     ],
+     "props": {
+      "FromMin": 0.3,
+      "FromMax": 1,
+      "ToMax": 0.6
+     },
+     "title": "Drops only while it rains (rising)"
+    },
+    {
+     "id": "rip",
+     "type": "nrm.ripples",
+     "pos": [
+      880,
+      400
+     ],
+     "props": {
+      "Scale": 28,
+      "Strength": 0.7
+     }
+    },
+    {
+     "id": "wet",
+     "type": "state.wet",
+     "pos": [
+      900,
+      0
+     ]
+    },
+    {
+     "id": "pond",
+     "type": "state.puddle",
+     "pos": [
+      1180,
+      120
+     ],
+     "props": {
+      "Relief": 0.06,
+      "Edge": 0.03
+     },
+     "title": "Standing water"
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1460,
+      120
+     ],
+     "props": {
+      "preview": "Mud"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "drops",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "drops",
+      "Fac"
+     ],
+     "to": [
+      "wetF",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "wetF",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Amount"
+     ],
+     "to": [
+      "level",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Trend"
+     ],
+     "to": [
+      "rate",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "rip",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "rate",
+      "Result"
+     ],
+     "to": [
+      "rip",
+      "Rate"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "wet",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "wetF",
+      "Mask"
+     ],
+     "to": [
+      "wet",
+      "Wetness"
+     ]
+    },
+    {
+     "from": [
+      "wet",
+      "Surface"
+     ],
+     "to": [
+      "pond",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "level",
+      "Result"
+     ],
+     "to": [
+      "pond",
+      "Level"
+     ]
+    },
+    {
+     "from": [
+      "rip",
+      "Normal"
+     ],
+     "to": [
+      "pond",
+      "Ripples"
+     ]
+    },
+    {
+     "from": [
+      "pond",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Wet": {
+     "target": 0.8,
+     "up": 20,
+     "down": 40,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мокро",
+   "uk": "Мокро"
+  }
+ },
+ {
+  "name": "Frozen",
+  "label": "app.packFrozen",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm8i71lws",
+   "name": "Frozen",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -140
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      -140
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "thaw",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      -200
+     ],
+     "props": {
+      "Scale": 3,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "title": "Thaw patches"
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "pos": [
+      700,
+      -60
+     ],
+     "props": {
+      "Width": 0.12
+     },
+     "title": "Freezing front"
+    },
+    {
+     "id": "crk",
+     "type": "tex.cracknet",
+     "pos": [
+      440,
+      420
+     ],
+     "props": {
+      "Scale": 2.5,
+      "Width": 0.006,
+      "Warp": 0.3,
+      "Erosion": 0.2,
+      "Detail": 0.5,
+      "levels": 2,
+      "seed": 4
+     },
+     "title": "Ice cracks"
+    },
+    {
+     "id": "crkN",
+     "type": "nrm.bump",
+     "pos": [
+      700,
+      420
+     ],
+     "props": {
+      "Depth": -0.002
+     }
+    },
+    {
+     "id": "poro",
+     "type": "cv.maprange",
+     "pos": [
+      440,
+      120
+     ],
+     "props": {
+      "ToMin": 0.3,
+      "ToMax": 0.75
+     },
+     "title": "More on porous ground"
+    },
+    {
+     "id": "frost",
+     "type": "cv.math",
+     "pos": [
+      700,
+      120
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "cry",
+     "type": "tex.grain",
+     "pos": [
+      440,
+      240
+     ],
+     "props": {
+      "Size": 0.0015,
+      "Spread": 0.8,
+      "seed": 9
+     },
+     "title": "Crystals (1.5 mm)"
+    },
+    {
+     "id": "cryK",
+     "type": "cv.math",
+     "pos": [
+      700,
+      240
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.7
+     }
+    },
+    {
+     "id": "topK",
+     "type": "cv.math",
+     "pos": [
+      700,
+      320
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.3
+     },
+     "title": "Tops first"
+    },
+    {
+     "id": "cryT",
+     "type": "cv.math",
+     "pos": [
+      900,
+      260
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "ice",
+     "type": "state.ice",
+     "pos": [
+      1160,
+      80
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1420,
+      100
+     ],
+     "props": {
+      "preview": "Mud"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Water"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "thaw",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "thaw",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "crk",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "crkN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "crkN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Porosity"
+     ],
+     "to": [
+      "poro",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "frost",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "poro",
+      "Result"
+     ],
+     "to": [
+      "frost",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "cry",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Fac"
+     ],
+     "to": [
+      "cryK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "topK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "cryK",
+      "Value"
+     ],
+     "to": [
+      "cryT",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "topK",
+      "Value"
+     ],
+     "to": [
+      "cryT",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "ice",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "ice",
+      "Freeze"
+     ]
+    },
+    {
+     "from": [
+      "frost",
+      "Value"
+     ],
+     "to": [
+      "ice",
+      "Frost"
+     ]
+    },
+    {
+     "from": [
+      "crkN",
+      "Normal"
+     ],
+     "to": [
+      "ice",
+      "CrackNormal"
+     ]
+    },
+    {
+     "from": [
+      "cryT",
+      "Value"
+     ],
+     "to": [
+      "ice",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Normal"
+     ],
+     "to": [
+      "ice",
+      "CrystalNormal"
+     ]
+    },
+    {
+     "from": [
+      "ice",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Frozen": {
+     "target": 1,
+     "up": 12,
+     "down": 18,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Замёрзло",
+   "uk": "Замерзло"
+  }
+ },
+ {
+  "name": "Snow",
+  "label": "app.packSnow",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm8i4os7t",
+   "name": "Snow",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      200
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      -160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "drift",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      -220
+     ],
+     "props": {
+      "Scale": 2.2,
+      "Detail": 3,
+      "Roughness": 0.5
+     },
+     "title": "Drifts"
+    },
+    {
+     "id": "hK",
+     "type": "cv.math",
+     "pos": [
+      440,
+      0
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.6
+     }
+    },
+    {
+     "id": "dK",
+     "type": "cv.math",
+     "pos": [
+      660,
+      -160
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.4
+     }
+    },
+    {
+     "id": "rise",
+     "type": "cv.math",
+     "pos": [
+      880,
+      -80
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Low spots and drifts first"
+    },
+    {
+     "id": "cov",
+     "type": "state.front",
+     "pos": [
+      1100,
+      -80
+     ],
+     "props": {
+      "Width": 0.12
+     },
+     "title": "Snow front"
+    },
+    {
+     "id": "rK",
+     "type": "cv.math",
+     "pos": [
+      880,
+      60
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.9
+     }
+    },
+    {
+     "id": "tRaw",
+     "type": "cv.math",
+     "pos": [
+      1100,
+      60
+     ],
+     "props": {
+      "op": "subtract"
+     }
+    },
+    {
+     "id": "tK",
+     "type": "cv.math",
+     "pos": [
+      1300,
+      60
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 2.2
+     }
+    },
+    {
+     "id": "thick",
+     "type": "cv.smoothstep",
+     "pos": [
+      1500,
+      60
+     ],
+     "props": {
+      "Min": 0,
+      "Max": 1
+     },
+     "title": "Thickness"
+    },
+    {
+     "id": "cry",
+     "type": "tex.grain",
+     "pos": [
+      440,
+      160
+     ],
+     "props": {
+      "Size": 0.0025,
+      "Spread": 0.7,
+      "seed": 4
+     },
+     "title": "Snow crystals (2.5 mm)"
+    },
+    {
+     "id": "dirtN",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      340
+     ],
+     "props": {
+      "Scale": 5,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "title": "Mud mixed in"
+    },
+    {
+     "id": "dirtS",
+     "type": "cv.smoothstep",
+     "pos": [
+      660,
+      340
+     ],
+     "props": {
+      "Min": 0.52,
+      "Max": 0.72
+     }
+    },
+    {
+     "id": "speck",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      500
+     ],
+     "props": {
+      "Scale": 70,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Specks"
+    },
+    {
+     "id": "speckS",
+     "type": "cv.smoothstep",
+     "pos": [
+      660,
+      500
+     ],
+     "props": {
+      "Min": 0.66,
+      "Max": 0.74
+     }
+    },
+    {
+     "id": "speckK",
+     "type": "cv.math",
+     "pos": [
+      880,
+      500
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.6
+     }
+    },
+    {
+     "id": "dm",
+     "type": "def.map",
+     "pos": [
+      440,
+      660
+     ]
+    },
+    {
+     "id": "trod",
+     "type": "cv.math",
+     "pos": [
+      660,
+      660
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 30
+     },
+     "title": "Trodden: mud squeezed up"
+    },
+    {
+     "id": "d1",
+     "type": "cv.math",
+     "pos": [
+      880,
+      380
+     ],
+     "props": {
+      "op": "maximum"
+     }
+    },
+    {
+     "id": "d2",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      420
+     ],
+     "props": {
+      "op": "maximum"
+     }
+    },
+    {
+     "id": "dirt",
+     "type": "cv.smoothstep",
+     "pos": [
+      1300,
+      420
+     ],
+     "props": {
+      "Min": 0,
+      "Max": 1
+     }
+    },
+    {
+     "id": "soft",
+     "type": "tex.noise",
+     "pos": [
+      660,
+      800
+     ],
+     "props": {
+      "Scale": 1.2,
+      "Detail": 6,
+      "Roughness": 0.62
+     },
+     "title": "Snow relief"
+    },
+    {
+     "id": "softK",
+     "type": "cv.math",
+     "pos": [
+      880,
+      800
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.4
+     }
+    },
+    {
+     "id": "thK",
+     "type": "cv.math",
+     "pos": [
+      880,
+      900
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.6
+     }
+    },
+    {
+     "id": "relief",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      860
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Relief: thickness + drifts"
+    },
+    {
+     "id": "softN",
+     "type": "nrm.bump",
+     "pos": [
+      1280,
+      860
+     ],
+     "props": {
+      "Depth": 0.06
+     }
+    },
+    {
+     "id": "snow",
+     "type": "state.snow",
+     "pos": [
+      1560,
+      120
+     ],
+     "props": {
+      "Depth": 0.3
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1820,
+      140
+     ],
+     "props": {
+      "preview": "Mud"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "drift",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "hK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "drift",
+      "Fac"
+     ],
+     "to": [
+      "dK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hK",
+      "Value"
+     ],
+     "to": [
+      "rise",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dK",
+      "Value"
+     ],
+     "to": [
+      "rise",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "rise",
+      "Value"
+     ],
+     "to": [
+      "cov",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "cov",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "rise",
+      "Value"
+     ],
+     "to": [
+      "rK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Amount"
+     ],
+     "to": [
+      "tRaw",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "rK",
+      "Value"
+     ],
+     "to": [
+      "tRaw",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "tRaw",
+      "Value"
+     ],
+     "to": [
+      "tK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "tK",
+      "Value"
+     ],
+     "to": [
+      "thick",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "cry",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "dirtN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "dirtN",
+      "Fac"
+     ],
+     "to": [
+      "dirtS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "speck",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "speck",
+      "Fac"
+     ],
+     "to": [
+      "speckS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "speckS",
+      "Result"
+     ],
+     "to": [
+      "speckK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dm",
+      "Depth"
+     ],
+     "to": [
+      "trod",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dirtS",
+      "Result"
+     ],
+     "to": [
+      "d1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "speckK",
+      "Value"
+     ],
+     "to": [
+      "d1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "d1",
+      "Value"
+     ],
+     "to": [
+      "d2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "trod",
+      "Value"
+     ],
+     "to": [
+      "d2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "d2",
+      "Value"
+     ],
+     "to": [
+      "dirt",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "soft",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "soft",
+      "Fac"
+     ],
+     "to": [
+      "softK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "thick",
+      "Result"
+     ],
+     "to": [
+      "thK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "softK",
+      "Value"
+     ],
+     "to": [
+      "relief",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "thK",
+      "Value"
+     ],
+     "to": [
+      "relief",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "relief",
+      "Value"
+     ],
+     "to": [
+      "softN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "softN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "snow",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "cov",
+      "Mask"
+     ],
+     "to": [
+      "snow",
+      "Coverage"
+     ]
+    },
+    {
+     "from": [
+      "softN",
+      "Normal"
+     ],
+     "to": [
+      "snow",
+      "SnowNormal"
+     ]
+    },
+    {
+     "from": [
+      "thick",
+      "Result"
+     ],
+     "to": [
+      "snow",
+      "Thickness"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Fac"
+     ],
+     "to": [
+      "snow",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Normal"
+     ],
+     "to": [
+      "snow",
+      "GlintNormal"
+     ]
+    },
+    {
+     "from": [
+      "dirt",
+      "Result"
+     ],
+     "to": [
+      "snow",
+      "Dirt"
+     ]
+    },
+    {
+     "from": [
+      "snow",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Snow": {
+     "target": 0.6,
+     "up": 15,
+     "down": 30,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Снег",
+   "uk": "Сніг"
+  }
+ },
+ {
+  "name": "Mud road",
+  "label": "app.packMudRoad",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm8icam1u",
+   "name": "Mud road",
+   "nodes": [
+    {
+     "id": "mud",
+     "type": "mat.shader",
+     "pos": [
+      40,
+      40
+     ],
+     "props": {
+      "shader": "Mud"
+     }
+    },
+    {
+     "id": "press",
+     "type": "def.surface",
+     "pos": [
+      320,
+      60
+     ],
+     "props": {
+      "Relief": 0.06,
+      "Seep": 0.5
+     },
+     "title": "Prints"
+    },
+    {
+     "id": "dry",
+     "type": "state.apply",
+     "pos": [
+      600,
+      0
+     ],
+     "props": {
+      "state": "Dry"
+     }
+    },
+    {
+     "id": "wet",
+     "type": "state.apply",
+     "pos": [
+      840,
+      0
+     ],
+     "props": {
+      "state": "Wet"
+     }
+    },
+    {
+     "id": "ice",
+     "type": "state.apply",
+     "pos": [
+      1080,
+      0
+     ],
+     "props": {
+      "state": "Frozen"
+     }
+    },
+    {
+     "id": "snow",
+     "type": "state.apply",
+     "pos": [
+      1320,
+      0
+     ],
+     "props": {
+      "state": "Snow"
+     }
+    },
+    {
+     "id": "geo",
+     "type": "in.texcoord",
+     "pos": [
+      1080,
+      300
+     ]
+    },
+    {
+     "id": "xyz",
+     "type": "cv.sepxyz",
+     "pos": [
+      1300,
+      300
+     ]
+    },
+    {
+     "id": "depth",
+     "type": "cv.math",
+     "pos": [
+      1500,
+      300
+     ],
+     "props": {
+      "op": "multiply",
+      "B": -1
+     },
+     "title": "Depth below the top (m)"
+    },
+    {
+     "id": "soil",
+     "type": "mat.soil",
+     "pos": [
+      1700,
+      300
+     ],
+     "props": {},
+     "title": "Soil profile"
+    },
+    {
+     "id": "cut",
+     "type": "cv.smoothstep",
+     "pos": [
+      1700,
+      160
+     ],
+     "props": {
+      "Min": 0.015,
+      "Max": 0.04
+     },
+     "title": "Cut below the top"
+    },
+    {
+     "id": "dm",
+     "type": "def.map",
+     "pos": [
+      1500,
+      460
+     ]
+    },
+    {
+     "id": "loose",
+     "type": "cv.math",
+     "pos": [
+      1700,
+      460
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     },
+     "title": "Dug, not pressed"
+    },
+    {
+     "id": "cutL",
+     "type": "cv.math",
+     "pos": [
+      1900,
+      200
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "pos": [
+      2100,
+      40
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2340,
+      60
+     ],
+     "title": "Mud road"
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "mud",
+      "Surface"
+     ],
+     "to": [
+      "press",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "press",
+      "Surface"
+     ],
+     "to": [
+      "dry",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "dry",
+      "Surface"
+     ],
+     "to": [
+      "wet",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "wet",
+      "Surface"
+     ],
+     "to": [
+      "ice",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "ice",
+      "Surface"
+     ],
+     "to": [
+      "snow",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "geo",
+      "Object"
+     ],
+     "to": [
+      "xyz",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "xyz",
+      "Z"
+     ],
+     "to": [
+      "depth",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "geo",
+      "Object"
+     ],
+     "to": [
+      "soil",
+      "Position"
+     ]
+    },
+    {
+     "from": [
+      "depth",
+      "Value"
+     ],
+     "to": [
+      "soil",
+      "Depth"
+     ]
+    },
+    {
+     "from": [
+      "depth",
+      "Value"
+     ],
+     "to": [
+      "cut",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "snow",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "soil",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "dm",
+      "Compaction"
+     ],
+     "to": [
+      "loose",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "cut",
+      "Result"
+     ],
+     "to": [
+      "cutL",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "loose",
+      "Value"
+     ],
+     "to": [
+      "cutL",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "cutL",
+      "Value"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "dm",
+      "Height"
+     ],
+     "to": [
+      "out",
+      "Displacement"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "block",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Dry": {
+     "target": 0,
+     "up": 20,
+     "down": 6,
+     "auto": false
+    },
+    "Wet": {
+     "target": 0,
+     "up": 20,
+     "down": 40,
+     "auto": false
+    },
+    "Frozen": {
+     "target": 0,
+     "up": 12,
+     "down": 18,
+     "auto": false
+    },
+    "Snow": {
+     "target": 0,
+     "up": 15,
+     "down": 30,
+     "auto": false
+    }
+   },
+   "statePresets": [
+    {
+     "label": "app.presetClean",
+     "targets": {},
+     "names": {
+      "ru": "Чисто",
+      "uk": "Чисто"
+     }
+    },
+    {
+     "label": "app.presetDry",
+     "targets": {
+      "Dry": 1
+     },
+     "names": {
+      "ru": "Сухо",
+      "uk": "Сухо"
+     }
+    },
+    {
+     "label": "app.presetWet",
+     "targets": {
+      "Wet": 0.6
+     },
+     "names": {
+      "ru": "Мокро",
+      "uk": "Мокро"
+     }
+    },
+    {
+     "label": "app.presetPuddles",
+     "targets": {
+      "Wet": 1
+     },
+     "names": {
+      "ru": "Лужи",
+      "uk": "Калюжі"
+     }
+    },
+    {
+     "label": "app.presetFrozen",
+     "targets": {
+      "Wet": 0.35,
+      "Frozen": 1
+     },
+     "names": {
+      "ru": "Замёрзло",
+      "uk": "Замерзло"
+     }
+    },
+    {
+     "label": "app.presetSnow",
+     "targets": {
+      "Frozen": 0.6,
+      "Snow": 0.6
+     },
+     "names": {
+      "ru": "Снег",
+      "uk": "Сніг"
+     }
+    }
+   ]
+  },
+  "names": {
+   "ru": "Грязная дорога",
+   "uk": "Брудна дорога"
+  }
+ }
+]

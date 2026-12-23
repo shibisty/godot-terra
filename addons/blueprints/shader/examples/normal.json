@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "id": "bp_tnkcifoc2",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "map",
+   "type": "vec.mapping",
+   "pos": [
+    300,
+    60
+   ],
+   "props": {
+    "Scale": "3, 3, 1"
+   }
+  },
+  {
+   "id": "img",
+   "type": "tex.image",
+   "pos": [
+    580,
+    40
+   ],
+   "props": {
+    "texture": "FbmNormal",
+    "space": "data"
+   },
+   "title": "Normal image"
+  },
+  {
+   "id": "nm",
+   "type": "vec.normalmap",
+   "pos": [
+    860,
+    60
+   ],
+   "props": {
+    "Strength": 1.6
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    1140,
+    80
+   ],
+   "props": {
+    "Color": "#c8783c"
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "map",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "map",
+    "Vector"
+   ],
+   "to": [
+    "img",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "img",
+    "Color"
+   ],
+   "to": [
+    "nm",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "nm",
+    "Normal"
+   ],
+   "to": [
+    "out",
+    "Normal"
+   ]
+  }
+ ],
+ "type": "shader",
+ "editor": {
+  "pan": [
+   30,
+   40
+  ],
+  "zoom": 0.6
+ },
+ "preview": {}
+}

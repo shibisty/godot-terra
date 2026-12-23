@@ -1,0 +1,95 @@
+{
+ "schema": 1,
+ "id": "bp_vm9a854y1b",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "in",
+   "type": "state.input",
+   "pos": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "front",
+   "type": "state.front",
+   "pos": [
+    320,
+    40
+   ],
+   "props": {
+    "Width": 0.12
+   }
+  },
+  {
+   "id": "wet",
+   "type": "state.wet",
+   "pos": [
+    600,
+    80
+   ]
+  },
+  {
+   "id": "out",
+   "type": "out.state",
+   "pos": [
+    880,
+    100
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "front",
+    "Rise"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "front",
+    "Fall"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Surface"
+   ],
+   "to": [
+    "wet",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "front",
+    "Mask"
+   ],
+   "to": [
+    "wet",
+    "Wetness"
+   ]
+  },
+  {
+   "from": [
+    "wet",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  }
+ ],
+ "type": "material"
+}

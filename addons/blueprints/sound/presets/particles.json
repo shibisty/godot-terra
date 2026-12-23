@@ -1,0 +1,167 @@
+{
+ "key": "particles",
+ "label": "app.exParticles",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xul0me68",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "p",
+    "type": "in.state",
+    "pos": [
+     40,
+     260
+    ],
+    "props": {
+     "name": "Wet"
+    }
+   },
+   {
+    "id": "pud",
+    "type": "in.state",
+    "pos": [
+     40,
+     380
+    ],
+    "props": {
+     "name": "Puddles"
+    }
+   },
+   {
+    "id": "ice",
+    "type": "in.state",
+    "pos": [
+     40,
+     500
+    ],
+    "props": {
+     "name": "Frozen"
+    }
+   },
+   {
+    "id": "imp",
+    "type": "src.particles",
+    "pos": [
+     40,
+     80
+    ],
+    "props": {
+     "channel": "particles"
+    }
+   },
+   {
+    "id": "srf",
+    "type": "srf.surface",
+    "pos": [
+     380,
+     120
+    ],
+    "props": {
+     "material": "stone"
+    }
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     700,
+     160
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "imp",
+     "Impacts"
+    ],
+    "to": [
+     "srf",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "p",
+     "Amount"
+    ],
+    "to": [
+     "srf",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "pud",
+     "Amount"
+    ],
+    "to": [
+     "srf",
+     "Water"
+    ]
+   },
+   {
+    "from": [
+     "ice",
+     "Amount"
+    ],
+    "to": [
+     "srf",
+     "Ice"
+    ]
+   },
+   {
+    "from": [
+     "srf",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "srf",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "rain",
+  "states": {
+   "Wet": {
+    "target": 1,
+    "up": 40,
+    "down": 900,
+    "auto": false,
+    "weather": true
+   },
+   "Puddles": {
+    "target": 0.3,
+    "up": 300,
+    "down": 1800,
+    "auto": false,
+    "weather": true
+   },
+   "Frozen": {
+    "target": 0,
+    "up": 600,
+    "down": 600,
+    "auto": false,
+    "weather": true
+   }
+  },
+  "feed": {
+   "on": true,
+   "rate": 120
+  }
+ }
+}

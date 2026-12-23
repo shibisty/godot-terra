@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dxrwhhg7ojrki"
+path="res://.godot/imported/terra_dunes.glsl-d4b12a851b08e430cbfa358f3b993ab5.res"
+
+[deps]
+
+source_file="res://addons/terra/shaders/terra_dunes.glsl"
+dest_files=["res://.godot/imported/terra_dunes.glsl-d4b12a851b08e430cbfa358f3b993ab5.res"]
+
+[params]
+

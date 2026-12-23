@@ -1,0 +1,327 @@
+{
+ "key": "street",
+ "label": "app.exStreet",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xul57ux4",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "wet",
+    "type": "in.state",
+    "pos": [
+     40,
+     480
+    ],
+    "props": {
+     "name": "Wet"
+    }
+   },
+   {
+    "id": "pud",
+    "type": "in.state",
+    "pos": [
+     40,
+     600
+    ],
+    "props": {
+     "name": "Puddles"
+    }
+   },
+   {
+    "id": "ice",
+    "type": "in.state",
+    "pos": [
+     40,
+     720
+    ],
+    "props": {
+     "name": "Frozen"
+    }
+   },
+   {
+    "id": "snow",
+    "type": "in.state",
+    "pos": [
+     40,
+     840
+    ],
+    "props": {
+     "name": "Snow"
+    }
+   },
+   {
+    "id": "rain",
+    "type": "src.rain",
+    "pos": [
+     360,
+     0
+    ],
+    "props": {
+     "Near": 6,
+     "Far": 50
+    }
+   },
+   {
+    "id": "carRain",
+    "type": "src.rain",
+    "pos": [
+     360,
+     480
+    ],
+    "props": {
+     "Height": 1.4,
+     "Near": 2.2,
+     "Far": 2.6,
+     "Cover": 0.6,
+     "Events": 1500
+    },
+    "title": "Rain on the car"
+   },
+   {
+    "id": "road",
+    "type": "srf.surface",
+    "pos": [
+     700,
+     40
+    ],
+    "props": {
+     "material": "asphalt"
+    },
+    "title": "Road"
+   },
+   {
+    "id": "car",
+    "type": "srf.surface",
+    "pos": [
+     700,
+     480
+    ],
+    "props": {
+     "material": "car"
+    },
+    "title": "Car roof"
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     1000,
+     240
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1300,
+     260
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "rain",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "carRain",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "rain",
+     "Impacts"
+    ],
+    "to": [
+     "road",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "carRain",
+     "Impacts"
+    ],
+    "to": [
+     "car",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "road",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "pud",
+     "Amount"
+    ],
+    "to": [
+     "road",
+     "Water"
+    ]
+   },
+   {
+    "from": [
+     "ice",
+     "Amount"
+    ],
+    "to": [
+     "road",
+     "Ice"
+    ]
+   },
+   {
+    "from": [
+     "snow",
+     "Amount"
+    ],
+    "to": [
+     "road",
+     "Snow"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "car",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "snow",
+     "Amount"
+    ],
+    "to": [
+     "car",
+     "Snow"
+    ]
+   },
+   {
+    "from": [
+     "road",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "road",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "car",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "car",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "rain",
+  "states": {
+   "Wet": {
+    "target": 1,
+    "up": 40,
+    "down": 900,
+    "auto": false,
+    "weather": true
+   },
+   "Puddles": {
+    "target": 0.5,
+    "up": 300,
+    "down": 1800,
+    "auto": false,
+    "weather": true
+   },
+   "Frozen": {
+    "target": 0,
+    "up": 600,
+    "down": 600,
+    "auto": false,
+    "weather": true
+   },
+   "Snow": {
+    "target": 0,
+    "up": 900,
+    "down": 1800,
+    "auto": false,
+    "weather": true
+   }
+  }
+ }
+}

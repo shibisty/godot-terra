@@ -1,0 +1,155 @@
+{
+ "schema": 1,
+ "id": "bp_tnkodk98g",
+ "name": "Water Splash",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    420
+   ]
+  },
+  {
+   "id": "cam",
+   "type": "vec.cameraray",
+   "pos": [
+    300,
+    40
+   ],
+   "props": {
+    "Focal": 2.6,
+    "VanishX": 0.5,
+    "VanishY": 0.68
+   }
+  },
+  {
+   "id": "light",
+   "type": "vec.lightdir",
+   "pos": [
+    300,
+    260
+   ],
+   "props": {
+    "Azimuth": 0.45,
+    "Elevation": 0.62
+   }
+  },
+  {
+   "id": "splash",
+   "type": "fx.splash",
+   "pos": [
+    600,
+    40
+   ],
+   "props": {
+    "Center": "0.5, 0.18, 1.1"
+   }
+  },
+  {
+   "id": "tone",
+   "type": "col.tonemap",
+   "pos": [
+    900,
+    80
+   ],
+   "props": {
+    "curve": "aces"
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    1140,
+    100
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "cam",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "cam",
+    "Origin"
+   ],
+   "to": [
+    "splash",
+    "Origin"
+   ]
+  },
+  {
+   "from": [
+    "cam",
+    "Direction"
+   ],
+   "to": [
+    "splash",
+    "Direction"
+   ]
+  },
+  {
+   "from": [
+    "light",
+    "Direction"
+   ],
+   "to": [
+    "splash",
+    "Light"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "splash",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "splash",
+    "Color"
+   ],
+   "to": [
+    "tone",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "tone",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {
+  "mesh": "plane",
+  "lit": false
+ }
+}

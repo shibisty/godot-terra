@@ -1,0 +1,884 @@
+{
+ "format": "particles-system",
+ "version": 1,
+ "name": "Дождь (столкновения → суб-эмиттеры)",
+ "emitters": [
+  {
+   "id": "rain_1",
+   "name": "Дождь",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwewwita",
+    "name": "Дождь",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 3000,
+       "prewarm": true
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.shape",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "shape": "box",
+       "sx": 8,
+       "sy": 0.1,
+       "sz": 8,
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.rate",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "rate": 350
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.transform",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "y": 5
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.renderer",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "mode": "stretched",
+       "blend": "additive",
+       "texture": "soft",
+       "lengthScale": 6,
+       "speedScale": 0.5,
+       "intensity": 0.9
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.collision",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "ground": true,
+       "kill": true
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n9",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 2,
+       "max": 2
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.02,
+       "max": 0.02
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setVelocity",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "mode": "set",
+       "x": 0.3,
+       "y": -9,
+       "z": 0
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.setColor",
+      "pos": [
+       1170,
+       504
+      ],
+      "props": {
+       "color": "#9ab8d8",
+       "alpha": 0.6
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n14",
+      "type": "ps.gravity",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {}
+     },
+     {
+      "id": "n15",
+      "type": "ps.onCollision",
+      "pos": [
+       40,
+       932
+      ]
+     },
+     {
+      "id": "n16",
+      "type": "ps.sound",
+      "pos": [
+       300,
+       932
+      ],
+      "props": {
+       "channel": "particles"
+      }
+     },
+     {
+      "id": "n17",
+      "type": "ps.subEmit",
+      "pos": [
+       590,
+       932
+      ],
+      "props": {
+       "target": "Круги",
+       "count": 1
+      }
+     },
+     {
+      "id": "n18",
+      "type": "ps.subEmit",
+      "pos": [
+       880,
+       932
+      ],
+      "props": {
+       "target": "Брызги",
+       "count": 3,
+       "chance": 0.4
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n15",
+       "then"
+      ],
+      "to": [
+       "n16",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n16",
+       "then"
+      ],
+      "to": [
+       "n17",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n17",
+       "then"
+      ],
+      "to": [
+       "n18",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "rain_2",
+   "name": "Круги",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctweqqvzb",
+    "name": "Круги",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 2000
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "point",
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.renderer",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "mode": "horizontal",
+       "blend": "additive",
+       "texture": "ring",
+       "intensity": 0.8
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n7",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 0.5,
+       "max": 0.7
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.05,
+       "max": 0.05
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#bcd6ff",
+       "alpha": 0.8
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setPosition",
+      "pos": [
+       1170,
+       504
+      ],
+      "props": {
+       "mode": "add",
+       "x": 0,
+       "y": 0.005,
+       "z": 0
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n12",
+      "type": "ps.sizeOverLife",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "curve": "grow",
+       "from": 1,
+       "to": 8
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.alphaOverLife",
+      "pos": [
+       590,
+       744
+      ],
+      "props": {
+       "fadeIn": 0,
+       "fadeOut": 1
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "rain_3",
+   "name": "Брызги",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwe6twwc",
+    "name": "Брызги",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 2000
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "hemisphere",
+       "radius": 0.01,
+       "speedMin": 0.8,
+       "speedMax": 1.6,
+       "randomDir": 0.2
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.renderer",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "mode": "billboard",
+       "blend": "additive",
+       "texture": "soft",
+       "intensity": 0.8
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.collision",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "ground": true,
+       "kill": true
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n8",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 0.3,
+       "max": 0.5
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.02,
+       "max": 0.035
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#cfe4ff",
+       "alpha": 0.8
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n12",
+      "type": "ps.gravity",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  }
+ ],
+ "scene": {
+  "background": "#0a0d12",
+  "ground": true,
+  "bloom": 0.5,
+  "exposure": 1,
+  "ambientTemp": 300,
+  "timeScale": 1
+ }
+}

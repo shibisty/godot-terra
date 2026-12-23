@@ -1,0 +1,119 @@
+{
+ "schema": 1,
+ "id": "bp_tnkdss3u3",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "noise",
+   "type": "tex.noise",
+   "pos": [
+    300,
+    40
+   ],
+   "props": {
+    "Scale": 7,
+    "Detail": 4,
+    "Roughness": 0.55
+   }
+  },
+  {
+   "id": "bump",
+   "type": "vec.bump",
+   "pos": [
+    600,
+    60
+   ],
+   "props": {
+    "Strength": 0.25
+   }
+  },
+  {
+   "id": "ramp",
+   "type": "col.ramp",
+   "pos": [
+    600,
+    300
+   ],
+   "props": {
+    "stops": "0:#3b2a1d, 0.6:#a86a3c, 1:#e9c58f"
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    900,
+    120
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "noise",
+    "Fac"
+   ],
+   "to": [
+    "bump",
+    "Height"
+   ]
+  },
+  {
+   "from": [
+    "noise",
+    "Fac"
+   ],
+   "to": [
+    "ramp",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "bump",
+    "Normal"
+   ],
+   "to": [
+    "out",
+    "Normal"
+   ]
+  },
+  {
+   "from": [
+    "ramp",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "editor": {
+  "pan": [
+   30,
+   40
+  ],
+  "zoom": 0.6
+ },
+ "preview": {}
+}

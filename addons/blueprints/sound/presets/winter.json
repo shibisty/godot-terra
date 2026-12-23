@@ -1,0 +1,340 @@
+{
+ "key": "winter",
+ "label": "app.exWinter",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xulgoa66",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "wind",
+    "type": "wind.gusts",
+    "pos": [
+     360,
+     40
+    ],
+    "props": {
+     "Height": 8,
+     "Roughness": 0.1,
+     "Length": 120
+    },
+    "title": "Wind at the branches"
+   },
+   {
+    "id": "windLow",
+    "type": "wind.gusts",
+    "pos": [
+     360,
+     380
+    ],
+    "props": {
+     "Height": 1.7,
+     "Roughness": 0.1
+    },
+    "title": "Wind at the ear"
+   },
+   {
+    "id": "wires",
+    "type": "wind.aeolian",
+    "pos": [
+     700,
+     -60
+    ],
+    "props": {
+     "Count": 6,
+     "DMin": 12,
+     "DMax": 22,
+     "Length": 40,
+     "RMin": 8,
+     "RMax": 20
+    },
+    "title": "Power lines"
+   },
+   {
+    "id": "branches",
+    "type": "wind.aeolian",
+    "pos": [
+     700,
+     300
+    ],
+    "props": {
+     "Count": 3000,
+     "DMin": 4,
+     "DMax": 40,
+     "Length": 0.6,
+     "RMin": 5,
+     "RMax": 40
+    },
+    "title": "Bare branches"
+   },
+   {
+    "id": "bottle",
+    "type": "wind.whistle",
+    "pos": [
+     700,
+     660
+    ],
+    "props": {
+     "Opening": 1.9,
+     "Area": 2.8,
+     "Volume": 0.5,
+     "Neck": 7,
+     "Distance": 3
+    },
+    "title": "Bottle"
+   },
+   {
+    "id": "bpan",
+    "type": "sig.pan",
+    "pos": [
+     1000,
+     680
+    ],
+    "props": {
+     "Azimuth": -50
+    }
+   },
+   {
+    "id": "ear",
+    "type": "wind.ear",
+    "pos": [
+     700,
+     980
+    ],
+    "props": {
+     "Shelter": 0.2
+    }
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     1300,
+     400
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1600,
+     420
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Wind"
+    ],
+    "to": [
+     "wind",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Gust"
+    ],
+    "to": [
+     "wind",
+     "Gust"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Wind"
+    ],
+    "to": [
+     "windLow",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Gust"
+    ],
+    "to": [
+     "windLow",
+     "Gust"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Speed"
+    ],
+    "to": [
+     "wires",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Speed"
+    ],
+    "to": [
+     "branches",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "windLow",
+     "Speed"
+    ],
+    "to": [
+     "bottle",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "bottle",
+     "Signal"
+    ],
+    "to": [
+     "bpan",
+     "Signal"
+    ]
+   },
+   {
+    "from": [
+     "windLow",
+     "Speed"
+    ],
+    "to": [
+     "ear",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "windLow",
+     "Turbulence"
+    ],
+    "to": [
+     "ear",
+     "Turbulence"
+    ]
+   },
+   {
+    "from": [
+     "wires",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "wires",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "branches",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "branches",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "bpan",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "CL"
+    ]
+   },
+   {
+    "from": [
+     "bpan",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "CR"
+    ]
+   },
+   {
+    "from": [
+     "ear",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "DL"
+    ]
+   },
+   {
+    "from": [
+     "ear",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "DR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "gale"
+ }
+}

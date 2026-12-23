@@ -1,0 +1,266 @@
+{
+ "id": "new",
+ "name": "Новый эмиттер",
+ "enabled": true,
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_ctwiyy5719",
+  "name": "Новый эмиттер",
+  "nodes": [
+   {
+    "id": "n1",
+    "type": "ps.onStart",
+    "pos": [
+     40,
+     40
+    ]
+   },
+   {
+    "id": "n2",
+    "type": "ps.main",
+    "pos": [
+     300,
+     40
+    ],
+    "props": {
+     "max": 1000
+    }
+   },
+   {
+    "id": "n3",
+    "type": "ps.shape",
+    "pos": [
+     590,
+     40
+    ],
+    "props": {
+     "shape": "cone",
+     "radius": 0.1,
+     "angle": 25,
+     "speedMin": 1.5,
+     "speedMax": 2.5
+    }
+   },
+   {
+    "id": "n4",
+    "type": "ps.rate",
+    "pos": [
+     880,
+     40
+    ],
+    "props": {
+     "rate": 40
+    }
+   },
+   {
+    "id": "n5",
+    "type": "ps.renderer",
+    "pos": [
+     1170,
+     40
+    ],
+    "props": {
+     "mode": "billboard",
+     "blend": "additive",
+     "texture": "glow",
+     "intensity": 1.5
+    }
+   },
+   {
+    "id": "n6",
+    "type": "ps.onSpawn",
+    "pos": [
+     40,
+     504
+    ]
+   },
+   {
+    "id": "n7",
+    "type": "ps.setLifetime",
+    "pos": [
+     300,
+     504
+    ],
+    "props": {
+     "min": 1.5,
+     "max": 2.5
+    }
+   },
+   {
+    "id": "n8",
+    "type": "ps.setSize",
+    "pos": [
+     590,
+     504
+    ],
+    "props": {
+     "min": 0.08,
+     "max": 0.15
+    }
+   },
+   {
+    "id": "n9",
+    "type": "ps.setColor",
+    "pos": [
+     880,
+     504
+    ],
+    "props": {
+     "color": "#7fc8ff",
+     "color2": "#c58bff",
+     "intensity": 2
+    }
+   },
+   {
+    "id": "n10",
+    "type": "ps.onUpdate",
+    "pos": [
+     40,
+     744
+    ]
+   },
+   {
+    "id": "n11",
+    "type": "ps.gravity",
+    "pos": [
+     300,
+     744
+    ],
+    "props": {
+     "mult": 0.3
+    }
+   },
+   {
+    "id": "n12",
+    "type": "ps.sizeOverLife",
+    "pos": [
+     590,
+     744
+    ],
+    "props": {
+     "curve": "linear",
+     "from": 1,
+     "to": 0
+    }
+   },
+   {
+    "id": "n13",
+    "type": "ps.alphaOverLife",
+    "pos": [
+     880,
+     744
+    ],
+    "props": {
+     "fadeIn": 0.05,
+     "fadeOut": 0.5
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "n1",
+     "then"
+    ],
+    "to": [
+     "n2",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n2",
+     "then"
+    ],
+    "to": [
+     "n3",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n3",
+     "then"
+    ],
+    "to": [
+     "n4",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n4",
+     "then"
+    ],
+    "to": [
+     "n5",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n6",
+     "then"
+    ],
+    "to": [
+     "n7",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n7",
+     "then"
+    ],
+    "to": [
+     "n8",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n8",
+     "then"
+    ],
+    "to": [
+     "n9",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n10",
+     "then"
+    ],
+    "to": [
+     "n11",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n11",
+     "then"
+    ],
+    "to": [
+     "n12",
+     "exec"
+    ]
+   },
+   {
+    "from": [
+     "n12",
+     "then"
+    ],
+    "to": [
+     "n13",
+     "exec"
+    ]
+   }
+  ],
+  "type": "particles",
+  "kind": "global",
+  "enabled": true,
+  "variables": []
+ }
+}

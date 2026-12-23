@@ -1,0 +1,1459 @@
+{
+ "format": "particles-system",
+ "version": 1,
+ "name": "Капля: корона всплеска",
+ "emitters": [
+  {
+   "id": "drop-splash_1",
+   "name": "Капля",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwgi30sh",
+    "name": "Капля",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 4,
+       "duration": 3
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.burst",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "time": 0,
+       "count": 1
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.shape",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "shape": "point",
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.transform",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "y": 0.62
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.waterSurface",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "level": 0,
+       "color": "#0b1820",
+       "speed": 0.28,
+       "wavelength": 0.05,
+       "decay": 1.1,
+       "chop": 0.4,
+       "area": 3
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.collision",
+      "pos": [
+       2040,
+       40
+      ],
+      "props": {
+       "ground": true,
+       "groundY": 0,
+       "kill": true,
+       "radiusScale": 0.5
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.renderer",
+      "pos": [
+       2330,
+       40
+      ],
+      "props": {
+       "mode": "fluid",
+       "blend": "alpha",
+       "fluidColor": "#c4dcec",
+       "order": 1
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n11",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 5,
+       "max": 5
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.085,
+       "max": 0.085
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.setVelocity",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "mode": "set",
+       "x": 0,
+       "y": -0.5,
+       "z": 0
+      }
+     },
+     {
+      "id": "n14",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       733
+      ]
+     },
+     {
+      "id": "n15",
+      "type": "ps.gravity",
+      "pos": [
+       300,
+       733
+      ],
+      "props": {}
+     },
+     {
+      "id": "n16",
+      "type": "ps.onCollision",
+      "pos": [
+       40,
+       921
+      ]
+     },
+     {
+      "id": "n17",
+      "type": "ps.subEmit",
+      "pos": [
+       300,
+       921
+      ],
+      "props": {
+       "target": "Корона",
+       "count": 1100
+      }
+     },
+     {
+      "id": "n18",
+      "type": "ps.subEmit",
+      "pos": [
+       590,
+       921
+      ],
+      "props": {
+       "target": "Брызги",
+       "count": 24
+      }
+     },
+     {
+      "id": "n19",
+      "type": "ps.subEmit",
+      "pos": [
+       880,
+       921
+      ],
+      "props": {
+       "target": "Круги",
+       "count": 2
+      }
+     },
+     {
+      "id": "n20",
+      "type": "ps.ripple",
+      "pos": [
+       1170,
+       921
+      ],
+      "props": {
+       "amp": 0.006
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n14",
+       "then"
+      ],
+      "to": [
+       "n15",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n16",
+       "then"
+      ],
+      "to": [
+       "n17",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n17",
+       "then"
+      ],
+      "to": [
+       "n18",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n18",
+       "then"
+      ],
+      "to": [
+       "n19",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n19",
+       "then"
+      ],
+      "to": [
+       "n20",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "drop-splash_2",
+   "name": "Корона",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwgvs06i",
+    "name": "Корона",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 3000,
+       "duration": 3
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "circle",
+       "radius": 0.065,
+       "speedMin": 1,
+       "speedMax": 1
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.sphFluid",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "h": 0.025,
+       "spacing": 0.012,
+       "stiffness": 0,
+       "viscosity": 0.0002,
+       "gravity": 9.81,
+       "cohesion": 0,
+       "xsph": 0.03,
+       "substeps": 1
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.collision",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "ground": true,
+       "groundY": -0.005,
+       "kill": true,
+       "radiusScale": 0
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.renderer",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "mode": "fluid",
+       "blend": "alpha",
+       "fluidColor": "#c4dcec",
+       "order": 2
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n9",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1.4,
+       "max": 1.8
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.026,
+       "max": 0.03
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setPosition",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "mode": "add",
+       "x": 0,
+       "y": -0.035,
+       "z": 0
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.splashVelocity",
+      "pos": [
+       1170,
+       504
+      ],
+      "props": {
+       "radial": 0.45,
+       "up": 1.45,
+       "spread": 0.85,
+       "lobes": 16,
+       "lobeAmp": 0.4,
+       "jitter": 0.03
+      }
+     },
+     {
+      "id": "up",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       796
+      ]
+     },
+     {
+      "id": "br",
+      "type": "flow.branch",
+      "pos": [
+       1020,
+       796
+      ],
+      "props": {}
+     },
+     {
+      "id": "gv",
+      "type": "ps.getVelocity",
+      "pos": [
+       40,
+       906
+      ],
+      "props": {}
+     },
+     {
+      "id": "gp",
+      "type": "ps.getPosition",
+      "pos": [
+       40,
+       1056
+      ],
+      "props": {}
+     },
+     {
+      "id": "c1",
+      "type": "logic.compare",
+      "pos": [
+       290,
+       906
+      ],
+      "props": {
+       "op": "<",
+       "b": 0.35
+      }
+     },
+     {
+      "id": "c2",
+      "type": "logic.compare",
+      "pos": [
+       290,
+       1056
+      ],
+      "props": {
+       "op": ">",
+       "b": 0.085
+      }
+     },
+     {
+      "id": "ch",
+      "type": "ps.chance",
+      "pos": [
+       40,
+       1176
+      ],
+      "props": {
+       "p": 0.04
+      }
+     },
+     {
+      "id": "a1",
+      "type": "logic.and",
+      "pos": [
+       540,
+       966
+      ],
+      "props": {}
+     },
+     {
+      "id": "a2",
+      "type": "logic.and",
+      "pos": [
+       770,
+       1046
+      ],
+      "props": {}
+     },
+     {
+      "id": "se",
+      "type": "ps.subEmit",
+      "pos": [
+       1260,
+       796
+      ],
+      "props": {
+       "target": "Брызги",
+       "count": 1,
+       "inherit": 1
+      }
+     },
+     {
+      "id": "kl",
+      "type": "ps.kill",
+      "pos": [
+       1520,
+       796
+      ],
+      "props": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "up",
+       "then"
+      ],
+      "to": [
+       "br",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "gv",
+       "y"
+      ],
+      "to": [
+       "c1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "gp",
+       "y"
+      ],
+      "to": [
+       "c2",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c1",
+       "result"
+      ],
+      "to": [
+       "a1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c2",
+       "result"
+      ],
+      "to": [
+       "a1",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "a1",
+       "result"
+      ],
+      "to": [
+       "a2",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "ch",
+       "value"
+      ],
+      "to": [
+       "a2",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "a2",
+       "result"
+      ],
+      "to": [
+       "br",
+       "condition"
+      ]
+     },
+     {
+      "from": [
+       "br",
+       "true"
+      ],
+      "to": [
+       "se",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "se",
+       "then"
+      ],
+      "to": [
+       "kl",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "drop-splash_3",
+   "name": "Брызги",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwg2ynyj",
+    "name": "Брызги",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 600,
+       "duration": 3
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "circle",
+       "radius": 0.08,
+       "speedMin": 1,
+       "speedMax": 1
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.collision",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "ground": true,
+       "groundY": -0.01,
+       "kill": true,
+       "radiusScale": 0
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.renderer",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "mode": "fluid",
+       "blend": "alpha",
+       "fluidColor": "#c4dcec",
+       "order": 3
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n8",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1.2,
+       "max": 1.6
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.016,
+       "max": 0.028
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.splashVelocity",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "radial": 0.7,
+       "up": 1.9,
+       "spread": 0.35,
+       "lobes": 16,
+       "lobeAmp": 0.5,
+       "jitter": 0.2
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       796
+      ]
+     },
+     {
+      "id": "n12",
+      "type": "ps.gravity",
+      "pos": [
+       300,
+       796
+      ],
+      "props": {}
+     },
+     {
+      "id": "n13",
+      "type": "ps.onCollision",
+      "pos": [
+       40,
+       984
+      ]
+     },
+     {
+      "id": "n14",
+      "type": "ps.ripple",
+      "pos": [
+       300,
+       984
+      ],
+      "props": {
+       "amp": 0.0015,
+       "chance": 0.7
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "drop-splash_4",
+   "name": "Круги",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwg1wx9k",
+    "name": "Круги",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 8,
+       "duration": 3
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "point",
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.renderer",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "mode": "horizontal",
+       "blend": "additive",
+       "texture": "ring",
+       "intensity": 0.25,
+       "order": 4
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n7",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1.1,
+       "max": 1.4
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.12,
+       "max": 0.16
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setPosition",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "mode": "set",
+       "x": 0,
+       "y": 0.002,
+       "z": 0
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setColor",
+      "pos": [
+       1170,
+       504
+      ],
+      "props": {
+       "color": "#e4f2ff",
+       "alpha": 0.35
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n12",
+      "type": "ps.sizeOverLife",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "curve": "easeOut",
+       "from": 1,
+       "to": 7
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.alphaOverLife",
+      "pos": [
+       590,
+       744
+      ],
+      "props": {
+       "fadeIn": 0,
+       "fadeOut": 1
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  }
+ ],
+ "scene": {
+  "background": "#1e242c",
+  "ground": false,
+  "bloom": 0.35,
+  "exposure": 1,
+  "ambientTemp": 300,
+  "timeScale": 0.35,
+  "gizmos": false,
+  "camera": {
+   "yaw": 0,
+   "pitch": 0.22,
+   "dist": 0.5,
+   "target": [
+    0,
+    0.07,
+    0
+   ]
+  }
+ }
+}

@@ -1,0 +1,280 @@
+{
+ "key": "brook",
+ "label": "app.exBrook",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xulp5h67",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "flow",
+    "type": "in.param",
+    "pos": [
+     40,
+     300
+    ],
+    "props": {
+     "name": "Flow",
+     "value": 1,
+     "min": 0,
+     "max": 2
+    }
+   },
+   {
+    "id": "rateK",
+    "type": "sig.math",
+    "pos": [
+     340,
+     300
+    ],
+    "props": {
+     "op": "multiply",
+     "B": 900
+    },
+    "title": "Bubbles per second"
+   },
+   {
+    "id": "riffle",
+    "type": "srf.bubbles",
+    "pos": [
+     640,
+     240
+    ],
+    "props": {
+     "Min": 0.25,
+     "Max": 5,
+     "Exponent": 1.6,
+     "Excursion": 0.015,
+     "Distance": 3,
+     "Width": 0.7
+    },
+    "title": "Riffle"
+   },
+   {
+    "id": "weirK",
+    "type": "sig.math",
+    "pos": [
+     340,
+     520
+    ],
+    "props": {
+     "op": "multiply",
+     "B": 2500
+    },
+    "title": "Weir bubbles"
+   },
+   {
+    "id": "weir",
+    "type": "srf.bubbles",
+    "pos": [
+     640,
+     560
+    ],
+    "props": {
+     "Min": 0.5,
+     "Max": 12,
+     "Exponent": 1.3,
+     "Excursion": 0.02,
+     "Distance": 14,
+     "Width": 0.3
+    },
+    "title": "Weir"
+   },
+   {
+    "id": "rain",
+    "type": "src.rain",
+    "pos": [
+     340,
+     -60
+    ],
+    "props": {
+     "Near": 4,
+     "Far": 20,
+     "Cover": 0.5
+    },
+    "title": "Rain on the water"
+   },
+   {
+    "id": "water",
+    "type": "srf.surface",
+    "pos": [
+     640,
+     -60
+    ],
+    "props": {
+     "material": "water"
+    }
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     960,
+     240
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1260,
+     260
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "flow",
+     "Value"
+    ],
+    "to": [
+     "rateK",
+     "A"
+    ]
+   },
+   {
+    "from": [
+     "rateK",
+     "Value"
+    ],
+    "to": [
+     "riffle",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "flow",
+     "Value"
+    ],
+    "to": [
+     "weirK",
+     "A"
+    ]
+   },
+   {
+    "from": [
+     "weirK",
+     "Value"
+    ],
+    "to": [
+     "weir",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "rain",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "rain",
+     "Impacts"
+    ],
+    "to": [
+     "water",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "water",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "water",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "riffle",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "riffle",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "weir",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "CL"
+    ]
+   },
+   {
+    "from": [
+     "weir",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "CR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "calm"
+ }
+}

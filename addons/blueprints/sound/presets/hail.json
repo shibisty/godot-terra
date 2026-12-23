@@ -1,0 +1,272 @@
+{
+ "key": "hail",
+ "label": "app.exHail",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xultz7h5",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "hail",
+    "type": "src.hail",
+    "pos": [
+     360,
+     0
+    ],
+    "props": {
+     "Near": 6,
+     "Far": 30
+    }
+   },
+   {
+    "id": "carHail",
+    "type": "src.hail",
+    "pos": [
+     360,
+     460
+    ],
+    "props": {
+     "Height": 1.4,
+     "Near": 2.2,
+     "Far": 2.6,
+     "Cover": 0.6
+    },
+    "title": "Hail on the car"
+   },
+   {
+    "id": "road",
+    "type": "srf.surface",
+    "pos": [
+     700,
+     40
+    ],
+    "props": {
+     "material": "asphalt"
+    }
+   },
+   {
+    "id": "car",
+    "type": "srf.surface",
+    "pos": [
+     700,
+     460
+    ],
+    "props": {
+     "material": "car"
+    }
+   },
+   {
+    "id": "wind",
+    "type": "wind.gusts",
+    "pos": [
+     360,
+     860
+    ],
+    "props": {
+     "Height": 1.7
+    }
+   },
+   {
+    "id": "ear",
+    "type": "wind.ear",
+    "pos": [
+     700,
+     860
+    ],
+    "props": {
+     "Shelter": 0.3
+    }
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     1000,
+     300
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1300,
+     320
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Hail"
+    ],
+    "to": [
+     "hail",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Hail"
+    ],
+    "to": [
+     "carHail",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "hail",
+     "Impacts"
+    ],
+    "to": [
+     "road",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "carHail",
+     "Impacts"
+    ],
+    "to": [
+     "car",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Wind"
+    ],
+    "to": [
+     "wind",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Gust"
+    ],
+    "to": [
+     "wind",
+     "Gust"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Speed"
+    ],
+    "to": [
+     "ear",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Turbulence"
+    ],
+    "to": [
+     "ear",
+     "Turbulence"
+    ]
+   },
+   {
+    "from": [
+     "road",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "road",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "car",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "car",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "ear",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "CL"
+    ]
+   },
+   {
+    "from": [
+     "ear",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "CR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "hail"
+ }
+}

@@ -1,0 +1,17 @@
+.godot/
+# журналы прогонов
+/*_run.txt
+/shots/
+# листы частиц из веб-редактора (Unity Particle Pack) - локальная копия, не для репозитория
+/assets/particles/textures/*.png
+# нативная часть (частицы, звук): godot-cpp, API движка и сборка - локально (particles_native.bat)
+/native/godot-cpp/
+/native/extension_api.json
+/native/.sconsign*.dblite
+/native/src/*.obj
+/native/src/*.os
+/native/src/sound/*.obj
+/native/src/sound/*.os
+/native/src/terra/*.obj
+/native/src/terra/*.os
+/addons/blueprints/particles/native/bin/

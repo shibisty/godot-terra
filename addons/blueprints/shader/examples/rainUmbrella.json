@@ -1,0 +1,307 @@
+{
+ "schema": 1,
+ "id": "bp_tnkkxduma",
+ "name": "Rain on Umbrella",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    340
+   ]
+  },
+  {
+   "id": "walkx",
+   "type": "cv.math",
+   "pos": [
+    300,
+    340
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.03
+   },
+   "title": "Walk speed"
+  },
+  {
+   "id": "walkv",
+   "type": "cv.combxyz",
+   "pos": [
+    540,
+    340
+   ],
+   "title": "Walk offset"
+  },
+  {
+   "id": "walk",
+   "type": "cv.vmath",
+   "pos": [
+    780,
+    300
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "UV + walk"
+  },
+  {
+   "id": "rain",
+   "type": "fx.rain",
+   "pos": [
+    300,
+    80
+   ],
+   "props": {
+    "flow": "radial",
+    "Amount": 1,
+    "Size": 0.8,
+    "Refraction": 0.2
+   }
+  },
+  {
+   "id": "refr",
+   "type": "cv.vmath",
+   "pos": [
+    1020,
+    40
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Walk + refraction"
+  },
+  {
+   "id": "sharp",
+   "type": "tex.image",
+   "pos": [
+    1260,
+    20
+   ],
+   "props": {
+    "texture": "RainSky",
+    "space": "data"
+   },
+   "title": "Lights (through the drops)"
+  },
+  {
+   "id": "blur",
+   "type": "tex.image",
+   "pos": [
+    1260,
+    280
+   ],
+   "props": {
+    "texture": "RainSkyBlur",
+    "space": "data"
+   },
+   "title": "Lights (blurred)"
+  },
+  {
+   "id": "mix",
+   "type": "col.mix",
+   "pos": [
+    1520,
+    140
+   ],
+   "props": {
+    "blend": "mix"
+   }
+  },
+  {
+   "id": "ribs",
+   "type": "fx.umbrella",
+   "pos": [
+    1760,
+    140
+   ],
+   "props": {
+    "ribs": 8
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    2000,
+    160
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "walkx",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "walkx",
+    "Value"
+   ],
+   "to": [
+    "walkv",
+    "X"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "walk",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "walkv",
+    "Vector"
+   ],
+   "to": [
+    "walk",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "rain",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "rain",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "walk",
+    "Vector"
+   ],
+   "to": [
+    "refr",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "rain",
+    "Offset"
+   ],
+   "to": [
+    "refr",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "refr",
+    "Vector"
+   ],
+   "to": [
+    "sharp",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "walk",
+    "Vector"
+   ],
+   "to": [
+    "blur",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "rain",
+    "Mask"
+   ],
+   "to": [
+    "mix",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "blur",
+    "Color"
+   ],
+   "to": [
+    "mix",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "sharp",
+    "Color"
+   ],
+   "to": [
+    "mix",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "mix",
+    "Result"
+   ],
+   "to": [
+    "ribs",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "ribs",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "ribs",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {
+  "mesh": "plane",
+  "lit": false,
+  "srgb": false
+ }
+}

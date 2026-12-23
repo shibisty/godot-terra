@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "id": "bp_tnkjd32m7",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "n2",
+   "type": "tex.noise",
+   "pos": [
+    300,
+    40
+   ],
+   "props": {
+    "Scale": 6,
+    "Detail": 4,
+    "Roughness": 0.55
+   }
+  },
+  {
+   "id": "n3",
+   "type": "col.ramp",
+   "pos": [
+    620,
+    60
+   ],
+   "props": {
+    "stops": "0.25:#1b2a49, 0.55:#d96c2b, 0.9:#fff1c9"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "out.material",
+   "pos": [
+    920,
+    100
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "n1",
+    "UV"
+   ],
+   "to": [
+    "n2",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "n2",
+    "Fac"
+   ],
+   "to": [
+    "n3",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "n3",
+    "Color"
+   ],
+   "to": [
+    "n4",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {}
+}

@@ -1,0 +1,2282 @@
+[
+ {
+  "name": "Fur",
+  "label": "app.packFur",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm7a6rplb",
+   "name": "Fur",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "str",
+     "type": "tex.strands",
+     "pos": [
+      460,
+      100
+     ],
+     "props": {
+      "Depth": 0.012,
+      "Density": 520,
+      "Thickness": 0.16,
+      "Lean": 0.6,
+      "Bend": 0.9,
+      "LengthVar": 0.35,
+      "Comb": 0.7,
+      "CombAngle": 90,
+      "layers": 64,
+      "seed": 1
+     },
+     "title": "Fur (1.2 cm, 500 per m)"
+    },
+    {
+     "id": "tipR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      -60
+     ],
+     "props": {
+      "stops": "0:#2b1d12, 1:#c99c64"
+     },
+     "title": "Base → tip"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      120
+     ],
+     "props": {
+      "stops": "0:#9d8a74, 0.5:#ffffff, 1:#ffffff"
+     },
+     "title": "Each strand its own"
+    },
+    {
+     "id": "col",
+     "type": "col.mix",
+     "pos": [
+      1000,
+      -20
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "grd",
+     "type": "col.mix",
+     "pos": [
+      1220,
+      0
+     ],
+     "props": {
+      "A": "#120c08"
+     },
+     "title": "Ground between them"
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      1460,
+      100
+     ],
+     "props": {
+      "Roughness": 0.55,
+      "Specular": 0.4,
+      "Porosity": 0.7
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      1700,
+      140
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "str",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tip"
+     ],
+     "to": [
+      "tipR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "tipR",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "col",
+      "Result"
+     ],
+     "to": [
+      "grd",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Cover"
+     ],
+     "to": [
+      "grd",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "grd",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Height"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "AO"
+     ],
+     "to": [
+      "surf",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 0
+   }
+  },
+  "names": {
+   "ru": "Мех",
+   "uk": "Хутро"
+  }
+ },
+ {
+  "name": "Long strands",
+  "label": "app.packLongStrands",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm7a13noc",
+   "name": "Long strands",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "str",
+     "type": "tex.strands",
+     "pos": [
+      460,
+      100
+     ],
+     "props": {
+      "Depth": 0.06,
+      "Density": 110,
+      "Thickness": 0.14,
+      "Lean": 0.4,
+      "Bend": 1.6,
+      "LengthVar": 0.6,
+      "layers": 64,
+      "seed": 2
+     },
+     "title": "Long strands (6 cm, 110 per m)"
+    },
+    {
+     "id": "tipR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      -60
+     ],
+     "props": {
+      "stops": "0:#233010, 1:#b9c46c"
+     },
+     "title": "Base → tip"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      120
+     ],
+     "props": {
+      "stops": "0:#8d9a70, 0.5:#ffffff, 1:#ffffff"
+     },
+     "title": "Each strand its own"
+    },
+    {
+     "id": "col",
+     "type": "col.mix",
+     "pos": [
+      1000,
+      -20
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "grd",
+     "type": "col.mix",
+     "pos": [
+      1220,
+      0
+     ],
+     "props": {
+      "A": "#1b150e"
+     },
+     "title": "Ground between them"
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      1460,
+      100
+     ],
+     "props": {
+      "Roughness": 0.55,
+      "Specular": 0.4,
+      "Porosity": 0.7
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      1700,
+      140
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "str",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tip"
+     ],
+     "to": [
+      "tipR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "tipR",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "col",
+      "Result"
+     ],
+     "to": [
+      "grd",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Cover"
+     ],
+     "to": [
+      "grd",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "grd",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Height"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "AO"
+     ],
+     "to": [
+      "surf",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 0
+   }
+  },
+  "names": {
+   "ru": "Длинные стебли",
+   "uk": "Довгі стебла"
+  }
+ },
+ {
+  "name": "Mud",
+  "label": "app.packMud",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm7a770jd",
+   "name": "Mud",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "pos": [
+      440,
+      0
+     ],
+     "props": {
+      "Scale": 2.2,
+      "ClusterSize": 0.6,
+      "Entropy": 0.55,
+      "Decay": 0.6,
+      "Gain": 0.56,
+      "Lacunarity": 2.1,
+      "Ridged": 0,
+      "GenEntropy": 0.35,
+      "levels": 11,
+      "seed": 3
+     },
+     "title": "Relief: 0.45 m … 0.3 mm, entropy per cluster"
+    },
+    {
+     "id": "basin",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      380
+     ],
+     "props": {
+      "Scale": 0.55,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Basins (where water stands)"
+    },
+    {
+     "id": "basinK",
+     "type": "cv.maprange",
+     "pos": [
+      680,
+      380
+     ],
+     "props": {
+      "FromMin": 0.3,
+      "FromMax": 0.7,
+      "ToMin": -0.25,
+      "ToMax": 0.25
+     }
+    },
+    {
+     "id": "sand",
+     "type": "tex.grain",
+     "pos": [
+      440,
+      560
+     ],
+     "props": {
+      "Size": 0.0018,
+      "Spread": 0.6,
+      "seed": 2
+     },
+     "title": "Sand grains (1.8 mm)"
+    },
+    {
+     "id": "sandK",
+     "type": "cv.math",
+     "pos": [
+      680,
+      560
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.04
+     }
+    },
+    {
+     "id": "h0",
+     "type": "cv.math",
+     "pos": [
+      900,
+      300
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      300
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Height"
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "pos": [
+      1300,
+      0
+     ],
+     "props": {
+      "stops": "0.3:#2a2018, 0.6:#47372a, 0.9:#685541"
+     },
+     "title": "Mud colour"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      -80
+     ],
+     "props": {
+      "stops": "0:#a6978a, 0.5:#e4dbd0, 1:#ffffff"
+     },
+     "title": "Cluster tint"
+    },
+    {
+     "id": "tint",
+     "type": "col.mix",
+     "pos": [
+      1520,
+      0
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "sandR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      680
+     ],
+     "props": {
+      "stops": "0:#8e857d, 0.45:#eee9e2, 0.8:#ffffff, 1:#fff3e2"
+     },
+     "title": "Grain tone"
+    },
+    {
+     "id": "tint2",
+     "type": "col.mix",
+     "pos": [
+      1740,
+      0
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "poros",
+     "type": "cv.maprange",
+     "pos": [
+      900,
+      100
+     ],
+     "props": {
+      "ToMin": 0.6,
+      "ToMax": 0.95
+     },
+     "title": "Porosity by cluster"
+    },
+    {
+     "id": "rough",
+     "type": "cv.maprange",
+     "pos": [
+      1080,
+      100
+     ],
+     "props": {
+      "ToMin": 0.9,
+      "ToMax": 0.72
+     },
+     "title": "Roughness by cluster"
+    },
+    {
+     "id": "fine",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      200
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Detail below the pixel"
+    },
+    {
+     "id": "fineK",
+     "type": "cv.math",
+     "pos": [
+      1300,
+      200
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.08
+     }
+    },
+    {
+     "id": "roughT",
+     "type": "cv.math",
+     "pos": [
+      1520,
+      160
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "nrm",
+     "type": "nrm.bump",
+     "pos": [
+      1300,
+      420
+     ],
+     "props": {
+      "Depth": 0.06
+     },
+     "title": "Relief: 6 cm"
+    },
+    {
+     "id": "nb",
+     "type": "nrm.blend",
+     "pos": [
+      1520,
+      460
+     ],
+     "props": {
+      "mode": "rnm",
+      "Factor": 0.35
+     },
+     "title": "Grains on it"
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      1980,
+      120
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2240,
+      160
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "basin",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "sand",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "basin",
+      "Fac"
+     ],
+     "to": [
+      "basinK",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Height"
+     ],
+     "to": [
+      "sandK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "h0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "basinK",
+      "Result"
+     ],
+     "to": [
+      "h0",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h0",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sandK",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "tint",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "tint",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Fac"
+     ],
+     "to": [
+      "sandR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "tint",
+      "Result"
+     ],
+     "to": [
+      "tint2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sandR",
+      "Color"
+     ],
+     "to": [
+      "tint2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "poros",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "rough",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Fine"
+     ],
+     "to": [
+      "fine",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Fine"
+     ],
+     "to": [
+      "fine",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "fine",
+      "Value"
+     ],
+     "to": [
+      "fineK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "rough",
+      "Result"
+     ],
+     "to": [
+      "roughT",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fineK",
+      "Value"
+     ],
+     "to": [
+      "roughT",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nrm",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "nrm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "nrm",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Detail"
+     ]
+    },
+    {
+     "from": [
+      "tint2",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nb",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "poros",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Porosity"
+     ]
+    },
+    {
+     "from": [
+      "roughT",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Roughness"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   }
+  },
+  "names": {
+   "ru": "Грязь",
+   "uk": "Багнюка"
+  }
+ },
+ {
+  "name": "Moss stems",
+  "label": "app.packMossStems",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm7a81wde",
+   "name": "Moss stems",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      200
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      200
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "str",
+     "type": "tex.strands",
+     "pos": [
+      460,
+      0
+     ],
+     "props": {
+      "Depth": 0.009,
+      "Density": 420,
+      "Thickness": 0.42,
+      "Taper": 0.15,
+      "Lean": 0.25,
+      "Bend": 0.6,
+      "LengthVar": 0.35,
+      "Clump": 0.6,
+      "ClumpSize": 9,
+      "Leafy": 1,
+      "layers": 48,
+      "seed": 3
+     },
+     "title": "Shoots (up to 9 mm, ~2 mm thick, leafy tops)"
+    },
+    {
+     "id": "thickN",
+     "type": "tex.noise",
+     "pos": [
+      40,
+      -260
+     ],
+     "props": {
+      "Scale": 0.75,
+      "Detail": 4,
+      "Roughness": 0.55
+     },
+     "title": "Thickness of the moss"
+    },
+    {
+     "id": "thick",
+     "type": "cv.smoothstep",
+     "pos": [
+      220,
+      -260
+     ],
+     "props": {
+      "Min": 0.3,
+      "Max": 0.7
+     }
+    },
+    {
+     "id": "len",
+     "type": "cv.maprange",
+     "pos": [
+      220,
+      -140
+     ],
+     "props": {
+      "ToMin": 0.08,
+      "ToMax": 1
+     },
+     "title": "Thin: lower (to the edge)"
+    },
+    {
+     "id": "covg",
+     "type": "cv.smoothstep",
+     "pos": [
+      220,
+      -40
+     ],
+     "props": {
+      "Min": 0,
+      "Max": 0.05
+     },
+     "title": "Edge of the moss (as dense to the end)"
+    },
+    {
+     "id": "mud",
+     "type": "mat.shader",
+     "pos": [
+      1860,
+      320
+     ],
+     "props": {
+      "shader": "Mud"
+     }
+    },
+    {
+     "id": "mudB",
+     "type": "mat.break",
+     "pos": [
+      2060,
+      420
+     ]
+    },
+    {
+     "id": "thinR",
+     "type": "col.ramp",
+     "pos": [
+      1660,
+      200
+     ],
+     "props": {
+      "stops": "0:#d8bf90, 0.6:#ffffff"
+     },
+     "title": "Thin moss yellower"
+    },
+    {
+     "id": "c6",
+     "type": "col.mix",
+     "pos": [
+      2060,
+      -120
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "mat",
+     "type": "col.mix",
+     "pos": [
+      2160,
+      -40
+     ],
+     "props": {
+      "A": "#191b0f"
+     },
+     "title": "The mat between the shoots"
+    },
+    {
+     "id": "mossS",
+     "type": "mat.surface",
+     "pos": [
+      2260,
+      0
+     ],
+     "props": {
+      "Roughness": 0.62,
+      "Specular": 0.35,
+      "Porosity": 0.95
+     },
+     "title": "The shoots"
+    },
+    {
+     "id": "onMud",
+     "type": "mat.mix",
+     "pos": [
+      2460,
+      120
+     ],
+     "props": {
+      "mode": "linear"
+     },
+     "title": "Shoots over the mud"
+    },
+    {
+     "id": "hMud",
+     "type": "cv.math",
+     "pos": [
+      2260,
+      520
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.3
+     }
+    },
+    {
+     "id": "hMat",
+     "type": "cv.math",
+     "pos": [
+      2260,
+      620
+     ],
+     "props": {
+      "op": "multiply"
+     },
+     "title": "The mat: as thick as the moss"
+    },
+    {
+     "id": "hAll",
+     "type": "cv.math",
+     "pos": [
+      2460,
+      560
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Height (relief)"
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "pos": [
+      460,
+      420
+     ],
+     "props": {
+      "Scale": 1.3,
+      "ClusterSize": 0.8,
+      "Entropy": 0.6,
+      "Decay": 0.6,
+      "Gain": 0.5,
+      "Ridged": 0,
+      "GenEntropy": 0.2,
+      "levels": 6,
+      "seed": 31
+     },
+     "title": "Patches: shade and swell"
+    },
+    {
+     "id": "cush",
+     "type": "tex.cushions",
+     "pos": [
+      460,
+      700
+     ],
+     "props": {
+      "Scale": 5,
+      "Jitter": 1,
+      "Spread": 0.85,
+      "Softness": 0.3
+     },
+     "title": "Cushions (20 cm)"
+    },
+    {
+     "id": "hC",
+     "type": "cv.math",
+     "pos": [
+      760,
+      700
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.6
+     }
+    },
+    {
+     "id": "hP",
+     "type": "cv.math",
+     "pos": [
+      760,
+      600
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.4
+     }
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "pos": [
+      960,
+      650
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Macro height (relief)"
+    },
+    {
+     "id": "tipR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      -160
+     ],
+     "props": {
+      "stops": "0:#13170c, 0.55:#3a4a20, 1:#74804a"
+     },
+     "title": "Shoot: dark base, light tip"
+    },
+    {
+     "id": "patchR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      360
+     ],
+     "props": {
+      "stops": "0.2:#e8cf8a, 0.38:#f4eec4, 0.5:#ffffff, 0.62:#cfdac4, 0.8:#8a9e80"
+     },
+     "title": "Patch: yellow · green · cool · deep"
+    },
+    {
+     "id": "gen",
+     "type": "cv.sepxyz",
+     "pos": [
+      760,
+      500
+     ]
+    },
+    {
+     "id": "lightR",
+     "type": "col.ramp",
+     "pos": [
+      960,
+      400
+     ],
+     "props": {
+      "stops": "0.2:#9a9a9a, 0.8:#ffffff"
+     },
+     "title": "Patch: lighter / darker"
+    },
+    {
+     "id": "c0",
+     "type": "col.mix",
+     "pos": [
+      1060,
+      -240
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "brownS",
+     "type": "cv.smoothstep",
+     "pos": [
+      960,
+      500
+     ],
+     "props": {
+      "Min": 0.6,
+      "Max": 0.78
+     },
+     "title": "Here and there browning"
+    },
+    {
+     "id": "tuftR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      120
+     ],
+     "props": {
+      "stops": "0:#aeb894, 0.5:#ffffff, 1:#f4e8b4"
+     },
+     "title": "Every tuft its own"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      760,
+      240
+     ],
+     "props": {
+      "stops": "0:#b8c09c, 0.5:#ffffff, 1:#ffffff"
+     },
+     "title": "Every shoot its own"
+    },
+    {
+     "id": "c1",
+     "type": "col.mix",
+     "pos": [
+      1060,
+      -120
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "c2",
+     "type": "col.mix",
+     "pos": [
+      1260,
+      -120
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "c3",
+     "type": "col.mix",
+     "pos": [
+      1460,
+      -120
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "c4",
+     "type": "col.mix",
+     "pos": [
+      1660,
+      -120
+     ],
+     "props": {
+      "blend": "multiply",
+      "B": "#e2a860"
+     },
+     "title": "Browning"
+    },
+    {
+     "id": "crease",
+     "type": "cv.maprange",
+     "pos": [
+      960,
+      800
+     ],
+     "props": {
+      "FromMin": 0.15,
+      "FromMax": 0.75,
+      "ToMin": 0.45,
+      "ToMax": 1
+     },
+     "title": "Creases darker"
+    },
+    {
+     "id": "crC",
+     "type": "cv.combxyz",
+     "pos": [
+      1460,
+      60
+     ]
+    },
+    {
+     "id": "c5",
+     "type": "col.mix",
+     "pos": [
+      1860,
+      -120
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "ao",
+     "type": "cv.math",
+     "pos": [
+      1660,
+      300
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      2700,
+      160
+     ],
+     "props": {},
+     "title": "Relief height"
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2940,
+      160
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "str",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "cush",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "cush",
+      "Height"
+     ],
+     "to": [
+      "hC",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "hP",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hC",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hP",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tip"
+     ],
+     "to": [
+      "tipR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "patchR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Genome"
+     ],
+     "to": [
+      "gen",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gen",
+      "X"
+     ],
+     "to": [
+      "brownS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tuft"
+     ],
+     "to": [
+      "tuftR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "gen",
+      "Z"
+     ],
+     "to": [
+      "lightR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "tipR",
+      "Color"
+     ],
+     "to": [
+      "c0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "lightR",
+      "Color"
+     ],
+     "to": [
+      "c0",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c0",
+      "Result"
+     ],
+     "to": [
+      "c1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "patchR",
+      "Color"
+     ],
+     "to": [
+      "c1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c1",
+      "Result"
+     ],
+     "to": [
+      "c2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "tuftR",
+      "Color"
+     ],
+     "to": [
+      "c2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c2",
+      "Result"
+     ],
+     "to": [
+      "c3",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "c3",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c3",
+      "Result"
+     ],
+     "to": [
+      "c4",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "brownS",
+      "Result"
+     ],
+     "to": [
+      "c4",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "cush",
+      "Height"
+     ],
+     "to": [
+      "crease",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "crease",
+      "Result"
+     ],
+     "to": [
+      "crC",
+      "X"
+     ]
+    },
+    {
+     "from": [
+      "crease",
+      "Result"
+     ],
+     "to": [
+      "crC",
+      "Y"
+     ]
+    },
+    {
+     "from": [
+      "crease",
+      "Result"
+     ],
+     "to": [
+      "crC",
+      "Z"
+     ]
+    },
+    {
+     "from": [
+      "c4",
+      "Result"
+     ],
+     "to": [
+      "c5",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "crC",
+      "Vector"
+     ],
+     "to": [
+      "c5",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "thickN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "thickN",
+      "Fac"
+     ],
+     "to": [
+      "thick",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "thick",
+      "Result"
+     ],
+     "to": [
+      "len",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "thick",
+      "Result"
+     ],
+     "to": [
+      "covg",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "len",
+      "Result"
+     ],
+     "to": [
+      "str",
+      "Length"
+     ]
+    },
+    {
+     "from": [
+      "thick",
+      "Result"
+     ],
+     "to": [
+      "thinR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "c5",
+      "Result"
+     ],
+     "to": [
+      "c6",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "thinR",
+      "Color"
+     ],
+     "to": [
+      "c6",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "AO"
+     ],
+     "to": [
+      "ao",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "crease",
+      "Result"
+     ],
+     "to": [
+      "ao",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c6",
+      "Result"
+     ],
+     "to": [
+      "mat",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Cover"
+     ],
+     "to": [
+      "mat",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "mat",
+      "Result"
+     ],
+     "to": [
+      "mossS",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "str",
+      "Normal"
+     ],
+     "to": [
+      "mossS",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Value"
+     ],
+     "to": [
+      "mossS",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "mud",
+      "Surface"
+     ],
+     "to": [
+      "onMud",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "mossS",
+      "Surface"
+     ],
+     "to": [
+      "onMud",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "covg",
+      "Result"
+     ],
+     "to": [
+      "onMud",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mud",
+      "Surface"
+     ],
+     "to": [
+      "mudB",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "mudB",
+      "Height"
+     ],
+     "to": [
+      "hMud",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "hMat",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "thick",
+      "Result"
+     ],
+     "to": [
+      "hMat",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "hMud",
+      "Value"
+     ],
+     "to": [
+      "hAll",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hMat",
+      "Value"
+     ],
+     "to": [
+      "hAll",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "onMud",
+      "Surface"
+     ],
+     "to": [
+      "surf",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "hAll",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.04,
+    "steps": 32,
+    "shadow": true
+   }
+  },
+  "names": {
+   "ru": "Стебли мха",
+   "uk": "Стебла моху"
+  }
+ }
+]

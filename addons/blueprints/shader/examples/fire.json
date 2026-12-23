@@ -1,0 +1,420 @@
+{
+ "schema": 1,
+ "id": "bp_tnkju9376",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    -150
+   ],
+   "title": "Texture Coordinates"
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    330,
+    -150
+   ]
+  },
+  {
+   "id": "tile1",
+   "type": "cv.combxyz",
+   "pos": [
+    40,
+    40
+   ],
+   "props": {
+    "X": 0.7,
+    "Y": 0.8
+   },
+   "title": "Noise Tiling 1",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "speed1",
+   "type": "cv.combxyz",
+   "pos": [
+    40,
+    190
+   ],
+   "props": {
+    "X": 0.5,
+    "Y": 0.1
+   },
+   "title": "Noise Scroll Speed 1",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "move1",
+   "type": "cv.vmath",
+   "pos": [
+    330,
+    190
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Scroll 1 (speed × time)"
+  },
+  {
+   "id": "map1",
+   "type": "vec.mapping",
+   "pos": [
+    600,
+    40
+   ],
+   "title": "Panner 1"
+  },
+  {
+   "id": "noise1",
+   "type": "tex.noise",
+   "pos": [
+    880,
+    40
+   ],
+   "props": {
+    "Scale": 8,
+    "Detail": 4,
+    "Roughness": 0.5
+   },
+   "title": "Noise 1"
+  },
+  {
+   "id": "tile2",
+   "type": "cv.combxyz",
+   "pos": [
+    40,
+    400
+   ],
+   "props": {
+    "X": 0.5,
+    "Y": 1
+   },
+   "title": "Noise Tiling 2",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "speed2",
+   "type": "cv.combxyz",
+   "pos": [
+    40,
+    550
+   ],
+   "props": {
+    "X": 0.3,
+    "Y": -0.1
+   },
+   "title": "Noise Scroll Speed 2",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "move2",
+   "type": "cv.vmath",
+   "pos": [
+    330,
+    550
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Scroll 2 (speed × time)"
+  },
+  {
+   "id": "map2",
+   "type": "vec.mapping",
+   "pos": [
+    600,
+    400
+   ],
+   "title": "Panner 2"
+  },
+  {
+   "id": "noise2",
+   "type": "tex.noise",
+   "pos": [
+    880,
+    400
+   ],
+   "props": {
+    "Scale": 8,
+    "Detail": 4,
+    "Roughness": 0.5
+   },
+   "title": "Noise 2"
+  },
+  {
+   "id": "mul",
+   "type": "cv.math",
+   "pos": [
+    1180,
+    180
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "intensity",
+   "type": "in.value",
+   "pos": [
+    1180,
+    420
+   ],
+   "props": {
+    "value": 1
+   },
+   "title": "Intensity",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "mul2",
+   "type": "cv.math",
+   "pos": [
+    1440,
+    240
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Multiply × Intensity"
+  },
+  {
+   "id": "sat",
+   "type": "cv.saturate",
+   "pos": [
+    1700,
+    240
+   ]
+  },
+  {
+   "id": "ramp",
+   "type": "col.ramp",
+   "pos": [
+    1700,
+    40
+   ],
+   "props": {
+    "stops": "0:#1a0500, 0.15:#b32400, 0.35:#ff7a1a, 0.6:#ffe9a8"
+   },
+   "title": "Fire colour"
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    2000,
+    140
+   ],
+   "title": "VFX_FireFlow"
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "map1",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "tile1",
+    "Vector"
+   ],
+   "to": [
+    "map1",
+    "Scale"
+   ]
+  },
+  {
+   "from": [
+    "speed1",
+    "Vector"
+   ],
+   "to": [
+    "move1",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "move1",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "move1",
+    "Vector"
+   ],
+   "to": [
+    "map1",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "map1",
+    "Vector"
+   ],
+   "to": [
+    "noise1",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "map2",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "tile2",
+    "Vector"
+   ],
+   "to": [
+    "map2",
+    "Scale"
+   ]
+  },
+  {
+   "from": [
+    "speed2",
+    "Vector"
+   ],
+   "to": [
+    "move2",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "move2",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "move2",
+    "Vector"
+   ],
+   "to": [
+    "map2",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "map2",
+    "Vector"
+   ],
+   "to": [
+    "noise2",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "noise1",
+    "Fac"
+   ],
+   "to": [
+    "mul",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "noise2",
+    "Fac"
+   ],
+   "to": [
+    "mul",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "mul",
+    "Value"
+   ],
+   "to": [
+    "mul2",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "intensity",
+    "Value"
+   ],
+   "to": [
+    "mul2",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "mul2",
+    "Value"
+   ],
+   "to": [
+    "sat",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "sat",
+    "Value"
+   ],
+   "to": [
+    "ramp",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "ramp",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "sat",
+    "Value"
+   ],
+   "to": [
+    "out",
+    "Alpha"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {}
+}

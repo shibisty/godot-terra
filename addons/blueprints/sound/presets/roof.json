@@ -1,0 +1,248 @@
+{
+ "key": "roof",
+ "label": "app.exRoof",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xuloq4c2",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "wet",
+    "type": "in.state",
+    "pos": [
+     40,
+     500
+    ],
+    "props": {
+     "name": "Wet"
+    }
+   },
+   {
+    "id": "roofRain",
+    "type": "src.rain",
+    "pos": [
+     360,
+     0
+    ],
+    "props": {
+     "Height": 3,
+     "Near": 4,
+     "Far": 9,
+     "Cover": 1,
+     "Events": 2500
+    },
+    "title": "Rain on the roof"
+   },
+   {
+    "id": "roof",
+    "type": "srf.surface",
+    "pos": [
+     700,
+     40
+    ],
+    "props": {
+     "material": "metal"
+    },
+    "title": "Steel sheet roof"
+   },
+   {
+    "id": "dripK",
+    "type": "sig.math",
+    "pos": [
+     360,
+     440
+    ],
+    "props": {
+     "op": "multiply",
+     "B": 0.6
+    },
+    "title": "Drips from the eaves"
+   },
+   {
+    "id": "drips",
+    "type": "src.drips",
+    "pos": [
+     700,
+     420
+    ],
+    "props": {
+     "Size": 5.5,
+     "Fall": 2.8,
+     "Radius": 2.5,
+     "Height": 0
+    }
+   },
+   {
+    "id": "puddle",
+    "type": "srf.surface",
+    "pos": [
+     1000,
+     400
+    ],
+    "props": {
+     "material": "water"
+    },
+    "title": "Puddle by the door"
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     1300,
+     200
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1600,
+     220
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "roofRain",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "dripK",
+     "A"
+    ]
+   },
+   {
+    "from": [
+     "roofRain",
+     "Impacts"
+    ],
+    "to": [
+     "roof",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "roof",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "dripK",
+     "Value"
+    ],
+    "to": [
+     "drips",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "drips",
+     "Impacts"
+    ],
+    "to": [
+     "puddle",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "roof",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "roof",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "puddle",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "puddle",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "downpour",
+  "states": {
+   "Wet": {
+    "target": 1,
+    "up": 30,
+    "down": 600,
+    "auto": false,
+    "weather": true
+   }
+  }
+ }
+}

@@ -1,0 +1,404 @@
+{
+ "key": "storm",
+ "label": "app.exStorm",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xulxcjg3",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "wet",
+    "type": "in.state",
+    "pos": [
+     40,
+     560
+    ],
+    "props": {
+     "name": "Wet"
+    }
+   },
+   {
+    "id": "pud",
+    "type": "in.state",
+    "pos": [
+     40,
+     680
+    ],
+    "props": {
+     "name": "Puddles"
+    }
+   },
+   {
+    "id": "strike",
+    "type": "in.trigger",
+    "pos": [
+     40,
+     820
+    ],
+    "props": {
+     "name": "Strike"
+    }
+   },
+   {
+    "id": "rain",
+    "type": "src.rain",
+    "pos": [
+     360,
+     0
+    ],
+    "props": {
+     "Near": 6,
+     "Far": 40,
+     "Events": 3000
+    }
+   },
+   {
+    "id": "split",
+    "type": "src.split",
+    "pos": [
+     660,
+     0
+    ],
+    "props": {
+     "WA": 0.75,
+     "WB": 0.25
+    },
+    "title": "Meadow and path"
+   },
+   {
+    "id": "grass",
+    "type": "srf.surface",
+    "pos": [
+     960,
+     -40
+    ],
+    "props": {
+     "material": "grass"
+    }
+   },
+   {
+    "id": "path",
+    "type": "srf.surface",
+    "pos": [
+     960,
+     240
+    ],
+    "props": {
+     "material": "soil"
+    },
+    "title": "Path"
+   },
+   {
+    "id": "wind",
+    "type": "wind.gusts",
+    "pos": [
+     360,
+     420
+    ],
+    "props": {
+     "Height": 1.7,
+     "Roughness": 0.05
+    }
+   },
+   {
+    "id": "ear",
+    "type": "wind.ear",
+    "pos": [
+     660,
+     480
+    ],
+    "props": {
+     "Shelter": 0.5
+    }
+   },
+   {
+    "id": "thunder",
+    "type": "thd.lightning",
+    "pos": [
+     660,
+     760
+    ],
+    "props": {
+     "Distance": 3000,
+     "Spread": 0.9
+    }
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     1300,
+     280
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1600,
+     300
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "rain",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "rain",
+     "Impacts"
+    ],
+    "to": [
+     "split",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "split",
+     "A"
+    ],
+    "to": [
+     "grass",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "split",
+     "B"
+    ],
+    "to": [
+     "path",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "grass",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "path",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "pud",
+     "Amount"
+    ],
+    "to": [
+     "path",
+     "Water"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Wind"
+    ],
+    "to": [
+     "wind",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Gust"
+    ],
+    "to": [
+     "wind",
+     "Gust"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Speed"
+    ],
+    "to": [
+     "ear",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Turbulence"
+    ],
+    "to": [
+     "ear",
+     "Turbulence"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Lightning"
+    ],
+    "to": [
+     "thunder",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "strike",
+     "Trigger"
+    ],
+    "to": [
+     "thunder",
+     "Trigger"
+    ]
+   },
+   {
+    "from": [
+     "grass",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "grass",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "path",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "path",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "ear",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "CL"
+    ]
+   },
+   {
+    "from": [
+     "ear",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "CR"
+    ]
+   },
+   {
+    "from": [
+     "thunder",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "DL"
+    ]
+   },
+   {
+    "from": [
+     "thunder",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "DR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "storm",
+  "states": {
+   "Wet": {
+    "target": 1,
+    "up": 40,
+    "down": 900,
+    "auto": false,
+    "weather": true
+   },
+   "Puddles": {
+    "target": 0.5,
+    "up": 300,
+    "down": 1800,
+    "auto": false,
+    "weather": true
+   }
+  }
+ }
+}

@@ -1,0 +1,2072 @@
+{
+ "format": "particles-system",
+ "version": 1,
+ "name": "Факел (пламя, искры, дым, свет)",
+ "emitters": [
+  {
+   "id": "torch_1",
+   "name": "Древко",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwgc02jp",
+    "name": "Древко",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 6000,
+       "duration": 1000,
+       "looping": false
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "point",
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.fillCylinder",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "x": 0,
+       "z": 0,
+       "radius": 0.022,
+       "y0": 0.3,
+       "y1": 1.38,
+       "spacing": 0.009,
+       "shell": 0.014
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.renderer",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "mode": "surface",
+       "blend": "alpha",
+       "order": -1,
+       "fluidColor": "#6a4224"
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n8",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1000000000,
+       "max": 1000000000
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.026,
+       "max": 0.026
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#6a4224"
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "torch_2",
+   "name": "Корзина",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwg2ggeq",
+    "name": "Корзина",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 4000,
+       "duration": 1000,
+       "looping": false
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.shape",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "shape": "point",
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.fillCylinder",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "x": 0,
+       "z": 0,
+       "radius": 0.055,
+       "y0": 1.36,
+       "y1": 1.5,
+       "spacing": 0.01,
+       "shell": 0.016
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.renderer",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "mode": "surface",
+       "blend": "alpha",
+       "order": -1,
+       "fluidColor": "#3a322a"
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n8",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1000000000,
+       "max": 1000000000
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.03,
+       "max": 0.03
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#3a322a"
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "torch_3",
+   "name": "Отсвет",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwg208jr",
+    "name": "Отсвет",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 2,
+       "duration": 1000,
+       "looping": false
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.burst",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "time": 0,
+       "count": 1
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.shape",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "shape": "point",
+       "speedMin": 0,
+       "speedMax": 0
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.transform",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "y": 1.6
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.renderer",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "mode": "billboard",
+       "blend": "additive",
+       "texture": "glow",
+       "intensity": 1,
+       "order": 1
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n9",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1000000000,
+       "max": 1000000000
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 2.4,
+       "max": 2.4
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#ff8a30",
+       "alpha": 0.22
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n13",
+      "type": "ps.flicker",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "speed": 7,
+       "alpha": 0.35,
+       "size": 0.0875
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "torch_4",
+   "name": "Дым",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwg1u6no",
+    "name": "Дым",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 60,
+       "prewarm": true
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.shape",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "shape": "sphere",
+       "radius": 0.05,
+       "speedMin": 0.2,
+       "speedMax": 0.4
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.rate",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "rate": 6
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.transform",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "y": 1.87
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.renderer",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "mode": "billboard",
+       "blend": "alpha",
+       "texture": "smoke_puff",
+       "sheet": "life",
+       "sort": true,
+       "order": 0
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n8",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 2.5,
+       "max": 3.5
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.3,
+       "max": 0.45
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setRotation",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "min": 0,
+       "max": 360,
+       "wmin": -25,
+       "wmax": 25
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setColor",
+      "pos": [
+       1170,
+       504
+      ],
+      "props": {
+       "color": "#1c1814",
+       "alpha": 0.45
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n13",
+      "type": "ps.force",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "x": 0,
+       "y": 0.6,
+       "z": 0
+      }
+     },
+     {
+      "id": "n14",
+      "type": "ps.noise",
+      "pos": [
+       590,
+       744
+      ],
+      "props": {
+       "strength": 0.5,
+       "frequency": 1,
+       "scroll": 0.4
+      }
+     },
+     {
+      "id": "n15",
+      "type": "ps.sizeOverLife",
+      "pos": [
+       880,
+       744
+      ],
+      "props": {
+       "curve": "linear",
+       "from": 1,
+       "to": 3
+      }
+     },
+     {
+      "id": "n16",
+      "type": "ps.alphaOverLife",
+      "pos": [
+       1170,
+       744
+      ],
+      "props": {
+       "fadeIn": 0.2,
+       "fadeOut": 0.6
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n14",
+       "then"
+      ],
+      "to": [
+       "n15",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n15",
+       "then"
+      ],
+      "to": [
+       "n16",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "torch_5",
+   "name": "Пламя",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwgxi4fl",
+    "name": "Пламя",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 200,
+       "prewarm": true
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.shape",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "shape": "disc",
+       "radius": 0.05,
+       "speedMin": 0.2,
+       "speedMax": 0.4
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.rate",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "rate": 110
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.transform",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "y": 1.5
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.pointLight",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "x": 0,
+       "y": 1.62,
+       "z": 0,
+       "color": "#ff9a4a",
+       "intensity": 3.5,
+       "range": 0.6,
+       "flicker": 0.25
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.renderer",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "mode": "billboard",
+       "blend": "additive",
+       "texture": "flame_round",
+       "sheet": "life",
+       "intensity": 0.9,
+       "order": 2
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n9",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 0.5,
+       "max": 0.8
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.32,
+       "max": 0.48
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setRotation",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "min": -8,
+       "max": 8
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.setColor",
+      "pos": [
+       1170,
+       504
+      ],
+      "props": {
+       "color": "#ffd8a8",
+       "intensity": 1.6
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n14",
+      "type": "ps.force",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "x": 0,
+       "y": 2.6,
+       "z": 0
+      }
+     },
+     {
+      "id": "n15",
+      "type": "ps.noise",
+      "pos": [
+       590,
+       744
+      ],
+      "props": {
+       "strength": 0.9,
+       "frequency": 2.5,
+       "scroll": 2
+      }
+     },
+     {
+      "id": "n16",
+      "type": "ps.drag",
+      "pos": [
+       880,
+       744
+      ],
+      "props": {
+       "k": 1.4
+      }
+     },
+     {
+      "id": "n17",
+      "type": "ps.sizeOverLife",
+      "pos": [
+       1170,
+       744
+      ],
+      "props": {
+       "curve": "custom",
+       "custom": "0:0.45, 0.2:1, 1:0.25",
+       "from": 0,
+       "to": 1
+      }
+     },
+     {
+      "id": "n18",
+      "type": "ps.colorOverLife",
+      "pos": [
+       1460,
+       744
+      ],
+      "props": {
+       "gradient": "0:#ffffff00, 0.08:#ffffff, 0.55:#ffd0a0, 1:#ff602000"
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n14",
+       "then"
+      ],
+      "to": [
+       "n15",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n15",
+       "then"
+      ],
+      "to": [
+       "n16",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n16",
+       "then"
+      ],
+      "to": [
+       "n17",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n17",
+       "then"
+      ],
+      "to": [
+       "n18",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "torch_6",
+   "name": "Ядро пламени",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwg1e3mm",
+    "name": "Ядро пламени",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 100,
+       "prewarm": true
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.shape",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "shape": "sphere",
+       "radius": 0.04,
+       "speedMin": 0.1,
+       "speedMax": 0.2
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.rate",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "rate": 60
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.transform",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "y": 1.52
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.renderer",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "mode": "billboard",
+       "blend": "additive",
+       "texture": "glow",
+       "intensity": 1,
+       "order": 3
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n8",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 0.25,
+       "max": 0.4
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.08,
+       "max": 0.12
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#fff0c8",
+       "alpha": 0.5,
+       "intensity": 1.2
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n12",
+      "type": "ps.force",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "x": 0,
+       "y": 1.5,
+       "z": 0
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.sizeOverLife",
+      "pos": [
+       590,
+       744
+      ],
+      "props": {
+       "curve": "linear",
+       "from": 1,
+       "to": 0.3
+      }
+     },
+     {
+      "id": "n14",
+      "type": "ps.alphaOverLife",
+      "pos": [
+       880,
+       744
+      ],
+      "props": {
+       "fadeIn": 0.2,
+       "fadeOut": 0.5
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  },
+  {
+   "id": "torch_7",
+   "name": "Искры",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwgupxvn",
+    "name": "Искры",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 300,
+       "prewarm": true
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.shape",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "shape": "cone",
+       "radius": 0.05,
+       "angle": 35,
+       "speedMin": 0.8,
+       "speedMax": 2.2
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.rate",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "rate": 18
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.burst",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "time": 0.3,
+       "count": 12,
+       "cycles": 4,
+       "interval": 1.1
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.transform",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "y": 1.55
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.renderer",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "mode": "stretched",
+       "blend": "additive",
+       "texture": "glow",
+       "lengthScale": 3,
+       "speedScale": 0.08,
+       "intensity": 3,
+       "order": 4
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n9",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1,
+       "max": 2.2
+      }
+     },
+     {
+      "id": "n10",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.012,
+       "max": 0.025
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#ffc060",
+       "intensity": 4
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n13",
+      "type": "ps.noise",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "strength": 2.5,
+       "frequency": 1.8,
+       "scroll": 0.8
+      }
+     },
+     {
+      "id": "n14",
+      "type": "ps.drag",
+      "pos": [
+       590,
+       744
+      ],
+      "props": {
+       "k": 0.8
+      }
+     },
+     {
+      "id": "n15",
+      "type": "ps.force",
+      "pos": [
+       880,
+       744
+      ],
+      "props": {
+       "x": 0,
+       "y": 0.9,
+       "z": 0
+      }
+     },
+     {
+      "id": "n16",
+      "type": "ps.colorOverLife",
+      "pos": [
+       1170,
+       744
+      ],
+      "props": {
+       "gradient": "0:#ffffff, 0.3:#ffd080, 0.8:#ff6020, 1:#ff200000"
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n8",
+       "then"
+      ],
+      "to": [
+       "n9",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n12",
+       "then"
+      ],
+      "to": [
+       "n13",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n14",
+       "then"
+      ],
+      "to": [
+       "n15",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n15",
+       "then"
+      ],
+      "to": [
+       "n16",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  }
+ ],
+ "scene": {
+  "background": "#0b0907",
+  "ground": false,
+  "bloom": 0.9,
+  "exposure": 1,
+  "ambientTemp": 300,
+  "timeScale": 1,
+  "gizmos": false,
+  "camera": {
+   "yaw": 0.2,
+   "pitch": 0.05,
+   "dist": 2.7,
+   "target": [
+    0,
+    1.45,
+    0
+   ]
+  }
+ }
+}

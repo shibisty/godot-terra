@@ -1,0 +1,800 @@
+{
+ "schema": 1,
+ "id": "bp_tnknoje5e",
+ "name": "Campfire",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    300
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    520
+   ]
+  },
+  {
+   "id": "flame",
+   "type": "fx.flame",
+   "pos": [
+    600,
+    40
+   ],
+   "props": {
+    "Origin": "0.5, 0.3, 0",
+    "Height": 0.48,
+    "Width": 0.17,
+    "Turbulence": 1,
+    "Speed": 1
+   }
+  },
+  {
+   "id": "heat",
+   "type": "col.ramp",
+   "pos": [
+    880,
+    40
+   ],
+   "props": {
+    "stops": "0:#000000, 0.08:#000000, 0.2:#8a1500, 0.38:#ff5000, 0.58:#ffa020, 0.8:#ffe080, 1:#fffbe8"
+   },
+   "title": "Heat → colour"
+  },
+  {
+   "id": "ground",
+   "type": "fx.campground",
+   "pos": [
+    600,
+    420
+   ],
+   "props": {
+    "Origin": "0.5, 0.3, 0",
+    "Horizon": 0.5,
+    "Radius": 0.36,
+    "logs": 8
+   }
+  },
+  {
+   "id": "sparks",
+   "type": "fx.sparks",
+   "pos": [
+    600,
+    760
+   ],
+   "props": {
+    "Origin": "0.5, 0.38, 0",
+    "Speed": 0.35,
+    "Spread": 0.12,
+    "Height": 0.62
+   }
+  },
+  {
+   "id": "smokeAmt",
+   "type": "cv.math",
+   "pos": [
+    340,
+    980
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.7
+   },
+   "title": "Smoke density"
+  },
+  {
+   "id": "smoke",
+   "type": "fx.smoke",
+   "pos": [
+    600,
+    1040
+   ],
+   "props": {
+    "Origin": "0.52, 0.42, 0",
+    "Drift": 0.35,
+    "Height": 0.62,
+    "Width": 0.12
+   }
+  },
+  {
+   "id": "firelight",
+   "type": "in.rgb",
+   "pos": [
+    880,
+    300
+   ],
+   "props": {
+    "color": "#ff8a40"
+   },
+   "title": "Firelight"
+  },
+  {
+   "id": "lightAmt",
+   "type": "cv.math",
+   "pos": [
+    1120,
+    420
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Light × flicker"
+  },
+  {
+   "id": "lightPow",
+   "type": "cv.math",
+   "pos": [
+    1340,
+    420
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "× strength"
+  },
+  {
+   "id": "lightLvl",
+   "type": "cv.math",
+   "pos": [
+    1340,
+    560
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.55
+   },
+   "title": "Light level"
+  },
+  {
+   "id": "groundLit",
+   "type": "cv.vmath",
+   "pos": [
+    1560,
+    340
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Lit ground"
+  },
+  {
+   "id": "sky",
+   "type": "col.mix",
+   "pos": [
+    1780,
+    300
+   ],
+   "props": {
+    "A": "0.004, 0.004, 0.008"
+   },
+   "title": "Night / ground"
+  },
+  {
+   "id": "logLit",
+   "type": "cv.vmath",
+   "pos": [
+    1780,
+    520
+   ],
+   "props": {
+    "op": "scale",
+    "B": 0.35
+   },
+   "title": "Logs lit by the fire"
+  },
+  {
+   "id": "logs",
+   "type": "col.mix",
+   "pos": [
+    2000,
+    300
+   ],
+   "title": "Logs"
+  },
+  {
+   "id": "embers",
+   "type": "col.mix",
+   "pos": [
+    2220,
+    300
+   ],
+   "props": {
+    "blend": "add",
+    "B": "3.0, 0.7, 0.12"
+   },
+   "title": "+ embers"
+  },
+  {
+   "id": "smokeCol",
+   "type": "col.mix",
+   "pos": [
+    1780,
+    700
+   ],
+   "props": {
+    "A": "0.06, 0.06, 0.07",
+    "B": "0.6, 0.32, 0.16"
+   },
+   "title": "Smoke lit by the fire"
+  },
+  {
+   "id": "smokeMix",
+   "type": "col.mix",
+   "pos": [
+    2440,
+    300
+   ],
+   "title": "Smoke over"
+  },
+  {
+   "id": "haze",
+   "type": "col.mix",
+   "pos": [
+    2660,
+    300
+   ],
+   "props": {
+    "blend": "add",
+    "B": "0.3, 0.1, 0.025"
+   },
+   "title": "+ haze"
+  },
+  {
+   "id": "fireHdr",
+   "type": "cv.vmath",
+   "pos": [
+    1120,
+    40
+   ],
+   "props": {
+    "op": "scale",
+    "B": 2.6
+   },
+   "title": "Flame brightness"
+  },
+  {
+   "id": "logShade",
+   "type": "cv.math",
+   "pos": [
+    2660,
+    40
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.55
+   },
+   "title": "Logs in front"
+  },
+  {
+   "id": "fireOcc",
+   "type": "col.mix",
+   "pos": [
+    2880,
+    40
+   ],
+   "props": {
+    "B": "0, 0, 0"
+   },
+   "title": "Flames behind logs"
+  },
+  {
+   "id": "fire",
+   "type": "col.mix",
+   "pos": [
+    2880,
+    300
+   ],
+   "props": {
+    "blend": "add",
+    "Fac": 1
+   },
+   "title": "+ flames"
+  },
+  {
+   "id": "spark",
+   "type": "col.mix",
+   "pos": [
+    3100,
+    300
+   ],
+   "props": {
+    "blend": "add",
+    "B": "3.0, 1.1, 0.25"
+   },
+   "title": "+ sparks"
+  },
+  {
+   "id": "tone",
+   "type": "col.tonemap",
+   "pos": [
+    3320,
+    300
+   ],
+   "props": {
+    "curve": "aces"
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    3540,
+    320
+   ]
+  },
+  {
+   "id": "power",
+   "type": "in.value",
+   "pos": [
+    300,
+    760
+   ],
+   "props": {
+    "value": 1
+   },
+   "title": "Fire strength"
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "flame",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "flame",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "flame",
+    "Heat"
+   ],
+   "to": [
+    "heat",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "heat",
+    "Color"
+   ],
+   "to": [
+    "fireHdr",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "ground",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "ground",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "sparks",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "sparks",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "smoke",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "smoke",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "smokeAmt",
+    "Value"
+   ],
+   "to": [
+    "smoke",
+    "Density"
+   ]
+  },
+  {
+   "from": [
+    "ground",
+    "Light"
+   ],
+   "to": [
+    "lightAmt",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "flame",
+    "Flicker"
+   ],
+   "to": [
+    "lightAmt",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "lightAmt",
+    "Value"
+   ],
+   "to": [
+    "lightPow",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "firelight",
+    "Color"
+   ],
+   "to": [
+    "groundLit",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "lightPow",
+    "Value"
+   ],
+   "to": [
+    "lightLvl",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "lightLvl",
+    "Value"
+   ],
+   "to": [
+    "groundLit",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "ground",
+    "Ground"
+   ],
+   "to": [
+    "sky",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "groundLit",
+    "Vector"
+   ],
+   "to": [
+    "sky",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "sky",
+    "Result"
+   ],
+   "to": [
+    "logs",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "groundLit",
+    "Vector"
+   ],
+   "to": [
+    "logLit",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "logLit",
+    "Vector"
+   ],
+   "to": [
+    "logs",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "ground",
+    "Logs"
+   ],
+   "to": [
+    "logs",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "logs",
+    "Result"
+   ],
+   "to": [
+    "embers",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "ground",
+    "Embers"
+   ],
+   "to": [
+    "embers",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "flame",
+    "Glow"
+   ],
+   "to": [
+    "smokeCol",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "embers",
+    "Result"
+   ],
+   "to": [
+    "smokeMix",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "smokeCol",
+    "Result"
+   ],
+   "to": [
+    "smokeMix",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "smoke",
+    "Density"
+   ],
+   "to": [
+    "smokeMix",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "smokeMix",
+    "Result"
+   ],
+   "to": [
+    "haze",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "flame",
+    "Glow"
+   ],
+   "to": [
+    "haze",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "haze",
+    "Result"
+   ],
+   "to": [
+    "fire",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "ground",
+    "Logs"
+   ],
+   "to": [
+    "logShade",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "logShade",
+    "Value"
+   ],
+   "to": [
+    "fireOcc",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "fireHdr",
+    "Vector"
+   ],
+   "to": [
+    "fireOcc",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "fireOcc",
+    "Result"
+   ],
+   "to": [
+    "fire",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "fire",
+    "Result"
+   ],
+   "to": [
+    "spark",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "sparks",
+    "Sparks"
+   ],
+   "to": [
+    "spark",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "spark",
+    "Result"
+   ],
+   "to": [
+    "tone",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "tone",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "power",
+    "Value"
+   ],
+   "to": [
+    "flame",
+    "Intensity"
+   ]
+  },
+  {
+   "from": [
+    "power",
+    "Value"
+   ],
+   "to": [
+    "ground",
+    "Intensity"
+   ]
+  },
+  {
+   "from": [
+    "power",
+    "Value"
+   ],
+   "to": [
+    "sparks",
+    "Amount"
+   ]
+  },
+  {
+   "from": [
+    "power",
+    "Value"
+   ],
+   "to": [
+    "smokeAmt",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "power",
+    "Value"
+   ],
+   "to": [
+    "lightPow",
+    "B"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {
+  "mesh": "plane",
+  "lit": false
+ }
+}

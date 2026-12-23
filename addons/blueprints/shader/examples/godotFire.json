@@ -1,0 +1,973 @@
+{
+ "schema": 1,
+ "id": "bp_tnkm4pgvd",
+ "name": "Godot Fire",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    760
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    1000
+   ],
+   "props": {
+    "fps": 12
+   },
+   "title": "TIME (12 fps)"
+  },
+  {
+   "id": "mask",
+   "type": "tex.image",
+   "pos": [
+    40,
+    1200
+   ],
+   "props": {
+    "texture": "FireMask",
+    "space": "data"
+   },
+   "title": "mask_tex"
+  },
+  {
+   "id": "maskF",
+   "type": "cv.math",
+   "pos": [
+    300,
+    1200
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.6
+   },
+   "title": "mask_force"
+  },
+  {
+   "id": "out_t",
+   "type": "cv.math",
+   "pos": [
+    520,
+    220
+   ],
+   "props": {
+    "op": "multiply",
+    "B": -0.5
+   },
+   "title": "TIME × −speed (y up)"
+  },
+  {
+   "id": "out_scrollv",
+   "type": "cv.combxyz",
+   "pos": [
+    740,
+    220
+   ],
+   "title": "Scroll (0, t)"
+  },
+  {
+   "id": "out_uv",
+   "type": "vec.mapping",
+   "pos": [
+    960,
+    40
+   ],
+   "title": "uv_out"
+  },
+  {
+   "id": "out_nuv",
+   "type": "vec.mapping",
+   "pos": [
+    1180,
+    40
+   ],
+   "props": {
+    "Scale": 0.4
+   },
+   "title": "× noise_scl_out"
+  },
+  {
+   "id": "out_noise",
+   "type": "tex.image",
+   "pos": [
+    1400,
+    40
+   ],
+   "props": {
+    "texture": "FireNoise",
+    "space": "data"
+   },
+   "title": "noise_tex"
+  },
+  {
+   "id": "out_noi",
+   "type": "vec.mapping",
+   "pos": [
+    1620,
+    40
+   ],
+   "props": {
+    "Scale": 2,
+    "Location": -1
+   },
+   "title": "noi_out = rg · 2 − 1"
+  },
+  {
+   "id": "out_nmuv",
+   "type": "vec.mapping",
+   "pos": [
+    1840,
+    40
+   ],
+   "props": {
+    "Scale": 1.5
+   },
+   "title": "× normal_scl_out + noi"
+  },
+  {
+   "id": "out_normal",
+   "type": "tex.image",
+   "pos": [
+    2060,
+    40
+   ],
+   "props": {
+    "texture": "FbmNormal",
+    "space": "data"
+   },
+   "title": "normal_tex"
+  },
+  {
+   "id": "out_nrm",
+   "type": "vec.mapping",
+   "pos": [
+    2280,
+    40
+   ],
+   "props": {
+    "Scale": 2,
+    "Location": -1
+   },
+   "title": "nrm_out = rgb · 2 − 1"
+  },
+  {
+   "id": "out_dist",
+   "type": "vec.mapping",
+   "pos": [
+    2500,
+    40
+   ],
+   "props": {
+    "Scale": 0.1
+   },
+   "title": "UV + nrm · distortion_scl_out"
+  },
+  {
+   "id": "out_final",
+   "type": "col.mix",
+   "pos": [
+    2720,
+    40
+   ],
+   "props": {
+    "dataType": "vector"
+   },
+   "title": "final_uv_out (mask)"
+  },
+  {
+   "id": "out_shape",
+   "type": "tex.image",
+   "pos": [
+    2940,
+    40
+   ],
+   "props": {
+    "texture": "FireShape",
+    "space": "data"
+   },
+   "title": "draw_tex.r"
+  },
+  {
+   "id": "in_phase",
+   "type": "cv.math",
+   "pos": [
+    300,
+    620
+   ],
+   "props": {
+    "op": "add",
+    "B": 0.5
+   },
+   "title": "TIME + 0.5"
+  },
+  {
+   "id": "in_t",
+   "type": "cv.math",
+   "pos": [
+    520,
+    620
+   ],
+   "props": {
+    "op": "multiply",
+    "B": -0.5
+   },
+   "title": "× −speed (y up)"
+  },
+  {
+   "id": "in_scrollv",
+   "type": "cv.combxyz",
+   "pos": [
+    740,
+    620
+   ],
+   "title": "Scroll (0, t)"
+  },
+  {
+   "id": "in_uv",
+   "type": "vec.mapping",
+   "pos": [
+    960,
+    440
+   ],
+   "title": "uv_in"
+  },
+  {
+   "id": "in_nuv",
+   "type": "vec.mapping",
+   "pos": [
+    1180,
+    440
+   ],
+   "props": {
+    "Scale": 0.2
+   },
+   "title": "× noise_scl_in"
+  },
+  {
+   "id": "in_noise",
+   "type": "tex.image",
+   "pos": [
+    1400,
+    440
+   ],
+   "props": {
+    "texture": "FireNoise",
+    "space": "data"
+   },
+   "title": "noise_tex"
+  },
+  {
+   "id": "in_noi",
+   "type": "vec.mapping",
+   "pos": [
+    1620,
+    440
+   ],
+   "props": {
+    "Scale": 2,
+    "Location": -1
+   },
+   "title": "noi_in = rg · 2 − 1"
+  },
+  {
+   "id": "in_nmuv",
+   "type": "vec.mapping",
+   "pos": [
+    1840,
+    440
+   ],
+   "props": {
+    "Scale": 2
+   },
+   "title": "× normal_scl_in + noi"
+  },
+  {
+   "id": "in_normal",
+   "type": "tex.image",
+   "pos": [
+    2060,
+    440
+   ],
+   "props": {
+    "texture": "FbmNormal",
+    "space": "data"
+   },
+   "title": "normal_tex"
+  },
+  {
+   "id": "in_nrm",
+   "type": "vec.mapping",
+   "pos": [
+    2280,
+    440
+   ],
+   "props": {
+    "Scale": 2,
+    "Location": -1
+   },
+   "title": "nrm_in = rgb · 2 − 1"
+  },
+  {
+   "id": "in_dist",
+   "type": "vec.mapping",
+   "pos": [
+    2500,
+    440
+   ],
+   "props": {
+    "Scale": 0.08
+   },
+   "title": "UV + nrm · distortion_scl_in"
+  },
+  {
+   "id": "in_final",
+   "type": "col.mix",
+   "pos": [
+    2720,
+    440
+   ],
+   "props": {
+    "dataType": "vector"
+   },
+   "title": "final_uv_in (mask)"
+  },
+  {
+   "id": "in_shape",
+   "type": "tex.image",
+   "pos": [
+    2940,
+    440
+   ],
+   "props": {
+    "texture": "FireShape",
+    "space": "data"
+   },
+   "title": "draw_tex.g"
+  },
+  {
+   "id": "grad",
+   "type": "cv.math",
+   "pos": [
+    3160,
+    760
+   ],
+   "props": {
+    "op": "subtract",
+    "A": 1
+   },
+   "title": "Godot UV.y = 1 − V"
+  },
+  {
+   "id": "colOut",
+   "type": "col.mix",
+   "pos": [
+    3380,
+    100
+   ],
+   "props": {
+    "A": "#ff0000",
+    "B": "#ff4000"
+   },
+   "title": "color_out_a → b"
+  },
+  {
+   "id": "outside",
+   "type": "cv.vmath",
+   "pos": [
+    3600,
+    100
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "outside · colour"
+  },
+  {
+   "id": "colIn",
+   "type": "col.mix",
+   "pos": [
+    3600,
+    500
+   ],
+   "props": {
+    "A": "#ffff00",
+    "B": "#ffff80"
+   },
+   "title": "color_in_a → b"
+  },
+  {
+   "id": "color",
+   "type": "col.mix",
+   "pos": [
+    3840,
+    260
+   ],
+   "title": "mix by inside"
+  },
+  {
+   "id": "alpha",
+   "type": "col.mix",
+   "pos": [
+    3840,
+    560
+   ],
+   "props": {
+    "dataType": "float",
+    "B": 1
+   },
+   "title": "alpha"
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    4080,
+    300
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "mask",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "mask",
+    "R"
+   ],
+   "to": [
+    "maskF",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "out_t",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "out_t",
+    "Value"
+   ],
+   "to": [
+    "out_scrollv",
+    "Y"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "out_uv",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_scrollv",
+    "Vector"
+   ],
+   "to": [
+    "out_uv",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "out_uv",
+    "Vector"
+   ],
+   "to": [
+    "out_nuv",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_nuv",
+    "Vector"
+   ],
+   "to": [
+    "out_noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_noise",
+    "Color"
+   ],
+   "to": [
+    "out_noi",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_uv",
+    "Vector"
+   ],
+   "to": [
+    "out_nmuv",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_noi",
+    "Vector"
+   ],
+   "to": [
+    "out_nmuv",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "out_nmuv",
+    "Vector"
+   ],
+   "to": [
+    "out_normal",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_normal",
+    "Color"
+   ],
+   "to": [
+    "out_nrm",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "out_nrm",
+    "Vector"
+   ],
+   "to": [
+    "out_dist",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "out_dist",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "maskF",
+    "Value"
+   ],
+   "to": [
+    "out_final",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "out_dist",
+    "Vector"
+   ],
+   "to": [
+    "out_final",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "out_final",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "out_final",
+    "Result"
+   ],
+   "to": [
+    "out_shape",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "in_phase",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "in_phase",
+    "Value"
+   ],
+   "to": [
+    "in_t",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "in_t",
+    "Value"
+   ],
+   "to": [
+    "in_scrollv",
+    "Y"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "in_uv",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_scrollv",
+    "Vector"
+   ],
+   "to": [
+    "in_uv",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "in_uv",
+    "Vector"
+   ],
+   "to": [
+    "in_nuv",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_nuv",
+    "Vector"
+   ],
+   "to": [
+    "in_noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_noise",
+    "Color"
+   ],
+   "to": [
+    "in_noi",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_uv",
+    "Vector"
+   ],
+   "to": [
+    "in_nmuv",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_noi",
+    "Vector"
+   ],
+   "to": [
+    "in_nmuv",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "in_nmuv",
+    "Vector"
+   ],
+   "to": [
+    "in_normal",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_normal",
+    "Color"
+   ],
+   "to": [
+    "in_nrm",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in_nrm",
+    "Vector"
+   ],
+   "to": [
+    "in_dist",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "in_dist",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "maskF",
+    "Value"
+   ],
+   "to": [
+    "in_final",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "in_dist",
+    "Vector"
+   ],
+   "to": [
+    "in_final",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "in_final",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "in_final",
+    "Result"
+   ],
+   "to": [
+    "in_shape",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "V"
+   ],
+   "to": [
+    "grad",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "grad",
+    "Value"
+   ],
+   "to": [
+    "colOut",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "colOut",
+    "Result"
+   ],
+   "to": [
+    "outside",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "out_shape",
+    "R"
+   ],
+   "to": [
+    "outside",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "grad",
+    "Value"
+   ],
+   "to": [
+    "colIn",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "out_shape",
+    "R"
+   ],
+   "to": [
+    "alpha",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "in_shape",
+    "G"
+   ],
+   "to": [
+    "alpha",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "outside",
+    "Vector"
+   ],
+   "to": [
+    "color",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "colIn",
+    "Result"
+   ],
+   "to": [
+    "color",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "in_shape",
+    "G"
+   ],
+   "to": [
+    "color",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "color",
+    "Result"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "alpha",
+    "Result"
+   ],
+   "to": [
+    "out",
+    "Alpha"
+   ]
+  }
+ ],
+ "type": "shader",
+ "comments": [
+  {
+   "id": "c_out",
+   "text": "Outside flame (draw_tex.r)",
+   "pos": [
+    280,
+    -20
+   ],
+   "size": [
+    2900,
+    380
+   ],
+   "color": "rgba(200, 80, 40, 0.18)"
+  },
+  {
+   "id": "c_in",
+   "text": "Inside flame (draw_tex.g)",
+   "pos": [
+    280,
+    380
+   ],
+   "size": [
+    2900,
+    380
+   ],
+   "color": "rgba(220, 180, 40, 0.18)"
+  },
+  {
+   "id": "c_col",
+   "text": "Colour",
+   "pos": [
+    3140,
+    40
+   ],
+   "size": [
+    1180,
+    760
+   ],
+   "color": "rgba(120, 120, 120, 0.15)"
+  }
+ ],
+ "preview": {
+  "mesh": "plane",
+  "lit": false
+ }
+}

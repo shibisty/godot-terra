@@ -1,0 +1,274 @@
+{
+ "schema": 1,
+ "id": "bp_tnkl1ihqc",
+ "name": "PSX Palette",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    40
+   ]
+  },
+  {
+   "id": "tex",
+   "type": "tex.image",
+   "pos": [
+    280,
+    20
+   ],
+   "props": {
+    "texture": "PsxBricks",
+    "filter": "closest"
+   },
+   "title": "Texture (point-sampled)"
+  },
+  {
+   "id": "light",
+   "type": "col.light",
+   "pos": [
+    40,
+    300
+   ],
+   "props": {
+    "Direction": "0.5, 0.8, 0.6",
+    "LightColor": "0.9, 0.85, 0.8",
+    "Ambient": "0.25, 0.25, 0.3"
+   }
+  },
+  {
+   "id": "gouraud",
+   "type": "cv.pervertex",
+   "pos": [
+    280,
+    300
+   ],
+   "props": {
+    "dataType": "vector"
+   },
+   "title": "Gouraud (per vertex)"
+  },
+  {
+   "id": "lit",
+   "type": "cv.vmath",
+   "pos": [
+    520,
+    120
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Texture × light"
+  },
+  {
+   "id": "cam",
+   "type": "in.camera",
+   "pos": [
+    40,
+    520
+   ]
+  },
+  {
+   "id": "dist",
+   "type": "cv.pervertex",
+   "pos": [
+    280,
+    520
+   ],
+   "props": {
+    "dataType": "float"
+   },
+   "title": "Distance (per vertex)"
+  },
+  {
+   "id": "fog",
+   "type": "col.fog",
+   "pos": [
+    760,
+    160
+   ],
+   "props": {
+    "FogColor": "0.12, 0.1, 0.16",
+    "Start": 2.4,
+    "End": 4.2
+   }
+  },
+  {
+   "id": "post",
+   "type": "col.posterize",
+   "pos": [
+    1000,
+    160
+   ],
+   "props": {
+    "Levels": 8
+   },
+   "title": "Color precision"
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    1720,
+    180
+   ],
+   "props": {
+    "snapX": 160,
+    "snapY": 120,
+    "affine": 1
+   }
+  },
+  {
+   "id": "pick",
+   "type": "cv.combxyz",
+   "pos": [
+    1240,
+    160
+   ],
+   "title": "Palette coordinate (average, V)"
+  },
+  {
+   "id": "pal",
+   "type": "tex.image",
+   "pos": [
+    1480,
+    160
+   ],
+   "props": {
+    "texture": "PsxPalette",
+    "filter": "closest"
+   },
+   "title": "Palette"
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "tex",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "light",
+    "Color"
+   ],
+   "to": [
+    "gouraud",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "tex",
+    "Color"
+   ],
+   "to": [
+    "lit",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "gouraud",
+    "Value"
+   ],
+   "to": [
+    "lit",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "cam",
+    "Distance"
+   ],
+   "to": [
+    "dist",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "lit",
+    "Vector"
+   ],
+   "to": [
+    "fog",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "dist",
+    "Value"
+   ],
+   "to": [
+    "fog",
+    "Distance"
+   ]
+  },
+  {
+   "from": [
+    "fog",
+    "Color"
+   ],
+   "to": [
+    "post",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "post",
+    "Color"
+   ],
+   "to": [
+    "pick",
+    "X"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "V"
+   ],
+   "to": [
+    "pick",
+    "Y"
+   ]
+  },
+  {
+   "from": [
+    "pick",
+    "Vector"
+   ],
+   "to": [
+    "pal",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "pal",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {
+  "mesh": "cube",
+  "lit": false,
+  "spin": true,
+  "lowres": true
+ }
+}

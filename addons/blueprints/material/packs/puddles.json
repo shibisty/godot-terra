@@ -1,0 +1,839 @@
+[
+ {
+  "name": "Mud",
+  "label": "app.packMud",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm73dbxy8",
+   "name": "Mud",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      220,
+      160
+     ],
+     "props": {
+      "Scale": "4, 4, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "pos": [
+      440,
+      0
+     ],
+     "props": {
+      "Scale": 2.2,
+      "ClusterSize": 0.6,
+      "Entropy": 0.55,
+      "Decay": 0.6,
+      "Gain": 0.56,
+      "Lacunarity": 2.1,
+      "Ridged": 0,
+      "GenEntropy": 0.35,
+      "levels": 11,
+      "seed": 3
+     },
+     "title": "Relief: 0.45 m … 0.3 mm, entropy per cluster"
+    },
+    {
+     "id": "basin",
+     "type": "tex.noise",
+     "pos": [
+      440,
+      380
+     ],
+     "props": {
+      "Scale": 0.55,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Basins (where water stands)"
+    },
+    {
+     "id": "basinK",
+     "type": "cv.maprange",
+     "pos": [
+      680,
+      380
+     ],
+     "props": {
+      "FromMin": 0.3,
+      "FromMax": 0.7,
+      "ToMin": -0.25,
+      "ToMax": 0.25
+     }
+    },
+    {
+     "id": "sand",
+     "type": "tex.grain",
+     "pos": [
+      440,
+      560
+     ],
+     "props": {
+      "Size": 0.0018,
+      "Spread": 0.6,
+      "seed": 2
+     },
+     "title": "Sand grains (1.8 mm)"
+    },
+    {
+     "id": "sandK",
+     "type": "cv.math",
+     "pos": [
+      680,
+      560
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.04
+     }
+    },
+    {
+     "id": "h0",
+     "type": "cv.math",
+     "pos": [
+      900,
+      300
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      300
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Height"
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "pos": [
+      1300,
+      0
+     ],
+     "props": {
+      "stops": "0.3:#2a2018, 0.6:#47372a, 0.9:#685541"
+     },
+     "title": "Mud colour"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      -80
+     ],
+     "props": {
+      "stops": "0:#a6978a, 0.5:#e4dbd0, 1:#ffffff"
+     },
+     "title": "Cluster tint"
+    },
+    {
+     "id": "tint",
+     "type": "col.mix",
+     "pos": [
+      1520,
+      0
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "sandR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      680
+     ],
+     "props": {
+      "stops": "0:#8e857d, 0.45:#eee9e2, 0.8:#ffffff, 1:#fff3e2"
+     },
+     "title": "Grain tone"
+    },
+    {
+     "id": "tint2",
+     "type": "col.mix",
+     "pos": [
+      1740,
+      0
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "poros",
+     "type": "cv.maprange",
+     "pos": [
+      900,
+      100
+     ],
+     "props": {
+      "ToMin": 0.6,
+      "ToMax": 0.95
+     },
+     "title": "Porosity by cluster"
+    },
+    {
+     "id": "rough",
+     "type": "cv.maprange",
+     "pos": [
+      1080,
+      100
+     ],
+     "props": {
+      "ToMin": 0.9,
+      "ToMax": 0.72
+     },
+     "title": "Roughness by cluster"
+    },
+    {
+     "id": "fine",
+     "type": "cv.math",
+     "pos": [
+      1080,
+      200
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Detail below the pixel"
+    },
+    {
+     "id": "fineK",
+     "type": "cv.math",
+     "pos": [
+      1300,
+      200
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.08
+     }
+    },
+    {
+     "id": "roughT",
+     "type": "cv.math",
+     "pos": [
+      1520,
+      160
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "nrm",
+     "type": "nrm.bump",
+     "pos": [
+      1300,
+      420
+     ],
+     "props": {
+      "Depth": 0.06
+     },
+     "title": "Relief: 6 cm"
+    },
+    {
+     "id": "nb",
+     "type": "nrm.blend",
+     "pos": [
+      1520,
+      460
+     ],
+     "props": {
+      "mode": "rnm",
+      "Factor": 0.35
+     },
+     "title": "Grains on it"
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      1980,
+      120
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2240,
+      160
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "basin",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "sand",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "basin",
+      "Fac"
+     ],
+     "to": [
+      "basinK",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Height"
+     ],
+     "to": [
+      "sandK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "h0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "basinK",
+      "Result"
+     ],
+     "to": [
+      "h0",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h0",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sandK",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "tint",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "tint",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Fac"
+     ],
+     "to": [
+      "sandR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "tint",
+      "Result"
+     ],
+     "to": [
+      "tint2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sandR",
+      "Color"
+     ],
+     "to": [
+      "tint2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "poros",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "rough",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Fine"
+     ],
+     "to": [
+      "fine",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Fine"
+     ],
+     "to": [
+      "fine",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "fine",
+      "Value"
+     ],
+     "to": [
+      "fineK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "rough",
+      "Result"
+     ],
+     "to": [
+      "roughT",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fineK",
+      "Value"
+     ],
+     "to": [
+      "roughT",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nrm",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "nrm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "nrm",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "sand",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Detail"
+     ]
+    },
+    {
+     "from": [
+      "tint2",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nb",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "poros",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Porosity"
+     ]
+    },
+    {
+     "from": [
+      "roughT",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Roughness"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   }
+  },
+  "names": {
+   "ru": "Грязь",
+   "uk": "Багнюка"
+  }
+ },
+ {
+  "name": "Puddles in mud",
+  "label": "app.packPuddles",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm73prip9",
+   "name": "Puddles in mud",
+   "nodes": [
+    {
+     "id": "mud",
+     "type": "mat.shader",
+     "pos": [
+      40,
+      60
+     ],
+     "props": {
+      "shader": "Mud"
+     }
+    },
+    {
+     "id": "wet",
+     "type": "state.wet",
+     "pos": [
+      320,
+      60
+     ],
+     "props": {
+      "Wetness": 0.8
+     }
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      300
+     ]
+    },
+    {
+     "id": "rip",
+     "type": "nrm.ripples",
+     "pos": [
+      320,
+      300
+     ],
+     "props": {
+      "Scale": 28,
+      "Rate": 0.08,
+      "Strength": 0.35
+     },
+     "title": "A few drops on the water"
+    },
+    {
+     "id": "pond",
+     "type": "state.puddle",
+     "pos": [
+      620,
+      120
+     ],
+     "props": {
+      "Level": 0.32,
+      "Relief": 0.15,
+      "Edge": 0.02,
+      "Murk": "#2a1e14",
+      "Clarity": 0.04
+     },
+     "title": "Standing water"
+    },
+    {
+     "id": "press",
+     "type": "def.surface",
+     "pos": [
+      900,
+      120
+     ],
+     "props": {
+      "Relief": 0.15
+     },
+     "title": "Prints (fill with water)"
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      1180,
+      160
+     ]
+    },
+    {
+     "id": "dm",
+     "type": "def.map",
+     "pos": [
+      900,
+      380
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "mud",
+      "Surface"
+     ],
+     "to": [
+      "press",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "press",
+      "Surface"
+     ],
+     "to": [
+      "wet",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "wet",
+      "Surface"
+     ],
+     "to": [
+      "pond",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "rip",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "rip",
+      "Normal"
+     ],
+     "to": [
+      "pond",
+      "Ripples"
+     ]
+    },
+    {
+     "from": [
+      "pond",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "dm",
+      "Height"
+     ],
+     "to": [
+      "out",
+      "Displacement"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 3,
+    "depth": 0.06,
+    "steps": 32,
+    "shadow": true
+   },
+   "sky": "dayClouds"
+  },
+  "names": {
+   "ru": "Лужи в грязи",
+   "uk": "Калюжі в багнюці"
+  }
+ }
+]

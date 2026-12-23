@@ -1,0 +1,143 @@
+{
+ "schema": 1,
+ "id": "bp_vm9axn9p1a",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "n",
+   "type": "tex.noise",
+   "pos": [
+    300,
+    60
+   ],
+   "props": {
+    "Scale": 12,
+    "Detail": 4,
+    "Roughness": 0.55
+   }
+  },
+  {
+   "id": "ramp",
+   "type": "col.ramp",
+   "pos": [
+    580,
+    0
+   ],
+   "props": {
+    "stops": "0.3:#3b3128, 0.8:#7a6a55"
+   }
+  },
+  {
+   "id": "nrm",
+   "type": "nrm.bump",
+   "pos": [
+    580,
+    200
+   ],
+   "props": {
+    "Depth": 0.015
+   }
+  },
+  {
+   "id": "surf",
+   "type": "mat.surface",
+   "pos": [
+    860,
+    60
+   ],
+   "props": {
+    "Roughness": 0.75,
+    "Porosity": 0.6
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    1140,
+    100
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "n",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "n",
+    "Fac"
+   ],
+   "to": [
+    "ramp",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "n",
+    "Fac"
+   ],
+   "to": [
+    "nrm",
+    "Height"
+   ]
+  },
+  {
+   "from": [
+    "n",
+    "Fac"
+   ],
+   "to": [
+    "surf",
+    "Height"
+   ]
+  },
+  {
+   "from": [
+    "ramp",
+    "Color"
+   ],
+   "to": [
+    "surf",
+    "Albedo"
+   ]
+  },
+  {
+   "from": [
+    "nrm",
+    "Normal"
+   ],
+   "to": [
+    "surf",
+    "Normal"
+   ]
+  },
+  {
+   "from": [
+    "surf",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  }
+ ],
+ "type": "material"
+}

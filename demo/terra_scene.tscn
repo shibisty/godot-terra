@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://dbx5k58ae1bt0"]
+
+[ext_resource type="Script" uid="uid://cx0cnblo5cxx" path="res://addons/terra/runtime/terra_terrain.gd" id="1"]
+[ext_resource type="Script" uid="uid://c72w6m4n1blng" path="res://addons/terra/runtime/terra_volume_cutter.gd" id="2_e47d7"]
+
+[sub_resource type="ProceduralSkyMaterial" id="1"]
+
+[sub_resource type="Sky" id="2"]
+sky_material = SubResource("1")
+
+[sub_resource type="Environment" id="3"]
+background_mode = 2
+sky = SubResource("2")
+ambient_light_source = 3
+tonemap_mode = 3
+fog_enabled = true
+fog_density = 4e-05
+fog_aerial_perspective = 0.6
+
+[node name="TerraScene" type="Node3D" unique_id=944153606]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1448518522]
+environment = SubResource("3")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1572441671]
+transform = Transform3D(0.766044, -0.369112, 0.526138, 0, 0.818653, 0.574308, -0.642788, -0.439883, 0.627028, 0, 0, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 3000.0
+
+[node name="TerraTerrain" type="Node3D" parent="." unique_id=1322183685]
+script = ExtResource("1")
+world_path = "user://terra_worlds/scene"
+metadata/terra_volume_dirty = true
+metadata/terra_volume_v1 = false
+metadata/terra_volume_unread = false
+
+[node name="VolumeЦилиндр" type="Node3D" parent="TerraTerrain" unique_id=414384273]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -371.76382, -61.446693, -22.29583)
+script = ExtResource("2_e47d7")
+radius = 20.0
+
+[node name="VolumeШар" type="Node3D" parent="TerraTerrain" unique_id=1555676862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -182.34744, -50.840603, -32.27531)
+script = ExtResource("2_e47d7")
+shape = 0
+radius = 10.0

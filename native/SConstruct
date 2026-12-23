@@ -1,0 +1,18 @@
+#!/usr/bin/env python
+# Сборка GDExtension Terra (частицы: BpSphNative, BpParticleNative; звук: BpSoundNative, BpSoundStream; земля: TerraCore, TerraErosion, TerraUplift, TerraDunes, TerraGlacier): scons godot_cpp=<путь к godot-cpp> [platform=windows target=template_debug]
+# Библиотека кладётся в addons/blueprints/particles/native/bin.
+import os
+
+GODOT_CPP = ARGUMENTS.get("godot_cpp", "godot-cpp")
+env = SConscript(os.path.join(GODOT_CPP, "SConstruct"))
+env.Append(CPPPATH=["src/"])
+# без слияния умножения и сложения (FMA): результат - тот же, что в GDScript и вебе
+if env["platform"] == "windows" and not env.get("use_mingw", False):
+    # /utf-8: исходники в UTF-8 (иначе русские строки, например TerraNative.describe(), приходят искажёнными)
+    env.Append(CCFLAGS=["/fp:precise", "/utf-8"])
+else:
+    env.Append(CCFLAGS=["-ffp-contract=off", "-fwrapv"])
+sources = Glob("src/*.cpp") + Glob("src/sound/*.cpp") + Glob("src/terra/*.cpp")
+out = "../addons/blueprints/particles/native/bin/libterra_particles{}{}".format(env["suffix"], env["SHLIBSUFFIX"])
+library = env.SharedLibrary(out, source=sources)
+Default(library)

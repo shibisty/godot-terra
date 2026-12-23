@@ -1,0 +1,91 @@
+{
+ "schema": 1,
+ "id": "bp_tnkag49b1",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    300
+   ]
+  },
+  {
+   "id": "cg",
+   "type": "cv.custom",
+   "pos": [
+    330,
+    60
+   ],
+   "title": "Rings"
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    720,
+    120
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "cg",
+    "p"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "cg",
+    "t"
+   ]
+  },
+  {
+   "from": [
+    "cg",
+    "c"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "cg",
+    "v"
+   ],
+   "to": [
+    "out",
+    "Alpha"
+   ]
+  }
+ ],
+ "type": "shader",
+ "editor": {
+  "pan": [
+   30,
+   40
+  ],
+  "zoom": 0.7
+ },
+ "preview": {}
+}

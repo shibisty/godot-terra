@@ -1,0 +1,34 @@
+[
+ {
+  "key": "forest",
+  "label": "app.exForest"
+ },
+ {
+  "key": "roof",
+  "label": "app.exRoof"
+ },
+ {
+  "key": "storm",
+  "label": "app.exStorm"
+ },
+ {
+  "key": "street",
+  "label": "app.exStreet"
+ },
+ {
+  "key": "hail",
+  "label": "app.exHail"
+ },
+ {
+  "key": "winter",
+  "label": "app.exWinter"
+ },
+ {
+  "key": "brook",
+  "label": "app.exBrook"
+ },
+ {
+  "key": "particles",
+  "label": "app.exParticles"
+ }
+]

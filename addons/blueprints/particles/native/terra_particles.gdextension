@@ -1,0 +1,12 @@
+; Нативная часть частиц Terra: BpSphNative (SPH на C++). Собирается particles_native.bat.
+; Нет библиотеки - частицы считают SPH на GDScript (медленнее, результат тот же).
+[configuration]
+entry_symbol = "terra_particles_init"
+compatibility_minimum = "4.8"
+reloadable = false
+
+[libraries]
+windows.debug.x86_64 = "bin/libterra_particles.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "bin/libterra_particles.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "bin/libterra_particles.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "bin/libterra_particles.linux.template_release.x86_64.so"

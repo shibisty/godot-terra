@@ -1,0 +1,134 @@
+{
+ "key": "new",
+ "label": "app.newProject",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xul3x059",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     80
+    ]
+   },
+   {
+    "id": "wet",
+    "type": "in.state",
+    "pos": [
+     40,
+     420
+    ],
+    "props": {
+     "name": "Wet"
+    }
+   },
+   {
+    "id": "pud",
+    "type": "in.state",
+    "pos": [
+     40,
+     540
+    ],
+    "props": {
+     "name": "Puddles"
+    }
+   },
+   {
+    "id": "rain",
+    "type": "src.rain",
+    "pos": [
+     340,
+     60
+    ]
+   },
+   {
+    "id": "srf",
+    "type": "srf.surface",
+    "pos": [
+     660,
+     120
+    ],
+    "props": {
+     "material": "asphalt"
+    }
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     960,
+     160
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "rain",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "rain",
+     "Impacts"
+    ],
+    "to": [
+     "srf",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "srf",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "pud",
+     "Amount"
+    ],
+    "to": [
+     "srf",
+     "Water"
+    ]
+   },
+   {
+    "from": [
+     "srf",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "srf",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "rain"
+ }
+}

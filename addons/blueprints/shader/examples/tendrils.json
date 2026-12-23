@@ -1,0 +1,216 @@
+{
+ "schema": 1,
+ "id": "bp_tnkjv56z8",
+ "name": "Growing Tendrils",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    120
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    380
+   ]
+  },
+  {
+   "id": "speed",
+   "type": "cv.math",
+   "pos": [
+    300,
+    380
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.6
+   },
+   "title": "TIME × speed"
+  },
+  {
+   "id": "cam",
+   "type": "vec.cameraray",
+   "pos": [
+    300,
+    60
+   ],
+   "props": {
+    "Focal": 2,
+    "VanishX": 0.5,
+    "VanishY": 0.5
+   }
+  },
+  {
+   "id": "light",
+   "type": "vec.lightdir",
+   "pos": [
+    300,
+    240
+   ],
+   "props": {
+    "Azimuth": -0.35,
+    "Elevation": 0.55
+   }
+  },
+  {
+   "id": "room",
+   "type": "fx.tendrils",
+   "pos": [
+    600,
+    60
+   ],
+   "props": {
+    "WallColor": "0.80, 0.81, 0.84",
+    "ShadowColor": "0.10, 0.10, 0.12",
+    "ColorA": "0.65, 0.95, 0.75",
+    "ColorB": "0.95, 0.55, 0.85"
+   }
+  },
+  {
+   "id": "border",
+   "type": "fx.border",
+   "pos": [
+    900,
+    60
+   ],
+   "props": {
+    "Width": 0.02,
+    "LineColor": "1, 1, 1",
+    "Brightness": 1
+   }
+  },
+  {
+   "id": "tone",
+   "type": "col.tonemap",
+   "pos": [
+    1180,
+    60
+   ],
+   "props": {
+    "curve": "soft",
+    "Strength": 0.12
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    1440,
+    80
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "cam",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "speed",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "cam",
+    "Origin"
+   ],
+   "to": [
+    "room",
+    "Origin"
+   ]
+  },
+  {
+   "from": [
+    "cam",
+    "Direction"
+   ],
+   "to": [
+    "room",
+    "Direction"
+   ]
+  },
+  {
+   "from": [
+    "light",
+    "Direction"
+   ],
+   "to": [
+    "room",
+    "Light"
+   ]
+  },
+  {
+   "from": [
+    "speed",
+    "Value"
+   ],
+   "to": [
+    "room",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "room",
+    "Color"
+   ],
+   "to": [
+    "border",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "border",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "border",
+    "Color"
+   ],
+   "to": [
+    "tone",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "tone",
+    "Color"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {
+  "mesh": "plane",
+  "lit": false,
+  "srgb": false
+ }
+}

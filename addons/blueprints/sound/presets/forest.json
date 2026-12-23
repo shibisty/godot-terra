@@ -1,0 +1,470 @@
+{
+ "key": "forest",
+ "label": "app.exForest",
+ "blueprint": {
+  "schema": 1,
+  "id": "bp_4xukzco91",
+  "name": "Sound",
+  "nodes": [
+   {
+    "id": "w",
+    "type": "in.weather",
+    "pos": [
+     40,
+     40
+    ]
+   },
+   {
+    "id": "wet",
+    "type": "in.state",
+    "pos": [
+     40,
+     560
+    ],
+    "props": {
+     "name": "Wet"
+    }
+   },
+   {
+    "id": "pud",
+    "type": "in.state",
+    "pos": [
+     40,
+     680
+    ],
+    "props": {
+     "name": "Puddles"
+    }
+   },
+   {
+    "id": "rc",
+    "type": "src.rain",
+    "pos": [
+     380,
+     0
+    ],
+    "props": {
+     "Height": 9,
+     "Near": 9,
+     "Far": 40,
+     "Cover": 0.85,
+     "Events": 2500
+    },
+    "title": "Rain on the canopy"
+   },
+   {
+    "id": "wind",
+    "type": "wind.gusts",
+    "pos": [
+     380,
+     380
+    ],
+    "props": {
+     "Height": 6,
+     "Roughness": 1,
+     "Length": 60
+    }
+   },
+   {
+    "id": "fol",
+    "type": "src.foliage",
+    "pos": [
+     700,
+     420
+    ],
+    "props": {
+     "Leaves": 4000,
+     "Height": 9
+    }
+   },
+   {
+    "id": "mc",
+    "type": "src.merge",
+    "pos": [
+     700,
+     120
+    ]
+   },
+   {
+    "id": "leaf",
+    "type": "srf.surface",
+    "pos": [
+     1000,
+     40
+    ],
+    "props": {
+     "material": "leaves",
+     "Gain": 0
+    },
+    "title": "Canopy"
+   },
+   {
+    "id": "rg",
+    "type": "src.rain",
+    "pos": [
+     380,
+     700
+    ],
+    "props": {
+     "Height": 0,
+     "Near": 6,
+     "Far": 30,
+     "Cover": 0.15,
+     "Events": 2000
+    },
+    "title": "Rain through the gaps"
+   },
+   {
+    "id": "dripK",
+    "type": "sig.math",
+    "pos": [
+     380,
+     1060
+    ],
+    "props": {
+     "op": "multiply",
+     "B": 25
+    },
+    "title": "Drips per second"
+   },
+   {
+    "id": "drips",
+    "type": "src.drips",
+    "pos": [
+     700,
+     960
+    ],
+    "props": {
+     "Size": 5,
+     "Fall": 7,
+     "Radius": 10
+    }
+   },
+   {
+    "id": "mg",
+    "type": "src.merge",
+    "pos": [
+     1000,
+     760
+    ]
+   },
+   {
+    "id": "ground",
+    "type": "srf.surface",
+    "pos": [
+     1300,
+     720
+    ],
+    "props": {
+     "material": "litter"
+    },
+    "title": "Forest floor"
+   },
+   {
+    "id": "twigs",
+    "type": "wind.aeolian",
+    "pos": [
+     1000,
+     400
+    ],
+    "props": {
+     "Count": 6000,
+     "DMin": 2,
+     "DMax": 12,
+     "Length": 0.3,
+     "RMin": 4,
+     "RMax": 30
+    },
+    "title": "Twigs"
+   },
+   {
+    "id": "mix",
+    "type": "sig.mix",
+    "pos": [
+     1600,
+     300
+    ]
+   },
+   {
+    "id": "out",
+    "type": "out.sound",
+    "pos": [
+     1900,
+     340
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "rc",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Rain"
+    ],
+    "to": [
+     "rg",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Wind"
+    ],
+    "to": [
+     "wind",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "w",
+     "Gust"
+    ],
+    "to": [
+     "wind",
+     "Gust"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Speed"
+    ],
+    "to": [
+     "fol",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "wind",
+     "Speed"
+    ],
+    "to": [
+     "twigs",
+     "Wind"
+    ]
+   },
+   {
+    "from": [
+     "rc",
+     "Impacts"
+    ],
+    "to": [
+     "mc",
+     "A"
+    ]
+   },
+   {
+    "from": [
+     "fol",
+     "Impacts"
+    ],
+    "to": [
+     "mc",
+     "B"
+    ]
+   },
+   {
+    "from": [
+     "mc",
+     "Impacts"
+    ],
+    "to": [
+     "leaf",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "leaf",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "dripK",
+     "A"
+    ]
+   },
+   {
+    "from": [
+     "dripK",
+     "Value"
+    ],
+    "to": [
+     "drips",
+     "Rate"
+    ]
+   },
+   {
+    "from": [
+     "rg",
+     "Impacts"
+    ],
+    "to": [
+     "mg",
+     "A"
+    ]
+   },
+   {
+    "from": [
+     "drips",
+     "Impacts"
+    ],
+    "to": [
+     "mg",
+     "B"
+    ]
+   },
+   {
+    "from": [
+     "mg",
+     "Impacts"
+    ],
+    "to": [
+     "ground",
+     "Impacts"
+    ]
+   },
+   {
+    "from": [
+     "wet",
+     "Amount"
+    ],
+    "to": [
+     "ground",
+     "Wet"
+    ]
+   },
+   {
+    "from": [
+     "pud",
+     "Amount"
+    ],
+    "to": [
+     "ground",
+     "Water"
+    ]
+   },
+   {
+    "from": [
+     "leaf",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "AL"
+    ]
+   },
+   {
+    "from": [
+     "leaf",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "AR"
+    ]
+   },
+   {
+    "from": [
+     "ground",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "BL"
+    ]
+   },
+   {
+    "from": [
+     "ground",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "BR"
+    ]
+   },
+   {
+    "from": [
+     "twigs",
+     "L"
+    ],
+    "to": [
+     "mix",
+     "CL"
+    ]
+   },
+   {
+    "from": [
+     "twigs",
+     "R"
+    ],
+    "to": [
+     "mix",
+     "CR"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "L"
+    ],
+    "to": [
+     "out",
+     "L"
+    ]
+   },
+   {
+    "from": [
+     "mix",
+     "R"
+    ],
+    "to": [
+     "out",
+     "R"
+    ]
+   }
+  ],
+  "type": "sound"
+ },
+ "preview": {
+  "weatherPreset": "rain",
+  "states": {
+   "Wet": {
+    "target": 1,
+    "up": 40,
+    "down": 900,
+    "auto": false,
+    "weather": true
+   },
+   "Puddles": {
+    "target": 0.5,
+    "up": 300,
+    "down": 1800,
+    "auto": false,
+    "weather": true
+   }
+  }
+ }
+}

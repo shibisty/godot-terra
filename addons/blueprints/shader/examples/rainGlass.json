@@ -1,0 +1,203 @@
+{
+ "schema": 1,
+ "id": "bp_tnkk7a2v9",
+ "name": "Rain on Glass",
+ "nodes": [
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    80
+   ]
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    40,
+    300
+   ]
+  },
+  {
+   "id": "rain",
+   "type": "fx.rain",
+   "pos": [
+    300,
+    160
+   ],
+   "props": {
+    "flow": "down",
+    "Amount": 1,
+    "Size": 1,
+    "Refraction": 0.3
+   }
+  },
+  {
+   "id": "refr",
+   "type": "cv.vmath",
+   "pos": [
+    580,
+    40
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "UV + refraction"
+  },
+  {
+   "id": "sharp",
+   "type": "tex.image",
+   "pos": [
+    840,
+    20
+   ],
+   "props": {
+    "texture": "RainCity",
+    "space": "data"
+   },
+   "title": "City (through the drops)"
+  },
+  {
+   "id": "blur",
+   "type": "tex.image",
+   "pos": [
+    840,
+    260
+   ],
+   "props": {
+    "texture": "RainCityBlur",
+    "space": "data"
+   },
+   "title": "City (blurred)"
+  },
+  {
+   "id": "mix",
+   "type": "col.mix",
+   "pos": [
+    1120,
+    140
+   ],
+   "props": {
+    "blend": "mix"
+   },
+   "title": "Drops over the blur"
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    1380,
+    160
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "rain",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "rain",
+    "Time"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "refr",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "rain",
+    "Offset"
+   ],
+   "to": [
+    "refr",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "refr",
+    "Vector"
+   ],
+   "to": [
+    "sharp",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "blur",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "rain",
+    "Mask"
+   ],
+   "to": [
+    "mix",
+    "Fac"
+   ]
+  },
+  {
+   "from": [
+    "blur",
+    "Color"
+   ],
+   "to": [
+    "mix",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "sharp",
+    "Color"
+   ],
+   "to": [
+    "mix",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "mix",
+    "Result"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  }
+ ],
+ "type": "shader",
+ "preview": {
+  "mesh": "plane",
+  "lit": false,
+  "srgb": false
+ }
+}

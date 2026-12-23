@@ -1,0 +1,283 @@
+[
+ {
+  "name": "Polished floor",
+  "label": "app.packPolished",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm78v78ra",
+   "name": "Polished floor",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      120
+     ]
+    },
+    {
+     "id": "tiles",
+     "type": "tex.checker",
+     "pos": [
+      300,
+      -60
+     ],
+     "props": {
+      "Scale": 6
+     },
+     "title": "Tiles"
+    },
+    {
+     "id": "vein",
+     "type": "tex.noise",
+     "pos": [
+      300,
+      160
+     ],
+     "props": {
+      "Scale": 14,
+      "Detail": 6,
+      "Roughness": 0.62
+     },
+     "title": "Marble veins"
+    },
+    {
+     "id": "veinR",
+     "type": "col.ramp",
+     "pos": [
+      560,
+      160
+     ],
+     "props": {
+      "stops": "0.42:#e9e6df, 0.5:#6d6a66, 0.58:#e9e6df"
+     }
+    },
+    {
+     "id": "grout",
+     "type": "tex.cracks",
+     "pos": [
+      300,
+      380
+     ],
+     "props": {
+      "Scale": 6,
+      "Width": 0.015,
+      "Jitter": 0
+     },
+     "title": "Grout lines"
+    },
+    {
+     "id": "marble",
+     "type": "mat.surface",
+     "pos": [
+      840,
+      60
+     ],
+     "props": {
+      "Roughness": 0.06,
+      "Specular": 0.5,
+      "Porosity": 0.05,
+      "Height": 0.6
+     },
+     "title": "Polished marble"
+    },
+    {
+     "id": "metal",
+     "type": "mat.surface",
+     "pos": [
+      840,
+      360
+     ],
+     "props": {
+      "Albedo": "#c9cbcf",
+      "Metallic": 1,
+      "Roughness": 0.12,
+      "Porosity": 0,
+      "Height": 0.6
+     },
+     "title": "Polished metal"
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "pos": [
+      1120,
+      160
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "groutS",
+     "type": "mat.surface",
+     "pos": [
+      1120,
+      420
+     ],
+     "props": {
+      "Albedo": "#2b2a28",
+      "Roughness": 0.8,
+      "Height": 0.3
+     },
+     "title": "Grout"
+    },
+    {
+     "id": "mix2",
+     "type": "mat.mix",
+     "pos": [
+      1380,
+      240
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      1640,
+      240
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tiles",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "vein",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "grout",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "vein",
+      "Fac"
+     ],
+     "to": [
+      "veinR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "veinR",
+      "Color"
+     ],
+     "to": [
+      "marble",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "marble",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "metal",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "tiles",
+      "Fac"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "mix2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "groutS",
+      "Surface"
+     ],
+     "to": [
+      "mix2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "grout",
+      "Mask"
+     ],
+     "to": [
+      "mix2",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix2",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "ground",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "relief": {
+    "mode": 0
+   },
+   "sky": "sunset"
+  },
+  "names": {
+   "ru": "Полированный пол",
+   "uk": "Полірована підлога"
+  }
+ }
+]

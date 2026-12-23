@@ -1,0 +1,1465 @@
+{
+ "schema": 1,
+ "id": "bp_tnkefoa74",
+ "name": "Shader",
+ "nodes": [
+  {
+   "id": "uvW",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    60
+   ],
+   "title": "Texture Coordinates"
+  },
+  {
+   "id": "waveMap",
+   "type": "tex.gradient",
+   "pos": [
+    330,
+    40
+   ],
+   "props": {
+    "kind": "vertical"
+   },
+   "title": "WaveMap"
+  },
+  {
+   "id": "waveSize",
+   "type": "in.value",
+   "pos": [
+    40,
+    300
+   ],
+   "props": {
+    "value": 4
+   },
+   "title": "WaveSize",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "mulA",
+   "type": "cv.math",
+   "pos": [
+    640,
+    40
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "waveSpeed",
+   "type": "in.value",
+   "pos": [
+    40,
+    470
+   ],
+   "props": {
+    "value": 2
+   },
+   "title": "WaveSpeed",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "time",
+   "type": "in.time",
+   "pos": [
+    330,
+    470
+   ]
+  },
+  {
+   "id": "timeS",
+   "type": "cv.math",
+   "pos": [
+    640,
+    470
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Time × WaveSpeed"
+  },
+  {
+   "id": "addW",
+   "type": "cv.math",
+   "pos": [
+    920,
+    230
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Add"
+  },
+  {
+   "id": "sinW",
+   "type": "cv.math",
+   "pos": [
+    1180,
+    230
+   ],
+   "props": {
+    "op": "sine"
+   },
+   "title": "Sin"
+  },
+  {
+   "id": "waveAmount",
+   "type": "in.value",
+   "pos": [
+    1180,
+    480
+   ],
+   "props": {
+    "value": 0
+   },
+   "title": "WaveAmount",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "mulW",
+   "type": "cv.multiply",
+   "pos": [
+    1440,
+    300
+   ],
+   "props": {
+    "dataType": "float",
+    "count": 3
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "appendW",
+   "type": "cv.combxyz",
+   "pos": [
+    1700,
+    300
+   ],
+   "title": "Append"
+  },
+  {
+   "id": "vtx",
+   "type": "in.vertexuv",
+   "pos": [
+    20,
+    1100
+   ],
+   "title": "Vertex TexCoord"
+  },
+  {
+   "id": "vtxApp",
+   "type": "cv.combxyz",
+   "pos": [
+    20,
+    1370
+   ],
+   "title": "Append"
+  },
+  {
+   "id": "uvBase",
+   "type": "in.texcoord",
+   "pos": [
+    20,
+    870
+   ],
+   "title": "Texture Coordinates"
+  },
+  {
+   "id": "b1tile",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    860
+   ],
+   "props": {
+    "X": 0.7,
+    "Y": 0.8
+   },
+   "title": "Noise Tiling 1",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "b1add",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    870
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Add"
+  },
+  {
+   "id": "b1speed",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    1050
+   ],
+   "props": {
+    "X": 0.5,
+    "Y": 0.1
+   },
+   "title": "Noise Scroll Speed 1",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "b1move",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    1050
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Scroll (speed × time)"
+  },
+  {
+   "id": "b1map",
+   "type": "vec.mapping",
+   "pos": [
+    880,
+    940
+   ],
+   "title": "Panner 1"
+  },
+  {
+   "id": "b1noise",
+   "type": "tex.noise",
+   "pos": [
+    1140,
+    860
+   ],
+   "props": {
+    "Scale": 8,
+    "Detail": 4,
+    "Roughness": 0.5
+   },
+   "title": "Noise 1"
+  },
+  {
+   "id": "b2tile",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    1230
+   ],
+   "props": {
+    "X": 0.5,
+    "Y": 1
+   },
+   "title": "Noise Tiling 2",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "b2add",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    1240
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Add"
+  },
+  {
+   "id": "b2speed",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    1420
+   ],
+   "props": {
+    "X": 0.3,
+    "Y": -0.1
+   },
+   "title": "Noise Scroll Speed 2",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "b2move",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    1420
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Scroll (speed × time)"
+  },
+  {
+   "id": "b2map",
+   "type": "vec.mapping",
+   "pos": [
+    880,
+    1310
+   ],
+   "title": "Panner 2"
+  },
+  {
+   "id": "b2noise",
+   "type": "tex.noise",
+   "pos": [
+    1140,
+    1230
+   ],
+   "props": {
+    "Scale": 8,
+    "Detail": 4,
+    "Roughness": 0.5
+   },
+   "title": "Noise 2"
+  },
+  {
+   "id": "intensity",
+   "type": "in.value",
+   "pos": [
+    340,
+    1620
+   ],
+   "props": {
+    "value": 3
+   },
+   "title": "Intensity",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "uvBorder",
+   "type": "in.texcoord",
+   "pos": [
+    20,
+    1900
+   ],
+   "title": "Texture Coordinates"
+  },
+  {
+   "id": "r1tile",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    1900
+   ],
+   "props": {
+    "X": 0.7,
+    "Y": 1.4
+   },
+   "title": "Border Tiling 1",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "r1add",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    1910
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Add"
+  },
+  {
+   "id": "r1speed",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    2090
+   ],
+   "props": {
+    "X": 0.5,
+    "Y": 0
+   },
+   "title": "Border Scroll Speed 1",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "r1move",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    2090
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Scroll (speed × time)"
+  },
+  {
+   "id": "r1map",
+   "type": "vec.mapping",
+   "pos": [
+    880,
+    1980
+   ],
+   "title": "Border Panner 1"
+  },
+  {
+   "id": "r1noise",
+   "type": "tex.noise",
+   "pos": [
+    1140,
+    1900
+   ],
+   "props": {
+    "Scale": 8,
+    "Detail": 3,
+    "Roughness": 0.5
+   },
+   "title": "Border Noise 1"
+  },
+  {
+   "id": "r2tile",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    2270
+   ],
+   "props": {
+    "X": 1,
+    "Y": 1.8
+   },
+   "title": "Border Tiling 2",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "r2add",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    2280
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Add"
+  },
+  {
+   "id": "r2speed",
+   "type": "cv.combxyz",
+   "pos": [
+    340,
+    2460
+   ],
+   "props": {
+    "X": 0.7,
+    "Y": 0
+   },
+   "title": "Border Scroll Speed 2",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "r2move",
+   "type": "cv.vmath",
+   "pos": [
+    600,
+    2460
+   ],
+   "props": {
+    "op": "scale"
+   },
+   "title": "Scroll (speed × time)"
+  },
+  {
+   "id": "r2map",
+   "type": "vec.mapping",
+   "pos": [
+    880,
+    2350
+   ],
+   "title": "Border Panner 2"
+  },
+  {
+   "id": "r2noise",
+   "type": "tex.noise",
+   "pos": [
+    1140,
+    2270
+   ],
+   "props": {
+    "Scale": 8,
+    "Detail": 3,
+    "Roughness": 0.5
+   },
+   "title": "Border Noise 2"
+  },
+  {
+   "id": "texB",
+   "type": "in.texcoord",
+   "pos": [
+    1500,
+    1900
+   ],
+   "title": "Texture Coordinates"
+  },
+  {
+   "id": "borderH",
+   "type": "cv.switch",
+   "pos": [
+    1760,
+    1900
+   ],
+   "props": {
+    "on": false
+   },
+   "title": "BorderHorizontal",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "mulN",
+   "type": "cv.math",
+   "pos": [
+    1500,
+    2150
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "addB",
+   "type": "cv.math",
+   "pos": [
+    1760,
+    2150
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Add"
+  },
+  {
+   "id": "borderIntensity",
+   "type": "in.value",
+   "pos": [
+    1760,
+    2400
+   ],
+   "props": {
+    "value": 5
+   },
+   "title": "Border Intensity",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "m3",
+   "type": "cv.multiply",
+   "pos": [
+    2020,
+    2200
+   ],
+   "props": {
+    "dataType": "float",
+    "count": 2
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "borderThreshold",
+   "type": "in.value",
+   "pos": [
+    1500,
+    2520
+   ],
+   "props": {
+    "value": 2
+   },
+   "title": "Border Threshold",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "borderSmooth",
+   "type": "in.value",
+   "pos": [
+    1500,
+    2700
+   ],
+   "props": {
+    "value": 1
+   },
+   "title": "Border Smoothness",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "sub",
+   "type": "cv.math",
+   "pos": [
+    1760,
+    2620
+   ],
+   "props": {
+    "op": "subtract"
+   },
+   "title": "Subtract"
+  },
+  {
+   "id": "ss",
+   "type": "cv.smoothstep",
+   "pos": [
+    2280,
+    2350
+   ],
+   "title": "Smoothstep"
+  },
+  {
+   "id": "color",
+   "type": "in.rgb",
+   "pos": [
+    2900,
+    40
+   ],
+   "props": {
+    "color": "#ffffff",
+    "alpha": 1
+   },
+   "title": "Color",
+   "color": "#3f7a2a"
+  },
+  {
+   "id": "mask",
+   "type": "tex.image",
+   "pos": [
+    2900,
+    320
+   ],
+   "props": {
+    "texture": "",
+    "space": "srgb"
+   },
+   "title": "Mask"
+  },
+  {
+   "id": "vcol",
+   "type": "in.vertexcolor",
+   "pos": [
+    2900,
+    600
+   ],
+   "title": "Vertex Color"
+  },
+  {
+   "id": "mulEm",
+   "type": "cv.multiply",
+   "pos": [
+    3220,
+    260
+   ],
+   "props": {
+    "dataType": "color",
+    "count": 3
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "mulOp",
+   "type": "cv.multiply",
+   "pos": [
+    2900,
+    1000
+   ],
+   "props": {
+    "dataType": "float",
+    "count": 6
+   },
+   "title": "Multiply"
+  },
+  {
+   "id": "sat",
+   "type": "cv.saturate",
+   "pos": [
+    3220,
+    1000
+   ],
+   "title": "Saturate"
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    3560,
+    600
+   ],
+   "title": "VFX_FireFlow"
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uvW",
+    "UV"
+   ],
+   "to": [
+    "waveMap",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "waveMap",
+    "Fac"
+   ],
+   "to": [
+    "mulA",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "waveSize",
+    "Value"
+   ],
+   "to": [
+    "mulA",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "timeS",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "waveSpeed",
+    "Value"
+   ],
+   "to": [
+    "timeS",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "mulA",
+    "Value"
+   ],
+   "to": [
+    "addW",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "timeS",
+    "Value"
+   ],
+   "to": [
+    "addW",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "addW",
+    "Value"
+   ],
+   "to": [
+    "sinW",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "sinW",
+    "Value"
+   ],
+   "to": [
+    "mulW",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "waveMap",
+    "Fac"
+   ],
+   "to": [
+    "mulW",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "waveAmount",
+    "Value"
+   ],
+   "to": [
+    "mulW",
+    "C"
+   ]
+  },
+  {
+   "from": [
+    "mulW",
+    "Result"
+   ],
+   "to": [
+    "appendW",
+    "X"
+   ]
+  },
+  {
+   "from": [
+    "vtx",
+    "W"
+   ],
+   "to": [
+    "vtxApp",
+    "X"
+   ]
+  },
+  {
+   "from": [
+    "vtx",
+    "T"
+   ],
+   "to": [
+    "vtxApp",
+    "Y"
+   ]
+  },
+  {
+   "from": [
+    "b1tile",
+    "Vector"
+   ],
+   "to": [
+    "b1add",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "vtxApp",
+    "Vector"
+   ],
+   "to": [
+    "b1add",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "b1add",
+    "Vector"
+   ],
+   "to": [
+    "b1map",
+    "Scale"
+   ]
+  },
+  {
+   "from": [
+    "uvBase",
+    "UV"
+   ],
+   "to": [
+    "b1map",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "b1speed",
+    "Vector"
+   ],
+   "to": [
+    "b1move",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "b1move",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "b1move",
+    "Vector"
+   ],
+   "to": [
+    "b1map",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "b1map",
+    "Vector"
+   ],
+   "to": [
+    "b1noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "b2tile",
+    "Vector"
+   ],
+   "to": [
+    "b2add",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "vtxApp",
+    "Vector"
+   ],
+   "to": [
+    "b2add",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "b2add",
+    "Vector"
+   ],
+   "to": [
+    "b2map",
+    "Scale"
+   ]
+  },
+  {
+   "from": [
+    "uvBase",
+    "UV"
+   ],
+   "to": [
+    "b2map",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "b2speed",
+    "Vector"
+   ],
+   "to": [
+    "b2move",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "b2move",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "b2move",
+    "Vector"
+   ],
+   "to": [
+    "b2map",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "b2map",
+    "Vector"
+   ],
+   "to": [
+    "b2noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "r1tile",
+    "Vector"
+   ],
+   "to": [
+    "r1add",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "vtxApp",
+    "Vector"
+   ],
+   "to": [
+    "r1add",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "r1add",
+    "Vector"
+   ],
+   "to": [
+    "r1map",
+    "Scale"
+   ]
+  },
+  {
+   "from": [
+    "uvBorder",
+    "UV"
+   ],
+   "to": [
+    "r1map",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "r1speed",
+    "Vector"
+   ],
+   "to": [
+    "r1move",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "r1move",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "r1move",
+    "Vector"
+   ],
+   "to": [
+    "r1map",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "r1map",
+    "Vector"
+   ],
+   "to": [
+    "r1noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "r2tile",
+    "Vector"
+   ],
+   "to": [
+    "r2add",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "vtxApp",
+    "Vector"
+   ],
+   "to": [
+    "r2add",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "r2add",
+    "Vector"
+   ],
+   "to": [
+    "r2map",
+    "Scale"
+   ]
+  },
+  {
+   "from": [
+    "uvBorder",
+    "UV"
+   ],
+   "to": [
+    "r2map",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "r2speed",
+    "Vector"
+   ],
+   "to": [
+    "r2move",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "Time"
+   ],
+   "to": [
+    "r2move",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "r2move",
+    "Vector"
+   ],
+   "to": [
+    "r2map",
+    "Location"
+   ]
+  },
+  {
+   "from": [
+    "r2map",
+    "Vector"
+   ],
+   "to": [
+    "r2noise",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "texB",
+    "V"
+   ],
+   "to": [
+    "borderH",
+    "In0"
+   ]
+  },
+  {
+   "from": [
+    "texB",
+    "U"
+   ],
+   "to": [
+    "borderH",
+    "In1"
+   ]
+  },
+  {
+   "from": [
+    "r1noise",
+    "Fac"
+   ],
+   "to": [
+    "mulN",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "r2noise",
+    "Fac"
+   ],
+   "to": [
+    "mulN",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "mulN",
+    "Value"
+   ],
+   "to": [
+    "addB",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "borderH",
+    "Result"
+   ],
+   "to": [
+    "addB",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "addB",
+    "Value"
+   ],
+   "to": [
+    "m3",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "borderIntensity",
+    "Value"
+   ],
+   "to": [
+    "m3",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "borderThreshold",
+    "Value"
+   ],
+   "to": [
+    "sub",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "borderSmooth",
+    "Value"
+   ],
+   "to": [
+    "sub",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "m3",
+    "Result"
+   ],
+   "to": [
+    "ss",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "sub",
+    "Value"
+   ],
+   "to": [
+    "ss",
+    "Min"
+   ]
+  },
+  {
+   "from": [
+    "borderThreshold",
+    "Value"
+   ],
+   "to": [
+    "ss",
+    "Max"
+   ]
+  },
+  {
+   "from": [
+    "color",
+    "Color"
+   ],
+   "to": [
+    "mulEm",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "mask",
+    "Color"
+   ],
+   "to": [
+    "mulEm",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "vcol",
+    "Color"
+   ],
+   "to": [
+    "mulEm",
+    "C"
+   ]
+  },
+  {
+   "from": [
+    "mulEm",
+    "Result"
+   ],
+   "to": [
+    "out",
+    "Color"
+   ]
+  },
+  {
+   "from": [
+    "b1noise",
+    "Fac"
+   ],
+   "to": [
+    "mulOp",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "b2noise",
+    "Fac"
+   ],
+   "to": [
+    "mulOp",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "intensity",
+    "Value"
+   ],
+   "to": [
+    "mulOp",
+    "C"
+   ]
+  },
+  {
+   "from": [
+    "mask",
+    "Alpha"
+   ],
+   "to": [
+    "mulOp",
+    "D"
+   ]
+  },
+  {
+   "from": [
+    "ss",
+    "Result"
+   ],
+   "to": [
+    "mulOp",
+    "E"
+   ]
+  },
+  {
+   "from": [
+    "vcol",
+    "Alpha"
+   ],
+   "to": [
+    "mulOp",
+    "F"
+   ]
+  },
+  {
+   "from": [
+    "mulOp",
+    "Result"
+   ],
+   "to": [
+    "sat",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "sat",
+    "Value"
+   ],
+   "to": [
+    "out",
+    "Alpha"
+   ]
+  },
+  {
+   "from": [
+    "appendW",
+    "Vector"
+   ],
+   "to": [
+    "out",
+    "Offset"
+   ]
+  }
+ ],
+ "type": "shader",
+ "comments": [
+  {
+   "id": "g1",
+   "text": "Waves",
+   "pos": [
+    0,
+    -60
+   ],
+   "size": [
+    2000,
+    780
+   ],
+   "color": "rgba(130, 90, 150, 0.22)"
+  },
+  {
+   "id": "g2",
+   "text": "Base",
+   "pos": [
+    300,
+    800
+   ],
+   "size": [
+    1180,
+    900
+   ],
+   "color": "rgba(80, 115, 150, 0.22)"
+  },
+  {
+   "id": "g3",
+   "text": "Border",
+   "pos": [
+    300,
+    1840
+   ],
+   "size": [
+    2300,
+    1000
+   ],
+   "color": "rgba(70, 130, 100, 0.22)"
+  }
+ ],
+ "editor": {
+  "pan": [
+   30,
+   40
+  ],
+  "zoom": 0.3
+ },
+ "preview": {}
+}

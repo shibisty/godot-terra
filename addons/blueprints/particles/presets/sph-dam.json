@@ -1,0 +1,330 @@
+{
+ "format": "particles-system",
+ "version": 1,
+ "name": "SPH: обрушение плотины (поверхность жидкости)",
+ "emitters": [
+  {
+   "id": "sph-dam_1",
+   "name": "Вода",
+   "enabled": true,
+   "blueprint": {
+    "schema": 1,
+    "id": "bp_ctwf76jqf",
+    "name": "Вода",
+    "nodes": [
+     {
+      "id": "n1",
+      "type": "ps.onStart",
+      "pos": [
+       40,
+       40
+      ]
+     },
+     {
+      "id": "n2",
+      "type": "ps.main",
+      "pos": [
+       300,
+       40
+      ],
+      "props": {
+       "max": 6000,
+       "duration": 1000,
+       "looping": false
+      }
+     },
+     {
+      "id": "n3",
+      "type": "ps.rate",
+      "pos": [
+       590,
+       40
+      ],
+      "props": {
+       "rate": 0
+      }
+     },
+     {
+      "id": "n4",
+      "type": "ps.sphFluid",
+      "pos": [
+       880,
+       40
+      ],
+      "props": {
+       "h": 0.12,
+       "spacing": 0.06,
+       "stiffness": 60,
+       "viscosity": 0.02,
+       "gravity": 9.81,
+       "cohesion": 0,
+       "xsph": 0.05,
+       "substeps": 2
+      }
+     },
+     {
+      "id": "n5",
+      "type": "ps.bounds",
+      "pos": [
+       1170,
+       40
+      ],
+      "props": {
+       "minX": -1,
+       "minY": 0,
+       "minZ": -0.45,
+       "maxX": 1,
+       "maxY": 3,
+       "maxZ": 0.45,
+       "damping": 0.2,
+       "friction": 0.02
+      }
+     },
+     {
+      "id": "n6",
+      "type": "ps.sphereCollider",
+      "pos": [
+       1460,
+       40
+      ],
+      "props": {
+       "x": 0.35,
+       "y": 0.15,
+       "z": 0,
+       "r": 0.22
+      }
+     },
+     {
+      "id": "n7",
+      "type": "ps.fillBox",
+      "pos": [
+       1750,
+       40
+      ],
+      "props": {
+       "x0": -0.95,
+       "y0": 0.03,
+       "z0": -0.42,
+       "x1": -0.3,
+       "y1": 1.1,
+       "z1": 0.42,
+       "spacing": 0.06,
+       "jitter": 0.1
+      }
+     },
+     {
+      "id": "n8",
+      "type": "ps.renderer",
+      "pos": [
+       2040,
+       40
+      ],
+      "props": {
+       "mode": "fluid",
+       "blend": "alpha",
+       "fluidColor": "#2f8de0"
+      }
+     },
+     {
+      "id": "n9",
+      "type": "ps.onSpawn",
+      "pos": [
+       40,
+       504
+      ]
+     },
+     {
+      "id": "n10",
+      "type": "ps.setLifetime",
+      "pos": [
+       300,
+       504
+      ],
+      "props": {
+       "min": 1000000000,
+       "max": 1000000000
+      }
+     },
+     {
+      "id": "n11",
+      "type": "ps.setSize",
+      "pos": [
+       590,
+       504
+      ],
+      "props": {
+       "min": 0.1,
+       "max": 0.1
+      }
+     },
+     {
+      "id": "n12",
+      "type": "ps.setColor",
+      "pos": [
+       880,
+       504
+      ],
+      "props": {
+       "color": "#3a8ee8"
+      }
+     },
+     {
+      "id": "n13",
+      "type": "ps.onUpdate",
+      "pos": [
+       40,
+       744
+      ]
+     },
+     {
+      "id": "n14",
+      "type": "ps.colorBySpeed",
+      "pos": [
+       300,
+       744
+      ],
+      "props": {
+       "gradient": "0:#1f5fb8, 0.6:#3aa0ff, 1:#e8f6ff",
+       "min": 0,
+       "max": 3
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "n1",
+       "then"
+      ],
+      "to": [
+       "n2",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n2",
+       "then"
+      ],
+      "to": [
+       "n3",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n3",
+       "then"
+      ],
+      "to": [
+       "n4",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n4",
+       "then"
+      ],
+      "to": [
+       "n5",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n5",
+       "then"
+      ],
+      "to": [
+       "n6",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n6",
+       "then"
+      ],
+      "to": [
+       "n7",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n7",
+       "then"
+      ],
+      "to": [
+       "n8",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n9",
+       "then"
+      ],
+      "to": [
+       "n10",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n10",
+       "then"
+      ],
+      "to": [
+       "n11",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n11",
+       "then"
+      ],
+      "to": [
+       "n12",
+       "exec"
+      ]
+     },
+     {
+      "from": [
+       "n13",
+       "then"
+      ],
+      "to": [
+       "n14",
+       "exec"
+      ]
+     }
+    ],
+    "type": "particles",
+    "kind": "global",
+    "enabled": true,
+    "variables": []
+   }
+  }
+ ],
+ "scene": {
+  "background": "#0d0f14",
+  "ground": true,
+  "bloom": 0.3,
+  "exposure": 1,
+  "ambientTemp": 300,
+  "timeScale": 1,
+  "camera": {
+   "yaw": 0.35,
+   "pitch": 0.45,
+   "dist": 3.6,
+   "target": [
+    0,
+    0.4,
+    0
+   ]
+  }
+ }
+}
