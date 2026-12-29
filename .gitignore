@@ -15,3 +15,10 @@
 /native/src/terra/*.obj
 /native/src/terra/*.os
 /addons/blueprints/particles/native/bin/
+# данные редакторов blueprints лежат в проекте (/blueprints/): проекты (.json) - в git, выгрузки из редактора материалов - нет
+/blueprints/**/*.glb
+/blueprints/**/*.obj
+/blueprints/**/*.zip
+/blueprints/materials/*.png
+/blueprints/materials/*.gdshader
+/blueprints/materials/*.import

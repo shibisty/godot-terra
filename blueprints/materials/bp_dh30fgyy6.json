@@ -1,0 +1,463 @@
+{
+ "schema": 1,
+ "id": "bp_dh30fgyy6",
+ "name": "Грязная дорога",
+ "nodes": [
+  {
+   "id": "mud",
+   "type": "mat.shader",
+   "pos": [
+    40,
+    40
+   ],
+   "props": {
+    "shader": "Грязь"
+   }
+  },
+  {
+   "id": "press",
+   "type": "def.surface",
+   "pos": [
+    320,
+    60
+   ],
+   "props": {
+    "Relief": 0.06,
+    "Seep": 0.5
+   },
+   "title": "Prints"
+  },
+  {
+   "id": "dry",
+   "type": "state.apply",
+   "pos": [
+    600,
+    0
+   ],
+   "props": {
+    "state": "Сухо"
+   }
+  },
+  {
+   "id": "wet",
+   "type": "state.apply",
+   "pos": [
+    840,
+    0
+   ],
+   "props": {
+    "state": "Мокро"
+   }
+  },
+  {
+   "id": "ice",
+   "type": "state.apply",
+   "pos": [
+    1080,
+    0
+   ],
+   "props": {
+    "state": "Замёрзло"
+   }
+  },
+  {
+   "id": "snow",
+   "type": "state.apply",
+   "pos": [
+    1320,
+    0
+   ],
+   "props": {
+    "state": "Снег"
+   }
+  },
+  {
+   "id": "geo",
+   "type": "in.texcoord",
+   "pos": [
+    1080,
+    300
+   ]
+  },
+  {
+   "id": "xyz",
+   "type": "cv.sepxyz",
+   "pos": [
+    1300,
+    300
+   ]
+  },
+  {
+   "id": "depth",
+   "type": "cv.math",
+   "pos": [
+    1500,
+    300
+   ],
+   "props": {
+    "op": "multiply",
+    "B": -1
+   },
+   "title": "Depth below the top (m)"
+  },
+  {
+   "id": "soil",
+   "type": "mat.soil",
+   "pos": [
+    1700,
+    300
+   ],
+   "props": {},
+   "title": "Soil profile"
+  },
+  {
+   "id": "cut",
+   "type": "cv.smoothstep",
+   "pos": [
+    1700,
+    160
+   ],
+   "props": {
+    "Min": 0.015,
+    "Max": 0.04
+   },
+   "title": "Cut below the top"
+  },
+  {
+   "id": "dm",
+   "type": "def.map",
+   "pos": [
+    1500,
+    460
+   ]
+  },
+  {
+   "id": "loose",
+   "type": "cv.math",
+   "pos": [
+    1700,
+    460
+   ],
+   "props": {
+    "op": "subtract",
+    "A": 1
+   },
+   "title": "Dug, not pressed"
+  },
+  {
+   "id": "cutL",
+   "type": "cv.math",
+   "pos": [
+    1900,
+    200
+   ],
+   "props": {
+    "op": "multiply"
+   }
+  },
+  {
+   "id": "mix",
+   "type": "mat.mix",
+   "pos": [
+    2100,
+    40
+   ],
+   "props": {
+    "mode": "linear"
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.material",
+   "pos": [
+    2340,
+    60
+   ],
+   "title": "Mud road"
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "mud",
+    "Surface"
+   ],
+   "to": [
+    "press",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "press",
+    "Surface"
+   ],
+   "to": [
+    "dry",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "dry",
+    "Surface"
+   ],
+   "to": [
+    "wet",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "wet",
+    "Surface"
+   ],
+   "to": [
+    "ice",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "ice",
+    "Surface"
+   ],
+   "to": [
+    "snow",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "geo",
+    "Object"
+   ],
+   "to": [
+    "xyz",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "xyz",
+    "Z"
+   ],
+   "to": [
+    "depth",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "geo",
+    "Object"
+   ],
+   "to": [
+    "soil",
+    "Position"
+   ]
+  },
+  {
+   "from": [
+    "depth",
+    "Value"
+   ],
+   "to": [
+    "soil",
+    "Depth"
+   ]
+  },
+  {
+   "from": [
+    "depth",
+    "Value"
+   ],
+   "to": [
+    "cut",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "snow",
+    "Surface"
+   ],
+   "to": [
+    "mix",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "soil",
+    "Surface"
+   ],
+   "to": [
+    "mix",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "dm",
+    "Compaction"
+   ],
+   "to": [
+    "loose",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "cut",
+    "Result"
+   ],
+   "to": [
+    "cutL",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "loose",
+    "Value"
+   ],
+   "to": [
+    "cutL",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "cutL",
+    "Value"
+   ],
+   "to": [
+    "mix",
+    "Factor"
+   ]
+  },
+  {
+   "from": [
+    "mix",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "dm",
+    "Height"
+   ],
+   "to": [
+    "out",
+    "Displacement"
+   ]
+  }
+ ],
+ "type": "material",
+ "preview": {
+  "mesh": "block",
+  "lit": true,
+  "srgb": true,
+  "spin": false,
+  "relief": {
+   "mode": 3,
+   "depth": 0.06,
+   "steps": 32,
+   "shadow": true
+  },
+  "states": {
+   "Сухо": {
+    "target": 0,
+    "up": 20,
+    "down": 6,
+    "auto": false
+   },
+   "Мокро": {
+    "target": 0,
+    "up": 20,
+    "down": 40,
+    "auto": false
+   },
+   "Замёрзло": {
+    "target": 0,
+    "up": 12,
+    "down": 18,
+    "auto": false
+   },
+   "Снег": {
+    "target": 0,
+    "up": 15,
+    "down": 30,
+    "auto": false
+   }
+  },
+  "statePresets": [
+   {
+    "label": "app.presetClean",
+    "targets": {},
+    "names": {
+     "ru": "Чисто",
+     "uk": "Чисто"
+    }
+   },
+   {
+    "label": "app.presetDry",
+    "targets": {
+     "Сухо": 1
+    },
+    "names": {
+     "ru": "Сухо",
+     "uk": "Сухо"
+    }
+   },
+   {
+    "label": "app.presetWet",
+    "targets": {
+     "Мокро": 0.6
+    },
+    "names": {
+     "ru": "Мокро",
+     "uk": "Мокро"
+    }
+   },
+   {
+    "label": "app.presetPuddles",
+    "targets": {
+     "Мокро": 1
+    },
+    "names": {
+     "ru": "Лужи",
+     "uk": "Калюжі"
+    }
+   },
+   {
+    "label": "app.presetFrozen",
+    "targets": {
+     "Мокро": 0.35,
+     "Замёрзло": 1
+    },
+    "names": {
+     "ru": "Замёрзло",
+     "uk": "Замерзло"
+    }
+   },
+   {
+    "label": "app.presetSnow",
+    "targets": {
+     "Замёрзло": 0.6,
+     "Снег": 0.6
+    },
+    "names": {
+     "ru": "Снег",
+     "uk": "Сніг"
+    }
+   }
+  ]
+ },
+ "updatedAt": 1797616371
+}

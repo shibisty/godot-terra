@@ -6,6 +6,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	BpPaths.override("user://")       # тесты в проект (res://blueprints) не пишут
 	_run.call_deferred()
 
 

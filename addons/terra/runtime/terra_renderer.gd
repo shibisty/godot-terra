@@ -108,12 +108,17 @@ func set_world(w: TerraWorld) -> void:
 		world.tile_changed.disconnect(_on_tile_changed)
 	if world != null and world.holes_changed.is_connected(_on_holes_changed):
 		world.holes_changed.disconnect(_on_holes_changed)
+	if world != null and world.tile_layers_changed.is_connected(_on_layers_tile_changed):
+		world.tile_layers_changed.disconnect(_on_layers_tile_changed)
 	world = w
+	control = null
+	_p(material, "terra_layers_on", false)
 	gpu = TerraGpuHeights.new(w) if w != null else null
 	overlay = null
 	if w != null:
 		w.tile_changed.connect(_on_tile_changed)
 		w.holes_changed.connect(_on_holes_changed)
+		w.tile_layers_changed.connect(_on_layers_tile_changed)
 	holes = null
 	if gpu != null:
 		_p2("terra_heights", gpu.get_texture())
@@ -153,6 +158,63 @@ static func grid_mesh(g: int) -> ArrayMesh:
 ## метила дыру в высоте, +100 км: вершины с морфингом брали смесь текселей и взлетали столбами).
 var holes: TerraGpuHeights = null
 
+# ---- T5 (M1): слои материалов — карта слоёв тайлов на видеокарте и запечённые карты слоёв ----
+var control: TerraGpuHeights = null     ## карта слоёв (слово TerraControl как float); создаётся, когда есть слои
+var layers: TerraLayers = null
+var layer_bake: TerraLayerBake = null
+var _auto_ctl := PackedFloat32Array()
+
+
+func set_layers(l: TerraLayers) -> void:
+	layers = l
+	if layer_bake == null:
+		layer_bake = TerraLayerBake.new()
+		layer_bake.baked.connect(_on_layers_baked)
+		add_child(layer_bake, false, Node.INTERNAL_MODE_BACK)
+	layer_bake.set_layers(l)
+
+
+func _control_source(t: TerraTile) -> PackedFloat32Array:
+	var nn := t.n * t.n
+	if t.control.size() != nn:
+		if _auto_ctl.size() != nn:
+			_auto_ctl.resize(nn)
+			_auto_ctl.fill(float(TerraControl.DEFAULT))
+		return _auto_ctl
+	var core := TerraNative.core()
+	if core != null and core.has_method("control_float"):
+		return core.call("control_float", t.control)
+	var out := PackedFloat32Array()
+	out.resize(nn)
+	for i in nn:
+		out[i] = float(t.control[i] & 0xFFFFFF)
+	return out
+
+
+func _on_layers_baked() -> void:
+	var on := layer_bake != null and layer_bake.albedo_h != null and world != null
+	if on and control == null:
+		control = TerraGpuHeights.new(world)
+		control.source = _control_source
+		_p(material, "terra_control", control.get_texture())
+	_p(material, "terra_layers_on", on)
+	if not on:
+		return
+	material.set_shader_parameter("terra_layer_a", layer_bake.albedo_h)
+	material.set_shader_parameter("terra_layer_n", layer_bake.nrm_ro)
+	material.set_shader_parameter("terra_layer_slot", layer_bake.slots)
+	material.set_shader_parameter("terra_layer_base", layer_bake.base_slot)
+	var tl := layer_bake.tiles.duplicate()
+	tl.resize(64)
+	for i in range(layer_bake.tiles.size(), 64):
+		tl[i] = 4.0
+	material.set_shader_parameter("terra_layer_tile", tl)
+
+
+func _on_layers_tile_changed(t: TerraTile) -> void:
+	if control != null:
+		control.invalidate(t.key())
+
 
 func _hole_source(t: TerraTile) -> PackedFloat32Array:
 	if t.level != 0 or world == null:
@@ -181,6 +243,8 @@ func _on_tile_changed(t: TerraTile) -> void:
 		gpu.invalidate(t.key())
 	if overlay != null:
 		overlay.invalidate(t.key())
+	if control != null:
+		control.invalidate(t.key())
 
 
 ## Раскраска по полю признака (имя из TerraFields.NAMES или "" — выключить) на уровне level.
@@ -297,6 +361,9 @@ func update_now() -> void:
 	var u := gpu.uniforms(ox, oz)
 	_p2("terra_lv_a", u["a"])
 	_p2("terra_lv_b", u["b"])
+	if control != null:
+		control.update(cx, cz)
+		_p(material, "terra_ctl_b", control.uniforms(ox, oz)["b"])
 	if holes != null:
 		holes.update(cx, cz)
 		var hu := holes.uniforms(ox, oz)

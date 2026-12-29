@@ -4,8 +4,8 @@ extends EditorPlugin
 ## «Материалы», «Шейдеры». Каждая вкладка — тот же верстак, что в сценах demo/*_demo.tscn (BpParticlesWorkbench,
 ## BpSoundWorkbench, BpMaterialWorkbench, BpShaderWorkbench); создаётся при первом открытии. Пока экран скрыт или
 ## открыта другая вкладка, верстак остановлен (симуляция частиц и звук не идут в фоне).
-## Проекты верстаков хранятся там же, где у отдельных сцен: user://particles, user://sound, user://materials (папка
-## данных проекта Godot); «Сохранить как…» и экспорт — в любую папку, в том числе в res://.
+## Проекты верстаков лежат в проекте игры: настройка проекта `blueprints/data_dir` (по умолчанию res://blueprints;
+## см. BpPaths) — там же, где у отдельных сцен demo. Прежние файлы из user:// копируются туда при первом обращении.
 
 const TABS := [
 	["Частицы", "res://addons/blueprints/particles/bp_particles_workbench.gd"],
@@ -23,6 +23,10 @@ var _selftest: RefCounted
 
 
 func _enter_tree() -> void:
+	if not ProjectSettings.has_setting(BpPaths.SETTING):
+		ProjectSettings.set_setting(BpPaths.SETTING, BpPaths.DEFAULT)
+	ProjectSettings.set_initial_value(BpPaths.SETTING, BpPaths.DEFAULT)
+	ProjectSettings.add_property_info({"name": BpPaths.SETTING, "type": TYPE_STRING, "hint": PROPERTY_HINT_DIR})
 	_main = VBoxContainer.new()
 	_main.name = "BlueprintsMain"
 	_main.size_flags_horizontal = Control.SIZE_EXPAND_FILL

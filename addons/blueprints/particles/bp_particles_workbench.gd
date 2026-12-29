@@ -3,13 +3,17 @@ class_name BpParticlesWorkbench
 extends VBoxContainer
 ## Рабочее место систем частиц: верхняя панель (пресеты, новая сцена, открыть / сохранить, пуск / пауза, перезапуск,
 ## шаг, скорость, статистика), слева - эмиттеры, сцена, проблемы, подсказки; справа - просмотр 3D сверху и граф
-## выбранного эмиттера снизу (с вкладкой кода GDScript). Проект хранится в user://particles/project.json после
+## выбранного эмиттера снизу (с вкладкой кода GDScript). Проект хранится в папке данных (BpPaths: в редакторе res://blueprints) — particles/project.json после
 ## каждого изменения (в вебе - localStorage).
 ##
 ## Порт приложения particles-sytem (веб, src/main.ts) на элементы Godot.
 
-const SAVE_DIR := "user://particles"
-const AUTOSAVE := "user://particles/project.json"
+static var SAVE_DIR: String:
+	get:
+		return BpPaths.dir("particles")
+static var AUTOSAVE: String:
+	get:
+		return BpPaths.dir("particles").path_join("project.json")
 const PRESETS_DIR := "res://addons/blueprints/particles/presets"
 const SPEEDS := [0.1, 0.25, 0.5, 1.0, 2.0]
 

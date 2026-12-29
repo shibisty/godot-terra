@@ -1,0 +1,276 @@
+{
+ "schema": 1,
+ "id": "bp_dh2q6s6g3",
+ "name": "Мокро",
+ "nodes": [
+  {
+   "id": "in",
+   "type": "state.input",
+   "pos": [
+    40,
+    120
+   ]
+  },
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    -120
+   ]
+  },
+  {
+   "id": "drops",
+   "type": "tex.noise",
+   "pos": [
+    300,
+    -160
+   ],
+   "props": {
+    "Scale": 30,
+    "Detail": 2,
+    "Roughness": 0.5
+   },
+   "title": "Where drops land first"
+  },
+  {
+   "id": "wetF",
+   "type": "state.front",
+   "pos": [
+    600,
+    -60
+   ],
+   "props": {
+    "Width": 0.15
+   },
+   "title": "Wetting / drying front"
+  },
+  {
+   "id": "level",
+   "type": "cv.maprange",
+   "pos": [
+    600,
+    160
+   ],
+   "props": {
+    "FromMin": 0.3,
+    "FromMax": 1,
+    "ToMin": -0.6,
+    "ToMax": 0.62
+   },
+   "title": "Water level rises from 30 %"
+  },
+  {
+   "id": "rate",
+   "type": "cv.maprange",
+   "pos": [
+    600,
+    400
+   ],
+   "props": {
+    "FromMin": 0.3,
+    "FromMax": 1,
+    "ToMax": 0.6
+   },
+   "title": "Drops only while it rains (rising)"
+  },
+  {
+   "id": "rip",
+   "type": "nrm.ripples",
+   "pos": [
+    880,
+    400
+   ],
+   "props": {
+    "Scale": 28,
+    "Strength": 0.7
+   }
+  },
+  {
+   "id": "wet",
+   "type": "state.wet",
+   "pos": [
+    900,
+    0
+   ]
+  },
+  {
+   "id": "pond",
+   "type": "state.puddle",
+   "pos": [
+    1180,
+    120
+   ],
+   "props": {
+    "Relief": 0.06,
+    "Edge": 0.03
+   },
+   "title": "Standing water"
+  },
+  {
+   "id": "out",
+   "type": "out.state",
+   "pos": [
+    1460,
+    120
+   ],
+   "props": {
+    "preview": "Грязь"
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "drops",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "drops",
+    "Fac"
+   ],
+   "to": [
+    "wetF",
+    "Rise"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "wetF",
+    "Fall"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Amount"
+   ],
+   "to": [
+    "level",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Trend"
+   ],
+   "to": [
+    "rate",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "rip",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "rate",
+    "Result"
+   ],
+   "to": [
+    "rip",
+    "Rate"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Surface"
+   ],
+   "to": [
+    "wet",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "wetF",
+    "Mask"
+   ],
+   "to": [
+    "wet",
+    "Wetness"
+   ]
+  },
+  {
+   "from": [
+    "wet",
+    "Surface"
+   ],
+   "to": [
+    "pond",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "level",
+    "Result"
+   ],
+   "to": [
+    "pond",
+    "Level"
+   ]
+  },
+  {
+   "from": [
+    "rip",
+    "Normal"
+   ],
+   "to": [
+    "pond",
+    "Ripples"
+   ]
+  },
+  {
+   "from": [
+    "pond",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  }
+ ],
+ "type": "material",
+ "preview": {
+  "mesh": "ground",
+  "lit": true,
+  "srgb": true,
+  "spin": false,
+  "relief": {
+   "mode": 3,
+   "depth": 0.06,
+   "steps": 32,
+   "shadow": true
+  },
+  "states": {
+   "Мокро": {
+    "target": 0.8,
+    "up": 20,
+    "down": 40,
+    "auto": false
+   }
+  }
+ },
+ "updatedAt": 1797616371
+}

@@ -4,10 +4,12 @@ extends VBoxContainer
 ## Рабочее место семейства «материал»: проекты (материалы и состояния ссылаются друг на друга по имени, вкладка на
 ## проект), наборы примеров веба, редактор графа с вкладкой кода Godot, живой просмотр со светом Godot и панель
 ## состояний (каналы: цель, нарастание, спад; наборы целей проекта).
-## Проекты хранятся в user://materials/<id>.json после каждого изменения; экспорт пишет user://materials/<имя>.gdshader.
+## Проекты хранятся в <папка данных BpPaths>/materials/<id>.json после каждого изменения; экспорт пишет <папка данных BpPaths>/materials/<имя>.gdshader.
 ## Порт приложения material-editor (веб) на элементы Godot.
 
-const SAVE_DIR := "user://materials"
+static var SAVE_DIR: String:
+	get:
+		return BpPaths.dir("materials")
 const PACKS_DIR := "res://addons/blueprints/material/packs"
 
 ## Наборы примеров в порядке меню: [файл, ключ названия].
@@ -977,7 +979,7 @@ func export_maps(size: int = 1024) -> String:
 
 
 ## Меш просмотра таким, как его формирует материал (следы - сдвигом по нормали на CPU, как путь «CPU» веба), в
-## user://materials: .glb - с картами (цвет, нормали, затенение-шероховатость-металл) в UV меша, .obj - геометрия.
+## <папка данных BpPaths>/materials: .glb - с картами (цвет, нормали, затенение-шероховатость-металл) в UV меша, .obj - геометрия.
 func export_mesh(format: String, size: int = 1024) -> String:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var ident := file_name(projects[current]["name"])

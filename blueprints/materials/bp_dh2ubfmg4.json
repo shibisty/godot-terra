@@ -1,0 +1,427 @@
+{
+ "schema": 1,
+ "id": "bp_dh2ubfmg4",
+ "name": "Замёрзло",
+ "nodes": [
+  {
+   "id": "in",
+   "type": "state.input",
+   "pos": [
+    40,
+    160
+   ]
+  },
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    -140
+   ]
+  },
+  {
+   "id": "m",
+   "type": "vec.mapping",
+   "pos": [
+    220,
+    -140
+   ],
+   "props": {
+    "Scale": "4, 4, 1"
+   },
+   "title": "UV → metres"
+  },
+  {
+   "id": "thaw",
+   "type": "tex.noise",
+   "pos": [
+    440,
+    -200
+   ],
+   "props": {
+    "Scale": 3,
+    "Detail": 3,
+    "Roughness": 0.55
+   },
+   "title": "Thaw patches"
+  },
+  {
+   "id": "front",
+   "type": "state.front",
+   "pos": [
+    700,
+    -60
+   ],
+   "props": {
+    "Width": 0.12
+   },
+   "title": "Freezing front"
+  },
+  {
+   "id": "crk",
+   "type": "tex.cracknet",
+   "pos": [
+    440,
+    420
+   ],
+   "props": {
+    "Scale": 2.5,
+    "Width": 0.006,
+    "Warp": 0.3,
+    "Erosion": 0.2,
+    "Detail": 0.5,
+    "levels": 2,
+    "seed": 4
+   },
+   "title": "Ice cracks"
+  },
+  {
+   "id": "crkN",
+   "type": "nrm.bump",
+   "pos": [
+    700,
+    420
+   ],
+   "props": {
+    "Depth": -0.002
+   }
+  },
+  {
+   "id": "poro",
+   "type": "cv.maprange",
+   "pos": [
+    440,
+    120
+   ],
+   "props": {
+    "ToMin": 0.3,
+    "ToMax": 0.75
+   },
+   "title": "More on porous ground"
+  },
+  {
+   "id": "frost",
+   "type": "cv.math",
+   "pos": [
+    700,
+    120
+   ],
+   "props": {
+    "op": "multiply"
+   }
+  },
+  {
+   "id": "cry",
+   "type": "tex.grain",
+   "pos": [
+    440,
+    240
+   ],
+   "props": {
+    "Size": 0.0015,
+    "Spread": 0.8,
+    "seed": 9
+   },
+   "title": "Crystals (1.5 mm)"
+  },
+  {
+   "id": "cryK",
+   "type": "cv.math",
+   "pos": [
+    700,
+    240
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.7
+   }
+  },
+  {
+   "id": "topK",
+   "type": "cv.math",
+   "pos": [
+    700,
+    320
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.3
+   },
+   "title": "Tops first"
+  },
+  {
+   "id": "cryT",
+   "type": "cv.math",
+   "pos": [
+    900,
+    260
+   ],
+   "props": {
+    "op": "add"
+   }
+  },
+  {
+   "id": "ice",
+   "type": "state.ice",
+   "pos": [
+    1160,
+    80
+   ]
+  },
+  {
+   "id": "out",
+   "type": "out.state",
+   "pos": [
+    1420,
+    100
+   ],
+   "props": {
+    "preview": "Грязь"
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "m",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Water"
+   ],
+   "to": [
+    "front",
+    "Rise"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "thaw",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "thaw",
+    "Fac"
+   ],
+   "to": [
+    "front",
+    "Fall"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "crk",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "crk",
+    "Mask"
+   ],
+   "to": [
+    "crkN",
+    "Height"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "crkN",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Porosity"
+   ],
+   "to": [
+    "poro",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "front",
+    "Mask"
+   ],
+   "to": [
+    "frost",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "poro",
+    "Result"
+   ],
+   "to": [
+    "frost",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "cry",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "cry",
+    "Fac"
+   ],
+   "to": [
+    "cryK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "topK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "cryK",
+    "Value"
+   ],
+   "to": [
+    "cryT",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "topK",
+    "Value"
+   ],
+   "to": [
+    "cryT",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Surface"
+   ],
+   "to": [
+    "ice",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "front",
+    "Mask"
+   ],
+   "to": [
+    "ice",
+    "Freeze"
+   ]
+  },
+  {
+   "from": [
+    "frost",
+    "Value"
+   ],
+   "to": [
+    "ice",
+    "Frost"
+   ]
+  },
+  {
+   "from": [
+    "crkN",
+    "Normal"
+   ],
+   "to": [
+    "ice",
+    "CrackNormal"
+   ]
+  },
+  {
+   "from": [
+    "cryT",
+    "Value"
+   ],
+   "to": [
+    "ice",
+    "Grain"
+   ]
+  },
+  {
+   "from": [
+    "cry",
+    "Normal"
+   ],
+   "to": [
+    "ice",
+    "CrystalNormal"
+   ]
+  },
+  {
+   "from": [
+    "ice",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  }
+ ],
+ "type": "material",
+ "preview": {
+  "mesh": "ground",
+  "lit": true,
+  "srgb": true,
+  "spin": false,
+  "relief": {
+   "mode": 3,
+   "depth": 0.06,
+   "steps": 32,
+   "shadow": true
+  },
+  "states": {
+   "Замёрзло": {
+    "target": 1,
+    "up": 12,
+    "down": 18,
+    "auto": false
+   }
+  }
+ },
+ "updatedAt": 1797616371
+}

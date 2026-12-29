@@ -118,6 +118,7 @@ func run(plugin: EditorPlugin) -> void:
 		"edited tile is on disk")
 	await _erode_brush(plugin, tree, t, cam, c, w)
 	await _gpu_brush(plugin, tree, t, cam, c, w)
+	await _paint_layer(plugin, tree, t, cam, c, w)
 	await _volume_brush(plugin, tree, t, cam, c, w)
 	_world_tab(plugin)
 	# вернуть мир проверки к исходному (отменить мазок «Поднять» и сохранить) — следующий запуск начинает с того же
@@ -176,6 +177,83 @@ func _erode_brush(plugin: EditorPlugin, tree: SceneTree, t: TerraTerrain, cam: C
 	for k in keys:
 		same = same and t.world.cached(0, k.x, k.y).heights == before[k]
 	_check(same, "erosion brush undo restores the tiles exactly")
+	b.op = TerraBrush.Op.RAISE
+
+
+## T5 (M1): слой материала — добавить в список мира, выбрать в доке кисть «Покрасить», мазок мышью, отмена.
+func _paint_layer(plugin: EditorPlugin, tree: SceneTree, t: TerraTerrain, cam: Camera3D, c: Vector2,
+		w: PackedFloat64Array) -> void:
+	var b: TerraBrush = plugin.brush
+	var dock: Control = plugin._dock
+	# проект материала из набора примеров — в папку данных самопроверки
+	var arr: Array = JSON.parse_string(FileAccess.get_file_as_string("res://addons/blueprints/material/packs/mudRoad.json"))
+	var dir := BpPaths.dir("materials")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var mat := ""
+	for pr: Dictionary in arr:
+		var bp: Dictionary = pr["blueprint"]
+		bp["name"] = pr["name"]
+		var path := dir.path_join(BpGlsl.ident(str(bp.get("id", pr["name"]))) + ".json")
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(BpSchema.stringify(bp, " "))
+		f.close()
+		if pr["name"] == "Mud road":
+			mat = path
+	_check(t.layers != null and mat != "", "terrain has the list of material layers")
+	if t.layers == null or mat == "":
+		return
+	_check(t.layers.list().is_empty(), "self-test world starts without layers (the default layer is not added in the self-test)")
+	var def_id: int = t.layers.ensure_default()
+	var def: Dictionary = t.layers.find(def_id)
+	_check(def_id >= 0 and t.layers.base() == def_id and str(def.get("name", "")) == "Грязь" and FileAccess.file_exists(str(def.get("material", ""))),
+		"default base layer «Грязь» from the material library (%s)" % def.get("material", ""))
+	t.layers.remove(def_id)
+	var id: int = t.layers.add(mat)
+	_check(id >= 0 and t.layers.list().size() == 1 and t.is_dirty(), "layer added to the world (id %d), world is dirty" % id)
+	dock._op.select(dock.OPS.find(TerraBrush.Op.PAINT))
+	dock._apply()
+	dock.select_layer(id)
+	_check(b.op == TerraBrush.Op.PAINT and b.surface == id, "dock: paint brush with the chosen layer (op %d, layer %d)" % [b.op, b.surface])
+	_check(dock._layer_list.item_count == 2, "dock lists «auto» and the layer")
+	_check(t.layers.base() == id and dock._layer_list.get_item_text(1).begins_with("★"), "the first layer is the base one (marked in the dock)")
+	var r0 := b.radius
+	var s0 := b.strength
+	b.radius = 12.0
+	b.strength = 1.0
+	var tile := t.world.cached(0, floori(w[0] / t.world.tile_size(0)), floori(w[2] / t.world.tile_size(0)))
+	var before := tile.control.duplicate() if tile != null else PackedInt32Array()
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = c
+	plugin._forward_3d_gui_input(cam, ev)
+	for i in 12:
+		await tree.process_frame
+	ev = ev.duplicate()
+	ev.pressed = false
+	plugin._forward_3d_gui_input(cam, ev)
+	for i in 5:
+		await tree.process_frame
+	var cw := t.world.control_at(w[0], w[2])
+	print("TERRA_EDITOR paint layer: word at the cursor base %d, overlay %d, blend %d; bake: busy %s, problems %s" % [
+		TerraControl.base(cw), TerraControl.overlay(cw), TerraControl.blend(cw), t.renderer.layer_bake.busy, t.renderer.layer_bake.problems])
+	_check(TerraControl.base(cw) == id or (TerraControl.overlay(cw) == id and TerraControl.blend(cw) > 0), "stroke painted the layer under the cursor")
+	var ur: EditorUndoRedoManager = plugin.get_undo_redo()
+	ur.get_history_undo_redo(ur.get_object_history_id(t)).undo()
+	var after := tile.control if tile != null else PackedInt32Array()
+	var cw2 := t.world.control_at(w[0], w[2])
+	_check(after == before or (before.is_empty() and TerraControl.base(cw2) == TerraControl.AUTO and TerraControl.blend(cw2) == 0),
+		"paint undo restores the layer map")
+	t.layers.remove(id)
+	_check(t.layers.list().is_empty(), "layer removed")
+	t.world.meta.erase(TerraLayers.KEY)
+	t.world.meta.erase(TerraLayers.KEY_BASE)
+	t.world.meta.erase(TerraLayers.KEY_INIT)
+	t.world.meta_dirty = false
+	b.radius = r0
+	b.strength = s0
+	dock._op.select(0)
+	dock._apply()
 	b.op = TerraBrush.Op.RAISE
 
 

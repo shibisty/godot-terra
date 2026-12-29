@@ -47,6 +47,7 @@ var _vlast := Vector3.INF            ## центр прошлого отпеча
 var _vinvert := false
 var _vdir := Vector3.DOWN            ## луч взгляда (для тоннеля)
 var vol_edit := TerraVolumeEdit.new()
+var sheet_smooth := true           ## «Сгладить» на полу и потолке тоннеля — счётом кисти рельефа по листу (false — объёмное, как до 23.12)
 ## V3: фигуры объёма — проход за кадр, одно действие отмены на непрерывное движение
 var _cut_t: Node = null
 var _cut_snap := {}
@@ -688,6 +689,17 @@ func _vol_also(p: Vector3) -> void:
 			break
 	if not near or not _vmix:
 		return
+	if sheet_smooth and TerraVolumeEdit.last_hit_inner and TerraVolumeEdit.sheet_ok():
+		# внутри тоннеля на полу или потолке (23.12): «Сгладить» — счётом кисти рельефа по листу, как на земле: неровности
+		# расплываются, стенки и толщина крыши не съедаются. На стенке листа нет — там объёмное сглаживание, как раньше.
+		var kind := TerraVolumeEdit.sheet_kind(t, p)
+		if kind >= 0:
+			if _vlast != Vector3.INF and _vlast.distance_to(p) < 0.1 * r:
+				return
+			_vlast = p
+			vol_edit.sheet_dab(t, brush, p, kind, 1.0 / 30.0, TerraVolumeEdit.sheet_smooth_passes(t))
+			_dock.show_volume_stats(vol_edit)
+			return
 	_vin = 2
 	_vol_inner_dab(p)
 	_vin = -1

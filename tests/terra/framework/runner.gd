@@ -56,6 +56,7 @@ var _t_start := 0
 
 
 func _ready() -> void:
+	BpPaths.override("user://")       # тесты в проект (res://blueprints) не пишут
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var args := OS.get_cmdline_user_args()
 	var i := 0

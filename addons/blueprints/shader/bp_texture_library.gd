@@ -2,11 +2,13 @@
 class_name BpTextureLibrary
 extends RefCounted
 ## Библиотека картинок, которые читает узел «Картинка» (по имени, без расширения): встроенные
-## (addons/blueprints/shader/textures - те же, что генерирует веб-редактор) и свои (user://textures).
+## (addons/blueprints/shader/textures - те же, что генерирует веб-редактор) и свои (<папка данных BpPaths>/textures).
 ## Картинки читаются как есть, без импорта Godot: байты sRGB, мипмапы, повтор - как в вебе.
 
 const BUILTIN_DIR := "res://addons/blueprints/shader/textures"
-const USER_DIR := "user://textures"
+static var USER_DIR: String:
+	get:
+		return BpPaths.dir("textures")
 const EXTENSIONS := ["png", "jpg", "jpeg", "webp", "bmp", "tga"]
 
 static var _cache := {}

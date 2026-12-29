@@ -4,13 +4,17 @@ extends VBoxContainer
 ## Рабочее место звуковых графов: верхняя панель (примеры, новый, открыть / сохранить, слушать / стоп, громкость
 ## монитора, состояние компиляции), слева - панель прослушивания (погода, состояния, параметры и триггеры, поток
 ## частиц, счётчики), справа - карта ударов и спектр с уровнями сверху и граф снизу (вкладка «Программа» - команды
-## программы). Проект хранится в user://sound/project.json после каждого изменения (в вебе - IndexedDB), файл -
+## программы). Проект хранится в <папка данных BpPaths>/sound/project.json после каждого изменения (в вебе - IndexedDB), файл -
 ## пакет веба `{ format: "sound-blueprints", blueprint, preview }`, поэтому файлы веба открываются здесь и наоборот.
 ##
 ## Порт приложения sound-editor (веб, src/app) на элементы Godot.
 
-const SAVE_DIR := "user://sound"
-const AUTOSAVE := "user://sound/project.json"
+static var SAVE_DIR: String:
+	get:
+		return BpPaths.dir("sound")
+static var AUTOSAVE: String:
+	get:
+		return BpPaths.dir("sound").path_join("project.json")
 const PRESETS_DIR := "res://addons/blueprints/sound/presets"
 
 ## Свои строки верстака (в вебе их нет: файлы, проблемы).

@@ -953,16 +953,20 @@ func test_piece_collision_far_from_origin() -> void:
 	assert_true(p.body != null, "the piece has a collision body")
 	if p.body == null:
 		return
+	# форма на блок сетки (23.12); вершины — от (corner.x, 0, corner.z), по высоте мировые (тело — на −corner.y)
 	var faces := PackedVector3Array()
+	var shapes0 := {}
 	for ch in p.body.get_children():
 		if ch is CollisionShape3D and ch.shape is ConcavePolygonShape3D:
-			faces = (ch.shape as ConcavePolygonShape3D).get_faces()
+			shapes0[ch.get_instance_id()] = (ch.shape as ConcavePolygonShape3D).get_faces()
+			faces.append_array(Transform3D(Basis.IDENTITY, p.body.position + Vector3(0.0, 0.0, 0.0)) * (ch.shape as ConcavePolygonShape3D).get_faces())
+	assert_eq(shapes0.size(), p._blocks.size(), "one collision shape per block of the mesh")
 	# пол тоннеля (y = 6) и потолок (y = 12) под серединой; верх земли над тоннелем (y = 20) — тоже у куска
 	var floor_n := 0
 	var roof_n := 0
 	var top_n := 0
 	for v in faces:
-		var wp := v + p.corner
+		var wp := v + p.corner       # тело стоит на −corner.y: высота вершины с ним — мировая минус corner.y
 		if absf(wp.x + 203.0) < 2.0 and absf(wp.z + 150.0) < 1.0:
 			if absf(wp.y - 6.0) < 0.5:
 				floor_n += 1
@@ -976,6 +980,29 @@ func test_piece_collision_far_from_origin() -> void:
 	assert_gt(floor_n, 0, "tunnel floor in the collision")
 	assert_gt(roof_n, 0, "tunnel roof in the collision")
 	assert_gt(top_n, 0, "ground top above the tunnel in the collision")
+	# малая правка: пересобираются формы только изменившихся блоков
+	ed.apply(t, [{"op": 0, "shape": 0, "a": Vector3(-203, 6, -150), "r": 1.5, "smooth": 0.2}], {})
+	await frames(3)
+	var kept := 0
+	var changed_n := 0
+	var total := 0
+	var pit := 0
+	for ch in p.body.get_children():
+		if ch is CollisionShape3D and ch.shape is ConcavePolygonShape3D:
+			total += 1
+			var fc := (ch.shape as ConcavePolygonShape3D).get_faces()
+			if shapes0.has(ch.get_instance_id()) and shapes0[ch.get_instance_id()] == fc:
+				kept += 1
+			else:
+				changed_n += 1
+			for v in fc:
+				if absf(v.x + p.corner.x + 203.0) < 0.6 and absf(v.z + p.corner.z + 150.0) < 0.6 and v.y + p.body.position.y + p.corner.y < 5.2:
+					pit += 1
+	print("    collision by blocks: after a small dig %d of %d shapes rebuilt, %d kept; vertices of the new pit in the collision %d" % [changed_n, total, kept, pit])
+	assert_gt(kept, 0, "shapes of untouched blocks are kept")
+	assert_gt(changed_n, 0, "shapes of the changed blocks are rebuilt")
+	assert_lt(changed_n, total, "not the whole piece")
+	assert_gt(pit, 0, "the dug pit is in the collision")
 
 
 ## 22.12 08:51 (проверка перед запуском): «Сгладить» убирает зубья — тонкие выступы грунта в тоннеле (шип от пола,
@@ -1476,33 +1503,53 @@ func test_raise_next_to_pit_wall_continues_the_wall() -> void:
 	assert_eq(_lone_columns(t, 2.5), 0, "no lone columns")
 
 
-## Кисти со стоком по карте высот (эрозия, реки) — tile_mode MASKED: над полостью и у её края правка тайлов не
-## принимается (тайлы возвращаются к верху объёма), вдали от полости — принимается целиком.
+## Кисти со стоком по карте высот (эрозия, реки) — tile_mode MASKED. 23.12: над тоннелем с толстой крышей (от 3 м)
+## правка тайлов принимается как на обычной земле; над тонкой крышей и рядом с ней — нет (тайлы возвращаются к верху
+## объёма); тоннели целы.
 func test_masked_tile_edit_skips_cavities() -> void:
 	if _res["skip"] != "":
 		return
 	var t := _terrain(func(_x, _z): return 20.0)
 	var ed := TerraVolumeEdit.new()
-	ed.apply(t, [{"op": 0, "shape": 1, "a": Vector3(22, 12, 4), "b": Vector3(22, 12, 28), "r": 3.0, "smooth": 0.2}], {})
+	# два тоннеля вдоль z: у x = 24 — глубокий (потолок 15 м, крыша 5 м), у x = 8 — под самой землёй (потолок 19 м, крыша 1 м)
+	ed.apply(t, [{"op": 0, "shape": 1, "a": Vector3(24, 12, 4), "b": Vector3(24, 12, 28), "r": 3.0, "smooth": 0.2},
+		{"op": 0, "shape": 1, "a": Vector3(8, 16, 4), "b": Vector3(8, 16, 28), "r": 3.0, "smooth": 0.2}], {})
 	await frames(2)
 	assert_eq(TerraVolumeEdit.pieces_of(t).size(), 1, "one piece")
 	if TerraVolumeEdit.pieces_of(t).size() != 1:
 		return
 	var p: TerraVoxelPiece = TerraVolumeEdit.pieces_of(t)[0]
+	var ce_deep := _sheet_at(t, 24, 16, 1, 15.0)
+	var ce_thin := _sheet_at(t, 8, 16, 1, 19.0)
 	TerraVolumeEdit.tile_mode = TerraVolumeEdit.TileMode.MASKED
-	TerraAreaOps.raise(t.world, 0, PackedVector2Array([Vector2(2, 6), Vector2(30, 6), Vector2(30, 26), Vector2(2, 26)]), 0.0, -1.5)
+	TerraAreaOps.raise(t.world, 0, PackedVector2Array([Vector2(1, 6), Vector2(31, 6), Vector2(31, 26), Vector2(1, 26)]), 0.0, -1.5)
 	await frames(3)
 	TerraVolumeEdit.tile_mode = TerraVolumeEdit.TileMode.FOLLOW
 	await frames(2)
-	print("    masked edit (−1.5 m): over the tunnel %.2f m, 1 m from its edge %.2f, far from it %.2f (tiles %.2f / %.2f / %.2f)" % [
-		_vol_top(t, 22, 16), _vol_top(t, 18, 16), _vol_top(t, 8, 16), _h(t, 22, 16), _h(t, 18, 16), _h(t, 8, 16)])
-	assert_near(_vol_top(t, 22, 16), 20.0, 0.02, "over the cavity the edit is not taken")
-	assert_near(_h(t, 22, 16), 20.0, 0.02, "…and the tiles are back at the volume top")
-	assert_near(_vol_top(t, 18, 16), 20.0, 0.02, "next to the cavity edge — not taken either")
-	assert_near(_vol_top(t, 8, 16), 18.5, 0.02, "far from the cavity the edit is taken in full")
-	assert_near(_h(t, 8, 16), 18.5, 0.02, "…tiles there keep it")
-	assert_true(p.raycast(Vector3(22, 12, 6), Vector3(0, 0, 1), 20.0).is_empty(), "tunnel intact")
-	assert_eq(_lone_columns(t, 1.0), 0, "no lone columns")
+	print("    masked edit (−1.5 m): over the deep tunnel (roof 5 m) %.2f m, over the shallow one (roof 1 m) %.2f, 1 m from its edge %.2f, between them %.2f (tiles %.2f / %.2f / %.2f / %.2f)" % [
+		_vol_top(t, 24, 16), _vol_top(t, 8, 16), _vol_top(t, 12, 16), _vol_top(t, 17, 16), _h(t, 24, 16), _h(t, 8, 16), _h(t, 12, 16), _h(t, 17, 16)])
+	assert_near(_vol_top(t, 24, 16), 18.5, 0.02, "over a cavity with a thick roof the edit is taken as on plain ground")
+	assert_near(_h(t, 24, 16), 18.5, 0.02, "…tiles there keep it")
+	assert_near(_vol_top(t, 8, 16), 20.0, 0.02, "over a thin roof the edit is not taken")
+	assert_near(_h(t, 8, 16), 20.0, 0.02, "…and the tiles are back at the volume top")
+	assert_true(_vol_top(t, 12, 16) > 19.6 and _vol_top(t, 12, 16) <= 20.0, "1 m from the thin roof — almost not taken (ramp 1…3 m)")
+	assert_near(_h(t, 12, 16), _vol_top(t, 12, 16), 0.02, "…tiles = volume top on the ramp")
+	assert_near(_vol_top(t, 17, 16), 18.5, 0.02, "far from the thin roof the edit is taken in full")
+	assert_near(_sheet_at(t, 24, 16, 1, 15.0), ce_deep, 0.02, "ceiling of the deep tunnel untouched")
+	assert_near(_sheet_at(t, 8, 16, 1, 19.0), ce_thin, 0.02, "ceiling of the shallow tunnel untouched")
+	assert_true(p.raycast(Vector3(24, 12, 6), Vector3(0, 0, 1), 20.0).is_empty(), "deep tunnel intact")
+	assert_true(p.raycast(Vector3(8, 16, 6), Vector3(0, 0, 1), 20.0).is_empty(), "shallow tunnel intact")
+	# сильная правка над толстой крышей: крыша не тоньше 1 м
+	TerraVolumeEdit.tile_mode = TerraVolumeEdit.TileMode.MASKED
+	TerraAreaOps.raise(t.world, 0, PackedVector2Array([Vector2(21, 12), Vector2(27, 12), Vector2(27, 20), Vector2(21, 20)]), 0.0, -6.0)
+	await frames(3)
+	TerraVolumeEdit.tile_mode = TerraVolumeEdit.TileMode.FOLLOW
+	await frames(2)
+	var roof := _vol_top(t, 24, 16) - _sheet_at(t, 24, 16, 1, 15.0)
+	print("    masked edit −6 m over the deep tunnel: roof left %.2f m (top %.2f, tile %.2f)" % [roof, _vol_top(t, 24, 16), _h(t, 24, 16)])
+	assert_gt(roof, 0.9, "the roof is not cut through")
+	assert_near(_h(t, 24, 16), _vol_top(t, 24, 16), 0.05, "tiles = volume top there")
+	assert_eq(_lone_columns(t, 2.5), 0, "no lone columns")
 
 
 ## Файл объёма версии 1 (до V4: основа + история правок) читается и переводится в плотность; после сохранения файл —
@@ -1987,6 +2034,65 @@ func test_sheet_brushes_on_tunnel_floor_and_ceiling() -> void:
 ## Приёмка 4: «Поднять» кистью с центром в яме с отвесной стенкой — у стенки нет ни горбов, ни провалов: каждый узел
 ## объёма (и между отсчётами тайлов) поднят ровно на то, на что кисть подняла бы его на обычном рельефе. Сравнение —
 ## с тем же мазком по ровному рельефу.
+## «Сгладить» по листу (23.12): шум по полу тоннеля, затем сглаживание тем же счётом, что по тайлам — неровность пола
+## падает, потолок и ширина тоннеля не меняются (объёмное сглаживание съедало стенки).
+func test_smooth_on_tunnel_floor_uses_the_sheet() -> void:
+	if _res["skip"] != "":
+		return
+	var t := _terrain(func(_x, _z): return 20.0)
+	var ed := TerraVolumeEdit.new()
+	ed.apply(t, [{"op": 0, "shape": 1, "a": Vector3(8, 8, 16), "b": Vector3(56, 8, 16), "r": 3.0, "smooth": 0.2}])
+	await frames(2)
+	var br := TerraBrush.new()
+	br.world = t.world
+	br.radius = 5.0
+	br.op = TerraBrush.Op.NOISE
+	br.strength = 6.0
+	br.noise_freq = 0.3
+	TerraVolumeEdit.in_stroke = true
+	for i in 12:
+		ed.sheet_dab(t, br, Vector3(26.0 + i, 5.0, 16.0), 0, 1.0 / 30.0)
+		await frames(1)
+	var rough := func() -> float:
+		var sum := 0.0
+		var c := 0
+		for xi in range(0, 21):
+			var x := 27.0 + xi * 0.5
+			var h := _sheet_at(t, x, 16.0, 0, 5.0)
+			var a := _sheet_at(t, x - 0.5, 16.0, 0, 5.0)
+			var b := _sheet_at(t, x + 0.5, 16.0, 0, 5.0)
+			if not (is_nan(h) or is_nan(a) or is_nan(b)):
+				sum += absf(h - 0.5 * (a + b))
+				c += 1
+		return sum / maxf(1.0, c)
+	var width := func() -> int:
+		var c := 0
+		for q in range(-12, 13):
+			if not is_nan(_sheet_at(t, 32.0, 16.0 + q * 0.5, 0, 5.0)):
+				c += 1
+		return c
+	var r0: float = rough.call()
+	var w0: int = width.call()
+	var ce0 := _sheet_at(t, 32, 16, 1, 11.0)
+	br.op = TerraBrush.Op.SMOOTH
+	br.strength = 1.0
+	var passes := TerraVolumeEdit.sheet_smooth_passes(t)
+	for i in 12:
+		ed.sheet_dab(t, br, Vector3(26.0 + i, 5.0, 16.0), 0, 1.0 / 30.0, passes)
+		await frames(1)
+	TerraVolumeEdit.in_stroke = false
+	var r1: float = rough.call()
+	var w1: int = width.call()
+	var ce1 := _sheet_at(t, 32, 16, 1, 11.0)
+	print("    smooth on the tunnel floor (%d passes per dab): roughness %.4f -> %.4f m; floor columns across %d -> %d; ceiling %.3f -> %.3f; lone columns %d" % [
+		passes, r0, r1, w0, w1, ce0, ce1, _lone_columns(t, 2.0)])
+	assert_gt(r0, 0.01, "noise made the floor rough")
+	assert_lt(r1, 0.25 * r0, "smoothing removes the roughness of the floor")
+	assert_eq(w1, w0, "tunnel width at the floor unchanged")
+	assert_near(ce1, ce0, 0.02, "ceiling untouched by smoothing the floor")
+	assert_eq(_lone_columns(t, 2.0), 0, "no lone columns")
+
+
 func test_raise_in_pit_follows_the_brush_at_every_node() -> void:
 	if _res["skip"] != "":
 		return

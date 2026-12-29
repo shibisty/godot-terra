@@ -49,6 +49,7 @@ var world: TerraWorld = null
 var origin: TerraOrigin = null
 var streamer: TerraStreamer = null
 var renderer: TerraRenderer = null
+var layers: TerraLayers = null          ## T5: слои материалов земли (список — в мире)
 var collider: TerraCollider = null
 var fields: TerraFields = null
 ## Области (TerraArea) менялись — правила по областям пересчитать (правила — с материалами, T5).
@@ -112,6 +113,12 @@ func _reload() -> void:
 		fields.set_params({"water_level": water_level})
 	renderer = _internal(TerraRenderer.new(), "Renderer")
 	renderer.set_world(world)
+	layers = TerraLayers.new(world)
+	# в редакторе мир без слоёв получает основной слой «Грязь» из библиотеки материалов (один раз на мир);
+	# самопроверка редактора делает это сама — её мир должен оставаться как был
+	if Engine.is_editor_hint() and OS.get_environment("TERRA_SELFTEST") == "":
+		layers.ensure_default()
+	renderer.set_layers(layers)
 	renderer.origin = origin
 	renderer.fields = fields
 	renderer.show_lod = show_lod
@@ -205,7 +212,7 @@ func save() -> Error:
 func is_dirty() -> bool:
 	if world == null:
 		return false
-	if get_meta(&"terra_volume_dirty", false):
+	if get_meta(&"terra_volume_dirty", false) or world.meta_dirty:
 		return true
 	for k in world.cached_keys():
 		if world.cached_by_key(k).dirty:

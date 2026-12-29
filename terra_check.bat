@@ -12,10 +12,12 @@ rem Миры стенда создаются в папке данных прое
 rem Запуски ограничены по времени: если процесс не вышел, он закрывается и в журнале пишется BP_TIMEOUT.
 set GODOT=%~dp0..\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist shots mkdir shots
+rem кадры - не ресурсы игры: редактору их импортировать незачем (30.12: импорт завис на кадрах из shots)
+if not exist shots\.gdignore type nul > shots\.gdignore
 echo terra_check %DATE% %TIME% > terra_check_run.txt
 echo [%TIME%] import
 echo == [%TIME%] import >> terra_check_run.txt
-"%GODOT%" --headless --path . --import >> terra_check_run.txt 2>&1
+call :run 600 "--headless --path . --import"
 echo [%TIME%] tests
 echo == [%TIME%] tests >> terra_check_run.txt
 call :run 900 "--headless --path . res://tests/terra/run.tscn"

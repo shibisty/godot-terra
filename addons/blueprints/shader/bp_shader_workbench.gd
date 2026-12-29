@@ -2,11 +2,13 @@
 class_name BpShaderWorkbench
 extends VBoxContainer
 ## Рабочее место семейства «шейдер»: панель (примеры, новый, открыть, сохранить, экспорт .gdshader, картинка),
-## редактор графа с вкладкой кода и живой просмотр. Граф сохраняется в user://shaders/<id>.json после каждого
-## изменения; экспорт пишет user://shaders/<имя>.gdshader.
+## редактор графа с вкладкой кода и живой просмотр. Граф сохраняется в <папка данных BpPaths>/shaders/<id>.json после каждого
+## изменения; экспорт пишет <папка данных BpPaths>/shaders/<имя>.gdshader.
 ## Порт приложения shader-editor (веб) на элементы Godot.
 
-const SAVE_DIR := "user://shaders"
+static var SAVE_DIR: String:
+	get:
+		return BpPaths.dir("shaders")
 const EXAMPLES_DIR := "res://addons/blueprints/shader/examples"
 
 ## Примеры в порядке меню веба: [файл, ключ названия, английское название].
@@ -128,7 +130,7 @@ func compile_current() -> Dictionary:
 	})
 
 
-## Записать граф (user://shaders/<id>.json); возвращает путь.
+## Записать граф (<папка данных BpPaths>/shaders/<id>.json); возвращает путь.
 func save() -> String:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var bp := editor.blueprint()

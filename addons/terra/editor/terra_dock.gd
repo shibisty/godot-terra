@@ -29,7 +29,7 @@ var area_ui: Control
 ## 101 — кисть «Объём: копать» (V3; ведёт плагин, TerraVolumeEdit): «столб» — яма / насыпь (Ctrl). Тоннели, ниши,
 ## нависания — фигурой объёма (кнопка «Фигура объёма», TerraVolumeCutter; кисть 102 «тоннель по пути мыши» убрана
 ## 21.12 — артефакты и направление от камеры).
-const OPS := [0, 1, 2, 3, 4, 5, 11, 16, 100, 12, 13, 14, 15, 18, 101, 103]
+const OPS := [0, 1, 2, 3, 4, 5, 6, 11, 16, 100, 12, 13, 14, 15, 18, 101, 103]
 const GPU_WATER := 100
 const VOL_SPHERE := 101
 const VOL_TUNNEL := 102
@@ -139,6 +139,7 @@ func _init() -> void:
 	_fig_follow.toggled.connect(func(_b): _apply_figure())
 	v.add_child(_fig_follow)
 	_rows["fig_follow"] = _fig_follow
+	_build_layers_ui(v)
 	_radius = _spin(v, "Радиус, м", 0.5, 20000.0, 0.5, "radius", true)
 	_strength = _spin(v, "Сила", 0.001, 10000.0, 0.001, "strength", true)
 	_strength.tooltip_text = "Поднять и шум — м/с; сгладить, выровнять, задать, террасы — доля за отпечаток (0..1); эрозия кистью — проходов; вода и наносы (видеокарта) — дождь × (1 — 0.012 м за шаг)"
@@ -281,6 +282,176 @@ func _option(v: Control, label: String, items: Array, key: String) -> OptionButt
 	return o
 
 
+# ---- T5 (M1): слои материалов — список, добавить / убрать, размер плитки; выбранный слой — чем красит кисть ----
+var _layer_list: ItemList
+var _layer_tile: SpinBox
+var _layer_info: Label
+var _layer_sig := ""
+var _layer_dialog: EditorFileDialog
+
+
+func _build_layers_ui(v: Control) -> void:
+	var box := VBoxContainer.new()
+	var l := Label.new()
+	l.text = "Слой материала (чем красить)"
+	box.add_child(l)
+	_layer_list = ItemList.new()
+	_layer_list.custom_minimum_size.y = 120
+	_layer_list.tooltip_text = "Слои — проекты из редактора материалов (экран Blueprints → Материалы). «Авто» — стереть краску: вернуть материал по умолчанию."
+	_layer_list.item_selected.connect(func(_i): _on_layer_selected())
+	box.add_child(_layer_list)
+	var h := HBoxContainer.new()
+	var add := Button.new()
+	add.text = "Добавить слой…"
+	add.tooltip_text = "Выбрать проект материала (.json из папки blueprints/materials проекта)"
+	add.pressed.connect(_on_layer_add)
+	h.add_child(add)
+	var del := Button.new()
+	del.text = "Убрать"
+	del.tooltip_text = "Убрать выбранный слой из списка. Покрашенное им станет «авто»."
+	del.pressed.connect(_on_layer_remove)
+	h.add_child(del)
+	var bs := Button.new()
+	bs.text = "Основной"
+	bs.tooltip_text = "Сделать выбранный слой основным: им рисуется вся непокрашенная земля. Первый добавленный слой становится основным сам."
+	bs.pressed.connect(func():
+		var t := _t()
+		if t != null and t.layers != null and _layer_id() != TerraControl.AUTO:
+			t.layers.set_base(_layer_id())
+			_layer_sig = ""
+			_fill_layers())
+	h.add_child(bs)
+	var rb := Button.new()
+	rb.text = "Перезапечь"
+	rb.tooltip_text = "Запечь карты слоёв заново (после правки материала в редакторе материалов)"
+	rb.pressed.connect(func():
+		var t := _t()
+		if t != null and t.renderer != null and t.renderer.layer_bake != null:
+			t.renderer.layer_bake.rebuild())
+	h.add_child(rb)
+	box.add_child(h)
+	var h2 := HBoxContainer.new()
+	var tl := Label.new()
+	tl.text = "Плитка, м"
+	tl.custom_minimum_size.x = 130
+	h2.add_child(tl)
+	_layer_tile = SpinBox.new()
+	_layer_tile.min_value = 0.25
+	_layer_tile.max_value = 256.0
+	_layer_tile.step = 0.25
+	_layer_tile.value = 4.0
+	_layer_tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_layer_tile.tooltip_text = "Сторона повторяющейся плитки материала на земле. Материал запекается на площадке 4 м: другое значение растягивает или сжимает рисунок."
+	_layer_tile.value_changed.connect(func(x: float):
+		var t := _t()
+		if not _sync and t != null and t.layers != null and _layer_id() != TerraControl.AUTO:
+			t.layers.set_field(_layer_id(), "tile", x))
+	h2.add_child(_layer_tile)
+	box.add_child(h2)
+	_layer_info = Label.new()
+	_layer_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_layer_info.modulate = Color(1, 1, 1, 0.7)
+	box.add_child(_layer_info)
+	v.add_child(box)
+	_rows["layers"] = box
+
+
+## id выбранного слоя (TerraControl.AUTO — «авто», ластик).
+func _layer_id() -> int:
+	if _layer_list == null or _layer_list.get_selected_items().is_empty():
+		return TerraControl.AUTO
+	return int(_layer_list.get_item_metadata(_layer_list.get_selected_items()[0]))
+
+
+func select_layer(id: int) -> void:
+	for i in _layer_list.item_count:
+		if int(_layer_list.get_item_metadata(i)) == id:
+			_layer_list.select(i)
+			_on_layer_selected()
+			return
+
+
+func _fill_layers() -> void:
+	var t := _t()
+	var ls: Array = t.layers.list() if t != null and t.layers != null else []
+	var bake: TerraLayerBake = t.renderer.layer_bake if t != null and t.renderer != null else null
+	var base_id: int = t.layers.base() if t != null and t.layers != null else -1
+	var sig := JSON.stringify(ls) + str(base_id) + str(bake.busy if bake != null else false) + str(bake.problems if bake != null else [])
+	if sig == _layer_sig:
+		return
+	_layer_sig = sig
+	var keep := _layer_id()
+	_sync = true
+	_layer_list.clear()
+	_layer_list.add_item("Стереть краску — вернуть основной" if base_id >= 0 else "Авто — стереть краску")
+	_layer_list.set_item_metadata(0, TerraControl.AUTO)
+	for l: Dictionary in ls:
+		var i := _layer_list.add_item(("★ " if int(l.get("id", -2)) == base_id else "") + str(l.get("name", "?")))
+		_layer_list.set_item_metadata(i, int(l.get("id", 0)))
+		_layer_list.set_item_tooltip(i, str(l.get("material", "")))
+	var found := false
+	for i in _layer_list.item_count:
+		if int(_layer_list.get_item_metadata(i)) == keep:
+			_layer_list.select(i)
+			found = true
+	if not found:
+		_layer_list.select(0)
+	var cur: Dictionary = t.layers.find(_layer_id()) if t != null and t.layers != null else {}
+	_layer_tile.editable = not cur.is_empty()
+	if not cur.is_empty():
+		_layer_tile.value = float(cur.get("tile", 4.0))
+	_sync = false
+	if bake != null and bake.busy:
+		_layer_info.text = "Запекаю карты слоёв…"
+	elif bake != null and not bake.problems.is_empty():
+		_layer_info.text = "\n".join(bake.problems)
+	elif ls.is_empty():
+		_layer_info.text = "Слоёв нет. Сделайте материал в редакторе материалов (экран Blueprints) и добавьте его сюда."
+	else:
+		_layer_info.text = "★ — основной слой: им рисуется вся непокрашенная земля. Сила — доля слоя за отпечаток (1 — сразу целиком)."
+
+
+func _on_layer_selected() -> void:
+	_layer_sig = ""
+	_fill_layers()
+	_apply()
+
+
+func _on_layer_add() -> void:
+	if _layer_dialog == null:
+		_layer_dialog = EditorFileDialog.new()
+		_layer_dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+		_layer_dialog.access = EditorFileDialog.ACCESS_RESOURCES
+		_layer_dialog.add_filter("*.json", "Проект материала")
+		_layer_dialog.title = "Проект материала для слоя"
+		_layer_dialog.file_selected.connect(func(path: String):
+			var t := _t()
+			if t == null or t.layers == null:
+				return
+			var id: int = t.layers.add(path)
+			if id < 0:
+				_layer_info.text = "Слоёв уже %d — больше нельзя." % (TerraLayers.MAX + 1)
+				return
+			_layer_sig = ""
+			_fill_layers()
+			select_layer(id))
+		add_child(_layer_dialog)
+	var d := BpPaths.dir("materials")
+	if DirAccess.dir_exists_absolute(d):
+		_layer_dialog.current_dir = d
+	_layer_dialog.popup_centered_ratio(0.6)
+
+
+func _on_layer_remove() -> void:
+	var t := _t()
+	if t == null or t.layers == null or _layer_id() == TerraControl.AUTO:
+		return
+	t.layers.remove(_layer_id())
+	_layer_sig = ""
+	_fill_layers()
+	_apply()
+
+
 func _t() -> TerraTerrain:
 	return plugin.terrain() if plugin != null else null
 
@@ -345,6 +516,7 @@ func _apply() -> void:
 	b.stamp_rot = _stamp_rot.value
 	b.stamp_mode = _stamp_mode.selected
 	b.erode_depth = _erode_depth.value
+	b.surface = _layer_id()
 	if plugin.volume_op == 3:
 		_apply_figure()
 	if b.op == TerraBrush.Op.STAMP and b._stamp_shape != STAMPS[_stamp.selected]:
@@ -374,7 +546,10 @@ func _rows_visible() -> void:
 		"stamp": op == TerraBrush.Op.STAMP, "stamp_h": op == TerraBrush.Op.STAMP, "stamp_rot": op == TerraBrush.Op.STAMP, "stamp_mode": op == TerraBrush.Op.STAMP,
 		"erode_depth": b_is_erode(op),
 		"power": _falloff.selected == TerraBrush.Falloff.NEEDLE or _falloff.selected == TerraBrush.Falloff.GAUSS,
+		"layers": op == TerraBrush.Op.PAINT,
 	}
+	if op == TerraBrush.Op.PAINT:
+		_fill_layers()
 	for k in vis:
 		(_rows[k] as Control).visible = vis[k]
 
@@ -400,6 +575,8 @@ func poll() -> void:
 		_world_lbl.text = "В сцене нет узла TerraTerrain — добавьте его (Добавить узел → TerraTerrain)."
 		_save_btn.disabled = true
 		return
+	if _rows.has("layers") and (_rows["layers"] as Control).visible:
+		_fill_layers()       # запекание закончилось, слои изменились
 	var d := t.is_dirty()
 	_world_lbl.text = "%s\n%s · шаг %.2f м · уровней %d · тайлов в памяти %d%s" % [t.world_path, t.world.name,
 		t.world.spacing, t.world.levels, t.world.cached_keys().size(), "\nизменён — не сохранён" if d else ""]

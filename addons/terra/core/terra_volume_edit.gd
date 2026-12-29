@@ -390,7 +390,11 @@ static func sheet_kind(t: Node, wp: Vector3) -> int:
 ## границах клеток); разница высот — правкой ядра «лист по разнице» (op 6); полосы перекрытия — сверкой с соседом.
 ## Для кистей, считающих высоту столбца сами: выровнять (цель — br.target), шум, задать высоту, террасы, штамп.
 ## → сколько столбцов изменилось.
-func sheet_dab(t: Node, br: TerraBrush, wp: Vector3, kind: int, dt: float) -> int:
+## «Сгладить» (23.12): тот же счёт, что у кисти по тайлам (среднее 3 × 3 отсчётов; столбцы без листа — стенки — в
+## среднее не входят). Шаг листа — ячейка объёма, она мельче шага тайлов, поэтому за отпечаток — passes проходов
+## (sheet_smooth_passes: квадрат отношения шагов — столько проходов среднего 3 × 3 расплывают неровность на ту же
+## длину в метрах, что один проход по тайлам; ДОПУЩЕНИЕ — свойство диффузии, не замер).
+func sheet_dab(t: Node, br: TerraBrush, wp: Vector3, kind: int, dt: float, passes := 1) -> int:
 	var t0 := Time.get_ticks_usec()
 	var w: TerraWorld = t.world
 	if w == null or not core_ok() or not sheet_ok() or kind < 0:
@@ -421,17 +425,26 @@ func sheet_dab(t: Node, br: TerraBrush, wp: Vector3, kind: int, dt: float) -> in
 		coords.append(p.chunk.y)
 	if ps.is_empty():
 		return 0
-	var res := br.dab_arrays(arrays, coords, n, cell, wp.x, wp.z, dt)
-	if res.size() < 2 or int(res[0]) == 0:
+	var hit := {}                # номер куска в ps → true: его лист изменился
+	var total := 0
+	for pass_i in maxi(1, passes):
+		var res := br.dab_arrays(arrays, coords, n, cell, wp.x, wp.z, dt)
+		if res.size() < 2 or int(res[0]) == 0:
+			break
+		total = maxi(total, int(res[0]))
+		var which: PackedInt32Array = res[1]
+		for wi in which.size():
+			arrays[which[wi]] = res[wi + 2]
+			hit[which[wi]] = true
+	if hit.is_empty():
 		return 0
-	var which: PackedInt32Array = res[1]
 	var todo: Array[TerraVoxelPiece] = []
-	for wi in which.size():
-		var p := ps[which[wi]]
-		var f: PackedFloat32Array = p.core().call("voxel_sheet_delta", sheets[which[wi]], p.cells, p.apron, res[wi + 2])
+	for idx: int in hit:
+		var p := ps[idx]
+		var f: PackedFloat32Array = p.core().call("voxel_sheet_delta", sheets[idx], p.cells, p.apron, arrays[idx])
 		if f.is_empty():
 			continue
-		p.pending.append({"op": 6, "shape": kind, "field": f, "base": sheets[which[wi]],
+		p.pending.append({"op": 6, "shape": kind, "field": f, "base": sheets[idx],
 			"fo": Vector3(p.corner.x, 0.0, p.corner.z), "fnx": p.cells.x + 1, "fnz": p.cells.z + 1})
 		todo.append(p)
 	if todo.is_empty():
@@ -439,7 +452,19 @@ func sheet_dab(t: Node, br: TerraBrush, wp: Vector3, kind: int, dt: float) -> in
 	TerraVoxelPiece.build_batch(todo, chunks)
 	mark_changed(t)
 	last = {"ms": (Time.get_ticks_usec() - t0) / 1000.0, "window": todo[0].cells, "pieces": todo.size(), "gap_columns": 0, "merged": 0}
-	return int(res[0])
+	return total
+
+
+## Сколько проходов «Сгладить» по листу за отпечаток (см. sheet_dab): (шаг тайлов / ячейка объёма)², от 1 до 16.
+static func sheet_smooth_passes(t: Node) -> int:
+	var w: TerraWorld = t.world if t != null else null
+	if w == null:
+		return 1
+	for p in pieces_of(t):
+		if p.cell > 0.0:
+			var k: float = w.spacing / p.cell
+			return clampi(roundi(k * k), 1, 16)
+	return 1
 
 
 ## Отсчёты тайлов уровня 0, закрытые для кисти «Сгладить» (TerraVoxelPiece.tile_lock): тайл (Vector2i) →
@@ -752,7 +777,7 @@ static func _delta_op(w: TerraWorld, p: TerraVoxelPiece, hv: PackedFloat32Array,
 	var masked := tile_mode == TileMode.MASKED
 	var mask := PackedFloat32Array()
 	if masked:
-		mask = p.plain_mask()
+		mask = p.plain_mask(sub)
 		masked = mask.size() == (p.cells.x + 1) * (p.cells.z + 1)
 	if tile_mode == TileMode.DETAIL:
 		# «Сгладить»: закрытые отсчёты (у отвесной стенки верха) кисть не меняла — их разница высот не ноль, а
@@ -828,6 +853,8 @@ static func _delta_op(w: TerraWorld, p: TerraVoxelPiece, hv: PackedFloat32Array,
 		op["base"] = seen
 	if tile_mode == TileMode.DETAIL:
 		op["fill"] = (MIN_LIP_CELLS + 1.0) * p.cell      # «Сгладить» крышу над полостью не прорезает (ядро, op 5)
+	elif masked:
+		op["fill"] = maxf(1.0, (MIN_LIP_CELLS + 1.0) * p.cell)      # эрозия над тоннелем: крыша не тоньше 1 м
 	p.pending.append(op)
 	return true
 

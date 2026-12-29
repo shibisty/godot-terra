@@ -1,13 +1,15 @@
 @tool
 class_name BpMaterialMeshIO
 extends RefCounted
-## Свои меши для просмотра материалов: чтение OBJ и glTF (.glb, .gltf), библиотека user://meshes, экспорт .glb (меш со
+## Свои меши для просмотра материалов: чтение OBJ и glTF (.glb, .gltf), библиотека <папка данных BpPaths>/meshes, экспорт .glb (меш со
 ## следами и картами материала) и .obj (только геометрия). Как в вебе: меш ставится в начало координат и
 ## масштабируется так, что его самая большая сторона - 2 (размер сферы просмотра); V развёртки - вверх, как в OBJ
 ## (у glTF V = 0 сверху картинки). Порт material-editor/src/mesh/io.ts (чтение OBJ - то же правило: v, vt, vn, f
 ## веерами, отрицательные индексы; группы и материалы пропускаются); glTF читает и пишет GLTFDocument Godot.
 
-const LIBRARY := "user://meshes"
+static var LIBRARY: String:
+	get:
+		return BpPaths.dir("meshes")
 
 ## Ошибки чтения: коды веба (app.meshBad_<код>).
 const BAD_EMPTY := "empty"

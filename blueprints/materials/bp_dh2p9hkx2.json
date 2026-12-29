@@ -1,0 +1,528 @@
+{
+ "schema": 1,
+ "id": "bp_dh2p9hkx2",
+ "name": "Сухо",
+ "nodes": [
+  {
+   "id": "in",
+   "type": "state.input",
+   "pos": [
+    40,
+    160
+   ]
+  },
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    -160
+   ]
+  },
+  {
+   "id": "m",
+   "type": "vec.mapping",
+   "pos": [
+    220,
+    -160
+   ],
+   "props": {
+    "Scale": "4, 4, 1"
+   },
+   "title": "UV → metres"
+  },
+  {
+   "id": "inv",
+   "type": "cv.math",
+   "pos": [
+    440,
+    40
+   ],
+   "props": {
+    "op": "subtract",
+    "A": 1
+   },
+   "title": "High first"
+  },
+  {
+   "id": "wetAgain",
+   "type": "tex.noise",
+   "pos": [
+    440,
+    -200
+   ],
+   "props": {
+    "Scale": 2.5,
+    "Detail": 2,
+    "Roughness": 0.5
+   },
+   "title": "Re-wetting spots"
+  },
+  {
+   "id": "front",
+   "type": "state.front",
+   "pos": [
+    700,
+    0
+   ],
+   "props": {
+    "Width": 0.15
+   },
+   "title": "Drying front"
+  },
+  {
+   "id": "cn",
+   "type": "tex.cracknet",
+   "pos": [
+    440,
+    260
+   ],
+   "props": {
+    "Scale": 3,
+    "Width": 0.02,
+    "Warp": 0.35,
+    "Erosion": 0.45,
+    "Detail": 0.65,
+    "levels": 3,
+    "seed": 2
+   },
+   "title": "Crust cracks: natural"
+  },
+  {
+   "id": "late",
+   "type": "cv.smoothstep",
+   "pos": [
+    700,
+    200
+   ],
+   "props": {
+    "Min": 0.55,
+    "Max": 0.95
+   },
+   "title": "Cracks when nearly dry"
+  },
+  {
+   "id": "crkA",
+   "type": "cv.math",
+   "pos": [
+    940,
+    260
+   ],
+   "props": {
+    "op": "multiply"
+   }
+  },
+  {
+   "id": "crH",
+   "type": "cv.math",
+   "pos": [
+    940,
+    380
+   ],
+   "props": {
+    "op": "multiply"
+   },
+   "title": "Curled plates"
+  },
+  {
+   "id": "crkN",
+   "type": "nrm.bump",
+   "pos": [
+    1160,
+    380
+   ],
+   "props": {
+    "Depth": 0.01
+   }
+  },
+  {
+   "id": "grain",
+   "type": "tex.grain",
+   "pos": [
+    440,
+    560
+   ],
+   "props": {
+    "Size": 0.0012,
+    "Spread": 0.7,
+    "seed": 5
+   },
+   "title": "Silt and sand (1.2 mm)"
+  },
+  {
+   "id": "fineN",
+   "type": "tex.noise",
+   "pos": [
+    440,
+    740
+   ],
+   "props": {
+    "Scale": 900,
+    "Detail": 2,
+    "Roughness": 0.5
+   },
+   "title": "Fine noise"
+  },
+  {
+   "id": "gK",
+   "type": "cv.math",
+   "pos": [
+    700,
+    560
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.75
+   }
+  },
+  {
+   "id": "nK",
+   "type": "cv.math",
+   "pos": [
+    700,
+    740
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.25
+   }
+  },
+  {
+   "id": "g",
+   "type": "cv.math",
+   "pos": [
+    940,
+    620
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Grainy crust"
+  },
+  {
+   "id": "nb",
+   "type": "nrm.blend",
+   "pos": [
+    1380,
+    440
+   ],
+   "props": {
+    "mode": "rnm",
+    "Factor": 0.4
+   }
+  },
+  {
+   "id": "dry",
+   "type": "state.dry",
+   "pos": [
+    1620,
+    100
+   ]
+  },
+  {
+   "id": "out",
+   "type": "out.state",
+   "pos": [
+    1880,
+    120
+   ],
+   "props": {
+    "preview": "Грязь"
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "m",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "inv",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "inv",
+    "Value"
+   ],
+   "to": [
+    "front",
+    "Rise"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "wetAgain",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "wetAgain",
+    "Fac"
+   ],
+   "to": [
+    "front",
+    "Fall"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "cn",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "front",
+    "Mask"
+   ],
+   "to": [
+    "late",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "late",
+    "Result"
+   ],
+   "to": [
+    "crkA",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "cn",
+    "Mask"
+   ],
+   "to": [
+    "crkA",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "late",
+    "Result"
+   ],
+   "to": [
+    "crH",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "cn",
+    "Height"
+   ],
+   "to": [
+    "crH",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "crH",
+    "Value"
+   ],
+   "to": [
+    "crkN",
+    "Height"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "crkN",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "grain",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "fineN",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "grain",
+    "Fac"
+   ],
+   "to": [
+    "gK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "fineN",
+    "Fac"
+   ],
+   "to": [
+    "nK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "gK",
+    "Value"
+   ],
+   "to": [
+    "g",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "nK",
+    "Value"
+   ],
+   "to": [
+    "g",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "crkN",
+    "Normal"
+   ],
+   "to": [
+    "nb",
+    "Base"
+   ]
+  },
+  {
+   "from": [
+    "grain",
+    "Normal"
+   ],
+   "to": [
+    "nb",
+    "Detail"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Surface"
+   ],
+   "to": [
+    "dry",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "front",
+    "Mask"
+   ],
+   "to": [
+    "dry",
+    "Dryness"
+   ]
+  },
+  {
+   "from": [
+    "crkA",
+    "Value"
+   ],
+   "to": [
+    "dry",
+    "Cracks"
+   ]
+  },
+  {
+   "from": [
+    "nb",
+    "Normal"
+   ],
+   "to": [
+    "dry",
+    "CrackNormal"
+   ]
+  },
+  {
+   "from": [
+    "g",
+    "Value"
+   ],
+   "to": [
+    "dry",
+    "Grain"
+   ]
+  },
+  {
+   "from": [
+    "dry",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  }
+ ],
+ "type": "material",
+ "preview": {
+  "mesh": "ground",
+  "lit": true,
+  "srgb": true,
+  "spin": false,
+  "relief": {
+   "mode": 3,
+   "depth": 0.06,
+   "steps": 32,
+   "shadow": true
+  },
+  "states": {
+   "Сухо": {
+    "target": 1,
+    "up": 20,
+    "down": 6,
+    "auto": false
+   }
+  }
+ },
+ "updatedAt": 1797616371
+}

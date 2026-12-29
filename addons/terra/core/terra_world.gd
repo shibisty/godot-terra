@@ -37,6 +37,7 @@ var levels := 12
 var quantum := 0.001              ## квант высот на диске, м
 var generator: TerraGenerator = null
 var meta := {}                    ## прочее (геопривязка DEM и т. п.) — сохраняется как есть
+var meta_dirty := false           ## meta изменена (слои материалов T5) и не записана
 var store: TerraPageStore = null
 
 var _tiles := {}                  ## ключ → TerraTile (кэш главного потока)
@@ -104,11 +105,13 @@ func to_dict() -> Dictionary:
 
 func save_meta() -> Error:
 	if dir == "":
+		meta_dirty = false
 		return OK
 	var f := FileAccess.open(dir.path_join("world.json"), FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
 	f.store_string(JSON.stringify(to_dict(), "\t", false, true))
+	meta_dirty = false
 	return OK
 
 

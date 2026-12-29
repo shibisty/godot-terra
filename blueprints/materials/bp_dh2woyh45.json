@@ -1,0 +1,785 @@
+{
+ "schema": 1,
+ "id": "bp_dh2woyh45",
+ "name": "Снег",
+ "nodes": [
+  {
+   "id": "in",
+   "type": "state.input",
+   "pos": [
+    40,
+    200
+   ]
+  },
+  {
+   "id": "uv",
+   "type": "in.texcoord",
+   "pos": [
+    40,
+    -160
+   ]
+  },
+  {
+   "id": "m",
+   "type": "vec.mapping",
+   "pos": [
+    220,
+    -160
+   ],
+   "props": {
+    "Scale": "4, 4, 1"
+   },
+   "title": "UV → metres"
+  },
+  {
+   "id": "drift",
+   "type": "tex.noise",
+   "pos": [
+    440,
+    -220
+   ],
+   "props": {
+    "Scale": 2.2,
+    "Detail": 3,
+    "Roughness": 0.5
+   },
+   "title": "Drifts"
+  },
+  {
+   "id": "hK",
+   "type": "cv.math",
+   "pos": [
+    440,
+    0
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.6
+   }
+  },
+  {
+   "id": "dK",
+   "type": "cv.math",
+   "pos": [
+    660,
+    -160
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.4
+   }
+  },
+  {
+   "id": "rise",
+   "type": "cv.math",
+   "pos": [
+    880,
+    -80
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Low spots and drifts first"
+  },
+  {
+   "id": "cov",
+   "type": "state.front",
+   "pos": [
+    1100,
+    -80
+   ],
+   "props": {
+    "Width": 0.12
+   },
+   "title": "Snow front"
+  },
+  {
+   "id": "rK",
+   "type": "cv.math",
+   "pos": [
+    880,
+    60
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.9
+   }
+  },
+  {
+   "id": "tRaw",
+   "type": "cv.math",
+   "pos": [
+    1100,
+    60
+   ],
+   "props": {
+    "op": "subtract"
+   }
+  },
+  {
+   "id": "tK",
+   "type": "cv.math",
+   "pos": [
+    1300,
+    60
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 2.2
+   }
+  },
+  {
+   "id": "thick",
+   "type": "cv.smoothstep",
+   "pos": [
+    1500,
+    60
+   ],
+   "props": {
+    "Min": 0,
+    "Max": 1
+   },
+   "title": "Thickness"
+  },
+  {
+   "id": "cry",
+   "type": "tex.grain",
+   "pos": [
+    440,
+    160
+   ],
+   "props": {
+    "Size": 0.0025,
+    "Spread": 0.7,
+    "seed": 4
+   },
+   "title": "Snow crystals (2.5 mm)"
+  },
+  {
+   "id": "dirtN",
+   "type": "tex.noise",
+   "pos": [
+    440,
+    340
+   ],
+   "props": {
+    "Scale": 5,
+    "Detail": 4,
+    "Roughness": 0.6
+   },
+   "title": "Mud mixed in"
+  },
+  {
+   "id": "dirtS",
+   "type": "cv.smoothstep",
+   "pos": [
+    660,
+    340
+   ],
+   "props": {
+    "Min": 0.52,
+    "Max": 0.72
+   }
+  },
+  {
+   "id": "speck",
+   "type": "tex.noise",
+   "pos": [
+    440,
+    500
+   ],
+   "props": {
+    "Scale": 70,
+    "Detail": 2,
+    "Roughness": 0.5
+   },
+   "title": "Specks"
+  },
+  {
+   "id": "speckS",
+   "type": "cv.smoothstep",
+   "pos": [
+    660,
+    500
+   ],
+   "props": {
+    "Min": 0.66,
+    "Max": 0.74
+   }
+  },
+  {
+   "id": "speckK",
+   "type": "cv.math",
+   "pos": [
+    880,
+    500
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.6
+   }
+  },
+  {
+   "id": "dm",
+   "type": "def.map",
+   "pos": [
+    440,
+    660
+   ]
+  },
+  {
+   "id": "trod",
+   "type": "cv.math",
+   "pos": [
+    660,
+    660
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 30
+   },
+   "title": "Trodden: mud squeezed up"
+  },
+  {
+   "id": "d1",
+   "type": "cv.math",
+   "pos": [
+    880,
+    380
+   ],
+   "props": {
+    "op": "maximum"
+   }
+  },
+  {
+   "id": "d2",
+   "type": "cv.math",
+   "pos": [
+    1080,
+    420
+   ],
+   "props": {
+    "op": "maximum"
+   }
+  },
+  {
+   "id": "dirt",
+   "type": "cv.smoothstep",
+   "pos": [
+    1300,
+    420
+   ],
+   "props": {
+    "Min": 0,
+    "Max": 1
+   }
+  },
+  {
+   "id": "soft",
+   "type": "tex.noise",
+   "pos": [
+    660,
+    800
+   ],
+   "props": {
+    "Scale": 1.2,
+    "Detail": 6,
+    "Roughness": 0.62
+   },
+   "title": "Snow relief"
+  },
+  {
+   "id": "softK",
+   "type": "cv.math",
+   "pos": [
+    880,
+    800
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.4
+   }
+  },
+  {
+   "id": "thK",
+   "type": "cv.math",
+   "pos": [
+    880,
+    900
+   ],
+   "props": {
+    "op": "multiply",
+    "B": 0.6
+   }
+  },
+  {
+   "id": "relief",
+   "type": "cv.math",
+   "pos": [
+    1080,
+    860
+   ],
+   "props": {
+    "op": "add"
+   },
+   "title": "Relief: thickness + drifts"
+  },
+  {
+   "id": "softN",
+   "type": "nrm.bump",
+   "pos": [
+    1280,
+    860
+   ],
+   "props": {
+    "Depth": 0.06
+   }
+  },
+  {
+   "id": "snow",
+   "type": "state.snow",
+   "pos": [
+    1560,
+    120
+   ],
+   "props": {
+    "Depth": 0.3
+   }
+  },
+  {
+   "id": "out",
+   "type": "out.state",
+   "pos": [
+    1820,
+    140
+   ],
+   "props": {
+    "preview": "Грязь"
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "uv",
+    "UV"
+   ],
+   "to": [
+    "m",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "drift",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "hK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "drift",
+    "Fac"
+   ],
+   "to": [
+    "dK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "hK",
+    "Value"
+   ],
+   "to": [
+    "rise",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "dK",
+    "Value"
+   ],
+   "to": [
+    "rise",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "rise",
+    "Value"
+   ],
+   "to": [
+    "cov",
+    "Rise"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Height"
+   ],
+   "to": [
+    "cov",
+    "Fall"
+   ]
+  },
+  {
+   "from": [
+    "rise",
+    "Value"
+   ],
+   "to": [
+    "rK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Amount"
+   ],
+   "to": [
+    "tRaw",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "rK",
+    "Value"
+   ],
+   "to": [
+    "tRaw",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "tRaw",
+    "Value"
+   ],
+   "to": [
+    "tK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "tK",
+    "Value"
+   ],
+   "to": [
+    "thick",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "cry",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "dirtN",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "dirtN",
+    "Fac"
+   ],
+   "to": [
+    "dirtS",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "speck",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "speck",
+    "Fac"
+   ],
+   "to": [
+    "speckS",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "speckS",
+    "Result"
+   ],
+   "to": [
+    "speckK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "dm",
+    "Depth"
+   ],
+   "to": [
+    "trod",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "dirtS",
+    "Result"
+   ],
+   "to": [
+    "d1",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "speckK",
+    "Value"
+   ],
+   "to": [
+    "d1",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "d1",
+    "Value"
+   ],
+   "to": [
+    "d2",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "trod",
+    "Value"
+   ],
+   "to": [
+    "d2",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "d2",
+    "Value"
+   ],
+   "to": [
+    "dirt",
+    "Value"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "soft",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "soft",
+    "Fac"
+   ],
+   "to": [
+    "softK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "thick",
+    "Result"
+   ],
+   "to": [
+    "thK",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "softK",
+    "Value"
+   ],
+   "to": [
+    "relief",
+    "A"
+   ]
+  },
+  {
+   "from": [
+    "thK",
+    "Value"
+   ],
+   "to": [
+    "relief",
+    "B"
+   ]
+  },
+  {
+   "from": [
+    "relief",
+    "Value"
+   ],
+   "to": [
+    "softN",
+    "Height"
+   ]
+  },
+  {
+   "from": [
+    "m",
+    "Vector"
+   ],
+   "to": [
+    "softN",
+    "Vector"
+   ]
+  },
+  {
+   "from": [
+    "in",
+    "Surface"
+   ],
+   "to": [
+    "snow",
+    "Surface"
+   ]
+  },
+  {
+   "from": [
+    "cov",
+    "Mask"
+   ],
+   "to": [
+    "snow",
+    "Coverage"
+   ]
+  },
+  {
+   "from": [
+    "softN",
+    "Normal"
+   ],
+   "to": [
+    "snow",
+    "SnowNormal"
+   ]
+  },
+  {
+   "from": [
+    "thick",
+    "Result"
+   ],
+   "to": [
+    "snow",
+    "Thickness"
+   ]
+  },
+  {
+   "from": [
+    "cry",
+    "Fac"
+   ],
+   "to": [
+    "snow",
+    "Grain"
+   ]
+  },
+  {
+   "from": [
+    "cry",
+    "Normal"
+   ],
+   "to": [
+    "snow",
+    "GlintNormal"
+   ]
+  },
+  {
+   "from": [
+    "dirt",
+    "Result"
+   ],
+   "to": [
+    "snow",
+    "Dirt"
+   ]
+  },
+  {
+   "from": [
+    "snow",
+    "Surface"
+   ],
+   "to": [
+    "out",
+    "Surface"
+   ]
+  }
+ ],
+ "type": "material",
+ "preview": {
+  "mesh": "ground",
+  "lit": true,
+  "srgb": true,
+  "spin": false,
+  "relief": {
+   "mode": 3,
+   "depth": 0.06,
+   "steps": 32,
+   "shadow": true
+  },
+  "states": {
+   "Снег": {
+    "target": 0.6,
+    "up": 15,
+    "down": 30,
+    "auto": false
+   }
+  }
+ },
+ "updatedAt": 1797616371
+}

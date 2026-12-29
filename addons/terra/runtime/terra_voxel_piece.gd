@@ -134,7 +134,9 @@ func _exit_tree() -> void:
 
 
 var _dirty := false
-var _body_src := false            ## сетка изменилась — в _process пересобрать коллизию (в игре)
+var _body_ids := {}               ## номера блоков сетки, чью коллизию пересобрать в _process (в игре)
+var _block_cs := {}               ## номер блока → CollisionShape3D (23.12: коллизия по блокам сетки — после правки
+                                  ## пересобираются формы изменившихся блоков, а не весь кусок: было ≈ 100 мс на кусок)
 
 
 ## Пересобрать сетку в начале следующего кадра.
@@ -171,14 +173,8 @@ func _process(_d: float) -> void:
 		_dirty = false
 		if not density.is_empty():
 			rebuild()
-	if _body_src:
-		_body_src = false
-		var c := core()
-		if c != null:
-			# блоки → одна сетка; вершины блоков — от (corner.x, 0, corner.z), телу нужны от угла куска
-			var m: Dictionary = c.call("voxel_merge", _blocks.values())
-			var pos: PackedVector3Array = Transform3D(Basis.IDENTITY, Vector3(0.0, -corner.y, 0.0)) * (m["pos"] as PackedVector3Array)
-			_update_body(pos, _visible_faces(pos, m["idx"]))
+	if not _body_ids.is_empty():
+		_update_body()
 	set_process(false)
 
 
@@ -433,6 +429,14 @@ func ensure_y(lo: float, hi: float) -> void:
 		for id: int in _mesh_ids:
 			moved_ids[id + (add_lo / BLOCK) * per] = true
 		_mesh_ids = moved_ids
+		var moved_cs := {}
+		for id: int in _block_cs:
+			moved_cs[id + (add_lo / BLOCK) * per] = _block_cs[id]
+		_block_cs = moved_cs
+		var moved_b := {}
+		for id: int in _body_ids:
+			moved_b[id + (add_lo / BLOCK) * per] = true
+		_body_ids = moved_b
 	# у прежнего края решётки последний блок сетки был неполным — слои у этого края пересобрать
 	if add_lo > 0:
 		_touch(Vector3i(0, add_lo - 1, 0), Vector3i(cells.x, add_lo + 1, cells.z))
@@ -684,7 +688,8 @@ func _finish(changed: Array, spent_ms := 0.0) -> void:
 		if not Engine.is_editor_hint():
 			# коллизия (в игре) — раз за кадр, в _process: отбор граней и форма — десятки мс на кусок, а правок за кадр
 			# бывает несколько
-			_body_src = true
+			for id: int in changed:
+				_body_ids[id] = true
 			set_process(true)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0 + spent_ms
 
@@ -710,6 +715,8 @@ func _place_blocks() -> void:
 	var clip_lo := Vector3(lo, corner.y + cell, lo)
 	var clip_hi := Vector3((cells.x - maxf(apron, 1) + EDGE) * cell, corner.y + (cells.y - 1) * cell,
 		(cells.z - maxf(apron, 1) + EDGE) * cell)
+	if body != null:
+		body.position = Vector3(0.0, -corner.y, 0.0)
 	for mi: MeshInstance3D in _block_mi.values():
 		mi.position = Vector3(0.0, -corner.y, 0.0)
 		mi.set_instance_shader_parameter(&"clip_lo", clip_lo)
@@ -786,10 +793,41 @@ func _tile_dev(sub: int, tol: float, key: String) -> Dictionary:
 	return l
 
 
-## Вес 0…1 для кистей, которые считают сток по карте высот (эрозия, реки, хребты): 0 — над полостью и ближе 1 м к её
-## краю, 1 — дальше 3 м (карта высот не знает, что под ней пусто).
-func plain_mask() -> PackedFloat32Array:
-	return _surface_mask(1, false).get("mask", PackedFloat32Array())
+## Вес 0…1 для кистей, которые считают сток по карте высот (эрозия, реки, хребты): карта высот не знает, что под ней
+## пусто. 23.12: над полостью с толстой крышей (от ROOF_OK м) это обычная земля — вес 1 (раньше над любой полостью
+## было 0: над тоннелем эрозия не действовала совсем). 0 — где крыша тоньше ROOF_OK и ближе 1 м к такому месту
+## (дальше 3 м — 1; ДОПУЩЕНИЕ: те же 1…3 м, что были у края полости), и у отвесных стенок верха — кромка ямы, вход в
+## тоннель (отсчёты tile_lock: по ту сторону стенки другая высота, сток через неё — не рельеф).
+const ROOF_OK := 3.0
+
+
+func plain_mask(sub := 1) -> PackedFloat32Array:
+	var key := "pm%d" % sub
+	if _sm.has(key):
+		return _sm[key]["mask"]
+	var c := core()
+	var top: PackedFloat32Array = columns.get("top", PackedFloat32Array())
+	var gap: PackedByteArray = columns.get("gap", PackedByteArray())
+	var cl: PackedFloat32Array = columns.get("ceil", PackedFloat32Array())
+	var n := (cells.x + 1) * (cells.z + 1)
+	if c == null or top.size() != n or gap.size() != n or cl.size() != n:
+		return _surface_mask(1, false).get("mask", PackedFloat32Array())
+	var thin := PackedByteArray()
+	thin.resize(n)
+	for i in n:
+		if gap[i] != 0 and not (top[i] - cl[i] >= ROOF_OK):      # NaN у потолка — считать тонкой
+			thin[i] = 1
+	var r: Dictionary = c.call("voxel_surface_mask", top, thin, cells.x + 1, cells.z + 1, 1, Vector2i.ZERO, -1.0, 2.0, 6.0,
+		Vector2i(apron, apron), Vector2i(cells.x - apron, cells.z - apron))
+	var m: PackedFloat32Array = r.get("mask", PackedFloat32Array())
+	if m.size() != n:
+		return _surface_mask(1, false).get("mask", PackedFloat32Array())
+	var lk: PackedFloat32Array = tile_lock(sub).get("mask", PackedFloat32Array())
+	if lk.size() == n:
+		for i in n:
+			m[i] = minf(m[i], lk[i])
+	_sm[key] = {"mask": m}
+	return m
 
 
 ## Отсчёты тайлов, которые кисть «Сгладить» не меняет: между таким отсчётом и соседним верх объёма — отвесная
@@ -824,43 +862,60 @@ func volume_columns(sub: int) -> int:
 
 ## Грани для коллизии — те же, что рисует кусок: ядро + EDGE ячеек за его край; грани в крайней ячейке решётки
 ## (там она замыкается) не берутся.
-func _visible_faces(pos: PackedVector3Array, idx: PackedInt32Array) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	out.resize(idx.size())
-	var n := 0
+## Коллизия (в игре): тело куска, форма на блок сетки; пересобираются формы блоков из _body_ids. Грани — те, что
+## рисуются: без полосы перекрытия дальше EDGE ячеек и без граней, замыкающих решётку снизу и сверху. Вершины блоков —
+## от (corner.x, 0, corner.z), по высоте мировые: тело стоит на −corner.y от узла куска.
+func _update_body() -> void:
+	var ids := _body_ids
+	_body_ids = {}
+	if Engine.is_editor_hint():
+		return           # в редакторе коллизия не нужна (луч кисти — по плотности)
+	if body == null:
+		body = StaticBody3D.new()
+		add_child(body, false, Node.INTERNAL_MODE_FRONT)
+	body.position = Vector3(0.0, -corner.y, 0.0)
 	var lo := (maxf(apron, 1) - EDGE) * cell
 	var hx := (cells.x - maxf(apron, 1) + EDGE) * cell
 	var hz := (cells.z - maxf(apron, 1) + EDGE) * cell
-	for f in range(0, idx.size(), 3):
-		var c := (pos[idx[f]] + pos[idx[f + 1]] + pos[idx[f + 2]]) / 3.0     # pos — уже от угла куска
-		if c.x < lo or c.z < lo or c.y < cell or c.y > (cells.y - 1) * cell or c.x >= hx or c.z >= hz:
+	var y0 := corner.y + cell
+	var y1 := corner.y + (cells.y - 1) * cell
+	for id: int in ids:
+		var cs: CollisionShape3D = _block_cs.get(id)
+		var faces := PackedVector3Array()
+		if _blocks.has(id):
+			var pos: PackedVector3Array = _blocks[id][1]
+			var idx: PackedInt32Array = _blocks[id][3]
+			faces.resize(idx.size())
+			var n := 0
+			for f in range(0, idx.size(), 3):
+				var a := pos[idx[f]]
+				var b := pos[idx[f + 1]]
+				var d := pos[idx[f + 2]]
+				var c := (a + b + d) / 3.0
+				if c.x < lo or c.z < lo or c.y < y0 or c.y > y1 or c.x >= hx or c.z >= hz:
+					continue
+				faces[n] = a
+				faces[n + 1] = b
+				faces[n + 2] = d
+				n += 3
+			faces.resize(n)
+		if faces.is_empty():
+			if cs != null:
+				body.remove_child(cs)
+				cs.queue_free()
+				_block_cs.erase(id)
 			continue
-		out[n] = idx[f]
-		out[n + 1] = idx[f + 1]
-		out[n + 2] = idx[f + 2]
-		n += 3
-	out.resize(n)
-	return out
-
-
-func _update_body(pos: PackedVector3Array, idx: PackedInt32Array) -> void:
-	if body != null:
+		if cs == null:
+			cs = CollisionShape3D.new()
+			var sh := ConcavePolygonShape3D.new()
+			sh.backface_collision = true
+			cs.shape = sh
+			body.add_child(cs)
+			_block_cs[id] = cs
+		(cs.shape as ConcavePolygonShape3D).set_faces(faces)
+	if _block_cs.is_empty():
 		body.queue_free()
 		body = null
-	if idx.is_empty() or Engine.is_editor_hint():
-		return           # в редакторе коллизия не нужна (луч кисти — по плотности)
-	var faces := PackedVector3Array()
-	faces.resize(idx.size())
-	for i in idx.size():
-		faces[i] = pos[idx[i]]
-	var sh := ConcavePolygonShape3D.new()
-	sh.set_faces(faces)
-	sh.backface_collision = true
-	body = StaticBody3D.new()
-	var cs := CollisionShape3D.new()
-	cs.shape = sh
-	body.add_child(cs)
-	add_child(body, false, Node.INTERNAL_MODE_FRONT)
 
 
 ## Дыры в тайлах уровня 0: всё ядро клетки (в клетке с объёмом рельеф не рисуется совсем — решение 22.12 05:17).
