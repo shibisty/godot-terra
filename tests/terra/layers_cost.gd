@@ -63,6 +63,8 @@ func _use(v: Dictionary) -> void:
 		m.set_shader_parameter("terra_layer_base", v["base"])
 		m.set_shader_parameter("terra_det_first", first)
 	var st: Array = v.get("state", [0.0, 0.0, 0.0, 0.0])
+	for m: ShaderMaterial in [_t.renderer.material, TerraVoxelPiece.material()]:
+		m.set_shader_parameter("rules_min_level", TerraRules.MIN_LEVEL if v.get("rules", false) else 99)
 	_t.wetness = st[0]
 	_t.puddles = st[1]
 	_t.rain = st[2]
@@ -153,6 +155,13 @@ func _run() -> void:
 	if Array(b.det_first) != [0, TerraLayerBake.LEVELS] or Array(b.det_masks) != [-1, 0]:
 		_fail("ожидались один и два набора деталей: %s, маски %s" % [b.det_first, b.det_masks])
 	_make_tunnel()
+	# правило, у которого граница проходит по точке замера: под ногами смесь двух слоёв — худший случай
+	_t.layers.set_rule(1, {"on": true, "edge": 1.0, "scale": 3.0, "when": [{"field": "height", "min": _t.world.height_at(0.0, 0.0), "max": null, "soft": 6.0}]})
+	await _wait(3)
+	t0 = Time.get_ticks_msec()
+	while _t.renderer.rules == null or _t.renderer.rules.busy():
+		await process_frame
+	print("LAYERS_COST правила: %d тайлов за %.1f с, тайл %.0f мс" % [_t.renderer.rules.computed_tiles, (Time.get_ticks_msec() - t0) / 1000.0, _t.renderer.rules.last_tile_ms])
 	await _wait(10)
 	if TerraVolumeEdit.pieces_of(_t).is_empty():
 		_fail("нет куска объёма")
@@ -164,6 +173,7 @@ func _run() -> void:
 		["мох, каскад, два набора", "moss", {"on": true, "base": 1, "det": true}],
 		["мох, каскад, мокро, лужи и дождь", "moss_rain", {"on": true, "base": 1, "det": true, "state": [1.0, 0.8, 1.0, 0.0]}],
 		["мох, каскад, снег", "moss_snow", {"on": true, "base": 1, "det": true, "state": [0.0, 0.0, 0.0, 0.6]}],
+		["грязь и мох по правилу, граница под ногами", "rules", {"on": true, "base": 0, "det": true, "rules": true}],
 	]
 	DirAccess.make_dir_recursive_absolute("res://shots")
 	for w: Array in VIEWS:

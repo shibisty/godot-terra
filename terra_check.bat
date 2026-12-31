@@ -49,11 +49,12 @@ call :shot terra_tunnel "TERRA_ALT=40" "TERRA_VOLUME=1" "TERRA_VOLUME_VIEW=mouth
 call :shot terra_tunnel_inside "TERRA_ALT=40" "TERRA_VOLUME=1" "TERRA_VOLUME_VIEW=inside" "TERRA_LAYER=1"
 call :shot terra_rain "TERRA_ALT=2" "TERRA_STATE=1,0.8,1,0" "TERRA_LAYER=1"
 call :shot terra_snow "TERRA_ALT=40" "TERRA_VOLUME=1" "TERRA_STATE=0,0,0,0.6" "TERRA_LAYER=1"
+call :shot terra_rules "TERRA_ALT=60" "TERRA_LOOK=-15,120" "TERRA_RULES=1"
 call :shot terra_volume_cut "TERRA_ALT=40" "TERRA_VOLUME=2"
 call :shot terra_volume_smooth "TERRA_ALT=40" "TERRA_VOLUME=3"
 echo == [%TIME%] end >> terra_check_run.txt
 echo [%TIME%] end
-findstr /C:"passed" /C:"FAIL" /C:"gpu vs cpu" /C:"brush:" /C:"area:" /C:"layers:" /C:"layer maps" terra_check_run.txt
+findstr /C:"passed" /C:"FAIL" /C:"gpu vs cpu" /C:"brush:" /C:"area:" /C:"layers:" /C:"rules:" /C:"layer maps" terra_check_run.txt
 findstr /C:"SCRIPT ERROR" /C:"Parse Error" /C:"SHADER ERROR" /C:"TERRA_" /C:"BP_EDITOR_RESULT" /C:"BP_EDITOR_CHECK FAIL" /C:"Terra demo" /C:"Terra: plugin" /C:"BP_TIMEOUT" /C:"exit code" /C:"== [" terra_check_run.txt
 pause
 exit /b 0
@@ -73,6 +74,7 @@ set TERRA_VOLUME=
 set TERRA_VOLUME_VIEW=
 set TERRA_STATE=
 set TERRA_LAYER=
+set TERRA_RULES=
 if not "%~2"=="" set "%~2"
 if not "%~3"=="" set "%~3"
 if not "%~4"=="" set "%~4"

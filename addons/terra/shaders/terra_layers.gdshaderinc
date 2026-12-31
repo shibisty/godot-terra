@@ -174,26 +174,23 @@ TerraSurf terra_baked(int sl, vec3 p, vec3 px, vec3 py, vec3 w, float far) {
 	return r;
 }
 
-TerraSurf terra_surf_mix(TerraSurf a, TerraSurf b, float t) {
-	TerraSurf r;
-	r.albedo = mix(a.albedo, b.albedo, t);
-	r.h = mix(a.h, b.h, t);
-	r.nd = mix(a.nd, b.nd, t);
-	r.rough = mix(a.rough, b.rough, t);
-	r.ao = mix(a.ao, b.ao, t);
-	r.poro = mix(a.poro, b.poro, t);
-	return r;
-}
-
-// Основа + накладка по доле. Смешивание по высоте материала: накладка сначала проступает там, где она выше (камни
-// над грязью), полоса перехода 0.2 (ДОПУЩЕНИЕ).
-TerraSurf terra_height_blend(TerraSurf sb, TerraSurf so, float bl) {
-	float ha = sb.h * 0.5 + (1.0 - bl);
-	float hb = so.h * 0.5 + bl;
-	float m = max(ha, hb) - 0.2;
-	float wa = max(ha - m, 0.0);
-	float wb = max(hb - m, 0.0);
-	return terra_surf_mix(sb, so, wb / (wa + wb));
+// Высота материала слоя в точке — одна выборка основной карты на проекцию, без мелких уровней и дальней копии: ею
+// решается, какие слои здесь видны (ДОПУЩЕНИЕ: край слоёв повторяет основную карту, 4 мм, мельче — нет).
+float terra_baked_h(int sl, vec3 p, vec3 px, vec3 py, vec3 w) {
+	vec3 o = terra_layer_org[sl] * vec3(1.0, -1.0, 1.0);
+	vec2 s = vec2(1.0, -1.0) / terra_layer_tile[sl];
+	float z = float(sl);
+	float h = 0.0;
+	if (w.x > 0.001) {
+		h += textureGrad(terra_layer_a, vec3(p.xz * s + o.xz * vec2(1.0, -1.0), z), px.xz * s, py.xz * s).a * w.x;
+	}
+	if (w.y > 0.001) {
+		h += textureGrad(terra_layer_a, vec3(p.zy * s + o.zy, z), px.zy * s, py.zy * s).a * w.y;
+	}
+	if (w.z > 0.001) {
+		h += textureGrad(terra_layer_a, vec3(p.xy * s + o.xy, z), px.xy * s, py.xy * s).a * w.z;
+	}
+	return h;
 }
 
 // id слоя из слова → номер в массивах: «авто» и слой, которого больше нет в списке, — основной; −1 — временный материал
@@ -202,11 +199,38 @@ int terra_slot_of(int id) {
 	return sl < 0 ? terra_layer_base : sl;
 }
 
+bool terra_is_auto(int id) {
+	return id >= 63 || terra_layer_slot[id] < 0;
+}
+
+const int TERRA_US = 8;                 // разных слоёв вокруг пикселя
+const float TERRA_BLEND = 0.2;          // полоса перехода по высоте материала (ДОПУЩЕНИЕ)
+
+// Прибавить слою sl долю v (список слоёв вокруг пикселя; девятый и дальше — к последнему).
+void terra_us_add(inout int us[TERRA_US], inout float am[TERRA_US], inout int un, int sl, float v) {
+	if (v <= 0.0) {
+		return;
+	}
+	for (int u = 0; u < un; u++) {
+		if (us[u] == sl) {
+			am[u] += v;
+			return;
+		}
+	}
+	int at = min(un, TERRA_US - 1);
+	if (at == un) {
+		us[at] = sl;
+		am[at] = 0.0;
+		un++;
+	}
+	am[at] += v;
+}
+
 // Слои в точке поверхности. p — локальные xz (карта слоёв), lvn — уровень карты слоёв не мельче пикселя; r — место от
 // камеры (varying, посчитанный в вершине), rx и ry — его производные по экрану.
 // col, rough, ao, n (нормаль в мире) — на входе временный материал и геометрия, на выходе — слои;
 // h, poro — высота и пористость материала (для состояний).
-// Карта слоёв — по столбу: стена и свод под землёй берут слой, покрашенный над ними (ДОПУЩЕНИЕ).
+// Карта слоёв и правила — по столбу: стена и свод под землёй берут слой земли над ними (ДОПУЩЕНИЕ).
 void terra_layers(vec2 p, int lvn, vec3 r, vec3 rx, vec3 ry, inout vec3 col, inout float rough, inout float ao, inout vec3 n, inout float h, inout float poro) {
 	vec4 cw;
 	vec2 cf;
@@ -219,72 +243,96 @@ void terra_layers(vec2 p, int lvn, vec3 r, vec3 rx, vec3 ry, inout vec3 col, ino
 	float sx = smoothstep(0.35, 0.65, n.x * n.x / max(n.x * n.x + n.z * n.z, 1e-6));
 	vec3 w = vec3(1.0 - side, side * sx, side * (1.0 - sx));
 	float far = smoothstep(25.0, 90.0, length(r));
-	// разные слои вокруг пикселя (до 8: основа и накладка четырёх слов) считаются по разу
-	bool one = cw.x == cw.y && cw.x == cw.z && cw.x == cw.w;
-	int nw = one ? 1 : 4;
-	int wb[4];
-	int wo[4];
-	float wl[4];
-	int us[8];
-	TerraSurf ss[8];
+	// Доли слоёв: слова краски вокруг пикселя, затем — вместо «авто» и слоя, которого больше нет, — слова правил
+	// (TerraRules), если они здесь посчитаны, иначе основной слой.
+	int us[TERRA_US];
+	float am[TERRA_US];
 	int un = 0;
-	for (int k = 0; k < nw; k++) {
+	float automatic = 0.0;
+	bool one = cw.x == cw.y && cw.x == cw.z && cw.x == cw.w;
+	vec4 fw = one ? vec4(1.0, 0.0, 0.0, 0.0) : vec4((1.0 - cf.x) * (1.0 - cf.y), cf.x * (1.0 - cf.y), (1.0 - cf.x) * cf.y, cf.x * cf.y);
+	for (int k = 0; k < (one ? 1 : 4); k++) {
 		int c = int(cw[k] + 0.5);
 		float bl = float((c >> 12) & 255) / 255.0;
-		int sb = terra_slot_of(c & 63);
-		int so = terra_slot_of((c >> 6) & 63);
-		if (bl <= 0.0) {
-			so = sb;
-		}
-		wl[k] = bl;
 		for (int pass = 0; pass < 2; pass++) {
-			int sl = pass == 0 ? sb : so;
-			int at = -1;
-			for (int u = 0; u < un; u++) {
-				if (us[u] == sl) {
-					at = u;
-				}
-			}
-			if (at < 0) {
-				at = un;
-				us[un] = sl;
-				un++;
-			}
-			if (pass == 0) {
-				wb[k] = at;
+			int id = pass == 0 ? c & 63 : (c >> 6) & 63;
+			float v = fw[k] * (pass == 0 ? 1.0 - bl : bl);
+			if (terra_is_auto(id)) {
+				automatic += v;
 			} else {
-				wo[k] = at;
+				terra_us_add(us, am, un, terra_layer_slot[id], v);
 			}
 		}
 	}
-	for (int u = 0; u < un; u++) {
-		if (us[u] < 0) {
-			ss[u].albedo = col;
-			ss[u].h = 0.5;
-			ss[u].nd = vec3(0.0);
-			ss[u].rough = rough;
-			ss[u].ao = 1.0;
-			ss[u].poro = poro;
+	if (automatic > 0.0) {
+		vec4 rw;
+		vec2 rf;
+		if (rules_min_level < terra_levels && terra_rules4(p, lvn, rw, rf)) {
+			bool rone = rw.x == rw.y && rw.x == rw.z && rw.x == rw.w;
+			fw = rone ? vec4(1.0, 0.0, 0.0, 0.0) : vec4((1.0 - rf.x) * (1.0 - rf.y), rf.x * (1.0 - rf.y), (1.0 - rf.x) * rf.y, rf.x * rf.y);
+			for (int k = 0; k < (rone ? 1 : 4); k++) {
+				int c = int(rw[k] + 0.5);
+				float bl = float((c >> 12) & 255) / 255.0;
+				terra_us_add(us, am, un, terra_slot_of(c & 63), automatic * fw[k] * (1.0 - bl));
+				terra_us_add(us, am, un, terra_slot_of((c >> 6) & 63), automatic * fw[k] * bl);
+			}
 		} else {
-			ss[u] = terra_baked(us[u], r, rx, ry, w, far);
+			terra_us_add(us, am, un, terra_layer_base, automatic);
 		}
 	}
-	TerraSurf sf;
-	if (one) {
-		sf = wb[0] == wo[0] ? ss[wb[0]] : terra_height_blend(ss[wb[0]], ss[wo[0]], wl[0]);
-	} else {
-		TerraSurf w4[4];
-		for (int k = 0; k < 4; k++) {
-			w4[k] = wb[k] == wo[k] ? ss[wb[k]] : terra_height_blend(ss[wb[k]], ss[wo[k]], wl[k]);
-		}
-		sf = terra_surf_mix(terra_surf_mix(w4[0], w4[1], cf.x), terra_surf_mix(w4[2], w4[3], cf.x), cf.y);
+	// Смешивание по высоте материала: слой проступает там, где он выше (камни над грязью): оценка — доля + высота / 2,
+	// виден слой, чья оценка ниже лучшей не больше чем на TERRA_BLEND. Сначала по одной выборке высоты на слой, потом
+	// целиком (до 11 выборок) — только видимые: у границы это почти всегда один слой.
+	float amax = 0.0;
+	for (int u = 0; u < un; u++) {
+		amax = max(amax, am[u]);
 	}
-	col = sf.albedo;
-	rough = sf.rough;
-	ao = sf.ao;
-	h = sf.h;
-	poro = sf.poro;
+	int cand = 0;
+	for (int u = 0; u < un; u++) {
+		// высота 0…1 больше 0.5 не добавит: такой слой не виден при любых высотах
+		if (am[u] <= amax - 0.5 - TERRA_BLEND) {
+			am[u] = -1.0;
+		} else {
+			cand++;
+		}
+	}
+	float best = 0.0;
+	if (cand > 1) {
+		for (int u = 0; u < un; u++) {
+			if (am[u] >= 0.0) {
+				am[u] += 0.5 * (us[u] < 0 ? 0.5 : terra_baked_h(us[u], r, rx, ry, w));
+				best = max(best, am[u]);
+			}
+		}
+	}
+	vec3 sc = vec3(0.0);
+	vec3 snd = vec3(0.0);
+	vec4 sm = vec4(0.0);      // высота, шероховатость, затенение, пористость
+	float sw = 0.0;
+	for (int u = 0; u < un; u++) {
+		float v = cand > 1 ? am[u] - best + TERRA_BLEND : am[u];
+		if (am[u] < 0.0 || v <= 0.0) {
+			continue;
+		}
+		if (us[u] < 0) {
+			sc += col * v;
+			sm += vec4(0.5, rough, 1.0, poro) * v;
+		} else {
+			TerraSurf t = terra_baked(us[u], r, rx, ry, w, far);
+			sc += t.albedo * v;
+			snd += t.nd * v;
+			sm += vec4(t.h, t.rough, t.ao, t.poro) * v;
+		}
+		sw += v;
+	}
+	col = sc / sw;
+	snd /= sw;
+	sm /= sw;
+	h = sm.x;
+	rough = sm.y;
+	ao = sm.z;
+	poro = sm.w;
 	// отклонение — в плоскость поверхности; длина нормали плитки 1, отсюда доля вдоль n
-	vec3 d = sf.nd - n * dot(sf.nd, n);
+	vec3 d = snd - n * dot(snd, n);
 	n = normalize(d + n * max(sqrt(max(0.0, 1.0 - dot(d, d))), 0.05));
 }

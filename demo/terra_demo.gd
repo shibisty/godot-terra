@@ -16,6 +16,7 @@ extends Node3D
 ##   TERRA_VOLUME=1         V3: правка объёмом перед кадром — насыпать глыбу, пробить в ней тоннель фигурой (цилиндр),
 ##                          траншея «копать»; TERRA_VOLUME_VIEW=mouth — камера у входа в тоннель, inside — внутри
 ##   TERRA_STATE=wet,puddles,rain,snow   состояния земли, числа 0…1
+##   TERRA_RULES=1          слои сами: мох — основной, грязь на склонах (мир не сохраняется)
 ##   TERRA_LAYER=<путь>     основной слой — этот проект материала, 1 — «Грязь» из библиотеки (мир не сохраняется)
 
 var terrain: TerraTerrain
@@ -87,11 +88,30 @@ func _ready() -> void:
 			terrain.layers.ensure_default()
 		else:
 			terrain.layers.set_base(terrain.layers.add(_env("TERRA_LAYER")))
+	if _env("TERRA_RULES") == "1":
+		_rules_demo()
 	if _env("TERRA_FIELD") != "":
 		terrain.field_level = int(_env("TERRA_FIELD_LEVEL", "1"))
 		terrain.debug_field = TerraFields.index_of(_env("TERRA_FIELD")) + 1
 	if _env("TERRA_SHOT") != "" or _env("TERRA_DROP") != "":
 		_run_checks()
+
+
+## M5: материалы набора «Мох» — в папку данных, слои с правилами по уклону и высоте.
+func _rules_demo() -> void:
+	var dir := "user://terra_demo_materials"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var at := {}
+	for pr: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://addons/blueprints/material/packs/moss.json")):
+		var bp: Dictionary = pr["blueprint"]
+		bp["name"] = pr["name"]
+		at[pr["name"]] = dir.path_join(BpGlsl.ident(str(bp.get("id", pr["name"]))) + ".json")
+		var f := FileAccess.open(at[pr["name"]], FileAccess.WRITE)
+		f.store_string(BpSchema.stringify(bp, " "))
+	var ls := terrain.layers
+	ls.set_base(ls.add(at["Moss carpet"], "moss"))
+	var mud := ls.add(at["Mud"], "mud")
+	ls.set_rule(mud, {"on": true, "edge": 0.8, "scale": 15.0, "when": [{"field": "slope", "min": 14.0, "max": null, "soft": 8.0}]})
 
 
 func _run_checks() -> void:
@@ -111,6 +131,15 @@ func _run_checks() -> void:
 		await get_tree().process_frame
 	if lb != null and lb.albedo_h != null:
 		print("TERRA_LAYERS %d, baked %d in %.1f s, problems %s" % [lb.tiles.size(), lb.bakes, (Time.get_ticks_msec() - t0) / 1000.0, lb.problems])
+	t0 = Time.get_ticks_msec()
+	var ru := terrain.renderer.rules
+	if ru != null and ru.active:
+		var still := 0
+		while still < 20 and Time.get_ticks_msec() - t0 < 180000:
+			await get_tree().process_frame
+			still = 0 if ru.busy() else still + 1
+		print("TERRA_RULES %d tiles in %.1f s, last tile %.0f ms, fields %d blocks" % [ru.computed_tiles,
+			(Time.get_ticks_msec() - t0) / 1000.0, ru.last_tile_ms, ru.fields.computed_blocks])
 	t0 = Time.get_ticks_msec()
 	if terrain.debug_field > 0:
 		var f := terrain.renderer.fields

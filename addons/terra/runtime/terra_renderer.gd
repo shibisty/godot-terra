@@ -133,15 +133,18 @@ func _own_voxel() -> void:
 
 
 func _exit_tree() -> void:
+	if rules != null:
+		rules.stop()
 	if _voxel_owner != get_instance_id():
 		return
 	# карты слоёв — десятки мегабайт: без рельефа материал объёма их не держит
 	_voxel_owner = 0
 	var m := TerraVoxelPiece.material()
 	_pcache.erase(m)
-	for k: StringName in [&"terra_layer_a", &"terra_layer_n", &"terra_det_a", &"terra_det_n", &"terra_det_m", &"terra_control", &"terra_heights"]:
+	for k: StringName in [&"terra_layer_a", &"terra_layer_n", &"terra_det_a", &"terra_det_n", &"terra_det_m", &"terra_control", &"terra_rules", &"terra_heights"]:
 		m.set_shader_parameter(k, null)
 	m.set_shader_parameter(&"terra_layers_on", false)
+	m.set_shader_parameter(&"rules_min_level", 99)
 
 
 func set_world(w: TerraWorld) -> void:
@@ -153,6 +156,7 @@ func set_world(w: TerraWorld) -> void:
 		world.tile_layers_changed.disconnect(_on_layers_tile_changed)
 	world = w
 	control = null
+	_drop_rules()
 	_pl("terra_layers_on", false)
 	gpu = TerraGpuHeights.new(w) if w != null else null
 	overlay = null
@@ -204,11 +208,15 @@ var holes: TerraGpuHeights = null
 var control: TerraGpuHeights = null     ## карта слоёв (слово TerraControl как float); создаётся, когда есть слои
 var layers: TerraLayers = null
 var layer_bake: TerraLayerBake = null
+var _rules_tick := 0
 var _auto_ctl := PackedFloat32Array()
+var rules: TerraRules = null            ## M5: где слои лежат сами (уклон, высота, поля)
+var rules_gpu: TerraGpuHeights = null   ## слова правил: что значит «авто» в карте слоёв
 
 
 func set_layers(l: TerraLayers) -> void:
 	layers = l
+	_drop_rules()
 	if layer_bake == null:
 		layer_bake = TerraLayerBake.new()
 		layer_bake.baked.connect(_on_layers_baked)
@@ -286,6 +294,52 @@ static func layer_origins(tl: PackedFloat32Array, x: float, y: float, z: float) 
 		near[i] = Vector3(fposmod(x / t, 1.0), fposmod(y / t, 1.0), fposmod(z / t, 1.0))
 		far[i] = Vector3(fposmod(x / t * FAR_K, 1.0), fposmod(y / t * FAR_K, 1.0), fposmod(z / t * FAR_K, 1.0))
 	return [near, far]
+
+
+func _drop_rules() -> void:
+	if rules != null:
+		rules.stop()
+	rules = null
+	rules_gpu = null
+	_pl("rules_min_level", 99)
+
+
+func _rules_source(t: TerraTile) -> PackedFloat32Array:
+	var c: Variant = rules.get_control(t.level, t.coord.x, t.coord.y) if rules != null else null
+	return TerraNative.core().call("control_float", c) if c != null else PackedFloat32Array()
+
+
+func _on_rules_ready(keys: Array) -> void:
+	if rules_gpu != null:
+		for k: int in keys:
+			rules_gpu.invalidate(k)
+
+
+## Правила слоёв: создаются, когда есть слои и поля; массив на видеокарте — с первым действующим правилом.
+func _update_rules(cx: float, cz: float, ox: float, oz: float) -> void:
+	if rules == null:
+		if layers == null or fields == null or control == null:
+			return
+		rules = TerraRules.new(world, fields, layers)
+		rules.rules_ready.connect(_on_rules_ready)
+	if not rules.active:
+		if rules_gpu != null:
+			rules_gpu = null
+			_pl("rules_min_level", 99)
+			_pl("terra_rules", null)
+		rules.poll()
+		return
+	if rules_gpu == null:
+		rules_gpu = TerraGpuHeights.new(world)
+		rules_gpu.source = _rules_source
+	rules.poll()
+	if rules_gpu.update(cx, cz) > 0:
+		# новые слова при тех же параметрах — для редактора не изменение: вид остался бы старым до движения мыши
+		_rules_tick += 1
+		_p(material, "terra_rules_tick", _rules_tick)
+	_pl("terra_rules", rules_gpu.get_texture())
+	_pl("terra_rule_b", rules_gpu.uniforms(ox, oz)["b"])
+	_pl("rules_min_level", TerraRules.MIN_LEVEL)
 
 
 func _on_layers_tile_changed(t: TerraTile) -> void:
@@ -444,6 +498,8 @@ func update_now() -> void:
 	if control != null:
 		control.update(cx, cz)
 		_pl("terra_ctl_b", control.uniforms(ox, oz)["b"])
+	if layers != null:
+		_update_rules(cx, cz, ox, oz)
 	if holes != null:
 		holes.update(cx, cz)
 		var hu := holes.uniforms(ox, oz)

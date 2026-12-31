@@ -129,7 +129,11 @@ void terra_states(vec3 r, float px, vec3 ng, float sky, vec3 view, float h, floa
 	if (terra_snow > 0.001) {
 		// низкие места и наносы — первыми; на крутом снег не лежит (ДОПУЩЕНИЕ: от 35° до 55°)
 		float drift = 0.65 * terra_st_fade(r.xz, 2.0, px) + 0.35 * terra_st_fade(r.xz, 0.5, px);
-		float rise = 0.6 * h + 0.4 * drift;
+		// вдали высота материала повторяется плиткой 4 м — проталины вставали ровной сеткой (кадр ПК 31.12): там её доля
+		// меньше, а линию снега двигают наносы 8 и 32 м (ДОПУЩЕНИЕ: размеры и доли — на глаз)
+		float far = smoothstep(8.0, 40.0, length(r));
+		float place = 0.5 * terra_st_fade(r.xz, 8.0, px) + 0.5 * terra_st_fade(r.xz, 32.0, px);
+		float rise = 0.6 * mix(h, 0.35, 0.65 * far) + 0.4 * drift + far * (place - 0.5) * 0.3;
 		float lie = smoothstep(0.57, 0.82, ng.y) * sky;
 		float amount = terra_snow * lie * (1.0 - pool);     // в открытой воде снег тает (ДОПУЩЕНИЕ; льда пока нет)
 		float cover = terra_st_front(amount, rise, 0.12) * smoothstep(0.0, 0.05, amount);

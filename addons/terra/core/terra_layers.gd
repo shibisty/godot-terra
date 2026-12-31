@@ -21,6 +21,7 @@ const DEFAULT_NAMES := ["Грязь", "Mud", "Багнюка"]
 const DEFAULT_LAYER_NAME := "Грязь"
 
 signal changed
+signal rules_changed        ## только правила или порядок слоёв: карты перезапекать не нужно
 
 var world: TerraWorld
 
@@ -153,6 +154,38 @@ func set_field(id: int, key: String, value: Variant) -> void:
 			world.meta_dirty = true
 			changed.emit()
 			return
+
+
+## Правило слоя (TerraRules; {} — убрать).
+func set_rule(id: int, rule: Dictionary) -> void:
+	var l := find(id)
+	if l.is_empty():
+		return
+	if rule.is_empty():
+		l.erase(TerraRules.KEY)
+	else:
+		l[TerraRules.KEY] = rule
+	world.meta_dirty = true
+	rules_changed.emit()
+
+
+## Сдвинуть слой в списке: −1 — выше, +1 — ниже (нижний по правилам кладётся поверх остальных). Карты слоёв от порядка
+## не зависят: номер в массивах дан при запекании, слой знают по id.
+func move(id: int, by: int) -> bool:
+	var a := list().duplicate()
+	for i in a.size():
+		if int((a[i] as Dictionary).get("id", -1)) == id:
+			var j := i + by
+			if j < 0 or j >= a.size():
+				return false
+			var l: Dictionary = a[i]
+			a[i] = a[j]
+			a[j] = l
+			world.meta[KEY] = a
+			world.meta_dirty = true
+			rules_changed.emit()
+			return true
+	return false
 
 
 ## Имя проекта материала из файла (поле name), иначе имя файла.

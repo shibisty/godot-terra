@@ -352,8 +352,220 @@ func _build_layers_ui(v: Control) -> void:
 	_layer_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_layer_info.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(_layer_info)
+	_build_rule_ui(box)
 	v.add_child(box)
 	_rows["layers"] = box
+
+
+# ---- T5 (M5): правило выбранного слоя — где он лежит сам ----
+var _rule_box: VBoxContainer
+var _rule_on: CheckBox
+var _rule_rows: VBoxContainer
+var _rule_edge: SpinBox
+var _rule_scale: SpinBox
+var _rule_note: Label
+
+
+func _rule_spin(lo: float, hi: float, step: float, tip: String) -> SpinBox:
+	var s := SpinBox.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.tooltip_text = tip
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return s
+
+
+func _build_rule_ui(box: Control) -> void:
+	_rule_box = VBoxContainer.new()
+	box.add_child(_rule_box)
+	var h0 := HBoxContainer.new()
+	_rule_box.add_child(h0)
+	_rule_on = CheckBox.new()
+	_rule_on.text = "Лежит сам, по правилу"
+	_rule_on.tooltip_text = "Слой сам ложится на непокрашенную землю там, где выполнены все условия. Краска кистью сильнее правил."
+	_rule_on.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rule_on.toggled.connect(func(on: bool):
+		if _sync:
+			return
+		var r := _rule()
+		if r.is_empty():
+			r = TerraRules.default_rule()
+		r["on"] = on
+		_set_rule(r, true))
+	h0.add_child(_rule_on)
+	for d: Array in [["▲", -1, "Выше в списке: при споре правил слой окажется под остальными"], ["▼", 1, "Ниже в списке: при споре правил слой ляжет поверх остальных"]]:
+		var b := Button.new()
+		b.text = d[0]
+		b.tooltip_text = d[2]
+		b.pressed.connect(func():
+			var t := _t()
+			if t != null and t.layers != null and t.layers.move(_layer_id(), d[1]):
+				_layer_sig = ""
+				_fill_layers())
+		h0.add_child(b)
+	_rule_rows = VBoxContainer.new()
+	_rule_box.add_child(_rule_rows)
+	var h := HBoxContainer.new()
+	_rule_rows.add_sibling(h)
+	var add := Button.new()
+	add.text = "+ Условие"
+	add.tooltip_text = "Добавить условие: слой лежит там, где выполнены все"
+	add.pressed.connect(func():
+		var r := _rule()
+		var used: Array = (r.get("when", []) as Array).map(func(c: Dictionary) -> String: return c["field"])
+		for f: String in ["slope", "height"] + TerraRules.FIELDS.keys():
+			if not f in used:
+				(r["when"] as Array).append(TerraRules.condition(f))
+				_set_rule(r, true)
+				return)
+	h.add_child(add)
+	var l := Label.new()
+	l.text = "Рваность"
+	h.add_child(l)
+	_rule_edge = _rule_spin(0.0, 1.0, 0.05, "Рваность края: 0 — ровная граница, 1 — пятнами")
+	_rule_edge.value_changed.connect(func(x: float): _edit_rule("edge", x))
+	h.add_child(_rule_edge)
+	_rule_scale = _rule_spin(1.0, 500.0, 1.0, "Размер пятен рваного края, м")
+	_rule_scale.suffix = "м"
+	_rule_scale.value_changed.connect(func(x: float): _edit_rule("scale", x))
+	h.add_child(_rule_scale)
+	_rule_note = Label.new()
+	_rule_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rule_note.modulate = Color(1, 1, 1, 0.7)
+	_rule_box.add_child(_rule_note)
+
+
+## Копия правила выбранного слоя ({} — нет).
+func _rule() -> Dictionary:
+	var t := _t()
+	var l: Dictionary = t.layers.find(_layer_id()) if t != null and t.layers != null else {}
+	var r: Variant = l.get(TerraRules.KEY)
+	return (r as Dictionary).duplicate(true) if r is Dictionary else {}
+
+
+## rebuild — перестроить строки (сменился их набор); правка числа строк не трогает: поле остаётся в руках.
+func _set_rule(r: Dictionary, rebuild := false) -> void:
+	var t := _t()
+	if _sync or t == null or t.layers == null or _layer_id() == TerraControl.AUTO:
+		return
+	t.layers.set_rule(_layer_id(), r)
+	if rebuild:
+		_layer_sig = ""
+		_fill_layers()
+	else:
+		_layer_sig = _layers_sig()
+
+
+func _edit_rule(key: String, v: Variant, cond := -1) -> void:
+	if _sync:
+		return
+	var r := _rule()
+	if r.is_empty():
+		return
+	if cond >= 0:
+		r["when"][cond][key] = v
+	else:
+		r[key] = v
+	_set_rule(r)
+
+
+func _fill_rule() -> void:
+	var t := _t()
+	var ls: TerraLayers = t.layers if t != null else null
+	var id := _layer_id()
+	_rule_box.visible = ls != null and id != TerraControl.AUTO
+	if not _rule_box.visible:
+		return
+	var is_base := ls.base() == id
+	var r := _rule()
+	var on: bool = r.get("on", false)
+	_rule_on.disabled = is_base
+	_rule_on.set_pressed_no_signal(on and not is_base)
+	var show := on and not is_base
+	_rule_rows.visible = show
+	(_rule_edge.get_parent() as Control).visible = show
+	_rule_edge.set_value_no_signal(float(r.get("edge", 0.5)))
+	_rule_scale.set_value_no_signal(float(r.get("scale", 12.0)))
+	for c in _rule_rows.get_children():
+		_rule_rows.remove_child(c)
+		c.queue_free()
+	_rule_note.text = ""
+	if is_base:
+		_rule_note.text = "Основной слой лежит везде, где не сработали правила других слоёв."
+	elif show:
+		var ruled := 0
+		for l: Dictionary in ls.list():
+			ruled += int(TerraRules.is_active(l) and int(l["id"]) != ls.base())
+		if ls.base() < 0:
+			_rule_note.text = "Правила работают поверх основного слоя: выберите слой и нажмите «Основной»."
+		elif ruled > TerraRules.MAX_RULES:
+			_rule_note.text = "Правил больше %d: действуют первые по списку." % TerraRules.MAX_RULES
+		elif not TerraRules.is_active(ls.find(id)):
+			_rule_note.text = "Нет ни одной границы — правило не действует."
+	if show:
+		for i in (r["when"] as Array).size():
+			_rule_row(i, r["when"][i])
+
+
+func _rule_row(i: int, c: Dictionary) -> void:
+	var h := HBoxContainer.new()
+	_rule_rows.add_child(h)
+	var names: Array = TerraRules.FIELDS.keys()
+	var o := OptionButton.new()
+	for f: String in names:
+		o.add_item(TerraRules.TITLES[f])
+	o.select(names.find(c["field"]))
+	o.fit_to_longest_item = false
+	o.clip_text = true
+	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.item_selected.connect(func(k: int):
+		var r := _rule()
+		r["when"][i] = TerraRules.condition(names[k])
+		_set_rule(r, true))
+	h.add_child(o)
+	var x := Button.new()
+	x.text = "✕"
+	x.tooltip_text = "Убрать условие"
+	x.pressed.connect(func():
+		var r := _rule()
+		(r["when"] as Array).remove_at(i)
+		_set_rule(r, true))
+	h.add_child(x)
+	var g := HBoxContainer.new()
+	_rule_rows.add_child(g)
+	# шаг полей — по величине начального перехода: у кривизны сотые, у высоты метры
+	var soft := float(TerraRules.DEFAULTS[c["field"]][2])
+	var step := 0.001 if soft < 0.05 else (0.01 if soft < 1.0 else 0.5)
+	for side: Array in [["min", "от"], ["max", "до"]]:
+		var cb := CheckBox.new()
+		cb.text = side[1]
+		cb.button_pressed = c.get(side[0]) != null
+		g.add_child(cb)
+		var s := _rule_spin(-100000.0, 100000.0, step, "Граница: здесь слой лежит наполовину")
+		s.editable = cb.button_pressed
+		s.set_value_no_signal(float(c[side[0]]) if c.get(side[0]) != null else 0.0)
+		s.value_changed.connect(func(v: float): _edit_rule(side[0], v, i))
+		g.add_child(s)
+		cb.toggled.connect(func(on: bool):
+			var r := _rule()
+			var d: Dictionary = r["when"][i]
+			var other: Variant = d.get("max" if side[0] == "min" else "min")
+			d[side[0]] = (float(other) if other != null else float(TerraRules.DEFAULTS[d["field"]][0 if TerraRules.DEFAULTS[d["field"]][0] != null else 1])) if on else null
+			_set_rule(r, true))
+	var sf := _rule_spin(0.0, 100000.0, step, "Ширина перехода, в тех же единицах")
+	sf.prefix = "±"
+	sf.set_value_no_signal(float(c.get("soft", 0.0)) * 0.5)
+	sf.value_changed.connect(func(v: float): _edit_rule("soft", v * 2.0, i))
+	g.add_child(sf)
+
+
+func _layers_sig() -> String:
+	var t := _t()
+	var ls: Array = t.layers.list() if t != null and t.layers != null else []
+	var bake: TerraLayerBake = t.renderer.layer_bake if t != null and t.renderer != null else null
+	var base_id: int = t.layers.base() if t != null and t.layers != null else -1
+	return JSON.stringify(ls) + str(base_id) + str([bake.busy, bake.albedo_h != null] if bake != null else []) + str(bake.problems if bake != null else [])
 
 
 ## id выбранного слоя (TerraControl.AUTO — «авто», ластик).
@@ -376,7 +588,7 @@ func _fill_layers() -> void:
 	var ls: Array = t.layers.list() if t != null and t.layers != null else []
 	var bake: TerraLayerBake = t.renderer.layer_bake if t != null and t.renderer != null else null
 	var base_id: int = t.layers.base() if t != null and t.layers != null else -1
-	var sig := JSON.stringify(ls) + str(base_id) + str([bake.busy, bake.albedo_h != null] if bake != null else []) + str(bake.problems if bake != null else [])
+	var sig := _layers_sig()
 	if sig == _layer_sig:
 		return
 	_layer_sig = sig
@@ -386,7 +598,8 @@ func _fill_layers() -> void:
 	_layer_list.add_item("Стереть краску — вернуть основной" if base_id >= 0 else "Авто — стереть краску")
 	_layer_list.set_item_metadata(0, TerraControl.AUTO)
 	for l: Dictionary in ls:
-		var i := _layer_list.add_item(("★ " if int(l.get("id", -2)) == base_id else "") + str(l.get("name", "?")))
+		var is_base := int(l.get("id", -2)) == base_id
+		var i := _layer_list.add_item(("★ " if is_base else ("⛰ " if TerraRules.is_active(l) else "")) + str(l.get("name", "?")))
 		_layer_list.set_item_metadata(i, int(l.get("id", 0)))
 		_layer_list.set_item_tooltip(i, str(l.get("material", "")))
 	var found := false
@@ -400,6 +613,7 @@ func _fill_layers() -> void:
 	_layer_tile.editable = not cur.is_empty()
 	if not cur.is_empty():
 		_layer_tile.value = float(cur.get("tile", 4.0))
+	_fill_rule()
 	_sync = false
 	if bake != null and bake.busy:
 		_layer_info.text = "Запекаю карты слоёв…" if bake.albedo_h == null else "Запекаю мелкие детали слоёв…"
@@ -408,7 +622,7 @@ func _fill_layers() -> void:
 	elif ls.is_empty():
 		_layer_info.text = "Слоёв нет. Сделайте материал в редакторе материалов (экран Blueprints) и добавьте его сюда."
 	else:
-		_layer_info.text = "★ — основной слой: им рисуется вся непокрашенная земля. Сила — доля слоя за отпечаток (1 — сразу целиком)."
+		_layer_info.text = "★ — основной слой: им рисуется вся непокрашенная земля; ⛰ — слой с правилом, лежит сам. Сила — доля слоя за отпечаток (1 — сразу целиком)."
 
 
 func _on_layer_selected() -> void:

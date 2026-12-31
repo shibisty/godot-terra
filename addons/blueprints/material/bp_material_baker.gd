@@ -75,6 +75,17 @@ func texture() -> Texture2D:
 	return viewport.get_texture()
 
 
+## Дождаться n нарисованных кадров. Редактор рисует, только когда что-то изменилось: без движения мыши второй кадр не
+## наступал, и запекание вставало (31.12). Запись параметра — это изменение, поэтому кадр будет.
+func _drawn(n: int) -> void:
+	var goal := Engine.get_frames_drawn() + n
+	var k := 0
+	while Engine.get_frames_drawn() < goal:
+		k += 1
+		_mat.set_shader_parameter("uBakeTick", k)
+		await get_tree().process_frame
+
+
 ## Канал (albedo, normal, height, roughness, ao, metallic) размером size² как картинка PNG: верхняя строка - V 1,
 ## альбедо в sRGB, остальное линейно, нормаль OpenGL (+Y вверх). Ждёт кадр; после - снова высота для рельефа.
 func bake_image(channel: String, size: int) -> Image:
@@ -82,8 +93,7 @@ func bake_image(channel: String, size: int) -> Image:
 	viewport.size = Vector2i(size, size)
 	_mat.set_shader_parameter("uView", CHANNELS.get(channel, 0))
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
+	await _drawn(2)
 	var img := viewport.get_texture().get_image()
 	img.flip_y()
 	img.convert(Image.FORMAT_RGB8)

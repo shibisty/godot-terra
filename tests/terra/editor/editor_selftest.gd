@@ -255,6 +255,30 @@ func _paint_layer(plugin: EditorPlugin, tree: SceneTree, t: TerraTerrain, cam: C
 	var cw2 := t.world.control_at(w[0], w[2])
 	_check(after == before or (before.is_empty() and TerraControl.base(cw2) == TerraControl.AUTO and TerraControl.blend(cw2) == 0),
 		"paint undo restores the layer map")
+	# M5: второй слой ложится по правилу — включается в панели, строки условий перестраиваются
+	var id2: int = t.layers.add(mat, "rule")
+	dock._layer_sig = ""
+	dock._fill_layers()
+	dock.select_layer(id)
+	_check(dock._rule_box.visible and dock._rule_on.disabled, "dock: the base layer has no rule")
+	dock.select_layer(id2)
+	_check(not dock._rule_on.disabled and not dock._rule_on.button_pressed, "dock: a new layer has no rule yet")
+	dock._rule_on.button_pressed = true
+	var rl: Dictionary = t.layers.find(id2).get(TerraRules.KEY, {})
+	_check(TerraRules.is_active(t.layers.find(id2)) and rl["when"][0]["field"] == "slope" and dock._rule_rows.get_child_count() == 2,
+		"dock: the rule is on, one condition (slope)")
+	dock._edit_rule("min", 5.0, 0)
+	_check(t.layers.find(id2)[TerraRules.KEY]["when"][0]["min"] == 5.0 and dock._layer_sig == dock._layers_sig(), "dock: the limit is edited in place")
+	if DisplayServer.get_name() != "headless":
+		var t1 := Time.get_ticks_msec()
+		await tree.process_frame
+		await tree.process_frame
+		while (t.renderer.layer_bake.busy or t.renderer.rules == null or t.renderer.rules.busy()) and Time.get_ticks_msec() - t1 < 120000:
+			await tree.process_frame
+		var ru: TerraRules = t.renderer.rules
+		print("TERRA_EDITOR rules: %d tiles, last %.0f ms" % [ru.computed_tiles if ru != null else -1, ru.last_tile_ms if ru != null else 0.0])
+		_check(ru != null and ru.active and ru.computed_tiles > 0 and t.renderer.rules_gpu != null, "rules are computed and drawn in the editor")
+	t.layers.remove(id2)
 	t.layers.remove(id)
 	_check(t.layers.list().is_empty(), "layer removed")
 	t.renderer.layer_bake.size = full_size

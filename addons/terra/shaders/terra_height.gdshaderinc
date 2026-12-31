@@ -147,7 +147,7 @@ bool terra_control4(vec2 p, int lv0, out vec4 cw, out vec2 f) {
 	return false;
 }
 
-// ---- TS6a: control map правил (зоны и слои, TerraZones) — четвёртый массив, уровни rules_min_level и грубее ----
+// ---- T5 (M5): слова правил слоёв (TerraRules: что значит «авто») — четвёртый массив, уровни rules_min_level и грубее ----
 uniform sampler2DArray terra_rules : filter_nearest, repeat_enable;
 uniform vec4 terra_rule_b[24];
 uniform int rules_min_level = 99;

@@ -119,6 +119,48 @@ func test_gpu_detail_cascade_and_volume_material() -> void:
 	assert_true(lum["wet"] < lum["dry"] * 0.9, "wet ground is darker")
 	assert_true(lum["snow"] > lum["dry"] * 2.0 and lum["snow"] > 0.5, "snow is white")
 	assert_near(float(vm.get_shader_parameter("terra_snow")), 1.0, 1e-6, "volume pieces get the same states")
+	# правило: слой, которому подходит вся земля, рисуется точно так же, как если бы он был основным
+	t.wetness = 0.0
+	t.snow = 0.0
+	var shot := func() -> PackedByteArray:
+		await frames(4)
+		return vp.get_texture().get_image().get_data()
+	# пока грузятся подробные тайлы, рельеф меняется — кадры сравниваются после
+	guard = 0
+	while (t.streamer.pending_count() > 0 or t.renderer.gpu.valid_mask(0) != 511) and guard < 3000:
+		await frames(1)
+		guard += 1
+	var moss_px: PackedByteArray = await shot.call()
+	t.layers.set_rule(1, {"on": true, "edge": 0.0, "scale": 12.0, "when": [{"field": "height", "min": -9000.0, "max": null, "soft": 1.0}]})
+	guard = 0
+	await frames(2)
+	while t.renderer.rules.busy() and guard < 3000:
+		await frames(1)
+		guard += 1
+	var ruled_px: PackedByteArray = await shot.call()
+	assert_true(vm.get_shader_parameter("terra_rules") != null and vm.get_shader_parameter("rules_min_level") == TerraRules.MIN_LEVEL, "volume pieces get the rules")
+	# краска сильнее правил: основной слой, покрашенный поверх, закрывает слой правила
+	for z in range(-1, 1):
+		for x in range(-1, 1):
+			var pt := t.world.editable_tile(0, x, z)
+			pt.control.resize(pt.n * pt.n)
+			pt.control.fill(TerraControl.encode(0))
+			t.world.tile_layers_changed.emit(pt)
+	var painted_px: PackedByteArray = await shot.call()
+	assert_true(painted_px == moss_px, "paint wins over the rule")
+	for z in range(-1, 1):
+		for x in range(-1, 1):
+			var pt := t.world.editable_tile(0, x, z)
+			pt.control.fill(TerraControl.DEFAULT)
+			t.world.tile_layers_changed.emit(pt)
+	var none_rule := {}
+	t.layers.set_rule(1, none_rule)
+	var off_px: PackedByteArray = await shot.call()
+	t.renderer.layer_bake.base_slot = 1
+	t.renderer._push_layers()
+	var mud_px: PackedByteArray = await shot.call()
+	assert_true(ruled_px == mud_px and ruled_px != moss_px, "a rule that fits everywhere draws its layer")
+	assert_true(off_px == moss_px, "rule removed — the base layer is back")
 	vp.queue_free()
 	await frames(2)
 	assert_true(vm.get_shader_parameter("terra_layer_a") == null, "the maps are let go with the terrain")
