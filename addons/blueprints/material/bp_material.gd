@@ -885,6 +885,8 @@ class _GodotText:
 			t.append("uniform float uTrend_%s = 0.0; // > 0 rising, < 0 falling" % st["id"])
 		if surface:
 			t.append("uniform int uView : hint_range(0, 10) = 0; // 0 lit, 1 albedo, 2 normal, 3 roughness, 4 height, 5 water, 6 cover, 7 AO, 8 metallic, 9 porosity, 10 water depth")
+		if bake:
+			t.append("uniform vec3 uBakeWin = vec3(0.0, 0.0, 1.0); // the part of UV space being baked: corner, side")
 		if surface and not bake:
 			t.append("uniform sampler2D uReliefMap : hint_default_white, filter_linear, %s; // the surface height baked in UV space (row 0 = V 0)" % ("repeat_enable" if projection != null else "repeat_disable"))
 			t.append("uniform vec4 uRelief = vec4(0.0, 0.05, 32.0, 1.0); // relief: mode (0 off, 1 offset, 2 steep, 3 POM, 4 relief mapping), metres per height unit, steps, self-shadow")
@@ -951,7 +953,14 @@ class _GodotText:
 			if need["bp_v_viewdir"]:
 				t.append("  bp_v_viewdir = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;")
 		if bake:
-			t.append("  POSITION = vec4(bp_v_uv.x * 2.0 - 1.0, 1.0 - 2.0 * bp_v_uv.y, 0.0, 1.0); // unwrapped: row 0 = V 0")
+			# строка 0 цели рендера — это y = −1 (и в Forward+, и в Compatibility: замер 31.12); с «1 − 2V» карта лежала
+			# вверх ногами: рельеф и плитки земли читались зеркально по V
+			t.append("  vec2 bp_bake_uv = (bp_v_uv - uBakeWin.xy) / uBakeWin.z;")
+			t.append("  POSITION = vec4(bp_bake_uv * 2.0 - 1.0, 0.0, 1.0); // unwrapped: row 0 = V 0")
+			if need["bp_v_viewdir"]:
+				# взгляд — отвесно на поверхность, где бы ни стояли меш и камера запекания (ворс, мох зависят от взгляда:
+				# у земли, повёрнутой ребром к камере, стебли смазывались); производные — как у точки
+				t.append("  bp_v_viewdir = mat3(MODELVIEW_MATRIX) * (NORMAL * 100.0 - VERTEX);")
 		if raster["snap"] != null or affine > 0:
 			t.append("  vec4 bp_clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));")
 		if raster["snap"] != null and not bake:
@@ -1018,6 +1027,7 @@ class _GodotText:
 			"  else if (uView == 3) b = vec3(s.roughness);",
 			"  else if (uView == 7) b = vec3(s.ao);",
 			"  else if (uView == 8) b = vec3(s.metallic);",
+			"  else if (uView == 9) b = vec3(s.porosity);",
 			"  else if (uView == 12) b = vec3(s.ao, s.roughness, s.metallic); // occlusion-roughness-metallic (glTF)",
 			"  else if (uView == 11) b = mix(s.albedo * 12.92, 1.055 * pow(max(s.albedo, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), s.albedo)); // albedo in sRGB (PNG)",
 			"  ALBEDO = b;",

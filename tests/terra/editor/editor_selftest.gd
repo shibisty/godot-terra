@@ -203,6 +203,8 @@ func _paint_layer(plugin: EditorPlugin, tree: SceneTree, t: TerraTerrain, cam: C
 	if t.layers == null or mat == "":
 		return
 	_check(t.layers.list().is_empty(), "self-test world starts without layers (the default layer is not added in the self-test)")
+	var full_size := t.renderer.layer_bake.size
+	t.renderer.layer_bake.size = 256       # проверке хватает мелких карт
 	var def_id: int = t.layers.ensure_default()
 	var def: Dictionary = t.layers.find(def_id)
 	_check(def_id >= 0 and t.layers.base() == def_id and str(def.get("name", "")) == "Грязь" and FileAccess.file_exists(str(def.get("material", ""))),
@@ -238,6 +240,15 @@ func _paint_layer(plugin: EditorPlugin, tree: SceneTree, t: TerraTerrain, cam: C
 	print("TERRA_EDITOR paint layer: word at the cursor base %d, overlay %d, blend %d; bake: busy %s, problems %s" % [
 		TerraControl.base(cw), TerraControl.overlay(cw), TerraControl.blend(cw), t.renderer.layer_bake.busy, t.renderer.layer_bake.problems])
 	_check(TerraControl.base(cw) == id or (TerraControl.overlay(cw) == id and TerraControl.blend(cw) > 0), "stroke painted the layer under the cursor")
+	if DisplayServer.get_name() != "headless":
+		var lb := t.renderer.layer_bake
+		var t0 := Time.get_ticks_msec()
+		while lb.busy and Time.get_ticks_msec() - t0 < 120000:
+			await tree.process_frame
+		print("TERRA_EDITOR layer maps: size %d, baked %d, detail sets %s, problems %s" % [lb.size, lb.bakes, lb.det_first, lb.problems])
+		_check(not lb.busy and lb.albedo_h != null and lb.det_a != null and lb.det_first == PackedInt32Array([0]) and lb.problems.is_empty(),
+			"layer maps are baked with their detail levels")
+		_check(lb.albedo_h != null and TerraVoxelPiece.material().get_shader_parameter("terra_layer_a") == lb.albedo_h, "volume pieces draw the same layers")
 	var ur: EditorUndoRedoManager = plugin.get_undo_redo()
 	ur.get_history_undo_redo(ur.get_object_history_id(t)).undo()
 	var after := tile.control if tile != null else PackedInt32Array()
@@ -246,6 +257,7 @@ func _paint_layer(plugin: EditorPlugin, tree: SceneTree, t: TerraTerrain, cam: C
 		"paint undo restores the layer map")
 	t.layers.remove(id)
 	_check(t.layers.list().is_empty(), "layer removed")
+	t.renderer.layer_bake.size = full_size
 	t.world.meta.erase(TerraLayers.KEY)
 	t.world.meta.erase(TerraLayers.KEY_BASE)
 	t.world.meta.erase(TerraLayers.KEY_INIT)

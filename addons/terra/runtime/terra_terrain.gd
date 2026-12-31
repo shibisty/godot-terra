@@ -32,6 +32,27 @@ extends Node3D
 @export var floating_origin_in_game := true
 ## Уровень моря, м (для полей признаков: вода, расстояние до воды).
 @export var water_level := -100000.0
+@export_group("Состояния земли")
+## Мокрая земля: темнеет и блестит, первыми — низкие места.
+@export_range(0.0, 1.0, 0.01) var wetness := 0.0:
+	set(v):
+		wetness = v
+		_apply_states()
+## Уровень воды в лужах: стоит на ровном, до ~8°.
+@export_range(0.0, 1.0, 0.01) var puddles := 0.0:
+	set(v):
+		puddles = v
+		_apply_states()
+## Дождь: круги от капель на лужах.
+@export_range(0.0, 1.0, 0.01) var rain := 0.0:
+	set(v):
+		rain = v
+		_apply_states()
+## Снег: сначала пудра в низких местах, к 1 — сплошной; на крутом и под сводами не лежит.
+@export_range(0.0, 1.0, 0.01) var snow := 0.0:
+	set(v):
+		snow = v
+		_apply_states()
 @export_group("Поля признаков")
 ## Раскраска по полю (0 — нет, далее TerraFields.NAMES по порядку).
 @export_enum("Нет", "Уклон", "Экспозиция", "Кривизна", "Кривизна профильная", "Кривизна плановая", "Водосбор",
@@ -124,11 +145,21 @@ func _reload() -> void:
 	renderer.show_lod = show_lod
 	renderer.planet_radius = planet_radius()
 	_apply_debug_field()
+	_apply_states()
 	if collision_in_game and not Engine.is_editor_hint():
 		collider = _internal(TerraCollider.new(), "Collision")
 		collider.world = world
 		collider.origin = origin
 	TerraVolumeEdit.load_pieces(self)
+
+
+func _apply_states() -> void:
+	if renderer == null:
+		return
+	renderer.wetness = wetness
+	renderer.puddles = puddles
+	renderer.rain = rain
+	renderer.snow = snow
 
 
 func _apply_debug_field() -> void:

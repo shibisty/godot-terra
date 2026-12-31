@@ -24,6 +24,12 @@ extends Node3D
 @export var shadow_distance := 0.0
 @export var snowline := 2400.0
 
+## Состояния земли, 0…1 (terra_states.gdshaderinc): мокро, вода в лужах, дождь (круги на лужах), снег.
+@export var wetness := 0.0
+@export var puddles := 0.0
+@export var rain := 0.0
+@export var snow := 0.0
+
 var world: TerraWorld = null
 var origin: TerraOrigin = null
 var gpu: TerraGpuHeights = null
@@ -103,6 +109,41 @@ func _p2(name: StringName, v: Variant) -> void:
 	_p(shadow_material, name, v)
 
 
+## Параметр слоёв: рельефу и кускам объёма (материал у них разный, слои — общие).
+func _pl(name: StringName, v: Variant) -> void:
+	_p(material, name, v)
+	_p(TerraVoxelPiece.material(), name, v)
+
+
+## Материал кусков объёма один на все рельефы (TerraVoxelPiece.material): параметры в нём — того рендера, что рисовал
+## последним. Рисует другой (вторая сцена в редакторе) — все параметры пишутся заново.
+static var _voxel_owner := 0
+
+
+func _own_voxel() -> void:
+	if _voxel_owner == get_instance_id():
+		return
+	_voxel_owner = get_instance_id()
+	_pcache.erase(TerraVoxelPiece.material())
+	if gpu != null:
+		_pl("terra_heights", gpu.get_texture())
+		_pl("terra_levels", world.levels)
+		_pl("terra_spacing0", world.spacing)
+	_push_layers()
+
+
+func _exit_tree() -> void:
+	if _voxel_owner != get_instance_id():
+		return
+	# карты слоёв — десятки мегабайт: без рельефа материал объёма их не держит
+	_voxel_owner = 0
+	var m := TerraVoxelPiece.material()
+	_pcache.erase(m)
+	for k: StringName in [&"terra_layer_a", &"terra_layer_n", &"terra_det_a", &"terra_det_n", &"terra_det_m", &"terra_control", &"terra_heights"]:
+		m.set_shader_parameter(k, null)
+	m.set_shader_parameter(&"terra_layers_on", false)
+
+
 func set_world(w: TerraWorld) -> void:
 	if world != null and world.tile_changed.is_connected(_on_tile_changed):
 		world.tile_changed.disconnect(_on_tile_changed)
@@ -112,7 +153,7 @@ func set_world(w: TerraWorld) -> void:
 		world.tile_layers_changed.disconnect(_on_layers_tile_changed)
 	world = w
 	control = null
-	_p(material, "terra_layers_on", false)
+	_pl("terra_layers_on", false)
 	gpu = TerraGpuHeights.new(w) if w != null else null
 	overlay = null
 	if w != null:
@@ -123,6 +164,7 @@ func set_world(w: TerraWorld) -> void:
 	if gpu != null:
 		_p2("terra_heights", gpu.get_texture())
 		_p2("terra_levels", w.levels)
+		_voxel_owner = 0         # остальное — в _own_voxel
 		_p(material, "terra_spacing0", w.spacing)
 
 
@@ -192,23 +234,58 @@ func _control_source(t: TerraTile) -> PackedFloat32Array:
 
 
 func _on_layers_baked() -> void:
-	var on := layer_bake != null and layer_bake.albedo_h != null and world != null
-	if on and control == null:
+	if layer_bake.albedo_h != null and world != null and control == null:
 		control = TerraGpuHeights.new(world)
 		control.source = _control_source
-		_p(material, "terra_control", control.get_texture())
-	_p(material, "terra_layers_on", on)
+	_push_layers()
+
+
+## Карты слоёв — в материалы рельефа и объёма.
+func _push_layers() -> void:
+	var on := layer_bake != null and layer_bake.albedo_h != null and world != null and control != null
+	_pl("terra_layers_on", on)
 	if not on:
 		return
-	material.set_shader_parameter("terra_layer_a", layer_bake.albedo_h)
-	material.set_shader_parameter("terra_layer_n", layer_bake.nrm_ro)
-	material.set_shader_parameter("terra_layer_slot", layer_bake.slots)
-	material.set_shader_parameter("terra_layer_base", layer_bake.base_slot)
-	var tl := layer_bake.tiles.duplicate()
-	tl.resize(64)
-	for i in range(layer_bake.tiles.size(), 64):
-		tl[i] = 4.0
-	material.set_shader_parameter("terra_layer_tile", tl)
+	var b := layer_bake
+	_pl("terra_control", control.get_texture())
+	_pl("terra_layer_a", b.albedo_h)
+	_pl("terra_layer_n", b.nrm_ro)
+	_pl("terra_layer_slot", b.slots)
+	_pl("terra_layer_base", b.base_slot)
+	_pl("terra_det_a", b.det_a)
+	_pl("terra_det_n", b.det_n)
+	_pl("terra_det_m", b.det_mask)
+	var tl := b.tiles.duplicate()
+	var df := b.det_first.duplicate()
+	var dm := b.det_masks.duplicate()
+	for i in range(b.tiles.size(), 64):
+		tl.append(4.0)
+		df.append(-1)
+		dm.append(-1)
+	_pl("terra_layer_tile", tl)
+	var po := b.poro.duplicate()
+	po.resize(64)
+	_pl("terra_layer_poro", po)
+	_pl("terra_det_first", df)
+	_pl("terra_det_mask", dm)
+
+
+const STATE_PERIOD := 1024.0            ## период узоров состояний, м (terra_states.gdshaderinc: TERRA_ST_P)
+const FAR_K := 0.283                    ## масштаб крупной копии плитки вдали (terra_layers.gdshaderinc: TERRA_FAR_K)
+
+
+## Место точки мира (x, y, z — double) в плитке каждого слоя: [доли плитки, то же для крупной копии]. Vector3 хранит
+## float, поэтому остаток берётся до записи в него.
+static func layer_origins(tl: PackedFloat32Array, x: float, y: float, z: float) -> Array:
+	var near := PackedVector3Array()
+	var far := PackedVector3Array()
+	near.resize(64)
+	far.resize(64)
+	for i in tl.size():
+		var t := float(tl[i])
+		near[i] = Vector3(fposmod(x / t, 1.0), fposmod(y / t, 1.0), fposmod(z / t, 1.0))
+		far[i] = Vector3(fposmod(x / t * FAR_K, 1.0), fposmod(y / t * FAR_K, 1.0), fposmod(z / t * FAR_K, 1.0))
+	return [near, far]
 
 
 func _on_layers_tile_changed(t: TerraTile) -> void:
@@ -359,11 +436,14 @@ func update_now() -> void:
 	_p2("planet_radius", planet_radius)
 	_fill(cdlod.select_buffer(cx, cz, cam_h, fr, ox, oz, -12000.0 - oy - drop, 12000.0 - oy))
 	var u := gpu.uniforms(ox, oz)
+	_own_voxel()
 	_p2("terra_lv_a", u["a"])
 	_p2("terra_lv_b", u["b"])
+	_p(TerraVoxelPiece.material(), "terra_lv_a", u["a"])
+	_p(TerraVoxelPiece.material(), "terra_lv_b", u["b"])
 	if control != null:
 		control.update(cx, cz)
-		_p(material, "terra_ctl_b", control.uniforms(ox, oz)["b"])
+		_pl("terra_ctl_b", control.uniforms(ox, oz)["b"])
 	if holes != null:
 		holes.update(cx, cz)
 		var hu := holes.uniforms(ox, oz)
@@ -380,10 +460,22 @@ func update_now() -> void:
 		_p(material, "overlay_level", overlay_level)
 	else:
 		_p(material, "overlay_level", -1)
-	_p2("terra_cam", Vector4(cp.x, cp.y, cp.z, cam_h))
-	_p(material, "terra_origin_mod", Vector2(fposmod(ox, 8192.0), fposmod(oz, 8192.0)))
-	TerraVoxelPiece.material().set_shader_parameter(&"terra_origin_mod", Vector2(fposmod(ox, 8192.0), fposmod(oz, 8192.0)))
-	_p(material, "origin_y", oy)
+	_p(shadow_material, "terra_cam", Vector4(cp.x, cp.y, cp.z, cam_h))
+	_pl("terra_cam", Vector4(cp.x, cp.y, cp.z, cam_h))
+	if layer_bake != null and layer_bake.albedo_h != null:
+		var lo := layer_origins(layer_bake.tiles, ox + cp.x, oy + cp.y, oz + cp.z)
+		_pl("terra_layer_org", lo[0])
+		_pl("terra_layer_orgf", lo[1])
+	_pl("terra_origin_mod", Vector2(fposmod(ox, 8192.0), fposmod(oz, 8192.0)))
+	_pl("origin_y", oy)
+	_pl("terra_wet", clampf(wetness, 0.0, 1.0))
+	_pl("terra_puddles", clampf(puddles, 0.0, 1.0))
+	_pl("terra_rain", clampf(rain, 0.0, 1.0))
+	_pl("terra_snow", clampf(snow, 0.0, 1.0))
+	if maxf(wetness, maxf(puddles, snow)) > 0.0:
+		_pl("terra_state_org", Vector2(fposmod(cx, STATE_PERIOD), fposmod(cz, STATE_PERIOD)))
+		if rain > 0.0 and puddles > 0.0:
+			_pl("terra_rain_time", fmod(Time.get_ticks_msec() * 0.001, 3600.0))
 	_p(material, "show_lod", show_lod)
 	_p(material, "snowline", snowline)
 	var main_cs := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows and not shadow_proxy else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

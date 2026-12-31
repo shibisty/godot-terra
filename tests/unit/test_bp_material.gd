@@ -134,7 +134,7 @@ func test_godot_text() -> void:
 	ok(on["code"].contains("MAIN_LIGHT_SHADOW = "), "the relief's sun shadow on Mariner")
 	ok(not BpMaterial.compile(road, r, {"resolve": resolve, "mariner": false})["code"].contains("MAIN_LIGHT"), "none on the official engine")
 	var bake: String = on["bake_code"]
-	ok(bake.contains("POSITION = vec4(bp_v_uv.x * 2.0 - 1.0, 1.0 - 2.0 * bp_v_uv.y, 0.0, 1.0);") and bake.contains("render_mode unshaded"), "bake: unwrapped")
+	ok(bake.contains("POSITION = vec4(bp_bake_uv * 2.0 - 1.0, 0.0, 1.0);") and bake.contains("uniform vec3 uBakeWin") and bake.contains("render_mode unshaded"), "bake: unwrapped")
 	ok(not bake.contains("VERTEX +=") and not bake.contains("bp_parallax(") and bake.contains("uView == 11"), "bake: flat, no relief, sRGB albedo")
 	eq(BpMaterialWorkbench.file_name("Грязная дорога 2"), "Грязная_дорога_2")
 	# функции вершинной стадии - со своим суффиксом

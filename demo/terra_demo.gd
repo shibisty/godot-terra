@@ -14,7 +14,9 @@ extends Node3D
 ##                          при 400 на lavapipe — ряды точек ложной тени по краям узлов прокси)
 ##   TERRA_DROP=1           бросить шар и ящик и напечатать, где они легли (коллизия)
 ##   TERRA_VOLUME=1         V3: правка объёмом перед кадром — насыпать глыбу, пробить в ней тоннель фигурой (цилиндр),
-##                          траншея «копать»; TERRA_VOLUME_VIEW=mouth — камера у входа в тоннель
+##                          траншея «копать»; TERRA_VOLUME_VIEW=mouth — камера у входа в тоннель, inside — внутри
+##   TERRA_STATE=wet,puddles,rain,snow   состояния земли, числа 0…1
+##   TERRA_LAYER=<путь>     основной слой — этот проект материала, 1 — «Грязь» из библиотеки (мир не сохраняется)
 
 var terrain: TerraTerrain
 var cam: TerraFlyCamera
@@ -73,6 +75,18 @@ func _ready() -> void:
 	cam.position = Vector3(0.0, (g if not is_nan(g) else 0.0) + alt, 0.0)
 	cam.make_current()
 	print("Terra demo: world %s (%s), %s" % [path, terrain.world.name, TerraNative.describe()])
+	if _env("TERRA_STATE") != "":
+		var st := _env("TERRA_STATE").split_floats(",")
+		st.resize(4)
+		terrain.wetness = st[0]
+		terrain.puddles = st[1]
+		terrain.rain = st[2]
+		terrain.snow = st[3]
+	if _env("TERRA_LAYER") != "":
+		if _env("TERRA_LAYER") == "1":
+			terrain.layers.ensure_default()
+		else:
+			terrain.layers.set_base(terrain.layers.add(_env("TERRA_LAYER")))
 	if _env("TERRA_FIELD") != "":
 		terrain.field_level = int(_env("TERRA_FIELD_LEVEL", "1"))
 		terrain.debug_field = TerraFields.index_of(_env("TERRA_FIELD")) + 1
@@ -91,6 +105,13 @@ func _run_checks() -> void:
 		if calm >= 30:
 			break
 	print("TERRA_STREAM %d tiles in %.1f s" % [terrain.world.cached_keys().size(), (Time.get_ticks_msec() - t0) / 1000.0])
+	var lb := terrain.renderer.layer_bake
+	t0 = Time.get_ticks_msec()
+	while lb != null and lb.busy and Time.get_ticks_msec() - t0 < 180000:
+		await get_tree().process_frame
+	if lb != null and lb.albedo_h != null:
+		print("TERRA_LAYERS %d, baked %d in %.1f s, problems %s" % [lb.tiles.size(), lb.bakes, (Time.get_ticks_msec() - t0) / 1000.0, lb.problems])
+	t0 = Time.get_ticks_msec()
 	if terrain.debug_field > 0:
 		var f := terrain.renderer.fields
 		while Time.get_ticks_msec() - t0 < float(_env("TERRA_WAIT", "60")) * 2000.0:
@@ -178,6 +199,9 @@ func _volume_demo() -> void:
 	if _env("TERRA_VOLUME_VIEW") == "mouth":
 		cam.global_position = Vector3(lp.x - 16.0, g + 3.2, lp.z + 3.0)
 		cam.look_at(Vector3(lp.x, g + 3.0, lp.z))
+	elif _env("TERRA_VOLUME_VIEW") == "inside":
+		cam.global_position = Vector3(lp.x - 5.0, g + 2.6, lp.z)
+		cam.look_at(Vector3(lp.x + 6.0, g + 3.4, lp.z + 1.5))
 	cam._yaw = cam.rotation.y            # камера стенда держит свой поворот
 	cam._pitch = cam.rotation.x
 

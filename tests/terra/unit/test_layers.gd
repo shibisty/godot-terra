@@ -116,3 +116,85 @@ func test_default_base_layer_is_mud_from_the_material_library() -> void:
 	var l2 := TerraLayers.new(TerraWorld.create_memory({"spacing": 1.0, "levels": 3}))
 	l2.ensure_default()
 	assert_eq(str(l2.find(0).get("material", "")), path, "another world uses the same project file")
+
+
+func _noise_image(n: int, two: bool) -> Image:
+	# шум по пикселям; two — левая половина тёмная и гладкая, правая светлая и пёстрая
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var data := PackedByteArray()
+	data.resize(n * n * 4)
+	for y in n:
+		for x in n:
+			var right := two and x >= n / 2
+			for c in 4:
+				data[(y * n + x) * 4 + c] = (170 + rng.randi_range(-40, 40)) if right else (90 + rng.randi_range(-4, 4))
+	return Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
+
+
+func test_detail_level_keeps_only_what_the_coarser_map_lacks() -> void:
+	# плавный уклон (он есть в карте крупнее) + шахматка в пиксель (её там нет): остаётся шахматка вокруг 128
+	var n := 128
+	var data := PackedByteArray()
+	data.resize(n * n * 4)
+	for y in n:
+		for x in n:
+			for c in 4:
+				data[(y * n + x) * 4 + c] = 40 + x + (20 if (x + y) % 2 == 0 else 0)
+	var img := Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
+	img.generate_mipmaps()
+	var out := TerraLayerBake.residual(img).get_data()
+	var worst := 0
+	for y in range(16, n - 16):
+		for x in range(16, n - 16):
+			var want := 128 + (10 if (x + y) % 2 == 0 else -10)
+			worst = maxi(worst, absi(out[(y * n + x) * 4] - want))
+	print("    residual: largest error %d of 255" % worst)
+	assert_lt(worst, 4, "the slope is gone, the checker stays")
+	var far := img.get_mipmap_offset(TerraLayerBake.STEP_MIP)
+	assert_eq(out.slice(far).count(128), out.size() - far, "from the mip of the coarser map on — exactly nothing")
+
+
+func test_averaged_normals_turn_into_roughness() -> void:
+	# нормали через пиксель наклонены в разные стороны: на первом мип-уровне наклона нет, поверхность стала матовее
+	var n := 16
+	var data := PackedByteArray()
+	data.resize(n * n * 4)
+	for y in n:
+		for x in n:
+			var i := (y * n + x) * 4
+			data[i] = 128 + (70 if x % 2 == 0 else -70)
+			data[i + 1] = 128
+			data[i + 2] = 128
+			data[i + 3] = 255
+	var img := TerraLayerBake.mips(Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data), true)
+	var o := img.get_mipmap_offset(1)
+	var d := img.get_data()
+	print("    normals: roughness 0.50 -> %.2f, tilt %d" % [d[o + 2] / 255.0, d[o] - 128])
+	assert_true(absi(d[o] - 128) <= 1, "opposite tilts cancel out")
+	assert_gt(float(d[o + 2]), 128.0 * 1.2, "…and the surface gets rougher")
+	assert_near(TerraLayerBake.toksvig(0.5, 1.0), 0.5, 1e-6, "a full-length normal changes nothing")
+
+
+func test_two_kinds_of_surface_get_two_detail_windows() -> void:
+	var img := _noise_image(256, true)
+	var r := TerraLayerBake.classes(img, img)
+	assert_eq((r["windows"] as Array).size(), 2, "two kinds: %s" % [r["info"]])
+	var a: Vector2 = r["windows"][0]
+	var b: Vector2 = r["windows"][1]
+	assert_true(minf(a.x, b.x) + 0.125 <= 0.5 and maxf(a.x, b.x) >= 0.5, "each window lies in its own half (%s, %s)" % [a, b])
+	var mask: Image = r["mask"]
+	assert_true(absf(mask.get_pixel(64, 256).r - mask.get_pixel(448, 256).r) > 0.9, "the mask tells the halves apart")
+	var plain := _noise_image(256, false)
+	r = TerraLayerBake.classes(plain, plain)
+	assert_eq((r["windows"] as Array).size(), 1, "one kind of surface — one window: %s" % [r["info"]])
+	assert_true(r["mask"] == null, "…and no mask")
+
+
+func test_layer_pattern_is_exact_far_from_the_origin() -> void:
+	# место в плитке считается в double: сдвиг начала координат узор не двигает, доли — не хуже 1e-6
+	var tl := PackedFloat32Array([4.0, 3.0])
+	var a := TerraRenderer.layer_origins(tl, 123456.0 + 0.001, 10.0, -98765.0)
+	assert_near((a[0][0] as Vector3).x, 0.001 / 4.0, 1e-6, "tile of 4 m at 123 km")
+	assert_near((a[0][1] as Vector3).z, fposmod(-98765.0 / 3.0, 1.0), 1e-6, "tile of 3 m at −98 km")
+	assert_near((a[1][0] as Vector3).x, fposmod(123456.001 / 4.0 * TerraRenderer.FAR_K, 1.0), 1e-6, "the far copy of the tile")

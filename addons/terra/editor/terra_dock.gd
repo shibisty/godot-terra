@@ -376,7 +376,7 @@ func _fill_layers() -> void:
 	var ls: Array = t.layers.list() if t != null and t.layers != null else []
 	var bake: TerraLayerBake = t.renderer.layer_bake if t != null and t.renderer != null else null
 	var base_id: int = t.layers.base() if t != null and t.layers != null else -1
-	var sig := JSON.stringify(ls) + str(base_id) + str(bake.busy if bake != null else false) + str(bake.problems if bake != null else [])
+	var sig := JSON.stringify(ls) + str(base_id) + str([bake.busy, bake.albedo_h != null] if bake != null else []) + str(bake.problems if bake != null else [])
 	if sig == _layer_sig:
 		return
 	_layer_sig = sig
@@ -402,7 +402,7 @@ func _fill_layers() -> void:
 		_layer_tile.value = float(cur.get("tile", 4.0))
 	_sync = false
 	if bake != null and bake.busy:
-		_layer_info.text = "Запекаю карты слоёв…"
+		_layer_info.text = "Запекаю карты слоёв…" if bake.albedo_h == null else "Запекаю мелкие детали слоёв…"
 	elif bake != null and not bake.problems.is_empty():
 		_layer_info.text = "\n".join(bake.problems)
 	elif ls.is_empty():

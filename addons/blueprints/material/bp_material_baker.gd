@@ -8,7 +8,7 @@ extends Node
 
 ## Канал -> uView прохода запекания.
 ## (альбедо для PNG - 11: уже в sRGB.)
-const CHANNELS := {"albedo": 11, "normal": 2, "height": 0, "roughness": 3, "ao": 7, "metallic": 8, "orm": 12}
+const CHANNELS := {"albedo": 11, "normal": 2, "height": 0, "roughness": 3, "ao": 7, "metallic": 8, "orm": 12, "porosity": 9}
 
 var viewport: SubViewport
 var _mesh: MeshInstance3D
