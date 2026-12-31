@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cvdd4vc1y7tdl"
+path="res://.godot/imported/composite.glsl-b02d711c390c7e8a51597c971c213ba2.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/dense_spray/composite.glsl"
+dest_files=["res://.godot/imported/composite.glsl-b02d711c390c7e8a51597c971c213ba2.res"]
+
+[params]
+

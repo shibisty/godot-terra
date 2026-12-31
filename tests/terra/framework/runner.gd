@@ -151,6 +151,12 @@ func _discover() -> PackedStringArray:
 		if f.begins_with("test_") and f.ends_with(".gd") and not f in out:
 			out.append(f)
 	out.sort()
+	# полёт на 200 км дольше всех: на загруженном ПК он упирается в предел времени, и прогон на этом кончается -
+	# поэтому последним, остальные наборы к тому времени уже прошли
+	var i := out.find("test_streamer.gd")
+	if i >= 0:
+		out.remove_at(i)
+		out.append("test_streamer.gd")
 	return out
 
 

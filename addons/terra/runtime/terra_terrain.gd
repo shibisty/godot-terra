@@ -30,8 +30,9 @@ extends Node3D
 			renderer.planet_radius = planet_radius()
 @export var auto_shift_camera := true
 @export var floating_origin_in_game := true
-## Уровень моря, м (для полей признаков: вода, расстояние до воды).
+## Уровень моря, м: поля признаков (вода, расстояние до воды); ниже него земля просто мокрая — без снега, льда и луж.
 @export var water_level := -100000.0
+## Когда в сцене есть «Погода» (TerraWeather), состояния задаёт она, а ползунки ждут.
 @export_group("Состояния земли")
 ## Мокрая земля: темнеет и блестит, первыми — низкие места.
 @export_range(0.0, 1.0, 0.01) var wetness := 0.0:
@@ -47,6 +48,16 @@ extends Node3D
 @export_range(0.0, 1.0, 0.01) var rain := 0.0:
 	set(v):
 		rain = v
+		_apply_states()
+## Сухая земля: светлее и пыльнее; у материалов со своим состоянием — корка и трещины.
+@export_range(0.0, 1.0, 0.01) var dry := 0.0:
+	set(v):
+		dry = v
+		_apply_states()
+## Мороз: иней, промёрзшая земля, лёд на лужах.
+@export_range(0.0, 1.0, 0.01) var ice := 0.0:
+	set(v):
+		ice = v
 		_apply_states()
 ## Снег: сначала пудра в низких местах, к 1 — сплошной; на крутом и под сводами не лежит.
 @export_range(0.0, 1.0, 0.01) var snow := 0.0:
@@ -76,8 +87,16 @@ var fields: TerraFields = null
 ## Области (TerraArea) менялись — правила по областям пересчитать (правила — с материалами, T5).
 var areas_dirty := false
 var _cam: Camera3D = null
+var _shore := {}                        ## берег от моря (set_shore); в сцену не сохраняется
+var _weather := {}                      ## земля от погоды (set_weather_ground); в сцену не сохраняется
+
+const GROUP := &"terra_terrain"
 
 const EARTH_RADIUS := 6371000.0
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
 
 
 func _ready() -> void:
@@ -160,6 +179,27 @@ func _apply_states() -> void:
 	renderer.puddles = puddles
 	renderer.rain = rain
 	renderer.snow = snow
+	renderer.ice = ice
+	renderer.dry = dry
+	renderer.weather = _weather
+	renderer.shore = _shore
+
+
+## Земля от погоды (узел TerraWeather, WeatherGround): {step — высота пояса, м; s — по поясам Vector4(мокро, сухо, лёд,
+## снег); p — по поясам вода в лужах на плотном, среднем, пористом грунте; trend — Vector4 −1…1; rain 0…1}. Пусто —
+## снова действуют ползунки «Состояния земли».
+func set_weather_ground(g: Dictionary) -> void:
+	_weather = g
+	if renderer != null:
+		renderer.weather = g
+
+
+## Берег от моря (TerraOcean, каждый кадр): накат волн, плёнка и мокрая земля — параметры terra_shore.gdshaderinc по
+## именам. Пусто — у уровня воды просто мокрая полоса.
+func set_shore(params: Dictionary) -> void:
+	_shore = params
+	if renderer != null:
+		renderer.shore = params
 
 
 func _apply_debug_field() -> void:
@@ -178,6 +218,7 @@ func _internal(n: Node, nm: String) -> Node:
 func _process(_d: float) -> void:
 	if world == null or renderer == null:
 		return
+	renderer.sea_level = water_level
 	var cam := renderer._find_camera()
 	if cam != _cam:
 		_cam = cam

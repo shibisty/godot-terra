@@ -73,6 +73,8 @@ func test_gpu_detail_cascade_and_volume_material() -> void:
 	assert_eq(Array(b.det_first), [0, 2 * TerraLayerBake.LEVELS], "detail levels of the layers follow one another")
 	assert_eq(Array(b.det_masks), [0, -1], "moss carpet has two kinds of surface, mud has one")
 	assert_eq(b.det_a.get_layers(), 3 * TerraLayerBake.LEVELS, "three detail sets in all")
+	assert_eq(Array(b.state_slot), [0, 1, 2, 3, -1, -1, -1, -1], "moss brings its own wet, dry, ice and snow; mud has none")
+	assert_true(b.state_a != null and b.state_a.get_layers() == 4 and b.state_k.size() == 4, "maps of the own states")
 	assert_true(b.poro.size() == 2 and b.poro[0] > 0.05 and b.poro[0] <= 1.0, "porosity of the materials: %s" % [b.poro])
 	# вблизи каскад даёт деталь, которой нет в основной карте
 	var h := t.world.height_at(0.0, 0.0)
@@ -108,17 +110,51 @@ func test_gpu_detail_cascade_and_volume_material() -> void:
 	env.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	vp.add_child(env)
 	var lum := {}
-	for s: Array in [["dry", 0.0, 0.0], ["wet", 1.0, 0.0], ["snow", 0.0, 1.0]]:
+	var px := {}
+	for s: Array in [["dry", 0.0, 0.0, 0.0], ["dusty", 0.0, 0.0, 1.0], ["wet", 1.0, 0.0, 0.0], ["snow", 0.0, 1.0, 0.0]]:
 		t.wetness = s[1]
 		t.snow = s[2]
+		t.dry = s[3]
 		await frames(4)
 		var img := vp.get_texture().get_image()
 		img.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+		px[s[0]] = img.get_pixel(0, 0).srgb_to_linear()
+		if s[0] == "dusty":
+			# то же самое по общим формулам, без своих состояний
+			var slot := PackedInt32Array()
+			slot.resize(256)
+			slot.fill(-1)
+			t.renderer.material.set_shader_parameter("terra_st_slot", slot)
+			await frames(3)
+			var com := vp.get_texture().get_image()
+			com.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+			px["common"] = com.get_pixel(0, 0).srgb_to_linear()
+			t.renderer._pcache.erase(t.renderer.material)
+			t.renderer._push_layers()
 		lum[s[0]] = img.get_pixel(0, 0).get_luminance()
 	print("    layers: brightness dry %.3f, wet %.3f, snow %.3f" % [lum["dry"], lum["wet"], lum["snow"]])
 	assert_true(lum["wet"] < lum["dry"] * 0.9, "wet ground is darker")
 	assert_true(lum["snow"] > lum["dry"] * 2.0 and lum["snow"] > 0.5, "snow is white")
-	assert_near(float(vm.get_shader_parameter("terra_snow")), 1.0, 1e-6, "volume pieces get the same states")
+	print("    layers: plain %s, dried its own way %s, by the common formula %s" % [px["dry"], px["dusty"], px["common"]])
+	var own: float = absf(px["dusty"].r - px["common"].r) + absf(px["dusty"].g - px["common"].g) + absf(px["dusty"].b - px["common"].b)
+	assert_gt(own, 0.1 * (px["dusty"].r + px["dusty"].g + px["dusty"].b), "the material dries its own way")
+	assert_near((vm.get_shader_parameter("terra_wx") as PackedVector4Array)[0].w, 1.0, 1e-6, "volume pieces get the same states")
+	# глубокий снег закрывает мох целиком: проплешин нет нигде в кадре (снято при снеге 1)
+	var deepest := vp.get_texture().get_image()
+	deepest.resize(48, 48, Image.INTERPOLATE_TRILINEAR)
+	var darkest := 1.0
+	for y in 48:
+		for x in 48:
+			darkest = minf(darkest, deepest.get_pixel(x, y).get_luminance())
+	print("    layers: darkest spot under full snow %.3f" % darkest)
+	assert_gt(darkest, 0.6, "deep snow hides the material")
+	# ниже уровня моря снега нет — земля просто мокрая
+	t.water_level = h + 1000.0
+	await frames(4)
+	var deep := vp.get_texture().get_image()
+	deep.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+	assert_lt(deep.get_pixel(0, 0).get_luminance(), lum["dry"], "no snow under the sea: wet ground")
+	t.water_level = -100000.0
 	# правило: слой, которому подходит вся земля, рисуется точно так же, как если бы он был основным
 	t.wetness = 0.0
 	t.snow = 0.0

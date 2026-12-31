@@ -24,6 +24,10 @@ func run(plugin: EditorPlugin) -> void:
 		return
 	for i in 60:
 		await tree.process_frame
+	# на загруженном ПК редактор без окна открывает сцену позже 60 кадров (прогон 31.12)
+	var w0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - w0 < 60000 and (plugin.terrain() == null or plugin.terrain().world == null):
+		await tree.process_frame
 	var t: TerraTerrain = plugin.terrain()
 	_check(t != null and t.world != null, "terrain in the edited scene")
 	if t == null or t.world == null:

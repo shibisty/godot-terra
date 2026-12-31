@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bml80o4h6stk6"
+path="res://.godot/imported/near_wave.glsl-0a894f14159f5227d3183f163a8e33eb.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/near/near_wave.glsl"
+dest_files=["res://.godot/imported/near_wave.glsl-0a894f14159f5227d3183f163a8e33eb.res"]
+
+[params]
+

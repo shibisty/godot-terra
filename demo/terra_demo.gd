@@ -15,7 +15,10 @@ extends Node3D
 ##   TERRA_DROP=1           бросить шар и ящик и напечатать, где они легли (коллизия)
 ##   TERRA_VOLUME=1         V3: правка объёмом перед кадром — насыпать глыбу, пробить в ней тоннель фигурой (цилиндр),
 ##                          траншея «копать»; TERRA_VOLUME_VIEW=mouth — камера у входа в тоннель, inside — внутри
-##   TERRA_STATE=wet,puddles,rain,snow   состояния земли, числа 0…1
+##   TERRA_STATE=wet,puddles,rain,snow,ice,dry   состояния земли, числа 0…1
+##   TERRA_WEATHER=<сценарий>,<день года>,<час>,<ч вперёд>   узел «Погода»: сценарий от этого дня и часа, показать
+##                          через столько часов (climate,15,12 — середина января, погода по сезону)
+##   TERRA_SEA=<м>          уровень моря: ниже него земля просто мокрая
 ##   TERRA_RULES=1          слои сами: мох — основной, грязь на склонах (мир не сохраняется)
 ##   TERRA_LAYER=<путь>     основной слой — этот проект материала, 1 — «Грязь» из библиотеки (мир не сохраняется)
 
@@ -78,11 +81,26 @@ func _ready() -> void:
 	print("Terra demo: world %s (%s), %s" % [path, terrain.world.name, TerraNative.describe()])
 	if _env("TERRA_STATE") != "":
 		var st := _env("TERRA_STATE").split_floats(",")
-		st.resize(4)
+		st.resize(6)
 		terrain.wetness = st[0]
 		terrain.puddles = st[1]
 		terrain.rain = st[2]
 		terrain.snow = st[3]
+		terrain.ice = st[4]
+		terrain.dry = st[5]
+	if _env("TERRA_SEA") != "":
+		terrain.water_level = float(_env("TERRA_SEA"))
+	if _env("TERRA_WEATHER") != "":
+		var a := _env("TERRA_WEATHER").split(",")
+		var w := TerraWeather.new()
+		w.scenario = a[0]
+		w.day_of_year = int(a[1]) if a.size() > 1 else 110
+		w.time_of_day = float(a[2]) if a.size() > 2 else 13.0
+		w.preview_offset = float(a[3]) if a.size() > 3 else 0.0
+		add_child(w)
+		var s := w.state
+		print("TERRA_WEATHER день %d, %s: %.1f °C, %s; мокро %.2f, лужи %.2f, сухо %.2f, лёд %.2f, снег %.2f" % [
+			WeatherClock.day_of_year(w.display_time()), WeatherClock.hhmm(w.display_time()), s["temp"], TerraWeather.precip_text(s), s["wetness"], s["puddle"], s["dry"], s["ice"], s["snow"]])
 	if _env("TERRA_LAYER") != "":
 		if _env("TERRA_LAYER") == "1":
 			terrain.layers.ensure_default()

@@ -46,17 +46,20 @@ void fragment() {
 	float mh = 0.5;
 	float poro = 0.5;
 	vec3 ng = n;
-	if (terra_layers_on) {
-		terra_layers(v_world.xz, lvn, v_rel, rx, ry, col, rough, ao, n, mh, poro);
-	}
 	// небо закрыто, если над точкой есть верх объёма (высоты рельефа — его верх). Проба — на шаг наружу от стены: у
 	// наружной стены там уже открыто, у стены тоннеля — ещё порода сверху.
 	float sky = 1.0;
-	if (terra_wet + terra_puddles + terra_snow > 0.001) {
+	if (terra_wx_on) {
 		float top = terra_height(v_world.xz + ng.xz * terra_spacing0, 0);
 		sky = top < -1.0e29 ? 1.0 : 1.0 - smoothstep(0.5, 1.5, top - v_world.y);
 	}
-	terra_states(v_rel, max(length(rx), length(ry)), ng, sky, normalize(-v_rel), mh, poro, col, rough, ao, spec, n);
+	float px = max(length(rx), length(ry));
+	TerraWx wx = terra_wx_at(v_world.y, sky, ng, v_rel, px);
+	TerraOwn own = terra_own_none();
+	if (terra_layers_on) {
+		terra_layers(v_world.xz, lvn, v_rel, rx, ry, col, rough, ao, n, mh, poro, wx, own);
+	}
+	terra_states(wx, own, v_rel, px, ng, normalize(-v_rel), mh, poro, col, rough, ao, spec, n);
 	if (brush_pos.w > 0.0) {
 		float d = brush_3d ? length(v_world - brush_pos.xyz) : length(v_world.xz - brush_pos.xz);
 		float w = max(fwidth(d), 1e-4);

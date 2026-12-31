@@ -10,6 +10,28 @@ extends RefCounted
 ## Скорости по умолчанию для известных имён каналов (секунды на полный подъём / спад).
 const PRESETS := {"wet": {"up": 20, "down": 40}, "rain": {"up": 2, "down": 6}, "frozen": {"up": 12, "down": 18}, "snow": {"up": 15, "down": 30}, "dry": {"up": 20, "down": 6}}
 
+## Роль канала в погоде по его имени - слова, которыми называют состояния в наборах, на трёх языках.
+const ROLES := [
+	[&"puddles", "\\b(puddles?|pools?)\\b|луж|калюж"],
+	[&"wet", "\\bwet|мокр|влажн|волог"],
+	[&"dry", "\\bdr(y|ied)\\b|сух"],
+	[&"ice", "\\b(frozen|ice|icy|frost)|(?<!\\S)(лёд|лед)|замерз|замёрз|мёрзл|мерзл|іній|иней|крига"],
+	[&"snow", "\\bsnow|снег|снеж|сніг|сніж"],
+]
+static var _role_re: Array = []
+
+
+## Чем погода управляет в канале с таким именем: puddles, wet, dry, ice, snow; "" - ничем (мёртвая кора, гарь).
+static func role(channel_name: String) -> StringName:
+	if _role_re.is_empty():
+		_role_re = ROLES.map(func(r: Array) -> RegEx: return RegEx.create_from_string(r[1]))
+	var n := channel_name.to_lower()
+	for i in ROLES.size():
+		if (_role_re[i] as RegEx).search(n) != null:
+			return ROLES[i][0]
+	return &""
+
+
 ## Каналы по имени: { name, id, target, up, down, auto, value, trend }.
 var items := {}
 var _auto_at := {}

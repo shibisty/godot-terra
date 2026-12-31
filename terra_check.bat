@@ -52,10 +52,28 @@ call :shot terra_snow "TERRA_ALT=40" "TERRA_VOLUME=1" "TERRA_STATE=0,0,0,0.6" "T
 call :shot terra_rules "TERRA_ALT=60" "TERRA_LOOK=-15,120" "TERRA_RULES=1"
 call :shot terra_volume_cut "TERRA_ALT=40" "TERRA_VOLUME=2"
 call :shot terra_volume_smooth "TERRA_ALT=40" "TERRA_VOLUME=3"
+rem погода (addons/terra_weather): апрель на острове - снег сошёл внизу и лежит на горе; свои состояния мха - сухо, снег;
+rem общие - мороз и лёд на лужах; ниже уровня моря снега нет
+call :shot weather_april "TERRA_ISLAND=1" "TERRA_ALT=700" "TERRA_LOOK=-8,-135" "TERRA_LAYER=1" "TERRA_WEATHER=climate,105,12"
+call :shot weather_january "TERRA_ALT=2" "TERRA_LOOK=-25,0" "TERRA_RULES=1" "TERRA_WEATHER=climate,15,12"
+call :shot weather_moss_dry "TERRA_ALT=2" "TERRA_LOOK=-35,0" "TERRA_RULES=1" "TERRA_STATE=0,0,0,0,0,1"
+call :shot weather_moss_snow "TERRA_ALT=2" "TERRA_LOOK=-25,0" "TERRA_RULES=1" "TERRA_STATE=0,0,0,0.5,0,0"
+call :shot weather_frost "TERRA_ALT=2" "TERRA_LOOK=-25,0" "TERRA_LAYER=1" "TERRA_STATE=0.6,0.7,0,0,1,0"
+call :shot weather_sea "TERRA_ALT=25" "TERRA_LOOK=-25,0" "TERRA_LAYER=1" "TERRA_STATE=0,0,0,1,0,0" "TERRA_SEA=30"
+rem океан (addons/terra_water): остров и море вокруг, стенд demo/ocean_demo.tscn
+set TERRA_STAND=ocean_demo
+call :shot ocean_shore "TERRA_OCEAN_VIEW=shore"
+call :shot ocean_beach "TERRA_OCEAN_VIEW=beach"
+call :shot ocean_under "TERRA_OCEAN_VIEW=under"
+call :shot ocean_high "TERRA_OCEAN_VIEW=high"
+call :shot ocean_storm "TERRA_OCEAN_VIEW=sea" "TERRA_OCEAN_BF=10"
+call :shot ocean_tube "TERRA_OCEAN_VIEW=tube" "TERRA_OCEAN_BF=4"
+call :shot ocean_rogue "TERRA_OCEAN_VIEW=rogue" "TERRA_OCEAN_BF=8"
+set TERRA_STAND=
 echo == [%TIME%] end >> terra_check_run.txt
 echo [%TIME%] end
 findstr /C:"passed" /C:"FAIL" /C:"gpu vs cpu" /C:"brush:" /C:"area:" /C:"layers:" /C:"rules:" /C:"layer maps" terra_check_run.txt
-findstr /C:"SCRIPT ERROR" /C:"Parse Error" /C:"SHADER ERROR" /C:"TERRA_" /C:"BP_EDITOR_RESULT" /C:"BP_EDITOR_CHECK FAIL" /C:"Terra demo" /C:"Terra: plugin" /C:"BP_TIMEOUT" /C:"exit code" /C:"== [" terra_check_run.txt
+findstr /C:"SCRIPT ERROR" /C:"Parse Error" /C:"SHADER ERROR" /C:"TERRA_" /C:"BP_EDITOR_RESULT" /C:"BP_EDITOR_CHECK FAIL" /C:"Terra demo" /C:"Ocean demo" /C:"Terra: plugin" /C:"BP_TIMEOUT" /C:"exit code" /C:"== [" terra_check_run.txt
 pause
 exit /b 0
 
@@ -73,8 +91,12 @@ set TERRA_WORLD=
 set TERRA_VOLUME=
 set TERRA_VOLUME_VIEW=
 set TERRA_STATE=
+set TERRA_WEATHER=
+set TERRA_SEA=
 set TERRA_LAYER=
 set TERRA_RULES=
+set TERRA_OCEAN_VIEW=
+set TERRA_OCEAN_BF=
 if not "%~2"=="" set "%~2"
 if not "%~3"=="" set "%~3"
 if not "%~4"=="" set "%~4"
@@ -82,7 +104,8 @@ if not "%~5"=="" set "%~5"
 if not "%~6"=="" set "%~6"
 set TERRA_SHOT=%~dp0shots\%1.png
 echo == shot %1 >> terra_check_run.txt
-call :run 300 "--path . --resolution 1600x900 res://demo/terra_demo.tscn"
+if "%TERRA_STAND%"=="" set TERRA_STAND=terra_demo
+call :run 300 "--path . --resolution 1600x900 res://demo/%TERRA_STAND%.tscn"
 set TERRA_SHOT=
 exit /b 0
 

@@ -137,10 +137,13 @@ void fragment() {
 	float mh = 0.5;
 	float poro = 0.5;
 	vec3 ng = n;
+	float px = max(length(rx), length(ry));
+	TerraWx wx = terra_wx_at(v_pos.y, 1.0, ng, v_rel, px);
+	TerraOwn own = terra_own_none();
 	if (terra_layers_on) {
-		terra_layers(p, lvn, v_rel, rx, ry, col, rough, ao, n, mh, poro);
+		terra_layers(p, lvn, v_rel, rx, ry, col, rough, ao, n, mh, poro, wx, own);
 	}
-	terra_states(v_rel, max(length(rx), length(ry)), ng, 1.0, normalize(-v_rel), mh, poro, col, rough, ao, spec, n);
+	terra_states(wx, own, v_rel, px, ng, normalize(-v_rel), mh, poro, col, rough, ao, spec, n);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	AO = ao;

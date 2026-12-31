@@ -22,4 +22,4 @@ window/size/viewport_height=900
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/terra/plugin.cfg", "res://addons/terra_map/plugin.cfg", "res://addons/blueprints/plugin.cfg")
+enabled=PackedStringArray("res://addons/terra/plugin.cfg", "res://addons/terra_map/plugin.cfg", "res://addons/terra_weather/plugin.cfg", "res://addons/terra_water/plugin.cfg", "res://addons/blueprints/plugin.cfg")

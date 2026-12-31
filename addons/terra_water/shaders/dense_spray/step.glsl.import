@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dqqknb7xk87s7"
+path="res://.godot/imported/step.glsl-d9ea78a80fdb3db0e0365b94012eedba.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/dense_spray/step.glsl"
+dest_files=["res://.godot/imported/step.glsl-d9ea78a80fdb3db0e0365b94012eedba.res"]
+
+[params]
+

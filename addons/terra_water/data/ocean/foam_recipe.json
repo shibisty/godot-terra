@@ -1,0 +1,21 @@
+{
+	"_about": "W30: процедурная пена - многослойный материал (правка 31.10). Плитки (FoamTiles) несут слои: R - поле дыр и пятен (шум с искажением области: hole_scale м - шаг вдоль ветра, поперёк - / stretch, hole_octaves, hole_warp - доля шага), G/B - пузыри (bub_r м - радиус крупных (не меньше ~2 пикселей атласа: мельче - зерно; мелкие пузыри - в шейдере вблизи, W30.3), bub_classes - классов размера, каждый вдвое мельче, bub_density - доля слотов, bub_power - мелких больше), A - микрорельеф (micro_scale м). shade - как шейдер складывает слои: holes - вес дыр (0 - сплошная, 1 - рваные пятна), cut - порог дыр (больше - больше дыр), bubbles - глубина пузырей (вода сквозь пену), soft - мягкость края толщи (тело: плавность), height - толщина пены м.",
+	"tile_m": 6.0,
+	"tile_px": 256,
+	"pad": 8,
+	"seed": 31,
+	"stages": [
+		{"name": "cap", "hole_scale": 0.8, "hole_octaves": 3, "hole_warp": 0.5, "bub_r": 0.07, "bub_classes": 1, "bub_density": 0.35, "micro_scale": 0.16, "height": 0.04,
+			"shade": {"holes": 0.15, "cut": 0.3, "bubbles": 0.25, "soft": 0.3}},
+		{"name": "bubbly", "hole_scale": 0.5, "hole_octaves": 3, "hole_warp": 0.6, "bub_r": 0.09, "bub_classes": 2, "bub_density": 0.7, "micro_scale": 0.16, "height": 0.025,
+			"shade": {"holes": 0.35, "cut": 0.4, "bubbles": 0.7, "soft": 0.2}},
+		{"name": "patchy", "hole_scale": 0.4, "hole_octaves": 4, "hole_warp": 0.9, "stretch": 1.3, "bub_r": 0.07, "bub_classes": 1, "bub_density": 0.45, "micro_scale": 0.18, "height": 0.012,
+			"shade": {"holes": 1.0, "cut": 0.5, "bubbles": 0.5, "soft": 0.12}},
+		{"name": "streaks", "hole_scale": 0.5, "hole_octaves": 4, "hole_warp": 0.8, "stretch": 2.8, "bub_r": 0.06, "bub_classes": 1, "bub_density": 0.3, "micro_scale": 0.18, "height": 0.01,
+			"shade": {"holes": 1.0, "cut": 0.55, "bubbles": 0.4, "soft": 0.12}},
+		{"name": "flakes", "hole_scale": 0.7, "hole_octaves": 3, "hole_warp": 0.6, "bub_r": 0.06, "bub_classes": 1, "bub_density": 0.2, "micro_scale": 0.2, "height": 0.015,
+			"shade": {"holes": 1.0, "cut": 0.72, "bubbles": 0.3, "soft": 0.06}},
+		{"name": "film", "hole_scale": 1.0, "hole_octaves": 2, "hole_warp": 0.5, "bub_r": 0.08, "bub_classes": 1, "bub_density": 0.1, "micro_scale": 0.25, "height": 0.002,
+			"shade": {"holes": 0.6, "cut": 0.6, "bubbles": 0.2, "soft": 0.3}}
+	]
+}

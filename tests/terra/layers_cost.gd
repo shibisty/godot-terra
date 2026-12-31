@@ -62,13 +62,15 @@ func _use(v: Dictionary) -> void:
 		m.set_shader_parameter("terra_layers_on", v["on"])
 		m.set_shader_parameter("terra_layer_base", v["base"])
 		m.set_shader_parameter("terra_det_first", first)
-	var st: Array = v.get("state", [0.0, 0.0, 0.0, 0.0])
+	var st: Array = v.get("state", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	for m: ShaderMaterial in [_t.renderer.material, TerraVoxelPiece.material()]:
 		m.set_shader_parameter("rules_min_level", TerraRules.MIN_LEVEL if v.get("rules", false) else 99)
 	_t.wetness = st[0]
 	_t.puddles = st[1]
 	_t.rain = st[2]
 	_t.snow = st[3]
+	_t.ice = st[4]
+	_t.dry = st[5]
 
 
 func _view(v: Array) -> void:
@@ -171,8 +173,11 @@ func _run() -> void:
 		["грязь, каскад, один набор", "mud", {"on": true, "base": 0, "det": true}],
 		["мох, только основная карта", "moss_base", {"on": true, "base": 1, "det": false}],
 		["мох, каскад, два набора", "moss", {"on": true, "base": 1, "det": true}],
-		["мох, каскад, мокро, лужи и дождь", "moss_rain", {"on": true, "base": 1, "det": true, "state": [1.0, 0.8, 1.0, 0.0]}],
-		["мох, каскад, снег", "moss_snow", {"on": true, "base": 1, "det": true, "state": [0.0, 0.0, 0.0, 0.6]}],
+		["мох, каскад, мокро, лужи и дождь", "moss_rain", {"on": true, "base": 1, "det": true, "state": [1.0, 0.8, 1.0, 0.0, 0.0, 0.0]}],
+		["мох, каскад, снег", "moss_snow", {"on": true, "base": 1, "det": true, "state": [0.0, 0.0, 0.0, 0.6, 0.0, 0.0]}],
+		["мох, каскад, сухо (своё состояние)", "moss_dry", {"on": true, "base": 1, "det": true, "state": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}],
+		["мох, каскад, мокрый снег и мороз (всё сразу)", "moss_all", {"on": true, "base": 1, "det": true, "state": [0.7, 0.6, 0.0, 0.5, 0.7, 0.0]}],
+		["грязь, снег (общие формулы)", "mud_snow", {"on": true, "base": 0, "det": true, "state": [0.0, 0.0, 0.0, 0.6, 0.0, 0.0]}],
 		["грязь и мох по правилу, граница под ногами", "rules", {"on": true, "base": 0, "det": true, "rules": true}],
 	]
 	DirAccess.make_dir_recursive_absolute("res://shots")

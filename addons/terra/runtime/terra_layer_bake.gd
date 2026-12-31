@@ -22,7 +22,8 @@ extends Node
 ## картинка смешивается со своей копией, сдвинутой на полплитки (маска — 0 у краёв, 1 в середине). Шва нет, в полосе
 ## смешивания рисунок двоится (ДОПУЩЕНИЕ: терпимо).
 ##
-## Сначала готовы основные карты всех слоёв (сигнал baked), потом мелкие уровни (baked ещё раз). Счёт по пикселям — в
+## Сначала готовы основные карты всех слоёв (сигнал baked), потом мелкие уровни (baked ещё раз), последними — свои
+## состояния материалов: мокро, сухо, лёд, снег (TerraLayerStates; лежат рядом, в <хеш>.states). Счёт по пикселям — в
 ## потоках WorkerThreadPool: редактор не замирает. Готовые карты слоя (с мип-уровнями) лежат в
 ## user://terra_layer_cache/<хеш>.maps: хеш — проекты папки материала + размер.
 
@@ -49,6 +50,11 @@ var tiles := PackedFloat32Array()     ## номер в массивах → ра
 var poro := PackedFloat32Array()      ## номер в массивах → средняя пористость материала (для состояний)
 var det_first := PackedInt32Array()   ## номер в массивах → первый мелкий уровень в det_a / det_n, −1 — нет
 var det_masks := PackedInt32Array()   ## номер в массивах → слой det_mask, −1 — вид поверхности один
+var state_a: Texture2DArray           ## свои состояния слоёв (TerraLayerStates): карты a и n подряд
+var state_n: Texture2DArray
+var state_slot := PackedInt32Array()  ## номер в массивах × 4 (мокро, сухо, лёд, снег) → номер состояния, −1 — нет
+var state_k := PackedVector4Array()   ## номер состояния → что остаётся от сухого: цвет, нормаль, шероховатость; ширина
+var state_th := PackedVector2Array()  ## номер состояния → среднее количество, при котором место меняется: рост, спад
 var base_slot := -1                   ## номер основного слоя в массивах (материал непокрашенной земли), −1 — нет
 var busy := false
 var problems: Array[String] = []
@@ -130,6 +136,7 @@ func rebuild() -> void:
 	det_mask = _array(dm)
 	det_first = first
 	det_masks = masks
+	await _own_states(done)
 	if _baker != null:                    # цель рендера с запасом разрешения — до 200 МБ видеопамяти
 		_baker.queue_free()
 		_baker = null
@@ -140,7 +147,44 @@ func rebuild() -> void:
 		rebuild()
 
 
+## Свои состояния материалов — после всего остального: пока их нет, земля мокнет по общим формулам.
+func _own_states(done: Array[Dictionary]) -> void:
+	if done.any(func(m: Dictionary) -> bool: return not TerraLayerStates.cached(m)):
+		baked.emit()
+	var sa: Array = []
+	var sn: Array = []
+	var slot := state_slot.duplicate()
+	var k := PackedVector4Array()
+	var th := PackedVector2Array()
+	for i in done.size():
+		var st := await TerraLayerStates.of(self, done[i])
+		for j in TerraLayerStates.ROLES.size():
+			var one: Dictionary = st.get(TerraLayerStates.ROLES[j], {})
+			if one.is_empty():
+				continue
+			if sa.size() >= TerraLayerStates.MAX:
+				problems.append("своих состояний у слоёв больше %d: остальные — по общим формулам" % TerraLayerStates.MAX)
+				break
+			slot[i * 4 + j] = sa.size()
+			sa.append(one["a"])
+			sn.append(one["n"])
+			k.append(one["k"])
+			th.append(one["th"])
+	state_a = _array(sa)
+	state_n = _array(sn)
+	state_k = k
+	state_th = th
+	state_slot = slot
+
+
 func _clear_details(n: int) -> void:
+	state_a = null
+	state_n = null
+	state_k = PackedVector4Array()
+	state_th = PackedVector2Array()
+	state_slot = PackedInt32Array()
+	state_slot.resize(n * 4)
+	state_slot.fill(-1)
 	det_a = null
 	det_n = null
 	det_mask = null
@@ -163,7 +207,7 @@ static func _array(imgs: Array) -> Texture2DArray:
 
 
 ## Работы jobs (Callable без аргументов) — в потоках; ждёт кадрами.
-func _parallel(jobs: Array) -> void:
+func parallel(jobs: Array) -> void:
 	_group = WorkerThreadPool.add_group_task(func(i: int) -> void: (jobs[i] as Callable).call(), jobs.size(), -1, false, "terra layer bake")
 	while not WorkerThreadPool.is_group_task_completed(_group):
 		await (Engine.get_main_loop() as SceneTree).process_frame
@@ -198,7 +242,7 @@ func _layer_base(l: Dictionary) -> Dictionary:
 	if main == null:
 		problems.append("слой «%s»: %s — не проект материала" % [l.get("name", "?"), path])
 		return {}
-	var out := {"key": CACHE.path_join((sig + path).md5_text())}
+	var out := {"key": CACHE.path_join((sig + path).md5_text()), "main": main, "by_name": by_name}
 	if _load(out):
 		return out
 	if DisplayServer.get_name() == "headless":
@@ -220,9 +264,9 @@ func _layer_base(l: Dictionary) -> Dictionary:
 	out["poro"] = po.get_pixel(0, 0).r
 	var pts := _points(raw)
 	var cl := {}
-	await _parallel([
-		func() -> void: out["a"] = mips(seamless(pack(_shrink(raw["albedo"], SUPER_BASE), _shrink(raw["height"], SUPER_BASE), 0)), false),
-		func() -> void: out["n"] = mips(seamless(pack_nrm(_shrink(raw["normal"], SUPER_BASE), _shrink(raw["orm"], SUPER_BASE))), true),
+	await parallel([
+		func() -> void: out["a"] = mips(seamless(pack(shrink(raw["albedo"], SUPER_BASE), shrink(raw["height"], SUPER_BASE), 0)), false),
+		func() -> void: out["n"] = mips(seamless(pack_nrm(shrink(raw["normal"], SUPER_BASE), shrink(raw["orm"], SUPER_BASE))), true),
 		func() -> void: cl.merge(classes(seamless(pack(pts["albedo"], pts["height"], 0)), seamless(pack_nrm(pts["normal"], pts["orm"]))))])
 	out["classes"] = cl
 	bakes += 1
@@ -246,9 +290,9 @@ func _layer_details(m: Dictionary) -> void:
 	dn.resize(raws.size())
 	var jobs: Array = []
 	for i in raws.size():
-		jobs.append(func() -> void: da[i] = residual(mips(seamless(pack(_shrink(raws[i]["albedo"], SUPER), _shrink(raws[i]["height"], SUPER), 0)), false)))
-		jobs.append(func() -> void: dn[i] = residual(mips(seamless(pack_nrm(_shrink(raws[i]["normal"], SUPER), _shrink(raws[i]["orm"], SUPER))), true)))
-	await _parallel(jobs)
+		jobs.append(func() -> void: da[i] = residual(mips(seamless(pack(shrink(raws[i]["albedo"], SUPER), shrink(raws[i]["height"], SUPER), 0)), false)))
+		jobs.append(func() -> void: dn[i] = residual(mips(seamless(pack_nrm(shrink(raws[i]["normal"], SUPER), shrink(raws[i]["orm"], SUPER))), true)))
+	await parallel(jobs)
 	m["da"] = da
 	m["dn"] = dn
 	m["m"] = cl["mask"]
@@ -293,15 +337,21 @@ func _load(out: Dictionary) -> bool:
 	return true
 
 
-## Окно UV материала (угол, сторона) в (_size × over)²: {albedo, height, normal, orm}.
-func _bake_window(res: Dictionary, win: Vector3, over: int) -> Dictionary:
+## Запекатель, настроенный на материал res, окно UV win и сторону картинки side.
+func baker(res: Dictionary, win: Vector3, side: int) -> BpMaterialBaker:
 	if _baker == null:
 		_baker = BpMaterialBaker.new(_size)
 		add_child(_baker, false, Node.INTERNAL_MODE_BACK)
-	_baker.viewport.size = Vector2i.ONE * _size * over
+	_baker.viewport.size = Vector2i.ONE * side
 	_baker.set_code(res["code"], res.get("textures", []))
 	_baker.set_param("uBakeWin", win)
 	_baker.set_mesh(BpMaterialMeshes.make("ground"), Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3.ZERO))
+	return _baker
+
+
+## Окно UV материала (угол, сторона) в (_size × over)²: {albedo, height, normal, orm}.
+func _bake_window(res: Dictionary, win: Vector3, over: int) -> Dictionary:
+	baker(res, win, _size * over)
 	var out := {}
 	for ch: String in ["albedo", "height", "normal", "orm"]:
 		out[ch] = await _baker.bake_image(ch, _size * over)
@@ -321,7 +371,7 @@ static func _points(raw: Dictionary) -> Dictionary:
 
 
 ## Запечённое с запасом — к размеру карты (среднее по квадратам).
-static func _shrink(img: Image, over: int) -> Image:
+static func shrink(img: Image, over: int) -> Image:
 	while over > 1:
 		img.shrink_x2()
 		over /= 2
@@ -384,7 +434,7 @@ static func residual(img: Image) -> Image:
 	var w := img.get_width()
 	var src := img.get_data()
 	var out := src.duplicate()
-	var low := _mip(img, STEP_MIP)
+	var low := mip(img, STEP_MIP)
 	for k in STEP_MIP:
 		var up := low.duplicate() as Image
 		up.resize(w >> k, w >> k, Image.INTERPOLATE_CUBIC)
@@ -397,7 +447,7 @@ static func residual(img: Image) -> Image:
 	return Image.create_from_data(w, w, true, Image.FORMAT_RGBA8, out)
 
 
-static func _mip(img: Image, k: int) -> Image:
+static func mip(img: Image, k: int) -> Image:
 	var w := img.get_width() >> k
 	var o := img.get_mipmap_offset(k)
 	return Image.create_from_data(w, w, false, img.get_format(), img.get_data().slice(o, o + w * w * 4))

@@ -29,6 +29,13 @@ uniform sampler2DArray terra_det_n : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray terra_det_m : filter_linear_mipmap, repeat_enable;     // вид поверхности: 0 — первый, 1 — второй
 uniform int terra_det_first[64];           // номер в массивах → первый мелкий уровень в terra_det_*, −1 — нет
 uniform int terra_det_mask[64];            // номер в массивах → слой terra_det_m, −1 — вид поверхности один
+// Свои состояния материалов (TerraLayerStates): карта состояния = сухая × k + прибавка вокруг 128/255 (хранится
+// половина); в A — при каком количестве место меняется: в terra_st_a — пока состояние растёт, в terra_st_n — на спаде.
+uniform sampler2DArray terra_st_a : filter_linear_mipmap, repeat_enable;      // цвет
+uniform sampler2DArray terra_st_n : filter_linear_mipmap, repeat_enable;      // нормаль xy, шероховатость
+uniform ivec4 terra_st_slot[64];           // номер в массивах → мокро, сухо, лёд, снег: слой terra_st_*, −1 — нет
+uniform vec4 terra_st_k[32];               // k цвета, нормали, шероховатости; полуширина перехода
+uniform vec2 terra_st_th[32];              // среднее количество, при котором место меняется: рост, спад
 const int TERRA_DET_LEVELS = 2;            // TerraLayerBake.LEVELS
 const float TERRA_DET_STEP = 8.0;          // TerraLayerBake.STEP
 
@@ -75,6 +82,15 @@ vec3 terra_plain(vec2 q, float slope, out float n1, out float n2) {
 
 #include "res://addons/terra/shaders/terra_states.gdshaderinc"
 
+TerraOwn terra_own_none() {
+	TerraOwn own;
+	own.w = vec4(0.0);
+	own.snow = vec4(0.0);
+	own.snd = vec3(0.0);
+	own.srough = 0.0;
+	return own;
+}
+
 struct TerraSurf {
 	vec3 albedo;
 	float h;
@@ -91,7 +107,29 @@ struct TerraSurf {
 // far 0…1 — дальность: к плитке подмешивается она же в другом масштабе (× 3.53, со сдвигом) — повтор плитки 4 м по
 // всей земле меньше бросается в глаза (ДОПУЩЕНИЕ: приём, не модель; доля до 0.6).
 const float TERRA_FAR_K = 0.283;      // как TerraRenderer.FAR_K
-void terra_tile(int sl, vec2 c, vec2 dx, vec2 dy, vec2 o, vec2 of, float far, out vec4 a, out vec4 nn) {
+
+// Своё состояние st слоя в точке плитки uv (u2, far — крупная копия и её доля, как в terra_tile): amount — сколько его
+// здесь, trend — куда идёт. a, nn — сухие карты; на выходе — карты состояния, возвращает покрытие.
+float terra_own_state(int st, vec2 uv, vec2 u2, vec2 dx, vec2 dy, float amount, float trend, float far, TerraWx x, inout vec4 a, inout vec4 nn) {
+	vec4 sa = textureGrad(terra_st_a, vec3(uv, float(st)), dx, dy);
+	vec4 sn = textureGrad(terra_st_n, vec3(uv, float(st)), dx, dy);
+	if (far > 0.001) {
+		sa = mix(sa, textureGrad(terra_st_a, vec3(u2, float(st)), dx * TERRA_FAR_K, dy * TERRA_FAR_K), far * 0.6);
+		sn = mix(sn, textureGrad(terra_st_n, vec3(u2, float(st)), dx * TERRA_FAR_K, dy * TERRA_FAR_K), far * 0.6);
+	}
+	vec4 k = terra_st_k[st];
+	float up = trend * 0.5 + 0.5;
+	float th = mix(mix(sn.a, sa.a, up), mix(terra_st_th[st].y, terra_st_th[st].x, up), 0.85 * x.far) + x.place * 0.5;
+	th = clamp(th, k.w, 1.0 - k.w);
+	a.rgb = clamp(a.rgb * k.x + (sa.rgb - 128.0 / 255.0) * 2.0, vec3(0.0), vec3(1.0));
+	nn.xyz = clamp(vec3((nn.xy - 0.5) * k.y + 0.5, nn.z * k.z) + (sn.xyz - 128.0 / 255.0) * 2.0, vec3(0.0), vec3(1.0));
+	return smoothstep(th - k.w, th + k.w, amount);
+}
+
+// snow, snow_n — свой снег слоя: карты и покрытие (snow.a); снег ложится после луж, поэтому отдельно.
+void terra_tile(int sl, vec2 c, vec2 dx, vec2 dy, vec2 o, vec2 of, float far, TerraWx x, out vec4 a, out vec4 nn, out vec4 snow, out vec4 snow_n) {
+	snow = vec4(0.0);
+	snow_n = vec4(0.0);
 	// строка 0 картинки — V 1 (запекание), поэтому v = 1 − V
 	vec2 s = vec2(1.0, -1.0) / terra_layer_tile[sl];
 	c *= s;
@@ -100,19 +138,19 @@ void terra_tile(int sl, vec2 c, vec2 dx, vec2 dy, vec2 o, vec2 of, float far, ou
 	vec2 uv = c + vec2(o.x, -o.y);
 	a = textureGrad(terra_layer_a, vec3(uv, float(sl)), dx, dy);
 	nn = textureGrad(terra_layer_n, vec3(uv, float(sl)), dx, dy);
+	const float K = TERRA_FAR_K;
+	vec2 u2 = c * K + vec2(of.x, -of.y) + vec2(0.37, 0.61);
 	if (far > 0.001) {
-		const float K = TERRA_FAR_K;
-		vec2 u2 = c * K + vec2(of.x, -of.y) + vec2(0.37, 0.61);
 		a = mix(a, textureGrad(terra_layer_a, vec3(u2, float(sl)), dx * K, dy * K), far * 0.6);
 		nn = mix(nn, textureGrad(terra_layer_n, vec3(u2, float(sl)), dx * K, dy * K), far * 0.6);
 	}
 	// мелкие уровни: прибавляются, пока пиксель меньше текселя уровня крупнее (дальше их мип-уровни — ровно ноль)
 	int first = terra_det_first[sl];
 	float px = max(length(dx), length(dy)) * float(textureSize(terra_layer_a, 0).x);
-	if (first < 0 || px > 1.0) {
-		return;
+	if (first < 0) {
+		px = 2.0;
 	}
-	int m = terra_det_mask[sl];
+	int m = px > 1.0 ? -1 : terra_det_mask[sl];
 	float kind = m < 0 ? 0.0 : smoothstep(0.35, 0.65, textureLod(terra_det_m, vec3(uv, float(m)), 0.0).r);
 	float k = TERRA_DET_STEP;
 	for (int i = 0; i < TERRA_DET_LEVELS && px <= 1.0; i++) {
@@ -130,12 +168,34 @@ void terra_tile(int sl, vec2 c, vec2 dx, vec2 dy, vec2 o, vec2 of, float far, ou
 	}
 	a = clamp(a, vec4(0.0), vec4(1.0));
 	nn = clamp(nn, vec4(0.0), vec4(1.0));
+	if (!terra_wx_on) {
+		return;
+	}
+	ivec4 st = terra_st_slot[sl];
+	if (st.w >= 0 && x.s.w > 0.001) {
+		snow = a;
+		snow_n = nn;
+		snow.a = terra_own_state(st.w, uv, u2, dx, dy, x.s.w, terra_wx_trend.w, far, x, snow, snow_n);
+	}
+	for (int i = 0; i < 3; i++) {
+		if (st[i] >= 0 && x.s[i] > 0.001) {
+			vec4 a2 = a;
+			vec4 n2 = nn;
+			float v = terra_own_state(st[i], uv, u2, dx, dy, x.s[i], terra_wx_trend[i], far, x, a2, n2);
+			a = mix(a, a2, v);
+			nn = mix(nn, n2, v);
+		}
+	}
+}
+
+vec3 terra_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
 // Слой sl в точке: p — место от камеры, м, px и py — его производные по экрану; w — доли проекций: сверху (U = x, V = z),
 // сбоку вдоль x (U = z, V = высота), сбоку вдоль z (U = x, V = высота). Нормаль плитки — наклон высоты вдоль U и V,
 // поэтому каждая проекция прибавляет её по своим осям мира: на стене и на своде рельеф материала освещён верно.
-TerraSurf terra_baked(int sl, vec3 p, vec3 px, vec3 py, vec3 w, float far) {
+TerraSurf terra_baked(int sl, vec3 p, vec3 px, vec3 py, vec3 w, float far, TerraWx x, float v, inout TerraOwn own) {
 	vec3 o = terra_layer_org[sl];
 	vec3 of = terra_layer_orgf[sl];
 	vec4 a = vec4(0.0);
@@ -143,29 +203,46 @@ TerraSurf terra_baked(int sl, vec3 p, vec3 px, vec3 py, vec3 w, float far) {
 	vec3 nd = vec3(0.0);
 	vec4 a1;
 	vec4 n1;
+	vec4 s1;
+	vec4 m1;
 	if (w.x > 0.001) {
-		terra_tile(sl, p.xz, px.xz, py.xz, o.xz, of.xz, far, a1, n1);
+		terra_tile(sl, p.xz, px.xz, py.xz, o.xz, of.xz, far, x, a1, n1, s1, m1);
 		a += a1 * w.x;
 		nn += n1 * w.x;
 		nd += vec3(n1.r * 2.0 - 1.0, 0.0, n1.g * 2.0 - 1.0) * w.x;
+		if (s1.a > 0.0) {
+			own.snow += vec4(terra_linear(s1.rgb) * s1.a, s1.a) * (w.x * v);
+			own.srough += m1.b * s1.a * w.x * v;
+			own.snd += vec3(m1.r * 2.0 - 1.0, 0.0, m1.g * 2.0 - 1.0) * (s1.a * w.x * v);
+		}
 	}
 	if (w.y > 0.001) {
-		terra_tile(sl, p.zy, px.zy, py.zy, o.zy, of.zy, far, a1, n1);
+		terra_tile(sl, p.zy, px.zy, py.zy, o.zy, of.zy, far, x, a1, n1, s1, m1);
 		a += a1 * w.y;
 		nn += n1 * w.y;
 		nd += vec3(0.0, n1.g * 2.0 - 1.0, n1.r * 2.0 - 1.0) * w.y;
+		if (s1.a > 0.0) {
+			own.snow += vec4(terra_linear(s1.rgb) * s1.a, s1.a) * (w.y * v);
+			own.srough += m1.b * s1.a * w.y * v;
+			own.snd += vec3(0.0, m1.g * 2.0 - 1.0, m1.r * 2.0 - 1.0) * (s1.a * w.y * v);
+		}
 	}
 	if (w.z > 0.001) {
-		terra_tile(sl, p.xy, px.xy, py.xy, o.xy, of.xy, far, a1, n1);
+		terra_tile(sl, p.xy, px.xy, py.xy, o.xy, of.xy, far, x, a1, n1, s1, m1);
 		a += a1 * w.z;
 		nn += n1 * w.z;
 		nd += vec3(n1.r * 2.0 - 1.0, n1.g * 2.0 - 1.0, 0.0) * w.z;
+		if (s1.a > 0.0) {
+			own.snow += vec4(terra_linear(s1.rgb) * s1.a, s1.a) * (w.z * v);
+			own.srough += m1.b * s1.a * w.z * v;
+			own.snd += vec3(m1.r * 2.0 - 1.0, m1.g * 2.0 - 1.0, 0.0) * (s1.a * w.z * v);
+		}
 	}
 	TerraSurf r;
 	// цвет в карте — sRGB; в линейный переводится здесь, после фильтра: подсказку source_color у массива текстур
 	// Compatibility не выполняет (цвет слоёв выходил светлее, чем в материале), а так оба рендерера считают одинаково
 	// (ДОПУЩЕНИЕ: фильтр по значениям sRGB, а не линейным, — на мелких контрастных деталях вдали чуть темнее)
-	r.albedo = mix(a.rgb / 12.92, pow((a.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), a.rgb));
+	r.albedo = terra_linear(a.rgb);
 	r.h = a.a;
 	r.nd = nd;
 	r.rough = nn.b;
@@ -229,9 +306,10 @@ void terra_us_add(inout int us[TERRA_US], inout float am[TERRA_US], inout int un
 // Слои в точке поверхности. p — локальные xz (карта слоёв), lvn — уровень карты слоёв не мельче пикселя; r — место от
 // камеры (varying, посчитанный в вершине), rx и ry — его производные по экрану.
 // col, rough, ao, n (нормаль в мире) — на входе временный материал и геометрия, на выходе — слои;
-// h, poro — высота и пористость материала (для состояний).
+// h, poro — высота и пористость материала (для состояний); x — состояния в точке, own — что слои нарисовали сами.
 // Карта слоёв и правила — по столбу: стена и свод под землёй берут слой земли над ними (ДОПУЩЕНИЕ).
-void terra_layers(vec2 p, int lvn, vec3 r, vec3 rx, vec3 ry, inout vec3 col, inout float rough, inout float ao, inout vec3 n, inout float h, inout float poro) {
+void terra_layers(vec2 p, int lvn, vec3 r, vec3 rx, vec3 ry, inout vec3 col, inout float rough, inout float ao, inout vec3 n, inout float h, inout float poro, TerraWx x, out TerraOwn own) {
+	own = terra_own_none();
 	vec4 cw;
 	vec2 cf;
 	// карты слоёв здесь нет (дальний уровень, тайл не загружен) — всё «авто»: при основном слое рисуется он
@@ -318,13 +396,18 @@ void terra_layers(vec2 p, int lvn, vec3 r, vec3 rx, vec3 ry, inout vec3 col, ino
 			sc += col * v;
 			sm += vec4(0.5, rough, 1.0, poro) * v;
 		} else {
-			TerraSurf t = terra_baked(us[u], r, rx, ry, w, far);
+			TerraSurf t = terra_baked(us[u], r, rx, ry, w, far, x, v, own);
+			own.w += vec4(greaterThanEqual(terra_st_slot[us[u]], ivec4(0))) * v;
 			sc += t.albedo * v;
 			snd += t.nd * v;
 			sm += vec4(t.h, t.rough, t.ao, t.poro) * v;
 		}
 		sw += v;
 	}
+	own.w /= sw;
+	own.snow /= sw;
+	own.snd /= sw;
+	own.srough /= sw;
 	col = sc / sw;
 	snd /= sw;
 	sm /= sw;

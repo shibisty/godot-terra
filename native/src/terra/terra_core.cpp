@@ -7,6 +7,7 @@
 #include "zones.h"
 #include "areas.h"
 #include "relief_image.h"
+#include "surf_phase.h"
 #include "erosion.h"
 #include <atomic>
 #include <climits>
@@ -50,6 +51,7 @@ void TerraCore::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("resample_affine", "src", "sw", "sh", "sx0", "sz0", "ssp", "dw", "dh", "dx0", "dz0", "dsp", "affine", "k", "plane"), &TerraCore::resample_affine);
 	ClassDB::bind_method(D_METHOD("area_blend", "h", "src", "value", "mask", "gain", "mode"), &TerraCore::area_blend);
 	ClassDB::bind_method(D_METHOD("relief_image", "heights", "n", "params", "layers"), &TerraCore::relief_image);
+	ClassDB::bind_method(D_METHOD("surf_phase", "depth", "n", "params"), &TerraCore::surf_phase);
 	ClassDB::bind_method(D_METHOD("masked_mean", "h", "mask"), &TerraCore::masked_mean);
 	ClassDB::bind_method(D_METHOD("inpaint_laplace", "region", "mask", "w", "h", "iters"), &TerraCore::inpaint_laplace);
 	ClassDB::bind_method(D_METHOD("carve_channels", "heights", "w", "h", "params"), &TerraCore::carve_channels);
@@ -91,7 +93,7 @@ void TerraCore::_bind_methods() {
 }
 
 String TerraCore::version() const {
-	return String::utf8("terracore 0.69 (V4: острые рёбра сетки объёма без «пилы»)");  // String(const char *) — Latin-1
+	return String::utf8("terracore 0.70 (вода: поле фазы прибоя)");  // String(const char *) — Latin-1
 }
 
 PackedByteArray TerraCore::encode_heights(const PackedFloat32Array &h, int n, double quantum) const {
@@ -2345,4 +2347,35 @@ Dictionary TerraCore::voxel_columns(const PackedFloat32Array &density, const Vec
 
 // SB1: поле фазы зыби с рефракцией (surf_phase.h); params - SurfPhase.solve: cell, x0, z0, omega, dir x, z, iters,
 // p_iters, tol, h_wet, h_min, kr_min, kr_max, blur, h_ref (глубина моря). {s, kr, gx, gz, iters}
-
+Dictionary TerraCore::surf_phase(const PackedFloat32Array &depth, int n, const PackedFloat64Array &params) const {
+	Dictionary d;
+	ERR_FAIL_COND_V(n < 2 || depth.size() != (int64_t)n * n || params.size() < 15, d);
+	const double *a = params.ptr();
+	terra::SurfPhaseParams p;
+	p.cell = a[0];
+	p.x0 = a[1];
+	p.z0 = a[2];
+	p.omega = a[3];
+	p.dx = a[4];
+	p.dz = a[5];
+	p.iters = (int)a[6];
+	p.p_iters = (int)a[7];
+	p.tol = a[8];
+	p.h_wet = a[9];
+	p.h_min = a[10];
+	p.kr_min = a[11];
+	p.kr_max = a[12];
+	p.blur = (int)a[13];
+	p.h_ref = a[14];
+	terra::SurfPhaseOut o = terra::surf_phase(depth.ptr(), n, p);
+	const std::vector<float> *src[4] = { &o.s, &o.kr, &o.gx, &o.gz };
+	const char *names[4] = { "s", "kr", "gx", "gz" };
+	for (int c = 0; c < 4; c++) {
+		PackedFloat32Array arr;
+		arr.resize((int64_t)src[c]->size());
+		std::memcpy(arr.ptrw(), src[c]->data(), src[c]->size() * sizeof(float));
+		d[names[c]] = arr;
+	}
+	d["iters"] = o.iters;
+	return d;
+}

@@ -24,11 +24,19 @@ extends Node3D
 @export var shadow_distance := 0.0
 @export var snowline := 2400.0
 
-## Состояния земли, 0…1 (terra_states.gdshaderinc): мокро, вода в лужах, дождь (круги на лужах), снег.
+## Состояния земли, 0…1 (terra_states.gdshaderinc): мокро, вода в лужах, дождь (круги на лужах), снег, лёд, сухо.
 @export var wetness := 0.0
 @export var puddles := 0.0
 @export var rain := 0.0
 @export var snow := 0.0
+@export var ice := 0.0
+@export var dry := 0.0
+## Земля от погоды по высотным поясам (TerraTerrain.set_weather_ground); пусто — действуют числа выше.
+var weather := {}
+## Уровень моря, мировые м: ниже земля просто мокрая.
+var sea_level := -100000.0
+## Берег от моря (TerraTerrain.set_shore): параметры terra_shore.gdshaderinc; пусто — мокрая полоса 0.3 м у уровня моря.
+var shore := {}
 
 var world: TerraWorld = null
 var origin: TerraOrigin = null
@@ -141,7 +149,7 @@ func _exit_tree() -> void:
 	_voxel_owner = 0
 	var m := TerraVoxelPiece.material()
 	_pcache.erase(m)
-	for k: StringName in [&"terra_layer_a", &"terra_layer_n", &"terra_det_a", &"terra_det_n", &"terra_det_m", &"terra_control", &"terra_rules", &"terra_heights"]:
+	for k: StringName in [&"terra_layer_a", &"terra_layer_n", &"terra_det_a", &"terra_det_n", &"terra_det_m", &"terra_st_a", &"terra_st_n", &"terra_control", &"terra_rules", &"terra_heights", &"terra_shore_sec", &"terra_shore_map", &"terra_shore_wave", &"terra_shore_foam_tex"]:
 		m.set_shader_parameter(k, null)
 	m.set_shader_parameter(&"terra_layers_on", false)
 	m.set_shader_parameter(&"rules_min_level", 99)
@@ -276,9 +284,62 @@ func _push_layers() -> void:
 	_pl("terra_layer_poro", po)
 	_pl("terra_det_first", df)
 	_pl("terra_det_mask", dm)
+	_pl("terra_st_a", b.state_a)
+	_pl("terra_st_n", b.state_n)
+	var ss := b.state_slot.duplicate()
+	for i in range(ss.size(), 256):
+		ss.append(-1)
+	_pl("terra_st_slot", ss)
+	var sk := b.state_k.duplicate()
+	sk.resize(TerraLayerStates.MAX)
+	_pl("terra_st_k", sk)
+	var sh := b.state_th.duplicate()
+	sh.resize(TerraLayerStates.MAX)
+	_pl("terra_st_th", sh)
+
+
+## Состояния земли — в шейдер: погода по поясам или ползунки (все пояса одинаковы).
+func _push_states(cx: float, cz: float, oy: float) -> void:
+	var s: PackedVector4Array
+	var p: PackedVector4Array
+	var trend := Vector4.ONE
+	var rn := rain
+	if weather.is_empty():
+		s.resize(BANDS)
+		s.fill(Vector4(wetness, dry, ice, snow).clampf(0.0, 1.0))
+		p.resize(BANDS)
+		p.fill((Vector4(1.0, 1.0, 1.0, 0.0) * puddles).clampf(0.0, 1.0))
+	else:
+		s = weather["s"]
+		p = weather["p"]
+		trend = weather["trend"]
+		rn = float(weather.get("rain", 0.0))
+		_pl("terra_wx_step", float(weather["step"]))
+	var sea := sea_level > -10000.0
+	_pl("terra_shore_on", sea and not shore.is_empty())
+	if sea:
+		for k: StringName in shore:
+			_pl(k, shore[k])
+	var on := sea
+	var pools := false
+	for i in s.size():
+		on = on or s[i] != Vector4.ZERO or p[i] != Vector4.ZERO
+		pools = pools or p[i] != Vector4.ZERO
+	_pl("terra_wx_on", on)
+	_pl("terra_sea", sea_level - oy if sea else -1.0e6)
+	if not on:
+		return
+	_pl("terra_wx", s)
+	_pl("terra_wx_p", p)
+	_pl("terra_wx_trend", trend)
+	_pl("terra_rain", clampf(rn, 0.0, 1.0))
+	_pl("terra_state_org", Vector2(fposmod(cx, STATE_PERIOD), fposmod(cz, STATE_PERIOD)))
+	if rn > 0.0 and pools:
+		_pl("terra_rain_time", fmod(Time.get_ticks_msec() * 0.001, 3600.0))
 
 
 const STATE_PERIOD := 1024.0            ## период узоров состояний, м (terra_states.gdshaderinc: TERRA_ST_P)
+const BANDS := 6                        ## высотных поясов погоды (terra_states.gdshaderinc: TERRA_WX_BANDS)
 const FAR_K := 0.283                    ## масштаб крупной копии плитки вдали (terra_layers.gdshaderinc: TERRA_FAR_K)
 
 
@@ -524,16 +585,10 @@ func update_now() -> void:
 		_pl("terra_layer_orgf", lo[1])
 	_pl("terra_origin_mod", Vector2(fposmod(ox, 8192.0), fposmod(oz, 8192.0)))
 	_pl("origin_y", oy)
-	_pl("terra_wet", clampf(wetness, 0.0, 1.0))
-	_pl("terra_puddles", clampf(puddles, 0.0, 1.0))
-	_pl("terra_rain", clampf(rain, 0.0, 1.0))
-	_pl("terra_snow", clampf(snow, 0.0, 1.0))
-	if maxf(wetness, maxf(puddles, snow)) > 0.0:
-		_pl("terra_state_org", Vector2(fposmod(cx, STATE_PERIOD), fposmod(cz, STATE_PERIOD)))
-		if rain > 0.0 and puddles > 0.0:
-			_pl("terra_rain_time", fmod(Time.get_ticks_msec() * 0.001, 3600.0))
+	_push_states(cx, cz, oy)
 	_p(material, "show_lod", show_lod)
-	_p(material, "snowline", snowline)
+	# снег временного материала — по высоте; при погоде снег кладёт она
+	_p(material, "snowline", snowline if weather.is_empty() else 1.0e6)
 	var main_cs := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows and not shadow_proxy else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _mi.cast_shadow != main_cs:
 		_mi.cast_shadow = main_cs

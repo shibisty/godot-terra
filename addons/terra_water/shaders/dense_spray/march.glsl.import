@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cyb5p1h6x26wp"
+path="res://.godot/imported/march.glsl-2df97f1fbdac050e668a81bf8190a37f.res"
+
+[deps]
+
+source_file="res://addons/terra_water/shaders/dense_spray/march.glsl"
+dest_files=["res://.godot/imported/march.glsl-2df97f1fbdac050e668a81bf8190a37f.res"]
+
+[params]
+

@@ -34,6 +34,8 @@ public:
 	PackedInt32Array downsample_u32(const Array &children, int n) const;
 	Vector3 min_max(const PackedFloat32Array &h) const;
 	PackedFloat32Array cdlod_select(const PackedFloat64Array &params, const PackedFloat32Array &frustum) const;
+	// SB1: поле фазы прибоя (эйконал + перенос энергии), surf_phase.h
+	Dictionary surf_phase(const PackedFloat32Array &depth, int n, const PackedFloat64Array &params) const;
 	Array brush_apply(const Array &tiles, const PackedInt64Array &coords, int n, const PackedFloat64Array &params, const PackedFloat32Array &stamp,
 			const Array &locks = Array()) const;
 	PackedFloat32Array downsample_merge(const Array &children, int n, const PackedFloat32Array &parent) const;
