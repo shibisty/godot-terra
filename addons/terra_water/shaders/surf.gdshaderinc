@@ -498,6 +498,8 @@ float surf_strip_inside(vec2 p, out float hb) {
 // SB1.2: высота взбега наката сейчас м, -).
 // Копия - SurfZone.swash.
 const float SURF_SWASH_TD = 0.75;
+const float SURF_SWASH_MIX = 0.04;    // м: SurfZone.SWASH_MIX
+const float SURF_SWASH_LIP = 0.5;     // толщина слоя на метр высоты до кромки: SurfZone.SWASH_LIP (ДОПУЩЕНИЕ)
 const float SURF_RUNUP_MAX = 1.6;     // м: SurfZone.RUNUP_MAX
 
 // накат одного среза S в точке с высотой земли g: (слой м, пена, высота взбега сейчас м, SB3: скорость воды наката
@@ -540,7 +542,9 @@ vec4 surf_swash_sec(SurfSec S, float t, float g) {
 	// пене, по слою - кружево (вода уходит в море с пеной, а не тает на месте)
 	float ew = smoothstep(0.0, 1.0, S.edge);
 	float hs = min(0.35 * R, 0.5) * mix(1.0, 0.45, ph) * smoothstep(0.0, 0.08, ph) * (1.0 - smoothstep(0.85, 1.0, ph)) * ew;
-	o.x = hs * (1.0 - gg / zt);
+	// Передний край не круче SURF_SWASH_LIP: в начале взбега слой набирал десятки сантиметров, а кромка стояла ещё
+	// низко - вода кончалась резкой косой линией (кадр ПК 01.01, шторм). Теперь тает к кромке на несколько метров
+	o.x = min(hs * (1.0 - gg / zt), SURF_SWASH_LIP * (zt - gg) * ew);
 	float edge_f = smoothstep(0.55, 1.0, gg / zt) * (ph < 0.5 ? 0.9 : 0.6);
 	float lace = 0.4 * smoothstep(0.45, 0.6, ph) * (1.0 - smoothstep(0.85, 1.0, ph)) * (1.0 - gg / zt);
 	o.y = max(edge_f, lace) * ew;
@@ -563,8 +567,9 @@ vec4 surf_swash(vec2 p, float t, float g) {
 			continue;
 		}
 		vec4 w = surf_swash_sec(surf_sec_u(idx), t, g);
+		// две системы волн: кромка одной под слоем другой не видна (была светлая черта поперёк воды)
+		o.y = c == 0 || o.x <= 0.0 ? w.y : mix(o.y, w.y, smoothstep(-SURF_SWASH_MIX, SURF_SWASH_MIX, w.x - o.x));
 		o.x = max(o.x, w.x);
-		o.y = max(o.y, w.y);
 		o.z = max(o.z, w.z);
 	}
 	return o;

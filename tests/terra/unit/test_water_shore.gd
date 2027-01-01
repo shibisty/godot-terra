@@ -111,3 +111,16 @@ func test_zz_cleanup() -> void:
 		_sz.free()
 		_sz = null
 	assert_true(true)
+
+
+## Полоса прибоя и карта срезов кончаются не раньше, чем накат: на пляже положе дна - по самой земле (кадр ПК 01.01).
+func test_strip_reaches_real_runup() -> void:
+	# дно и урез 1:10, выше 0.5 м пляж 1:40
+	var land := func(x: float, _z: float) -> float:
+		return -x * 0.1 if x < 5.0 else -(0.5 + (x - 5.0) / 40.0)
+	var top := 1.5
+	var r := SurfZone.land_reach(land, Vector2(-30.0, 0.0), Vector2(1.0, 0.0), 30.0, top)
+	assert_between(r, 45.0, 49.5, "walks the flat beach up to 1.5 m")
+	assert_gt(r, SurfZone.swash_reach(3.0, 8.0, 0.1), "the seabed slope alone stops short of it")
+	var pit := func(_x: float, _z: float) -> float: return -0.2
+	assert_eq(SurfZone.land_reach(pit, Vector2.ZERO, Vector2(1.0, 0.0), 0.0, top), SurfZone.LAND_MAX, "low land: up to the limit")

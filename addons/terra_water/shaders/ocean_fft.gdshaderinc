@@ -1039,6 +1039,15 @@ vec2 rain_ripples(vec2 p, float t, float amount) {
 #endif
 
 void fragment() {
+	// Верх воды смотрит на камеру? У густой полосы прибоя обход граней зависит от того, в какую сторону вдоль берега
+	// идут срезы линии: на половине берегов полоса была изнанкой - без рисунка пены и без таяния к кромке (вода
+	// кончалась резкой чертой; найдено 01.01). Поэтому там - по самой поверхности
+#ifdef WATER_SURF_STRIP
+	vec3 fg_n = cross(dFdx(v_world), dFdy(v_world));
+	bool front_f = dot(fg_n * (fg_n.y < 0.0 ? -1.0 : 1.0), CAMERA_POSITION_WORLD - v_world) > 0.0;
+#else
+	bool front_f = FRONT_FACING;
+#endif
 	v_foam_l = 0.0;
 	v_thin_l = 0.0;
 	vec2 p = v_p;
@@ -1203,6 +1212,7 @@ void fragment() {
 #endif
 	// этап 2 обрушения: прибой - наклоны (разности на 0.25 м) и пена
 	vec4 sf = vec4(0.0);
+	float run_d = 1e3;        // м: слой наката здесь (на суше выше 0.3 м - только он)
 	float s_far = 1.0;        // SB1: вес пены моря в полосе прибоя (по h / d_b)
 	if (surf_on) {
 		float s_lh = land_local_depth(p);
@@ -1210,7 +1220,9 @@ void fragment() {
 		// SB4.1: мелкое прибоя (бугры, рваность фронта) - не мельче пикселя (вдали мерцало)
 		vec2 s_fb = vec2(0.0, 0.5 * length(fwidth(p)) * water_aa);
 		sf = surf_eval_b2(p, ocean_time, s_fb);
-		sf.y = max(sf.y, surf_swash(p, ocean_time, -s_lh).y);     // кромка наката - пена
+		vec4 sw_f = surf_swash(p, ocean_time, -s_lh);
+		sf.y = max(sf.y, sw_f.y);     // кромка наката - пена
+		run_d = sw_f.x + max(s_lh + 0.3, 0.0);
 		float hx = surf_eval_b2(p + vec2(0.25, 0.0), ocean_time, s_fb).x;
 		float hz = surf_eval_b2(p + vec2(0.0, 0.25), ocean_time, s_fb).x;
 		sl += vec2(hx - sf.x, hz - sf.x) / 0.25;
@@ -1545,7 +1557,7 @@ void fragment() {
 #ifdef WATER_CLEAR
 	// W17: пена у предметов - где за водой близко лежит геометрия (борт, контейнер, обломок у поверхности):
 	// по разнице глубины кадра и воды; тонкая полоса, шире в шторм
-	if (FRONT_FACING && foam_tex_ready) {
+	if (front_f && foam_tex_ready) {
 		float dc = texture(depth_tex, SCREEN_UV).r;
 		if (dc > 0.0) {
 			vec4 vc = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, dc, 1.0);
@@ -1604,7 +1616,7 @@ void fragment() {
 	bool rt_on = false;
 #ifdef MARINER_ENGINE
 	rt_on = rt_refl_on;
-	if (rt_refl_on && FRONT_FACING) {
+	if (rt_refl_on && front_f) {
 		mat4 rm = mat4(texelFetch(rt_refl_mat, ivec2(0, 0), 0), texelFetch(rt_refl_mat, ivec2(1, 0), 0),
 				texelFetch(rt_refl_mat, ivec2(2, 0), 0), texelFetch(rt_refl_mat, ivec2(3, 0), 0));
 		vec4 rc = rm * vec4(v_world, 1.0);
@@ -1651,7 +1663,10 @@ void fragment() {
 			// Берег (31.12): если накат рисует земля (terra_shore.gdshaderinc), край моря тает широко - под ним та же вода
 			// плёнкой; пена у края остаётся: иначе кромка наката теряла её вместе с водой
 			thin_k = d0 >= 0.99999 ? 1.0 : smoothstep(0.004, thin_depth, vdp);
-			thin_k = max(thin_k, foam * smoothstep(0.004, 0.04, vdp));
+			thin_k = max(thin_k, foam * smoothstep(0.004, max(0.04, 0.7 * thin_depth), vdp));
+			// кромка наката - по слою в самой точке, а не по граням сетки: иначе вода кончалась ломаной линией
+			// (кадр ПК 01.01, шторм); без земли, рисующей накат (thin_depth 0.04), - как было
+			thin_k = min(thin_k, mix(1.0, smoothstep(0.0, thin_depth, run_d), step(0.05, thin_depth)));
 		}
 #ifdef WATER_INLAND
 		// WT3: мягкий урез - по толщине воды под пикселем (путь взгляда до дна x синус угла к воде) и краю меша
@@ -1841,7 +1856,7 @@ void fragment() {
 #ifndef WATER_CLEAR
 	// T1: мелководье у острова (непрозрачный вариант): дно просвечивает - песок через толщу h туда и обратно,
 	// свет толщи - только за дном (LandModel.bottom_transmittance)
-	if (land_rect.w > 1.5 && FRONT_FACING) {
+	if (land_rect.w > 1.5 && front_f) {
 		float lhd = land_local_depth(p);
 		if (lhd < 60.0) {
 			vec3 Tb = exp(-2.0 * land_absorb * max(lhd, 0.0));
@@ -1879,7 +1894,7 @@ void fragment() {
 	// Огни: блик по микрограням волн (GGX). Дальше от камеры - волны мельче пикселя: шероховатость растёт,
 	// блик вытягивается в дорожку к наблюдателю. Яркость - как у самого огня (StormFX/NavLights: восприятие,
 	// а не люксы - иначе огонь за милю не виден), туман гасит.
-	if (pl_count > 0 && FRONT_FACING) {
+	if (pl_count > 0 && front_f) {
 		float NdV = max(dot(N, V), 1e-3);
 		float rough = clamp(water_roughness + dist * 0.00025 + storm * 0.06, 0.04, 0.45);
 		float a2 = rough * rough * rough * rough;
@@ -1918,7 +1933,7 @@ void fragment() {
 #ifdef WATER_CLEAR
 	// SB1.1: тонкая вода у кромки наката и уреза - видно дно, отражение и пена сходят на нет (кромка мягкая; там,
 	// где карта глубины грубее рельефа и плёнка чуть над травой - не пятна)
-	if (FRONT_FACING && thin_k < 0.999) {
+	if (front_f && thin_k < 0.999) {
 		vec3 bot = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
 		ALBEDO *= thin_k;
 		SPECULAR *= sqrt(thin_k);
@@ -1928,7 +1943,7 @@ void fragment() {
 #endif
 	// Снизу (камера под водой): окно Снелла - внутри конуса ~48.6° от вертикали виден свет неба (с Френелем
 	// вода->воздух), снаружи - полное внутреннее отражение толщи; пена снизу - тёмные пятна (закрывает свет).
-	if (!FRONT_FACING && cam_air < 0.5) {
+	if (!front_f && cam_air < 0.5) {
 		vec3 Nd = -N;                                         // нормаль вниз, к камере
 		vec3 Vu = normalize(CAMERA_POSITION_WORLD - v_world);  // к камере (вниз)
 		float ci = clamp(dot(Nd, Vu), 0.0, 1.0);

@@ -130,6 +130,13 @@ static func record() -> Dictionary:
 ## короткая полоска рисовалась белым обрубком на склоне волны (кадры с ПК 31.12: и при 5 точках тоже). У пологого дна
 ## (запись 1:25) точек мало во всех кадрах: там струю показывают вода и брызги.
 const LIP_MIN := 9
+## Рисовать лист струи сеткой. Выключено: в записях настоящий лист живёт ~1 с и ~2 м вдоль гребня и читался серо-белым
+## осколком на склоне (кадры 01.01); струю показывают вода, пена и брызги (CrestSpray).
+var lip_sheet := false:
+	set(v):
+		if v != lip_sheet:
+			lip_sheet = v
+			_built_at = Vector2(INF, INF)
 
 static func lip_for_drawing(lip: PackedFloat32Array, k: int) -> PackedFloat32Array:
 	var out := lip.duplicate()
@@ -212,6 +219,8 @@ static func amp(n: float, p: Vector2, t: float, pk: float) -> float:
 	return clampf(wave_scale(n, p, t) * (1.0 + PEAK_H * pk), 0.55, 1.15)
 
 
+const LAND_MAX := 120.0               ## м: дальше от уреза накат не ищем (ДОПУЩЕНИЕ)
+const LAND_K := 1.15                  ## запас высоты над взбегом
 const SMOOTH := 5                      ## срезов в каждую сторону: сглаживание направления к берегу
 
 ## Линия прибоя: изолиния глубины d_b в квадрате 2R вокруг c (сетка CELL, марширующие квадраты), отрезки сшиты в
@@ -489,6 +498,18 @@ static func shore_dist(depth_fn: Callable, p: Vector2, sh: Vector2) -> float:
 	return XSH_MAX
 
 
+## Расстояние (м) от уреза (x0 м от p по направлению sh) до земли на высоте top над морем, не дальше LAND_MAX: докуда
+## на самом деле добегает накат. По уклону дна у линии (swash_reach) выходило ближе, чем есть, если пляж положе дна, -
+## полоса прибоя и карта кончались раньше воды, и вода обрывалась резкой ломаной линией (кадр ПК 01.01, шторм).
+static func land_reach(depth_fn: Callable, p: Vector2, sh: Vector2, x0: float, top: float) -> float:
+	var x := 0.0
+	while x < LAND_MAX:
+		x += 4.0
+		if float(depth_fn.call(p.x + sh.x * (x0 + x), p.y + sh.y * (x0 + x))) <= -top:
+			return x
+	return LAND_MAX
+
+
 ## SB1: поле фазы системы волн w вокруг cp (сцена; мир = сцена + off): прежнее old, если ещё покрывает (центр
 ## ближе REBUILD_FRAC окна, тот же период и направление), иначе новое - SurfPhase.solve в этом же потоке.
 static func phase_field(depth_fn: Callable, cp: Vector2, w: Dictionary, off: Vector2, old: Dictionary) -> Dictionary:
@@ -564,15 +585,24 @@ static func compute(depth_fn: Callable, cp: Vector2, ws: Array, off := Vector2.Z
 			for q in m:
 				var i: int = run.x + q
 				xs.append(shore_dist(depth_fn, Vector2(all[i * LINE_STRIDE], all[i * LINE_STRIDE + 1]), Vector2(all[i * LINE_STRIDE + 2], all[i * LINE_STRIDE + 3])))
+			var land := PackedFloat32Array()          # м от уреза до высоты, куда достаёт самая высокая волна
+			for q in m:
+				var i: int = run.x + q
+				var bl := i * LINE_STRIDE
+				var b_l := clampf(1.5 * all[bl + 6] * sqrt(maxf(float(w["h0"]), 1e-3) / maxf(float(w["l0"]), 1e-3)), 0.04, 0.2)
+				land.append(land_reach(depth_fn, Vector2(all[bl], all[bl + 1]), Vector2(all[bl + 2], all[bl + 3]), xs[q],
+					LAND_K * runup(hb * 1.6, float(w["t"]), b_l)))
 			for q in m:
 				var i: int = run.x + q
 				var e := smoothstep(0.0, 1.0, clampf(minf(q + 0.5, m - q - 0.5) / TAPER, 0.0, 1.0))
 				var xsh := 0.0
 				var nn := 0
+				var far := 0.0
 				# SB4.1 (шторм: лучи в море - у соседних срезов разная дорога бора до уреза): окно сглаживания - по её длине
 				var sw := clampi(int(xs[q] / 12.0), SMOOTH, 25)
 				for r in range(maxi(q - sw, 0), mini(q + sw + 1, m)):
 					xsh += xs[r]
+					far = maxf(far, xs[r] + land[r])
 					nn += 1
 				xsh /= nn
 				var b := i * LINE_STRIDE
@@ -584,7 +614,7 @@ static func compute(depth_fn: Callable, cp: Vector2, ws: Array, off := Vector2.Z
 					all[b + 4], all[b + 5], 1.0 if q + 1 < m else 0.0, float(run.z),
 					d0.x, d0.y, k0, float(w["t"]),
 					hb * g, db * g, e, slope,
-					chaos, float(si), xsh, xsh + maxf(5.0, swash_reach(hb * g, float(w["t"]), slope) + 3.0),
+					chaos, float(si), xsh, maxf(xsh + maxf(5.0, swash_reach(hb * g, float(w["t"]), slope) + 3.0), far + 3.0),
 					ph.x, ph.y, pw.x, pw.y])
 				cnt += 1
 		sys.append({"h0": w["h0"], "t": w["t"], "l0": w["l0"], "dir": d0, "hb": hb, "db": db, "n": cnt, "chaos": chaos})
@@ -612,7 +642,7 @@ static func compute(depth_fn: Callable, cp: Vector2, ws: Array, off := Vector2.Z
 		var ch := int(sec[b + 17])
 		var back := -(BACK_HB * sec[b + 12] + 5.0)
 		# край полосы (до взбега наката) - строка 4 .w; карта - дальше: мокрый песок выше языков воды (TerraShoreLink)
-		var front: float = sec[b + 18] + 2.0 * (sec[b + 19] - sec[b + 18]) + 5.0
+		var front: float = sec[b + 19] + minf(sec[b + 19] - sec[b + 18], 60.0) + 5.0
 		var linked := sec[b + 6] > 0.5 and s + 1 < n
 		var p1 := Vector2(sec[b + STRIDE], sec[b + STRIDE + 1]) if linked else p
 		var seg := p1 - p
@@ -797,7 +827,7 @@ func _apply(job: Dictionary) -> void:
 		var b := i * STRIDE
 		var ok := sections[b + 7] >= 0.0 and sections[b + 16] < 0.99
 		links.append(1.0 if ok and sections[b + 6] > 0.5 else 0.0)
-	mesh = build_mesh(section_count, int(r["K"]), links)
+	mesh = build_mesh(section_count, int(r["K"]), links) if lip_sheet else null
 	for m in [_mat]:
 		_set_common(m)
 	if r.has("tex_lip"):
@@ -1265,6 +1295,8 @@ func _surf_hu(p: Vector2, t: float) -> Vector3:
 	return o
 
 
+const SWASH_LIP := 0.5                 ## толщина слоя наката на метр высоты до кромки: край тает, а не обрывается
+const SWASH_MIX := 0.04               ## м: на такой разнице слоёв двух систем пена переходит с одной на другую
 const SWASH_TD := 0.75                 ## доля периода: накат не дольше
 
 
@@ -1320,8 +1352,13 @@ func swash(p: Vector2, t: float, g: float) -> Vector2:
 			continue
 		var ew := smoothstep(0.0, 1.0, sc["edge"])
 		var hs := minf(0.35 * rr, 0.5) * lerpf(1.0, 0.45, ph) * smoothstep(0.0, 0.08, ph) * (1.0 - smoothstep(0.85, 1.0, ph)) * ew
-		o.x = maxf(o.x, hs * (1.0 - gg / zt))
+		var lay := minf(hs * (1.0 - gg / zt), SWASH_LIP * (zt - gg) * ew)
 		var edge_f := smoothstep(0.55, 1.0, gg / zt) * (0.9 if ph < 0.5 else 0.6)
 		var lace := 0.4 * smoothstep(0.45, 0.6, ph) * (1.0 - smoothstep(0.85, 1.0, ph)) * (1.0 - gg / zt)
-		o.y = maxf(o.y, maxf(edge_f, lace) * ew)
+		var fm := maxf(edge_f, lace) * ew
+		# две системы волн: кромка одной под слоем другой не видна
+		if c == 0 or o.x <= 0.0:
+			o = Vector2(lay, fm)
+		else:
+			o = Vector2(maxf(o.x, lay), lerpf(o.y, fm, smoothstep(-SWASH_MIX, SWASH_MIX, lay - o.x)))
 	return o

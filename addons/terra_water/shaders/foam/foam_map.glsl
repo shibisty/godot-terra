@@ -81,7 +81,7 @@ layout(push_constant, std430) uniform Level {
 #include "../fft_domain.gdshaderinc"
 #include "../wave_events.gdshaderinc"
 #include "../land/land_depth.gdshaderinc"
-// SB3: функции прибоя - общий файл с шейдером моря (униформы - поля буфера); метка версии surf.gdshaderinc: sb5m3
+// SB3: функции прибоя - общий файл с шейдером моря (униформы - поля буфера); метка версии surf.gdshaderinc: sb5m5
 // (правка включаемого файла не переимпортирует этот - менять метку)
 #define SURF_GLSL
 #define surf_on (P.surf.z > 0.5)
