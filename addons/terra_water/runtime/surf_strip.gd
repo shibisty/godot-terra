@@ -47,8 +47,10 @@ func _ready() -> void:
 	custom_aabb = AABB(Vector3(-1e6, -1e4, -1e6), Vector3(2e6, 2e4, 2e6))
 	_mat_f = ShaderMaterial.new()
 	_mat_f.shader = load("res://addons/terra_water/shaders/ocean_fft_surf.gdshader")
+	_mat_f.render_priority = OceanSurface.PRIORITY
 	_mat_fc = ShaderMaterial.new()
 	_mat_fc.shader = load("res://addons/terra_water/shaders/ocean_fft_surf_clear.gdshader")
+	_mat_fc.render_priority = OceanSurface.PRIORITY
 	set_quality(quality)
 	visible = false
 	process_priority = 50        # после сетки моря (OceanSurface) - её униформы этого кадра

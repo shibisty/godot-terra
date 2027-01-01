@@ -8,6 +8,8 @@ extends MeshInstance3D
 ## Terra: узел - внутренний ребёнок TerraOcean (top_level: море выровнено по миру, не по узлу-владельцу); судно
 ## (сухие объёмы, пена у борта), ближняя сетка, волновые частицы и прибой - крючки (near, waves, surf), порт позже.
 
+const PRIORITY := -3                  ## море рисуется раньше прочего прозрачного: язык волны, брызги - поверх него
+
 ## Сетка (OceanGrid.make без массивов): quality, px, s_min, c, widths, verts, tris.
 var grid: Dictionary = {}
 ## W8, отладка (WeatherSim, клавиша I): 0 - выкл, 1 - уровни цветом, 2 - каркас, 3 - оба.
@@ -65,6 +67,7 @@ func _ready() -> void:
 	for path in ["res://addons/terra_water/shaders/ocean.gdshader", "res://addons/terra_water/shaders/ocean_fft.gdshader", "res://addons/terra_water/shaders/ocean_fft_clear.gdshader"]:
 		var m := ShaderMaterial.new()
 		m.shader = load(path)
+		m.render_priority = PRIORITY
 		if path == "res://addons/terra_water/shaders/ocean.gdshader":
 			# бегущие карты нормалей - только у запасного Герстнера (без GPU/FFT); у FFT рябь - каскад c3 (W23)
 			m.set_shader_parameter("detail_normal_a", na)

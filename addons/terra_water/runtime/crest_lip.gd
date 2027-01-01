@@ -63,6 +63,7 @@ func _init() -> void:
 func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
+	_mat.render_priority = OceanSurface.PRIORITY + 1      # после моря (край прозрачен), до брызг
 	material_override = _mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible = false
@@ -98,6 +99,12 @@ func _process(_delta: float) -> void:
 	var ft := OceanSurface.foam_texture()
 	if ft != null:
 		_mat.set_shader_parameter("foam_tex", ft)
+	_mat.set_shader_parameter("disp_on", waves and ocean.fft.disp_texture != null)
+	if waves and ocean.fft.disp_texture != null:
+		_mat.set_shader_parameter("disp_tex", ocean.fft.disp_texture)
+		_mat.set_shader_parameter("disp_tile", Vector3(OceanFFT.TILE[0], OceanFFT.TILE[1], OceanFFT.TILE[2]))
+	if c.has("tex"):
+		_mat.set_shader_parameter("curl_tex", c["tex"])
 	if c.has("lip_tex"):
 		_mat.set_shader_parameter("lip_tex", c["lip_tex"])
 	visible = true

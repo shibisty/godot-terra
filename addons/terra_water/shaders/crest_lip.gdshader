@@ -5,7 +5,9 @@ shader_type spatial;
 // водой) на время среза (как у воды: начало на линии центра + |поперёк| / скорость обрушения), место - гребень 0
 // пакета сейчас. Смещение от профиля пакета - с долей w (сила пакета × фронт × есть ли язык × таяние): w -> 0 -
 // язык ложится на профиль пакета и прячется в воде. Нормаль - слева от хода по дуге (наружу), обе стороны.
-render_mode world_vertex_coords, cull_disabled, depth_draw_opaque, diffuse_burley, specular_schlick_ggx;
+render_mode world_vertex_coords, cull_disabled, depth_draw_always, diffuse_burley, specular_schlick_ggx;
+
+#include "res://addons/terra_water/shaders/fft_domain.gdshaderinc"
 
 uniform vec4 rogue_a = vec4(0.0);       // как в rogue.gdshaderinc: (ход x, z, k, omega)
 uniform vec4 rogue_b = vec4(0.0);       // (центр пакета x, z, амплитуда с ростом, фаза)
@@ -18,7 +20,7 @@ uniform float ocean_time = 0.0;
 uniform float sea_level = 0.0;
 uniform vec3 water_col : source_color = vec3(0.02, 0.09, 0.11);
 uniform vec3 foam_col : source_color = vec3(0.86, 0.9, 0.92);
-uniform vec3 sss_col : source_color = vec3(0.05, 0.42, 0.38);
+uniform vec3 sss_col : source_color = vec3(0.035, 0.37, 0.365);
 uniform vec3 fx_sun_col = vec3(1.0);   // Terra: свет - от TerraOcean.light_params (не глобальная униформа)
 uniform vec3 fx_sun_dir = vec3(0.3, 0.6, -0.75);
 uniform vec3 fx_amb_col = vec3(0.5, 0.55, 0.6);
@@ -27,6 +29,13 @@ uniform sampler2DArray wave_tex : filter_linear_mipmap, repeat_enable;   // на
 uniform vec4 wave_tile = vec4(23.0, 5.3, 0.0, 0.0);                       // плитки каскадов 2 и 3, м; есть ли они
 uniform sampler2D foam_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 
+uniform sampler2D curl_tex : filter_linear, repeat_disable;               // вода под языком (rogue.gdshaderinc: rogue_curl_tex)
+uniform sampler2DArray disp_tex : filter_linear_mipmap, repeat_enable;   // смещения каскадов моря: язык качается на той же воде
+uniform vec3 disp_tile = vec3(631.0, 113.0, 23.0);
+uniform bool disp_on = false;
+
+varying float v_up;      // м: язык над водой под ним (0 - лежит на ней)
+varying float v_valid;   // точка - язык (1) или спрятана
 varying vec2 v_uv;       // место на листе: вдоль гребня и по дуге, м
 varying vec3 v_wn;       // нормаль листа, мир
 varying float v_foam;
@@ -57,6 +66,34 @@ vec3 lip_point(float kk, float f, float lam, float sl0, float sc, float w, out f
 	return vec3(x, y, 0.0);
 }
 
+// вода под точкой x (м от гребня): профиль пакета и подъём записи - как у сетки моря
+float sea_profile(float x, float a, float f, float lam, float w) {
+	float k = rogue_a.z;
+	float xi = x;
+	for (int i = 0; i < 3; i++) {
+		xi = x + rogue_c.z * a * sin(k * xi);
+	}
+	float v = clamp((f + 0.5) / rogue_e.y, 0.5 / rogue_e.y, 1.0 - 0.5 / rogue_e.y);
+	return g_height(x, a, k, rogue_c.z) + textureLod(curl_tex, vec2(xi / lam + 0.5, v), 0.0).g * lam * w;
+}
+
+// высота ветровых волн моря в точке мира (каскады 0-2; сетка моря сдвинута по горизонтали - ищем, чья вода здесь)
+float sea_waves(vec2 xz, float spacing) {
+	vec2 q = xz;
+	float y = 0.0;
+	for (int it = 0; it < 3; it++) {
+		vec3 d = vec3(0.0);
+		for (int c = 0; c < 3; c++) {
+			vec3 s = textureLod(disp_tex, vec3(fft_dom(q, c) / disp_tile[c], float(c)), max(log2(spacing * 256.0 / disp_tile[c]), 0.0)).xyz;
+			s.xz = fft_back(s.xz, c);
+			d += s;
+		}
+		q = xz - d.xz;
+		y = d.y;
+	}
+	return y;
+}
+
 void vertex() {
 	float sc = VERTEX.x;
 	float kk = VERTEX.y;
@@ -81,7 +118,12 @@ void vertex() {
 	vec2 t = pp.xy - pm.xy;
 	vec2 ns = normalize(vec2(-t.y, t.x) + vec2(0.0, 1e-5));    // слева от хода по дуге - наружу
 	vec2 xz = dir * (s_crest + p.x) + perp * (dot(rogue_b.xy, perp) + sc);
-	VERTEX = vec3(xz.x, sea_level + p.y, xz.y);
+	float a_here = rogue_b.z * exp(-0.5 * ((sl0 + p.x) * (sl0 + p.x) / (rogue_c.x * rogue_c.x) + sc * sc / (rogue_c.y * rogue_c.y)));
+	v_up = p.y - sea_profile(p.x, a_here, f, lam, w);
+	v_valid = valid;
+	// язык был гладким поверх взволнованной воды: она то закрывала его край, то открывала - рваный стык (кадр ПК 01.01)
+	float wy = disp_on ? sea_waves(xz, max(lam / 96.0, 0.5)) : 0.0;
+	VERTEX = vec3(xz.x, sea_level + p.y + wy, xz.y);
 	NORMAL = normalize(vec3(dir.x * ns.x, ns.y, dir.y * ns.x));
 	// длина дуги от корня листа - ломаной из 8 отрезков: рисунок не сжимается там, где точки записи гуще
 	float arc = 0.0;
@@ -115,9 +157,18 @@ void fragment() {
 	ALBEDO = mix(water_col, foam_col, fo);
 	ROUGHNESS = mix(0.06, 0.85, fo);
 	SPECULAR = 0.5;
+	// у воды язык сходит в неё, а не кончается резом
+	ALPHA = smoothstep(0.0005, 0.008, v_up / rogue_e.x) * smoothstep(0.5, 0.95, v_valid);
+	// вершина струи рвётся в пену и брызги: ровный обрез листа читался плитой (ДОПУЩЕНИЕ: порог по рисунку пены)
+	float torn = 0.5 * texture(foam_tex, v_uv / 7.0).r + 0.5 * texture(foam_tex, v_uv / 2.3 + vec2(0.41, 0.17)).r;
+	ALPHA *= mix(1.0, smoothstep(0.32, 0.55, torn), smoothstep(0.3, 0.8, v_foam));
+	ALPHA *= 1.0 - smoothstep(0.62, 0.86, abs(v_uv.x) / rogue_c.y);      // концы сетки вдоль гребня (0.9 ширины фронта) - не столбиком
+	if (ALPHA < 0.01) {
+		discard;
+	}
 	// на просвет: тонкий язык против солнца светится бирюзой
 	vec3 vdir = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz);
 	float back = pow(max(dot(vdir, normalize(fx_sun_dir)), 0.0), 3.0);
 	// и рассеянным светом неба, как язык прибоя (surf_breaker): без него лист был серым, а изнутри трубы чёрным
-	EMISSION = sss_col * (fx_sun_col * back * 0.8 + fx_amb_col * 0.35) * (1.0 - fo);
+	EMISSION = sss_col * (fx_sun_col * back * 0.8 + fx_amb_col * 0.7) * (1.0 - fo);
 }

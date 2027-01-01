@@ -209,12 +209,15 @@ void fragment() {
 		a = 0.0;
 		for (float l = 0.0; l < LANES; l += 1.0) {
 			float h1 = fract(v_seed * 13.7 + l * 0.618);
-			float h2 = fract(v_seed * 7.3 + l * 0.414);
 			float cx = (h1 * 2.0 - 1.0) * 0.75;
-			float hw = 1.0 / LANES;
-			float lx = 1.0 - smoothstep(0.3 * hw, hw, abs(q.x - cx));
-			float ly = 1.0 - smoothstep(0.4 + 0.5 * h2, 1.0, abs(q.y + (h2 - 0.5) * 0.4));
-			a = max(a, lx * ly);
+			float h3 = fract(v_seed * 29.1 + l * 0.732);
+			float h4 = hash12(vec2(v_seed * 97.0, l * 7.1 + 3.0));
+			// каждая капля - свой короткий вытянутый овал вразброс по горсти: ровные штрихи во всю длину читались
+			// вблизи пучком белых палочек (кадр ПК 01.01)
+			float hw = (0.55 + 0.45 * h3) / LANES;
+			float hl = 0.22 + 0.2 * h1;
+			vec2 e = vec2((q.x - cx) / hw, (q.y - (h4 * 2.0 - 1.0) * (1.0 - hl)) / hl);
+			a = max(a, 1.0 - smoothstep(0.25, 1.0, dot(e, e)));
 		}
 	}
 	// мягко о геометрию: гаснет, подходя к поверхности за частицей
