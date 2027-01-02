@@ -22,6 +22,7 @@ var noise_scale := 1.0 / 8.0               ## 1/м: клубы ~ 2 м (повт�
 var erosion := 0.9                         ## край клубов
 var detail := 0.45                         ## мелкие клубы
 var octaves := 3
+var relief := 0.0                          ## 0..1: складки и впадины темнее (0 - как у взвеси от судна)
 var albedo := 0.98
 var phase_g := 0.6
 var wind := Vector3(0.3, 0.08, 0.1)        ## м/с: рисунок клубов плывёт
@@ -167,7 +168,7 @@ func _render_callback(callback_type: int, render_data: RenderData) -> void:
 	f.append_array([hs.x, hs.y, size.x, size.y])
 	var sc := sea_tint()
 	f.append_array([sc.r, sc.g, sc.b, sea_level])
-	f.append_array([sea_height, sea_mass_r, 0.0, 0.0])
+	f.append_array([sea_height, sea_mass_r, relief, 0.0])
 	var b := f.to_byte_array()
 	_rd.buffer_update(_ubo, 0, b.size(), b)
 	for v in rsb.get_view_count():

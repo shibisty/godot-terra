@@ -132,8 +132,8 @@ func _process(delta: float) -> void:
 		_update_fx(w, cam, run)
 
 
-const SUN_K := 0.35                    ## доля прямого света во взвеси
-const SKY_K := 0.75                    ## доля света неба
+const SUN_K := 0.26                    ## доля прямого света во взвеси
+const SKY_K := 0.5                    ## доля света неба
 
 
 func _update_fx(w: DenseSpray, cam: Camera3D, run: bool) -> void:
@@ -148,14 +148,16 @@ func _update_fx(w: DenseSpray, cam: Camera3D, run: bool) -> void:
 	e.sun_dir = (lp[0] as Vector3).normalized()
 	# Свет: рассеяние в толще (октавы) складывается к ~1.9 света солнца, а белая матовая поверхность под тем же
 	# солнцем даёт в среднем ~0.7: стена брызг выходила сплошным белым пятном без складок (кадр ПК 31.12). Доли
-	# подобраны, чтобы густая взвесь была не ярче пены моря рядом (ДОПУЩЕНИЕ)
+	# подобраны, чтобы густая взвесь была не ярче пены моря рядом (ДОПУЩЕНИЕ); 01.01 - ниже: упор в белое съедал складки
 	e.sun_col = (lp[1] as Color) * SUN_K
 	var am: Color = lp[2]
 	e.sky_top = am * SKY_K
 	e.sky_bottom = am * SKY_K * 0.35
 	e.sea_level = ocean.sea_level
 	var k := w.cell / 0.5                        # клубы, цвет моря, непрозрачность - стенд сделан при клетке 0.5 м
-	e.noise_scale = 1.0 / (8.0 * k)
+	e.noise_scale = 1.0 / (4.5 * k)              # клубы мельче, чем у судна: облако волны - из многих клубов
+	e.relief = 1.0
+	e.detail = 0.6
 	e.sigma = 2.5 / k
 	e.sea_height = 3.0 * k
 	e.sea_mass_r = 3.0 * k
@@ -249,7 +251,7 @@ func _rogue_curl_source(splash: bool, sc: float, s_crest: float, c: Vector2, lam
 		if a.w < 0.25 or b.w < 0.05:
 			return
 		var v := (Vector3(b.x, b.y, b.z) - Vector3(a.x, a.y, a.z)) / 0.05
-		_launch(rogue_win, Vector3(a.x, a.y, a.z), v, r0 * _rng.randf_range(0.8, 1.4), 9.0 * a.w, 1.1, 0.12 * hgt)
+		_launch(rogue_win, Vector3(a.x, a.y, a.z), v, r0 * _rng.randf_range(0.85, 1.35), 5.0 * a.w, 1.1, 0.12 * hgt)
 		stats["rogue"] += 1
 		return
 	var tr := (t - ocean.rogue_curl_t0 - absf(sc) / maxf(cph * 0.6, 0.1)) * ocean.rogue_curl_time_scale()
