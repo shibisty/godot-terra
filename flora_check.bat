@@ -2,8 +2,8 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-rem Проверка растений и камней: импорт, тесты test_flora и девять кадров стенда в папке shots (flora_*.png).
-rem Сначала один раз собрать библиотеку - particles_native.bat. Журнал - flora_check_run.txt. Окно откроется девять
+rem Проверка растений и камней: импорт, тесты test_flora и одиннадцать кадров стенда в папке shots (flora_*.png).
+rem Сначала один раз собрать библиотеку - particles_native.bat. Журнал - flora_check_run.txt. Окно откроется одиннадцать
 rem раз и закроется само.
 set GODOT=%~dp0..\godot\mariner\bin\godot.windows.editor.x86_64.console.exe
 if not exist shots mkdir shots
@@ -23,6 +23,8 @@ call :shot shrubs 0.40 clear
 call :shot herbs 0.50 clear
 call :shot meadow 0.49 clear
 call :shot meadow 0.05 snow
+call :shot forest 0.50 clear
+call :shot glade 0.80 clear
 echo [%TIME%] end
 findstr /C:"passed" /C:"FAIL" /C:"SCRIPT ERROR" /C:"Parse Error" /C:"SHADER ERROR" /C:"TERRA_" /C:"exit code" flora_check_run.txt
 pause

@@ -10,6 +10,7 @@ signal built
 
 ## Высота дерева на экране, пикселей, ниже которой — следующий уровень детализации; ниже последнего — не рисуется.
 const LOD_PIXELS := Vector3(500.0, 176.0, 11.7)
+const FAR_BUDGET := 0.14                ## доля треугольников уровня 2 у четвёртого уровня
 const CHECK := 0.5                      ## как часто сверять угол обзора камеры, с
 
 @export_enum("pine") var species := "pine":
@@ -71,6 +72,7 @@ const CHECK := 0.5                      ## как часто сверять уг
 		force_lod = v
 		_ranges()
 
+var far_mesh := false                   ## построить и четвёртый уровень, для леса вдали (TerraForest)
 var stats := {}                         ## итоги генератора: height, crown_radius, trunk_radius, tris, …
 var problem := ""
 
@@ -126,7 +128,7 @@ func building() -> bool:
 
 
 func _key() -> String:
-	return str([species, snappedf(age, 0.001), snappedf(health, 0.001), death if health < 0.7 else 0, seed, mutation, snappedf(moss, 0.01), bark_material, leaf_material])
+	return str([species, snappedf(age, 0.001), snappedf(health, 0.001), death if health < 0.7 else 0, seed, mutation, snappedf(moss, 0.01), bark_material, leaf_material, far_mesh])
 
 
 func _start() -> void:
@@ -150,14 +152,17 @@ func _start() -> void:
 	_task_key = key
 	_result = []
 	var out := _result
-	var args := [age, health, seed, {"death": death, "mutation": mutation}]
+	var args := [age, health, seed, {"death": death, "mutation": mutation}, far_mesh]
 	_task = WorkerThreadPool.add_task(func() -> void: _generate(sp, args, out), false, "Terra: дерево")
 
 
 ## Рабочий поток: формы трёх уровней и атласы листвы.
 static func _generate(sp: Dictionary, a: Array, out: Array) -> void:
-	for lod in 3:
-		var raw := TerraFloraLab.generate_raw(sp, a[0], a[1], a[2], lod, a[3])
+	for lod in 4 if a[4] else 3:
+		var o: Dictionary = a[3]
+		if lod == 3:
+			o = o.merged({"budget_k": FAR_BUDGET})
+		var raw := TerraFloraLab.generate_raw(sp, a[0], a[1], a[2], mini(lod, 2), o)
 		TerraFloraLab.prewarm_textures(sp, raw)
 		out.append(raw)
 
@@ -193,7 +198,7 @@ func _finish() -> void:
 			problem = "генератор не построил дерево"
 			push_warning("TerraTree: " + problem)
 			return
-		b.meshes.append(TerraFloraLab.build_mesh(raw, materials(sp, raw, lod, {"age": age, "vitality": health, "death": death,
+		b.meshes.append(TerraFloraLab.build_mesh(raw, materials(sp, raw, mini(lod, 2), {"age": age, "vitality": health, "death": death,
 			"seed": seed, "moss": moss, "bark": bark_material, "leaf": leaf_material})))
 		if lod == 0:
 			b.stats = raw["stats"]
@@ -270,18 +275,55 @@ func _ranges() -> void:
 
 ## Разложить уровни mis предмета размером H, м, по дальности. Границу и плавный переход ведёт шейдер
 ## (flora_lod.gdshaderinc), движок лишь отсекает то, что заведомо не видно.
-static func spread(mis: Array, H: float, vk: float, px: Vector3, only := -1, size := 0.0) -> void:
-	var k := H * vk
-	var e := [0.0, k / px.x, k / px.y, k / px.z]
+static func spread(mis: Array, H: float, vk: float, px: Vector3, only := -1) -> void:
 	for i in 3:
-		var mi: GeometryInstance3D = mis[i]
-		mi.visible = only < 0 or only == i
-		var b0 := _band(e[i])
-		var b1 := _band(e[i + 1])
-		# запас: движок меряет дальность до середины коробки, шейдер — до корня (size — полразмера куртины)
-		mi.visibility_range_begin = 0.0 if only >= 0 or i == 0 else maxf(0.0, e[i] - b0 - H - size)
-		mi.visibility_range_end = 0.0 if only >= 0 else e[i + 1] + b1 + H + size
-		mi.set_instance_shader_parameter(&"lod_range", Vector4.ZERO if only >= 0 else Vector4(e[i], e[i + 1], b0, b1))
+		mis[i].visible = only < 0 or only == i
+		span(mis[i], edge(H, vk, px, i - 1), edge(H, vk, px, i), H, 0.0, only >= 0)
+
+
+## Дальность, на которой уровень lod предмета размером H сменяется следующим, м.
+static func edge(H: float, vk: float, px: Vector3, lod: int) -> float:
+	return 0.0 if lod < 0 else H * vk / px[lod]
+
+
+## Показывать сетку предмета размером H от from до to, м; always — всегда.
+static func span(mi: GeometryInstance3D, from: float, to: float, H: float, size := 0.0, always := false) -> void:
+	cull(mi, from, to, H, size, always)
+	mi.set_instance_shader_parameter(&"lod_range", _lod_range(from, to, always))
+
+
+static func _lod_range(from: float, to: float, always := false) -> Vector4:
+	return Vector4.ZERO if always else Vector4(from, to, _band(from), _band(to))
+
+
+## Запас отсечения: движок меряет дальность до середины коробки, шейдер — до корня (size — полразмера куртины).
+static func cull(mi: GeometryInstance3D, from: float, to: float, H: float, size := 0.0, always := false) -> void:
+	mi.visibility_range_begin = 0.0 if always or from <= 0.0 else maxf(0.0, from - _band(from) - H - size)
+	mi.visibility_range_end = 0.0 if always else to + _band(to) + H + size
+
+
+static var _shared_shaders := {}
+
+
+## Дальности уровня — у материалов сетки, а не у каждой сетки в сцене (LOD_SHARED в flora_lod.gdshaderinc): для
+## сеток, которых в сцене тысячи. Задаёт их span_mesh.
+static func share_lod(mesh: Mesh) -> void:
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i) as ShaderMaterial
+		if m == null or m.shader in _shared_shaders.values():
+			continue
+		if not _shared_shaders.has(m.shader):
+			var sh := Shader.new()
+			sh.code = m.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define LOD_SHARED")
+			_shared_shaders[m.shader] = sh
+		m.shader = _shared_shaders[m.shader]
+
+
+static func span_mesh(mesh: Mesh, from: float, to: float, always := false) -> void:
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i) as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter(&"lod_range", _lod_range(from, to, always))
 
 
 ## Полуширина полосы перехода на дальности d, м (доля — как в старой Terra).

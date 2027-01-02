@@ -27,8 +27,11 @@ const MEADOW := [["grass_meadow", Vector2(0, 0), Vector2(36, 30), 0.0], ["daisy"
 	["cattail", Vector2(11, -7), Vector2(7, 4), 0.0], ["bracken", Vector2(-13, 3), Vector2(5, 6), 0.0]]
 const WX := {"clear": [0.0, 0.0, 0.0, 0.0], "wet": [0.9, 0.0, 0.0, 0.0], "dry": [0.0, 0.9, 0.0, 0.0], "ice": [0.0, 0.0, 0.85, 0.0], "snow": [0.0, 0.0, 0.2, 0.75]}
 const WX_NAMES := {"clear": "ясно", "wet": "мокро", "dry": "сухо", "ice": "лёд", "snow": "снег"}
-const VIEWS := ["species", "ages", "health", "stones", "bark", "leaf", "far", "shrubs", "herbs", "meadow"]
+const VIEWS := ["species", "ages", "health", "stones", "bark", "leaf", "far", "shrubs", "herbs", "meadow", "forest", "glade"]
 const GAP := 13.0
+## Лес стоит на плоскости поодаль; PLACE — какое место мира правил он показывает (опушка широколиственного леса у луга).
+const FOREST := Vector3(0.0, 0.0, -460.0)
+const PLACE := Vector3(200.0, 0.0, -400.0)
 
 var cam: TerraFlyCamera
 var hub: TerraFloraHub
@@ -36,6 +39,7 @@ var season := 0.55
 var wx := "clear"
 var wind := 3.0
 var _view := 0
+var _forest: TerraForest
 var _things: Array[Node3D] = []
 var _label: Label
 
@@ -180,6 +184,18 @@ func _look() -> void:
 			cam.look_at_from_position(Vector3(0.0, 2.7, 288.4), Vector3(0.0, 0.6, 277.5))
 		"meadow":
 			cam.look_at_from_position(Vector3(1.0, 1.6, 375.5), Vector3(-0.5, 0.7, 362.0))
+		"forest", "glade":
+			# лес растёт, только когда на него смотрят: сотня сеток строится не сразу
+			if _forest == null:
+				_forest = TerraForest.new()
+				_forest.position = FOREST - PLACE
+				_forest.area = Rect2(PLACE.x - 160.0, PLACE.z - 160.0, 320.0, 320.0)
+				add_child(_forest)
+				_things.append(_forest)
+			if VIEWS[_view] == "forest":
+				cam.look_at_from_position(FOREST + Vector3(45.0, 1.7, 0.0), FOREST + Vector3(75.0, 3.0, -12.0))
+			else:
+				cam.look_at_from_position(FOREST + Vector3(-62.0, 2.2, 8.0), FOREST + Vector3(0.0, 6.0, -6.0))
 		"bark":
 			cam.look_at_from_position(Vector3(-4.6, 1.9, 3.2), Vector3(-6.5, 1.7, 0.0))
 		"leaf":
@@ -199,7 +215,8 @@ func _process(_dt: float) -> void:
 		if t.call(&"building"):
 			left += 1
 	var text := "%s · погода: %s · ветер %.0f м/с" % [TerraFloraLab.MONTHS[clampi(int(season * 12.0), 0, 11)], WX_NAMES.get(wx, wx), wind]
-	text += " · %d кадр/с" % Engine.get_frames_per_second()
+	if _env("TERRA_SHOT") == "":
+		text += " · %d кадр/с" % Engine.get_frames_per_second()
 	if left > 0:
 		text += " · растёт: %d" % left
 	if hub.bake.busy:
@@ -226,6 +243,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_look()
 		KEY_R:
 			for t in _things:
+				if t is TerraForest:
+					continue
 				t.set(&"seed", int(t.get(&"seed")) + 100)
 	_apply()
 

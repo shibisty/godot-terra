@@ -9,7 +9,7 @@ extends RefCounted
 ## Всё, кроме build_mesh и текстур, можно звать из рабочего потока.
 
 const FILES := ["res://addons/terra_flora/presets/trees.json", "res://addons/terra_flora/presets/shrubs.json",
-	"res://addons/terra_flora/presets/herbs.json"]
+	"res://addons/terra_flora/presets/herbs.json", "res://addons/terra_flora/presets/debris.json"]
 
 ## Типы цветов (flowers.type): цветки с лепестками (яблоня), свеча (каштан, сирень), серёжка (дуб, берёза, ива),
 ## объёмная головка — лепестки вокруг середины (роза, ромашка).
@@ -70,11 +70,12 @@ static func is_herb(sp: Dictionary) -> bool:
 	return str(sp.get("form", "tree")) == "herb"
 
 
-## Имена пород: трав или деревьев и кустов.
+## Имена пород: трав или деревьев и кустов (и валежника с пнями).
 static func names(herbs: bool) -> PackedStringArray:
 	var out := PackedStringArray()
 	for id: String in presets():
-		if is_herb(spec(id)) == herbs:
+		var sp := spec(id)
+		if is_herb(sp) == herbs and str((sp.get("debris", {}) as Dictionary).get("type", "")) != "rock":      # валуны строит TerraStone
 			out.append(id)
 	return out
 
@@ -266,7 +267,7 @@ static func tris_budget(lod: int, H: float) -> int:
 
 
 ## Сгенерировать: {bark, leaves, flowers, fruits — поверхности, stats, params, limb_lines, root_lines} в бюджете LOD.
-## opts: {"death", "mutation", "ground", "obstacles", "budget_k" — бюджет LOD 0 ×, "no_budget", "full_cards"}.
+## opts: {"death", "mutation", "ground", "obstacles", "budget_k" — бюджет ×, "no_budget", "full_cards"}.
 static func generate_raw(sp: Dictionary, age: float, vitality: float, seed: int, lod := 0, opts := {}) -> Dictionary:
 	var core := native()
 	if core == null or sp.is_empty():
@@ -277,6 +278,10 @@ static func generate_raw(sp: Dictionary, age: float, vitality: float, seed: int,
 		# у травы бюджета нет: генератор сам берёт на дальних LOD ленты реже и шире
 		if lod == 2:
 			d["fruit_scale"] = 1.0
+		# стебель в миллиметры толщиной: граней и колец — на ступень меньше (bark_r — радиусы ступеней трубки), вдали — три грани
+		d["bark_r"] = PackedFloat32Array([0.006, 0.0, 0.0] if lod == 0 else [9.0, 9.0, 0.0])
+		if lod > 0:
+			d["radial_max"] = 3
 		var h: Dictionary = core.call("plant_generate", d)
 		h["params"] = d
 		return h
@@ -312,7 +317,7 @@ static func generate_raw(sp: Dictionary, age: float, vitality: float, seed: int,
 		r = core.call("plant_generate", d)
 	# 2) треугольники по поверхностям (opts.no_budget — без: проверки генератора, полная сетка)
 	if not bool(opts.get("no_budget", false)):
-		r = _fit_tris(core, d, r, sp, lod, float(opts.get("budget_k", 1.0)) if lod == 0 else 1.0)
+		r = _fit_tris(core, d, r, sp, lod, float(opts.get("budget_k", 1.0)))
 	d.erase("count_only")
 	# карточки листвы по форме — четырёхугольник вокруг закрытого в варианте атласа (того, что возьмут материалы)
 	if not bool(opts.get("full_cards", false)):
@@ -566,7 +571,7 @@ static func leaf_atlas(sp: Dictionary, cell := LEAF_CELL, k := 1.0, twigs := fal
 			var ni := Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, nd)
 			ni.generate_mipmaps()
 			ntex = ImageTexture.create_from_image(ni)
-	return _leaf_atlas_finish(img, ntex, key, twigs)
+	return _leaf_atlas_finish(img, ntex, key, twigs, fo)
 
 
 ## Признаки атласа листвы по k (во сколько раз карточка крупнее; ступени — как у кэша атласов): листьев / кистей
@@ -595,6 +600,8 @@ static func _leaf_atlas_fo(sp: Dictionary, k: float, twigs: bool) -> Dictionary:
 
 ## Картинка атласа 2×2 (RGBA8, сторона 2 · cell; серая, A — силуэт) по признакам fo — любой поток.
 static func _leaf_atlas_image(fo: Dictionary, cell: int, twigs: bool) -> Image:
+	if twigs:
+		return twig_atlas(fo, cell)
 	var core := native()
 	var img := Image.create(cell * 2, cell * 2, false, Image.FORMAT_RGBA8)
 	var base := Color(0.62, 0.62, 0.62)     # серый — цвет даёт шейдер (живой / сухой / мёртвый)
@@ -613,8 +620,7 @@ static func _leaf_atlas_image(fo: Dictionary, cell: int, twigs: bool) -> Image:
 				int(fo.get("sprays", 0)), base, 17 + i * 31)
 		else:
 			w = cell
-			data = core.call("plant_leaf_card_ex", w, h, {"cluster": int(fo.get("cluster", 1)), "twigs": float(fo.get("twigs", 0.0)),
-				"aspect": float(fo.get("aspect", 0.6)), "tip": float(fo.get("tip", 0.6)),
+			data = core.call("plant_leaf_card_ex", w, h, {"cluster": int(fo.get("cluster", 1)), "aspect": float(fo.get("aspect", 0.6)), "tip": float(fo.get("tip", 0.6)),
 				"serration": float(fo.get("serration", 0.3)), "lobes": int(fo.get("lobes", 0)),
 				"lobe_depth": float(fo.get("lobe_depth", 0.0)), "leaflets": int(fo.get("leaflets", 0)),
 				"color": base, "seed": 23 + i * 37, "veins": float(fo.get("veins", 0.7)),
@@ -630,23 +636,99 @@ static func _leaf_atlas_image(fo: Dictionary, cell: int, twigs: bool) -> Image:
 	return img
 
 
-static func _leaf_atlas_finish(img: Image, ntex: Texture2D, key: String, twigs: bool) -> Texture2D:
+## Голые веточки зимы, 2×2 (A — силуэт): ветвление от низа к краям карточки. Вдали штрих тоньше точки рвался бы в
+## пунктир, поэтому каждый мип-уровень нарисован заново: штрих не тоньше TWIG_TEXELS, самых мелких веточек нет.
+## Веточек на карточке тогда занято больше — карточек с ними шейдер оставляет меньше (twig_cover).
+const TWIG_TEXELS := 1.25
+const TWIG_LEVELS := 7
+
+
+static func twig_atlas(fo: Dictionary, cell: int) -> Image:
+	var depth := 3 if int(fo.get("cluster", 1)) > 8 else 2
+	depth = mini(depth, 3 if cell >= 128 else 2 if cell >= 48 else 1 if cell >= 12 else 0)
+	var out := PackedByteArray()
+	out.resize(cell * cell * 16)
+	out.fill(158)
+	for i in range(3, out.size(), 4):
+		out[i] = 0
+	for q in 4:
+		var segs: Array = []
+		_twig_branch(segs, 23 + q * 37, Vector2(0.5, 0.99), 0.0, 0.92, depth, float(fo.get("twigs", TWIG_STROKE)) / 256.0)
+		for s: Array in segs:
+			var a: Vector2 = s[0] * cell
+			var b: Vector2 = s[1] * cell
+			var half := maxf(float(s[2]) * cell, TWIG_TEXELS) * 0.5
+			var m := half + 1.0
+			for y in range(maxi(0, int(minf(a.y, b.y) - m)), mini(cell, int(maxf(a.y, b.y) + m) + 1)):
+				# только пиксели у отрезка: его промежуток на этой строке
+				var x0 := minf(a.x, b.x)
+				var x1 := maxf(a.x, b.x)
+				if absf(b.y - a.y) > 1.0:
+					var t0 := clampf((y - m - a.y) / (b.y - a.y), 0.0, 1.0)
+					var t1 := clampf((y + 1.0 + m - a.y) / (b.y - a.y), 0.0, 1.0)
+					x0 = lerpf(a.x, b.x, t0)
+					x1 = lerpf(a.x, b.x, t1)
+				for x in range(maxi(0, int(minf(x0, x1) - m)), mini(cell, int(maxf(x0, x1) + m) + 1)):
+					var c := Vector2(x + 0.5, y + 0.5)
+					var k := clampf(half + 0.5 - c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)), 0.0, 1.0)
+					var i := (((q / 2) * cell + y) * cell * 2 + (q % 2) * cell + x) * 4 + 3
+					out[i] = maxi(out[i], int(k * 255.0))
+	return Image.create_from_data(cell * 2, cell * 2, false, Image.FORMAT_RGBA8, out)
+
+
+## Побег и его боковые. Случайность — от места в ветвлении: у уровней с разной глубиной общие веточки совпадают.
+static func _twig_branch(segs: Array, seed: int, from: Vector2, ang: float, length: float, depth: int, w: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	if segs.is_empty():
+		ang = rng.randf_range(-0.08, 0.08)
+	var to := from + Vector2(sin(ang), -cos(ang)) * length
+	segs.append([from, to, w])
+	if depth <= 0:
+		return
+	var n := 3 if length > 0.3 else 2
+	for i in n:
+		var t := (i + 0.6 + rng.randf_range(-0.2, 0.2)) / (n + 0.3)
+		var a := ang + (1.0 if i % 2 else -1.0) * rng.randf_range(0.45, 0.9)
+		_twig_branch(segs, seed * 7 + i + 1, from.lerp(to, t), a, length * rng.randf_range(0.42, 0.58) * (1.0 - 0.35 * t), depth - 1, w * 0.8)
+
+
+## Веточки со своими мип-уровнями; мета cover — доля закрытого по уровням.
+static func _twig_texture(img: Image, fo: Dictionary) -> ImageTexture:
+	var data := PackedByteArray()
+	var cover := PackedFloat32Array()
+	var size := img.get_width()
+	var level := img
+	while true:
+		var d := level.get_data()
+		var on := 0
+		for i in range(3, d.size(), 4):
+			on += int(d[i] >= 128)
+		if cover.size() < TWIG_LEVELS:
+			cover.append(maxf(on * 4.0 / d.size(), 0.01))
+		data.append_array(d)
+		if size <= 1:
+			break
+		size /= 2
+		if size >= 4:
+			level = twig_atlas(fo, size / 2)
+		else:
+			level = level.duplicate()
+			level.resize(size, size, Image.INTERPOLATE_BILINEAR)
+	var tex := ImageTexture.create_from_image(Image.create_from_data(img.get_width(), img.get_height(), true, Image.FORMAT_RGBA8, data))
+	tex.set_meta(&"cover", cover)
+	return tex
+
+
+static func _leaf_atlas_finish(img: Image, ntex: Texture2D, key: String, twigs: bool, fo: Dictionary) -> Texture2D:
 	# прозрачные пиксели — средний цвет листвы (иначе чёрный фон подмешивается в мип-уровни и крона вдали темнеет),
 	# мип-уровни — с тем же покрытием по порогу
-	var cover := 0.0
+	var tex: ImageTexture
 	if twigs:
-		# доля закрытого веточками (выборка через 3 пикселя)
-		var dd := img.get_data()
-		var nn := 0
-		var on := 0
-		for i in range(3, dd.size(), 12):
-			nn += 1
-			on += int(dd[i] >= 128)
-		cover = float(on) / maxi(1, nn)
-	fill_transparent(img)
-	var tex := ImageTexture.create_from_image(coverage_mips(img, 0.5, true))
-	if twigs:
-		tex.set_meta(&"cover", cover)
+		tex = _twig_texture(img, fo)
+	else:
+		fill_transparent(img)
+		tex = ImageTexture.create_from_image(coverage_mips(img, 0.5, true))
 	if ntex != null:
 		tex.set_meta(&"normal", ntex)
 	_mutex.lock()
@@ -767,6 +849,7 @@ static func flower_atlas(sp: Dictionary, cell := 128, k := 1.0) -> Texture2D:
 			if stp <= k * 1.15:
 				kq = stp
 		fl["cluster"] = clampi(roundi(float(fl.get("cluster", 5)) * kq), 1, 60)
+		fl["copies"] = roundi(kq)
 		cell = 256 if kq >= 2.0 else cell
 	var key := "flower:%s:%d" % [JSON.stringify(fl), cell]
 	_mutex.lock()
@@ -776,8 +859,10 @@ static func flower_atlas(sp: Dictionary, cell := 128, k := 1.0) -> Texture2D:
 		return hit
 	var core := native()
 	var ti := maxi(1, FLOWER_TYPES.find(str(fl.get("type", "petals"))))
-	var is_head: bool = FLOWER_TYPES[ti] == "head"
-	var img := _head_atlas(fl, cell) if is_head else Image.create(cell * 2, cell * 2, false, Image.FORMAT_RGBA8)
+	var is_head: bool = FLOWER_TYPES[ti] in ["head", "panicle"]
+	if FLOWER_TYPES[ti] == "panicle":
+		cell = 256
+	var img := _panicle_atlas(fl, cell) if FLOWER_TYPES[ti] == "panicle" else _head_atlas(fl, cell) if is_head else Image.create(cell * 2, cell * 2, false, Image.FORMAT_RGBA8)
 	for i in (0 if is_head else 4):
 		var data: PackedByteArray
 		data = core.call("plant_flower_card", cell, cell, {"type": ti - 1, "petals": int(fl.get("petals", 5)),
@@ -791,6 +876,123 @@ static func flower_atlas(sp: Dictionary, cell := 128, k := 1.0) -> Texture2D:
 	_tex_cache[key] = tex
 	_mutex.unlock()
 	return tex
+
+
+## Соцветия 2×2: видны отдельные цветки и просветы между ними. form: thyrse — рыхлая кисть (сирень, каштан, липа),
+## spike — колос мутовками (люпин, лаванда), raceme — редкая кисть с бутонами вверху (иван-чай), plume — метёлка злака.
+## copies — соцветий на карточке (дальние уровни: карточка крупнее, а соцветия того же размера).
+static func _panicle_atlas(fl: Dictionary, cell: int) -> Image:
+	var buf := PackedByteArray()
+	buf.resize(cell * cell * 16)
+	var copies := maxi(1, int(fl.get("copies", 1)))
+	for q in 4:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 41 + q * 13
+		for c in copies:
+			var size := 1.0 / sqrt(float(copies))
+			var at := Vector2(0.5, 0.98)
+			if copies > 1:
+				at = Vector2(lerpf(size * 0.45, 1.0 - size * 0.45, fposmod(c * 0.618 + rng.randf() * 0.1, 1.0)), lerpf(0.98, size, float(c) / (copies - 1)))
+			_panicle(buf, cell, Vector2i(q % 2, q / 2), rng, fl, at, size)
+	var img := Image.create_from_data(cell * 2, cell * 2, false, Image.FORMAT_RGBA8, buf)
+	return img
+
+
+static func _panicle(buf: PackedByteArray, cell: int, box: Vector2i, rng: RandomNumberGenerator, fl: Dictionary, at: Vector2, size: float) -> void:
+	var form := str(fl.get("form", "thyrse"))
+	var petal := _c(fl.get("color", "#f4eee8"))
+	var center := _c(fl.get("center", "#e2c25a"))
+	var stalk := Color(0.36, 0.42, 0.2) if form != "plume" else petal.darkened(0.25)
+	var petals := clampi(int(fl.get("petals", 5)), 3, 6)
+	var lean := rng.randf_range(-0.06, 0.06)
+	# цветки: место (доли карточки), радиус, сжатие к оси взгляда, тень (сзади темнее), бутон
+	var list: Array = []
+	var axis := func(t: float) -> Vector2: return at + Vector2(lean * t * t, -0.94 * t) * size
+	_blot_line(buf, cell, box, at, axis.call(0.97), 0.006 * size, stalk)
+	match form:
+		"spike":
+			var rows := 15
+			for r in rows:
+				var t := 0.16 + 0.82 * float(r) / (rows - 1)
+				var hw := 0.125 * pow(1.0 - pow(t, 3.0), 0.8) + 0.012
+				for i in 7:
+					var a := (i + 0.5 * (r % 2) + rng.randf_range(-0.2, 0.2)) / 7.0 * TAU
+					var k := 1.0 - 0.65 * smoothstep(0.55, 1.0, t)
+					list.append([axis.call(t) + Vector2(sin(a) * hw, rng.randf_range(-0.01, 0.01)) * size, 0.036 * k * size, 0.7, cos(a), t > 0.8])
+		"raceme":
+			for i in 34:
+				var t := 0.12 + 0.86 * float(i) / 33.0
+				var a := i * 2.4 + rng.randf_range(-0.3, 0.3)
+				var bud := t > 0.66
+				var hw := 0.17 * (1.0 - t) + 0.03
+				var p: Vector2 = axis.call(t) + Vector2(sin(a) * hw, 0.25 * hw) * size
+				_blot_line(buf, cell, box, axis.call(t), p, 0.003 * size, stalk.lerp(petal, 0.4))
+				list.append([p, (0.016 if bud else 0.05 * (1.0 - 0.35 * t)) * size, rng.randf_range(0.55, 0.95), cos(a), bud])
+		"plume":
+			for i in 22:
+				var t := 0.08 + 0.9 * float(i) / 21.0
+				var side := (1.0 if i % 2 else -1.0) * rng.randf_range(0.35, 1.0)
+				var tip: Vector2 = axis.call(t) + Vector2(side * 0.19 * pow(1.0 - t, 0.6) + side * 0.02, -0.11 * (1.0 - t) - 0.02) * size
+				_blot_line(buf, cell, box, axis.call(t), tip, 0.0035 * size, stalk)
+				for k in 7:
+					var u := (k + 1.0) / 7.0
+					var p := (axis.call(t) as Vector2).lerp(tip, u) + Vector2(rng.randf_range(-0.014, 0.014), rng.randf_range(-0.012, 0.012)) * size
+					_blot(buf, cell, box, p, Vector2(0.008, 0.02) * size, side * 0.5 + rng.randf_range(-0.4, 0.4), (petal if k % 3 else center) * rng.randf_range(0.8, 1.1))
+			return
+		_:
+			# рыхлая кисть: ярусы веточек, на каждой — горсть цветков; книзу шире, край рваный
+			var tiers := 9
+			for r in tiers:
+				var t := 0.1 + 0.86 * pow(float(r) / (tiers - 1), 0.9)
+				var wide := 0.3 * pow(1.0 - t, 0.7) * (0.75 + 0.25 * smoothstep(0.0, 0.25, t)) + 0.02
+				var branches := 2 + int(round(4.0 * (1.0 - t)))
+				for b in branches:
+					var a := (b + rng.randf_range(0.0, 0.8)) / branches * TAU
+					var tip: Vector2 = axis.call(t) + Vector2(sin(a) * wide * rng.randf_range(0.75, 1.12), -0.05 * (1.0 - t) + rng.randf_range(-0.02, 0.02)) * size
+					_blot_line(buf, cell, box, axis.call(t), tip, 0.0035 * size, stalk)
+					for k in 7:
+						var p := (axis.call(t) as Vector2).lerp(tip, 1.0 - 0.15 * k * absf(sin(a))) + Vector2(rng.randf_range(-0.035, 0.035), rng.randf_range(-0.03, 0.03)) * size
+						list.append([p, rng.randf_range(0.026, 0.036) * (1.0 - 0.45 * t) * size, rng.randf_range(0.6, 1.0), cos(a) + k * 0.05, false])
+	list.sort_custom(func(a: Array, b: Array) -> bool: return a[3] < b[3])
+	for f: Array in list:
+		var shade := lerpf(0.55, 1.05, clampf(float(f[3]) * 0.5 + 0.5, 0.0, 1.0)) * rng.randf_range(0.92, 1.06)
+		var r: float = f[1]
+		if f[4]:
+			_blot(buf, cell, box, f[0], Vector2(r, r * 1.5), rng.randf_range(-0.5, 0.5), petal.darkened(0.25) * shade)
+			continue
+		var turn := rng.randf() * TAU
+		for k in petals:
+			var a := turn + TAU * k / petals
+			_blot(buf, cell, box, f[0] + Vector2(cos(a), sin(a) * float(f[2])) * r * 0.58, Vector2(r * 0.34, r * 0.5 * lerpf(0.75, 1.0, f[2])), a + PI * 0.5, petal * shade * (1.0 if k % 2 else 0.93))
+		_blot(buf, cell, box, f[0], Vector2(r, r) * 0.2, 0.0, center * shade)
+
+
+static func _blot_line(buf: PackedByteArray, cell: int, box: Vector2i, a: Vector2, b: Vector2, w: float, col: Color) -> void:
+	_blot(buf, cell, box, (a + b) * 0.5, Vector2(maxf(w, 0.6 / cell), a.distance_to(b) * 0.5 + w), (b - a).angle() + PI * 0.5, col, true)
+
+
+## Пятно-эллипс (или полоса) поверх нарисованного; места и размеры — доли карточки.
+static func _blot(buf: PackedByteArray, cell: int, box: Vector2i, at: Vector2, half: Vector2, ang: float, col: Color, bar := false) -> void:
+	var c := at * cell
+	var h := (half * cell).max(Vector2(0.5, 0.5))
+	var ca := cos(ang)
+	var sa := sin(ang)
+	var ex := absf(ca) * h.x + absf(sa) * h.y + 1.0
+	var ey := absf(sa) * h.x + absf(ca) * h.y + 1.0
+	var rgb := [clampi(int(col.r * 255.0), 0, 255), clampi(int(col.g * 255.0), 0, 255), clampi(int(col.b * 255.0), 0, 255)]
+	for y in range(maxi(0, int(c.y - ey)), mini(cell, int(c.y + ey) + 1)):
+		for x in range(maxi(0, int(c.x - ex)), mini(cell, int(c.x + ex) + 1)):
+			var dx := x + 0.5 - c.x
+			var dy := y + 0.5 - c.y
+			var p := Vector2(ca * dx + sa * dy, ca * dy - sa * dx)
+			var k := minf(h.x - absf(p.x), h.y - absf(p.y)) + 0.5 if bar else (1.0 - (p / h).length()) * minf(h.x, h.y) + 0.5
+			if k <= 0.0:
+				continue
+			k = minf(k, 1.0)
+			var i := ((box.y * cell + y) * cell * 2 + box.x * cell + x) * 4
+			for q in 3:
+				buf[i + q] = int(lerpf(buf[i + q], rgb[q], k)) if buf[i + 3] > 0 else rgb[q]
+			buf[i + 3] = maxi(buf[i + 3], int(k * 255.0))
 
 
 ## 3D-головка цветка: атлас 2×2 — 0 лепесток, 1 диск (середина: трубчатые цветки точками), 2 лепесток (вариант), 3 —
@@ -979,5 +1181,5 @@ static func prewarm_textures(sp: Dictionary, raw: Dictionary) -> void:
 ## Доля карточек с веточками зимой (twig_tex — атлас веточек): площадь сбоку побегов без трубки против
 ## площади веточек на карточках.
 static func twig_keep(twig_tex: Texture2D, lod: int, ghost_area: float, card_area: float) -> float:
-	var tw_area := card_area * float(twig_tex.get_meta(&"cover", 0.05)) if twig_tex != null else 0.0
+	var tw_area := card_area * float(twig_tex.get_meta(&"cover")[0]) if twig_tex != null else 0.0
 	return clampf(float(TWIG_K[clampi(lod, 0, 2)]) * ghost_area / maxf(1e-4, tw_area), 0.0, 1.0)

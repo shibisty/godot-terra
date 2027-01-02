@@ -31,7 +31,7 @@ void vertex() {
 	v_nobj = NORMAL;
 	v_attr = COLOR;
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_lod = lod_share(distance(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
+	v_lod = lod_share(distance(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz), IN_SHADOW_PASS);
 	if (min(v_lod.x, v_lod.y) <= 0.0) {
 		VERTEX = vec3(0.0);                // уровень не виден — треугольников нет
 	}

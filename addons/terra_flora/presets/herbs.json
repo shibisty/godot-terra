@@ -70,7 +70,7 @@
 				"winter": 0.35
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "plume",
 				"density": 1.0,
 				"size": 0.06,
 				"start": 0.9,
@@ -321,7 +321,7 @@
 				"tip": 0.8
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "plume",
 				"color": "#a8986a",
 				"center": "#8a7a50",
 				"window": [
@@ -518,7 +518,7 @@
 				"winter": 0.95
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "plume",
 				"density": 1.0,
 				"size": 0.3,
 				"start": 0.95,
@@ -1497,7 +1497,7 @@
 				]
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "raceme",
 				"density": 1.0,
 				"size": 0.35,
 				"start": 0.95,
@@ -1598,7 +1598,7 @@
 				"tile": 0.3
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "spike",
 				"density": 1.0,
 				"size": 0.35,
 				"start": 0.95,
@@ -1700,7 +1700,7 @@
 				]
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "spike",
 				"density": 1.0,
 				"size": 0.08,
 				"start": 0.95,
@@ -2934,7 +2934,7 @@
 				"tile": 0.3
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "plume",
 				"density": 1.0,
 				"size": 0.12,
 				"start": 0.6,

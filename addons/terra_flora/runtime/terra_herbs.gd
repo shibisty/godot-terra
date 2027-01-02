@@ -9,7 +9,12 @@ extends Node3D
 signal built
 
 const VARIANTS := 3
-const CELL := 6.0                       ## м; клетка — одна коробка отсечения и своя дальность уровней
+## Клетка — одна коробка отсечения и своя дальность уровней. Сторона — от высоты травы (CELL высот, в пределах
+## CELL_M, м) и во столько раз больше на уровнях 0…2: вблизи клетка крупнее дальности уровня рисовала бы подробные
+## пучки там, где их уже сменили простые.
+const CELL := 3.3
+const CELL_M := Vector2(1.5, 8.0)
+const CELL_LOD := [1, 2, 6]
 ## Размер пучка на экране, пикселей, ниже которого — следующий уровень; ниже последнего — не рисуется.
 const LOD_PIXELS := Vector3(170.0, 60.0, 9.0)
 const MAX_PLANTS := 60000
@@ -61,12 +66,12 @@ const LOW := 0.45                       ## ниже этого, м, пучок �
 @export_range(0.3, 4.0, 0.05) var lod_scale := 1.0:
 	set(v):
 		lod_scale = v
-		_ranges()
+		_queue()
 ## −1 — по размеру на экране, 0…2 — всегда этот уровень.
 @export_range(-1, 2) var force_lod := -1:
 	set(v):
 		force_lod = v
-		_ranges()
+		_queue()
 
 var stats := {}                         ## height, radius, plants, tris: треугольников в пучке по уровням
 var problem := ""
@@ -74,7 +79,7 @@ var problem := ""
 static var _shared := {}                ## ключ → WeakRef(Built)
 
 var _built: Built
-var _cells: Array = []                  ## [[MultiMeshInstance3D × 3 уровня], полразмера клетки]
+var _cells: Array = []                  ## [MultiMeshInstance3D, уровень (−1 — тень), полразмера клетки]
 var _dirty := false
 var _unplaced := false
 var _task := -1
@@ -125,7 +130,7 @@ func _start() -> void:
 	if not _dirty or not is_inside_tree() or _task >= 0:
 		return
 	_dirty = false
-	var key := str([species, snappedf(age, 0.001), snappedf(health, 0.001), seed, leaf_material, stem_material])
+	var key := str([species, snappedf(age, 0.001), snappedf(health, 0.001), seed, leaf_material, stem_material, lod_scale, force_lod])
 	var w: WeakRef = _shared.get(key)
 	if w != null and w.get_ref() != null:
 		_built = w.get_ref()
@@ -195,6 +200,7 @@ func _finish() -> void:
 		for lod in 3:
 			var raw: Dictionary = _result[v][lod]
 			ms.append(TerraFloraLab.build_mesh(raw, mats[lod]))
+			TerraTree.share_lod(ms[lod])
 			if v == 0:
 				for s: String in TerraFloraLab.SURFACES:
 					b.tris[lod] += (raw.get(s, {}).get("idx", PackedInt32Array()) as PackedInt32Array).size() / 3
@@ -228,42 +234,51 @@ func _spread() -> void:
 		return
 	_unplaced = false
 	for c: Array in _cells:
-		for mi: Node in c[0]:
-			mi.free()
+		(c[0] as Node).free()
 	_cells.clear()
 	var at := places()
-	var by_cell := {}
-	for i in at.size():
-		var p := at[i].origin
-		var k := Vector3i(floori(p.x / CELL), floori(p.z / CELL), i % VARIANTS)
-		if not by_cell.has(k):
-			by_cell[k] = []
-		by_cell[k].append(at[i])
-	for k: Vector3i in by_cell:
-		var xf: Array = by_cell[k]
-		var box := AABB((xf[0] as Transform3D).origin, Vector3.ZERO)
-		for t: Transform3D in xf:
-			box = box.expand(t.origin)
-		var mis := []
-		for lod in 3:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = _built.meshes[k.z][lod]
-			mm.instance_count = xf.size()
-			for i in xf.size():
-				mm.set_instance_transform(i, xf[i])
-			var mi := MultiMeshInstance3D.new()
-			mi.multimesh = mm
-			mi.extra_cull_margin = _built.height * 0.5
-			if lod == 2:
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # дальше уровня 1 тень травинки мельче пикселя карты теней
-			add_child(mi, false, Node.INTERNAL_MODE_BACK)
-			mis.append(mi)
-		_cells.append([mis, box.size.length() * 0.5])
+	var side := clampf(maxf(LOW, _built.height) * CELL, CELL_M.x, CELL_M.y)
+	for lod in 3:
+		var by_cell := {}
+		for t: Transform3D in at:
+			# вариант — у мелкой клетки: на всех уровнях пучок тот же, а отрисовок вблизи втрое меньше
+			var c := Vector2i(floori(t.origin.x / side), floori(t.origin.z / side))
+			var q := int(CELL_LOD[lod])
+			var k := Vector3i(floori(float(c.x) / q), floori(float(c.y) / q), posmod(hash(c), VARIANTS))
+			if not by_cell.has(k):
+				by_cell[k] = []
+			by_cell[k].append(t)
+		for k: Vector3i in by_cell:
+			var xf: Array = by_cell[k]
+			var box := AABB((xf[0] as Transform3D).origin, Vector3.ZERO)
+			for t: Transform3D in xf:
+				box = box.expand(t.origin)
+			var half := box.size.length() * 0.5
+			_cells.append([_patch(_built.meshes[k.z][lod], xf), lod, half])
+			if lod == 1:
+				# тень уровней 0 и 1 — от простой сетки: травинка в карте теней мельче её точки. Дальше тени нет
+				var sh := _patch(_built.meshes[k.z][2], xf)
+				sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				_cells.append([sh, -1, half])
 	stats = {"height": _built.height, "radius": _built.radius, "plants": at.size(), "tris": _built.tris, "cells": _cells.size()}
 	_vk = 0.0
 	_ranges()
 	built.emit()
+
+
+func _patch(mesh: Mesh, xf: Array) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.extra_cull_margin = _built.height * 0.5
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi, false, Node.INTERNAL_MODE_BACK)
+	return mi
 
 
 ## Где стоят пучки, в осях узла: клетки со случайным сдвигом — без проплешин и без сетки, к краю участка реже.
@@ -335,5 +350,12 @@ func _ranges() -> void:
 	if _built == null or not is_inside_tree():
 		return
 	_vk = TerraTree.view_k(self)
+	var H := maxf(LOW, maxf(_built.height, _built.radius))
+	var px := LOD_PIXELS / lod_scale
+	for lod in 3:
+		for ms: Array in _built.meshes:
+			TerraTree.span_mesh(ms[lod], TerraTree.edge(H, _vk, px, lod - 1), TerraTree.edge(H, _vk, px, lod), force_lod >= 0)
 	for c: Array in _cells:
-		TerraTree.spread(c[0], maxf(LOW, maxf(_built.height, _built.radius)), _vk, LOD_PIXELS / lod_scale, force_lod, c[1])
+		var lod: int = c[1]
+		(c[0] as Node3D).visible = force_lod < 0 or lod < 0 or lod == force_lod
+		TerraTree.cull(c[0], TerraTree.edge(H, _vk, px, lod - 1), TerraTree.edge(H, _vk, px, 1 if lod < 0 else lod), H, c[2], force_lod >= 0)

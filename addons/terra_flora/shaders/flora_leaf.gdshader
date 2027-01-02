@@ -30,7 +30,8 @@ uniform float sun_shade = 0.5;                         // листья свет�
 uniform float under_light = 0.25;                      // низ листа светлее и матовее
 // дальние LOD листопадных: без листьев часть карточек — голые веточки (тонких побегов там нет)
 uniform bool winter_twigs = false;
-uniform sampler2D twig_tex : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D twig_tex : filter_linear_mipmap, repeat_disable;      // каждый мип-уровень нарисован заново
+uniform float twig_cover[7];                           // доля закрытого на карточке по мип-уровням
 uniform vec3 twig_color : source_color = vec3(0.36, 0.3, 0.26);
 uniform float twig_keep = 1.0;
 
@@ -84,7 +85,7 @@ void vertex() {
 	}
 	VERTEX *= hg.xyz;
 	vec3 root = CUSTOM1.xyz * hg.xyz;
-	plant_swap(VERTEX, root, CUSTOM0.xyz * hg.xyz, COLOR.g, lod_share(far), NODE_POSITION_WORLD);
+	plant_swap(VERTEX, root, CUSTOM0.xyz * hg.xyz, COLOR.g, lod_share(far, IN_SHADOW_PASS), NODE_POSITION_WORLD);
 	plant_deform_rigid(VERTEX, NORMAL, plant_wind_dir(MODEL_MATRIX), 1.0, COLOR, UV2, CUSTOM0, vec4(root, CUSTOM1.w), time, plant_lod >= 1 || (IN_SHADOW_PASS && !herb));
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -111,9 +112,12 @@ void fragment() {
 	vec2 ldy = dFdy(luv);
 	float px = max(length(dFdx(v_world)), length(dFdy(v_world)));
 	if (winter_twigs && v_on < 0.5) {
-		vec4 tw = texture(twig_tex, UV);
+		// уровень — целый: между двумя рисунками штрих распался бы. Чем он гуще, тем меньше карточек с веточками
 		vec2 size = vec2(textureSize(twig_tex, 0));
-		if (v_leaf > twig_keep || !leaf_open(tw, UV * size, udx * size, udy * size, v_leaf, vec2(2.0, 4.0))) {
+		float lod = 0.25 * log2(max(dot(udx * size, udx * size) * dot(udy * size, udy * size), 1e-8));
+		int lv = clamp(int(floor(lod - 0.9 + fract(v_leaf * 31.7))), 0, 6);
+		vec4 tw = textureLod(twig_tex, UV, float(lv));
+		if (v_leaf > twig_keep * pow(twig_cover[0] / twig_cover[lv], 0.75) || tw.a < 0.5) {
 			discard;
 		}
 		// снег лежит на веточках полосками сверху — издали это светлая примесь

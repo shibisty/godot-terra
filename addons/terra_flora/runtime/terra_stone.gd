@@ -135,7 +135,6 @@ func _finish() -> void:
 	if _dirty:
 		_start.call_deferred()
 		return
-	var mat := TerraStoneLab.material(TerraStoneLab.spec(species), seed, {"moss": moss, "oxide": oxide, "material": material})
 	stats = {}
 	var counts := PackedInt32Array()
 	for lod in 3:
@@ -149,7 +148,8 @@ func _finish() -> void:
 			mi.name = "Lod%d" % lod
 			add_child(mi, false, Node.INTERNAL_MODE_BACK)
 			_lods.append(mi)
-		_lods[lod].mesh = TerraStoneLab.build_mesh(raw, mat)
+		# материал у каждого уровня свой: лес держит в нём дальности (TerraTree.share_lod)
+		_lods[lod].mesh = TerraStoneLab.build_mesh(raw, TerraStoneLab.material(TerraStoneLab.spec(species), seed, {"moss": moss, "oxide": oxide, "material": material}))
 		counts.append((raw["idx"] as PackedInt32Array).size() / 3)
 		if lod == 0:
 			stats["bottom"] = (raw["bmin"] as Vector3).y

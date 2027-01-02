@@ -1,0 +1,297 @@
+{
+	"format": "terra-flora",
+	"kind": "trees",
+	"presets": {
+		"log": {
+			"extends": "oak",
+			"name": "Валежник (лиственный)",
+			"form": "debris",
+			"debris": {
+				"type": "log",
+				"clear": 3.4,
+				"death": "rotten"
+			},
+			"growth": {
+				"height": 7.0,
+				"height_var": 0.25,
+				"growth_k": 3.0
+			},
+			"trunk": {
+				"radius": 0.035,
+				"taper": 0.9,
+				"flare": 0.05,
+				"lean": 0.0,
+				"wiggle": 0.02,
+				"stems": 1
+			},
+			"crown": {
+				"levels": 1,
+				"crown_base": 0.25,
+				"split": 0.0,
+				"shape": 3
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 0.6,
+					"length": 0.12,
+					"length_var": 0.4,
+					"angle": 60,
+					"angle_end": 50
+				}
+			],
+			"foliage": {
+				"type": "none"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"roots": {
+				"count": 0
+			},
+			"aging": {
+				"snag": 0.5,
+				"hollow": 0.0,
+				"mutation": 0.0
+			},
+			"bark": {
+				"moss": 0.75
+			}
+		},
+		"log_conifer": {
+			"extends": "spruce",
+			"name": "Валежник (хвойный)",
+			"form": "debris",
+			"debris": {
+				"type": "log",
+				"clear": 3.4,
+				"death": "dry"
+			},
+			"growth": {
+				"height": 8.0,
+				"height_var": 0.25,
+				"growth_k": 3.0
+			},
+			"trunk": {
+				"radius": 0.03,
+				"taper": 0.92,
+				"flare": 0.05,
+				"lean": 0.0,
+				"wiggle": 0.01,
+				"stems": 1
+			},
+			"crown": {
+				"levels": 1,
+				"crown_base": 0.2,
+				"shape": 3
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"whorl": 4,
+					"whorl_step": 0.6,
+					"length": 0.08,
+					"length_var": 0.4,
+					"angle": 80,
+					"angle_end": 70
+				}
+			],
+			"foliage": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"roots": {
+				"count": 0
+			},
+			"aging": {
+				"snag": 0.5,
+				"hollow": 0.0,
+				"mutation": 0.0
+			},
+			"bark": {
+				"moss": 0.5
+			}
+		},
+		"stump": {
+			"extends": "oak",
+			"name": "Пень (лиственный)",
+			"form": "debris",
+			"debris": {
+				"type": "stump",
+				"clear": 1.0,
+				"death": "rotten"
+			},
+			"growth": {
+				"height": 1.4,
+				"height_var": 0.3,
+				"growth_k": 3.0
+			},
+			"trunk": {
+				"radius": 0.25,
+				"taper": 0.85,
+				"flare": 0.65,
+				"lean": 3.0,
+				"wiggle": 0.0,
+				"stems": 1
+			},
+			"crown": {
+				"levels": 1,
+				"crown_base": 0.95,
+				"split": 0.0
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 0.0
+				}
+			],
+			"foliage": {
+				"type": "none"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"roots": {
+				"count": 6,
+				"length": 0.7,
+				"radius": 0.45,
+				"depth": 0.2,
+				"surface": 0.7,
+				"peek": 0.8,
+				"exposure": 0.35
+			},
+			"aging": {
+				"snag": 1.0,
+				"hollow": 0.0,
+				"mutation": 0.0
+			},
+			"bark": {
+				"moss": 0.8
+			}
+		},
+		"stump_conifer": {
+			"extends": "stump",
+			"name": "Пень (хвойный)",
+			"debris": {
+				"type": "stump",
+				"clear": 1.0,
+				"death": "dry"
+			},
+			"bark": {
+				"moss": 0.55,
+				"material": "Furrowed bark"
+			}
+		},
+		"branches": {
+			"extends": "hazel",
+			"name": "Ворох веток",
+			"form": "debris",
+			"debris": {
+				"type": "branches",
+				"clear": 1.4,
+				"death": "dry",
+				"tilt": 80
+			},
+			"growth": {
+				"height": 2.6,
+				"height_var": 0.3
+			},
+			"trunk": {
+				"stems": 5,
+				"lean": 25.0
+			},
+			"foliage": {
+				"type": "none"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"roots": {
+				"count": 0
+			},
+			"aging": {
+				"snag": 0.0,
+				"mutation": 0.0
+			},
+			"bark": {
+				"moss": 0.3
+			}
+		},
+		"boulder": {
+			"name": "Валун",
+			"form": "debris",
+			"debris": {
+				"type": "rock",
+				"stone": "granite",
+				"size": [
+					0.35,
+					0.95
+				],
+				"clear": 1.4
+			}
+		},
+		"snag": {
+			"extends": "spruce",
+			"name": "Сухостой (ель)",
+			"form": "debris",
+			"debris": {
+				"type": "snag",
+				"clear": 2.5,
+				"death": "dry"
+			},
+			"foliage": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"aging": {
+				"snag": 1.0,
+				"mutation": 0.0
+			}
+		},
+		"snag_birch": {
+			"extends": "birch",
+			"name": "Сухостой (берёза)",
+			"form": "debris",
+			"debris": {
+				"type": "snag",
+				"clear": 2.5,
+				"death": "rotten"
+			},
+			"foliage": {
+				"type": "none"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"aging": {
+				"snag": 1.0,
+				"mutation": 0.0
+			}
+		},
+		"stones_small": {
+			"name": "Мелкие камни",
+			"form": "herb",
+			"debris": {
+				"type": "rock",
+				"stone": "granite",
+				"size": [
+					0.05,
+					0.16
+				]
+			}
+		}
+	}
+}

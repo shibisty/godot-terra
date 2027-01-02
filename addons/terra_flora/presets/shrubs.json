@@ -103,7 +103,7 @@
 				"vein_angle": 55.0
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "thyrse",
 				"density": 4.0,
 				"size": 0.2,
 				"start": 0.6,

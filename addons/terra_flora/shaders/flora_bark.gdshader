@@ -88,11 +88,18 @@ void vertex() {
 	} else {
 		v_along = up;
 	}
-	float part = lod_part(lod_share(far), plant_part(COLOR.g, CUSTOM0.w > 0.0, NODE_POSITION_WORLD));
+	float part = lod_part(lod_share(far, IN_SHADOW_PASS), plant_part(COLOR.g, CUSTOM0.w > 0.0, NODE_POSITION_WORLD));
 	VERTEX *= hg.xyz;
-	if (herb && !IN_SHADOW_PASS) {
-		// стебель тоньше пикселя рвался бы в пунктир: не тоньше пикселя на экране
-		VERTEX += NORMAL * max(0.0, far * 0.4 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5) - v_r);
+	if (!IN_SHADOW_PASS) {
+		// побег тоньше пикселя рвался бы в пунктир: он не тоньше пикселя на экране, зато у части главных ветвей такие
+		// побеги не рисуются вовсе — столько, чтобы крона закрывала столько же неба, и ни один не висел отдельно
+		float thin = far * (herb ? 0.4 : 0.55) / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5);
+		float twig = v_r < thin && v_dead < 1.5 && v_soil < 0.01 ? thin : v_r;
+		if (!herb && CUSTOM0.w > 0.0) {
+			float keep = 0.7 * prop_noise3(CUSTOM1.xyz * 1.5 + COLOR.g * 17.0);
+			twig *= step(keep * thin, v_r);
+		}
+		VERTEX += NORMAL * (herb ? max(thin - v_r, 0.0) : twig - v_r);
 	}
 	plant_deform(VERTEX, NORMAL, plant_wind_dir(MODEL_MATRIX), COLOR, UV2, CUSTOM0, vec4(CUSTOM1.xyz * hg.xyz, CUSTOM1.w), time, plant_lod >= 1 || (IN_SHADOW_PASS && !herb));
 	if (herb) {

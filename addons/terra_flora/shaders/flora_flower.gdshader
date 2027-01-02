@@ -31,7 +31,7 @@ void vertex() {
 	VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * sqrt(plant_window(bloom, j));
 	VERTEX *= hg.xyz;
 	vec3 root = CUSTOM1.xyz * hg.xyz;
-	plant_swap(VERTEX, root, CUSTOM0.xyz * hg.xyz, COLOR.g, lod_share(far), NODE_POSITION_WORLD);
+	plant_swap(VERTEX, root, CUSTOM0.xyz * hg.xyz, COLOR.g, lod_share(far, IN_SHADOW_PASS), NODE_POSITION_WORLD);
 	plant_deform_rigid(VERTEX, NORMAL, plant_wind_dir(MODEL_MATRIX), 0.5, COLOR, UV2, CUSTOM0, vec4(root, CUSTOM1.w), time, plant_lod >= 1 || (IN_SHADOW_PASS && !herb));
 }
 

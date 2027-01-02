@@ -82,6 +82,7 @@ static func make(sp: Dictionary, st: Dictionary) -> Array:
 		var tw := TerraFloraLab.leaf_atlas(sp, TerraFloraLab.LEAF_CELL, leaf_k, true)
 		lm.set_shader_parameter("winter_twigs", tw != null)
 		lm.set_shader_parameter("twig_tex", tw)
+		lm.set_shader_parameter("twig_cover", tw.get_meta(&"cover"))
 		lm.set_shader_parameter("twig_keep", TerraFloraLab.twig_keep(tw, int(st.get("lod", 0)), float(st.get("ghost_area", 0.0)), float(st.get("card_area", 0.0))))
 		lm.set_shader_parameter("twig_color", TerraFloraLab._c(bk.get("young_color", "#6b5444")).darkened(0.2))
 	_follow(lm, _project(st.get("leaf"), fo.get("material"), "Leaf"), {"": live, &"young": spring, &"dead": dry, &"autumn": gold})

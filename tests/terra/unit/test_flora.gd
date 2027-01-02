@@ -16,7 +16,7 @@ func test_every_species_names_a_material_that_exists() -> void:
 			var d: Dictionary = sp.get(part, {})
 			if d.has("material"):
 				assert_true(TerraFloraProjects.packs().has(d["material"]), "%s: %s material %s" % [id, part, d["material"]])
-		assert_true((sp.get("bark", {}) as Dictionary).has("material"), "%s has a bark material" % id)
+		assert_true(_rock(sp) or (sp.get("bark", {}) as Dictionary).has("material"), "%s has a bark material" % id)
 	for id: String in TerraStoneLab.presets():
 		assert_true(TerraFloraProjects.packs().has(TerraStoneLab.spec(id).get("material")), "%s: stone material" % id)
 
@@ -161,7 +161,13 @@ func test_herbs_and_trees_are_listed_apart() -> void:
 	var trees := TerraFloraLab.names(false)
 	assert_true("grass_meadow" in herbs and "bracken" in herbs, "herbs")
 	assert_true("hazel" in trees and "oak" in trees and not "daisy" in trees, "trees and shrubs")
-	assert_eq(herbs.size() + trees.size(), TerraFloraLab.presets().size(), "every species is in one of the lists")
+	var rocks := TerraFloraLab.presets().keys().filter(func(id: String) -> bool: return _rock(TerraFloraLab.spec(id)))
+	assert_eq(herbs.size() + trees.size() + rocks.size(), TerraFloraLab.presets().size(), "every species is in one of the lists")
+
+
+## Валуны и мелкие камни леса: форма — у TerraStone.
+func _rock(sp: Dictionary) -> bool:
+	return str((sp.get("debris", {}) as Dictionary).get("type", "")) == "rock"
 
 
 func test_every_herb_and_shrub_grows() -> void:
@@ -169,7 +175,7 @@ func test_every_herb_and_shrub_grows() -> void:
 		return
 	for id: String in TerraFloraLab.presets():
 		var sp := TerraFloraLab.spec(id)
-		if str(sp.get("form", "tree")) == "tree":
+		if str(sp.get("form", "tree")) in ["tree", "debris"] or _rock(sp):
 			continue
 		var raw := TerraFloraLab.generate_raw(sp, 0.9, 1.0, 3, 2)
 		assert_true(int((raw.get("leaves", {}) as Dictionary).get("verts", 0)) > 0, "%s has leaves" % id)
@@ -192,11 +198,15 @@ func test_herbs_cover_their_patch() -> void:
 	assert_between(float(n), 60.0, 160.0, "an ellipse of 25 m² at five a metre: %d" % n)
 	var tris: PackedInt32Array = h.stats["tris"]
 	assert_true(tris[0] > tris[1] and tris[1] > tris[2] and tris[2] > 0, "each level is lighter: %s" % tris)
-	var drawn := 0
+	var drawn := {-1: 0, 0: 0, 1: 0, 2: 0}
+	var ends := {}
 	for c: Array in h._cells:
-		drawn += (c[0][0] as MultiMeshInstance3D).multimesh.instance_count
-		assert_eq((c[0][0] as Node3D).get_instance_shader_parameter(&"lod_range").y, (c[0][1] as Node3D).get_instance_shader_parameter(&"lod_range").x, "levels meet")
-	assert_eq(drawn, n, "every plant is drawn once per level")
+		drawn[c[1]] += (c[0] as MultiMeshInstance3D).multimesh.instance_count
+		if c[1] >= 0:
+			ends[c[1]] = ((c[0] as MultiMeshInstance3D).multimesh.mesh.surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"lod_range")
+		assert_eq((c[0] as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, c[1] == -1, "only the light mesh casts a shadow")
+	assert_eq(drawn, {-1: n, 0: n, 1: n, 2: n}, "every plant is drawn once per level")
+	assert_true(is_equal_approx(ends[0].y, ends[1].x) and is_equal_approx(ends[1].y, ends[2].x), "levels meet")
 	for t in h.places():
 		assert_true(absf(t.origin.x) <= 4.0 and absf(t.origin.z) <= 2.0, "inside the patch")
 	assert_eq(h.places().size(), n, "the same seed — the same places")
@@ -247,3 +257,57 @@ func test_herbs_root_in_the_terrain() -> void:
 	assert_eq(h.places().size(), 0, "nothing grows on a cliff")
 	h.free()
 	g.free()
+
+
+func test_forest_rules_are_the_same_for_the_same_place() -> void:
+	var r := TerraFloraRules.load_preset("island")
+	assert_true(r != null, "rules are there")
+	r.pack()
+	var land := func(_x: float, _z: float) -> Vector3: return Vector3(200.0, 0.0, 0.0)
+	var whole := r.points_in_rect(TerraFloraRules.CANOPY, Rect2(200, -430, 64, 64), land)
+	var halves := r.points_in_rect(TerraFloraRules.CANOPY, Rect2(200, -430, 32, 64), land) + r.points_in_rect(TerraFloraRules.CANOPY, Rect2(232, -430, 32, 64), land)
+	assert_true(whole.size() > 10, "a broadleaf wood: %d" % whole.size())
+	assert_eq(halves.size(), whole.size(), "blocks meet without gaps and doubles")
+	for a: Dictionary in whole:
+		for b: Dictionary in r.points_in_rect(TerraFloraRules.UNDER, Rect2(a["p"] - Vector2.ONE, Vector2.ONE * 2.0), land):
+			assert_true((a["p"] as Vector2).distance_to(b["p"]) >= 1.5, "bushes keep off the trunks")
+
+
+func test_forest_knows_every_species() -> void:
+	var r := TerraFloraRules.load_preset("island")
+	for b: Dictionary in TerraFloraRules.presets()["island"]["biomes"]:
+		for l: String in TerraFloraRules.LAYERS:
+			for e: Dictionary in b.get(l, {}).get("species", []):
+				assert_true(r.species_index.has(e["id"]), "%s in %s" % [e["id"], b["id"]])
+
+
+func test_far_tree_is_light() -> void:
+	if _no_core():
+		return
+	var out := []
+	TerraTree._generate(TerraFloraLab.spec("oak"), [0.9, 0.95, 1, {}, true], out)
+	assert_eq(out.size(), 4, "a fourth level for the forest")
+	var tris := 0
+	for s: String in TerraFloraLab.SURFACES:
+		tris += (out[3].get(s, {}).get("idx", PackedInt32Array()) as PackedInt32Array).size() / 3
+	assert_between(float(tris), 100.0, 500.0, "far tree: %d" % tris)
+
+
+func test_shared_ranges_need_a_material_per_level() -> void:
+	if _no_core():
+		return
+	var s := TerraStone.new()
+	Engine.get_main_loop().root.add_child(s)
+	s.build_now()
+	var seen := {}
+	for mi: MeshInstance3D in s._lods:
+		TerraTree.share_lod(mi.mesh)
+		seen[mi.mesh.surface_get_material(0)] = true
+	for lod in 3:
+		TerraTree.span_mesh(s._lods[lod].mesh, lod * 10.0, lod * 10.0 + 10.0)
+	assert_eq(seen.size(), 3, "every level has its own material")
+	for lod in 3:
+		var m: ShaderMaterial = s._lods[lod].mesh.surface_get_material(0)
+		assert_true(m.shader.code.contains("#define LOD_SHARED"), "ranges come from the material")
+		assert_near((m.get_shader_parameter(&"lod_range") as Vector4).x, lod * 10.0, 1e-4, "level %d keeps its own range" % lod)
+	s.free()

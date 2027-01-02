@@ -50,12 +50,12 @@ void vertex() {
 		VERTEX = CUSTOM1.xyz;
 	}
 	if (v_ground > 0.5) {
-		VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * lod_size(lod_share(far), h);
+		VERTEX = CUSTOM1.xyz + (VERTEX - CUSTOM1.xyz) * lod_size(lod_share(far, IN_SHADOW_PASS), h);
 		VERTEX += vec3(sin(h * 40.0), 0.0, cos(h * 40.0)) * (0.3 + h * 0.8) - vec3(0.0, CUSTOM1.y - fruit_drop_y, 0.0);
 	} else {
 		VERTEX *= hg.xyz;
 		vec3 root = CUSTOM1.xyz * hg.xyz;
-		plant_swap(VERTEX, root, CUSTOM0.xyz * hg.xyz, COLOR.g, lod_share(far), NODE_POSITION_WORLD);
+		plant_swap(VERTEX, root, CUSTOM0.xyz * hg.xyz, COLOR.g, lod_share(far, IN_SHADOW_PASS), NODE_POSITION_WORLD);
 		plant_deform_rigid(VERTEX, NORMAL, plant_wind_dir(MODEL_MATRIX), 0.2, COLOR, UV2, CUSTOM0, vec4(root, CUSTOM1.w), time, plant_lod >= 1 || (IN_SHADOW_PASS && !herb));
 	}
 }

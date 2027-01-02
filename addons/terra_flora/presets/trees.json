@@ -1406,7 +1406,7 @@
 				"color_spring": "#8fc04f"
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "thyrse",
 				"density": 3.0,
 				"size": 0.3,
 				"start": 0.85,
@@ -2237,7 +2237,7 @@
 				"color_autumn": "#d0b03a"
 			},
 			"flowers": {
-				"type": "panicle",
+				"type": "panicle", "form": "thyrse",
 				"density": 2.0,
 				"size": 0.1,
 				"cluster": 4,
