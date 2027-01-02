@@ -1,0 +1,659 @@
+{
+	"format": "terra-flora",
+	"kind": "trees",
+	"presets": {
+		"hazel": {
+			"extends": "apple",
+			"name": "Лещина (орешник)",
+			"latin": "Corylus avellana",
+			"form": "shrub",
+			"growth": {
+				"height": 4.5,
+				"growth_k": 3.5
+			},
+			"trunk": {
+				"radius": 0.012,
+				"lean": 12.0,
+				"stems": 6,
+				"flare": 0.1
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 1,
+				"crown_base": 0.1,
+				"crown_base_young": 0.05,
+				"split": 0.0
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 3.0,
+					"angle": 40,
+					"curve": -12,
+					"droop": 0.25
+				},
+				{
+					"id": "l2",
+					"droop": 0.3
+				}
+			],
+			"foliage": {
+				"size": 0.24,
+				"aspect": 0.9,
+				"cluster": 3,
+				"density": 40.0,
+				"tip": 0.45,
+				"serration": 0.6,
+				"color": "#5a8436",
+				"vein_pairs": 7,
+				"vein_angle": 45.0,
+				"vein_detail": 0.65
+			},
+			"season": {
+				"color_autumn": "#c8a838"
+			},
+			"flowers": {
+				"type": "catkin",
+				"density": 3.0,
+				"size": 0.08,
+				"color": "#c8b860",
+				"center": "#a89848",
+				"window": [
+					0.15,
+					0.2,
+					0.24,
+					0.28
+				]
+			},
+			"fruits": {
+				"type": "acorn",
+				"density": 1.5,
+				"size": 0.018,
+				"color_unripe": "#9ab048",
+				"color_ripe": "#8a5a2a",
+				"window": [
+					0.4,
+					0.6,
+					0.68,
+					0.75
+				]
+			},
+			"bark": {
+				"material": "Smooth bark",
+				"color": "#7d6c5a"
+			},
+			"group": "shrubs"
+		},
+		"lilac": {
+			"extends": "hazel",
+			"name": "Сирень",
+			"latin": "Syringa vulgaris",
+			"group": "shrubs",
+			"growth": {
+				"height": 4.0
+			},
+			"foliage": {
+				"size": 0.16,
+				"aspect": 0.8,
+				"tip": 0.6,
+				"serration": 0.0,
+				"cluster": 3,
+				"color": "#4a7a34",
+				"vein_pairs": 5,
+				"vein_angle": 55.0
+			},
+			"flowers": {
+				"type": "panicle",
+				"density": 4.0,
+				"size": 0.2,
+				"start": 0.6,
+				"petals": 4,
+				"cluster": 6,
+				"color": "#b48ad8",
+				"center": "#e0d0f0",
+				"window": [
+					0.34,
+					0.38,
+					0.42,
+					0.46
+				],
+				"spread": 0.02,
+				"color_faded": "#9a8a9a",
+				"age": 0.25,
+				"up": 1.0
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"material": "Smooth bark",
+				"color": "#70675e"
+			}
+		},
+		"elder": {
+			"extends": "hazel",
+			"name": "Бузина чёрная",
+			"latin": "Sambucus nigra",
+			"growth": {
+				"height": 5.0
+			},
+			"trunk": {
+				"stems": 5,
+				"lean": 14.0
+			},
+			"foliage": {
+				"size": 0.2,
+				"aspect": 0.42,
+				"cluster": 5,
+				"density": 36.0,
+				"tip": 0.7,
+				"serration": 0.5,
+				"color": "#4a7630",
+				"vein_pairs": 6
+			},
+			"season": {
+				"color_autumn": "#a0903a"
+			},
+			"flowers": {
+				"type": "petals",
+				"petals": 5,
+				"color": "#f6f2e0",
+				"center": "#e8dca0",
+				"density": 3.0,
+				"size": 0.18,
+				"cluster": 8,
+				"window": [
+					0.42,
+					0.45,
+					0.5,
+					0.53
+				]
+			},
+			"fruits": {
+				"type": "apple",
+				"density": 4.0,
+				"size": 0.006,
+				"aspect": 1.0,
+				"hang": 0.03,
+				"color_unripe": "#6a8a40",
+				"color_ripe": "#1e1626",
+				"blush": 0.0,
+				"color_cup": "#5a3a3a",
+				"window": [
+					0.55,
+					0.64,
+					0.7,
+					0.8
+				]
+			},
+			"bark": {
+				"material": "Smooth bark",
+				"color": "#8b8172"
+			},
+			"group": "shrubs"
+		},
+		"dogrose": {
+			"extends": "apple",
+			"name": "Шиповник",
+			"latin": "Rosa canina",
+			"form": "shrub",
+			"growth": {
+				"height": 2.2,
+				"growth_k": 4.0
+			},
+			"trunk": {
+				"radius": 0.008,
+				"lean": 20.0,
+				"stems": 6,
+				"flare": 0.0
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 1,
+				"crown_base": 0.05,
+				"crown_base_young": 0.05,
+				"split": 0.0,
+				"levels": 2
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 5.0,
+					"angle": 45,
+					"curve": -25,
+					"droop": 0.5,
+					"tortuosity": 0.2
+				},
+				{
+					"id": "l2",
+					"count": 6.0,
+					"droop": 0.4
+				}
+			],
+			"foliage": {
+				"size": 0.14,
+				"aspect": 0.7,
+				"cluster": 5,
+				"leaflets": 5,
+				"density": 50.0,
+				"tip": 0.55,
+				"serration": 0.6,
+				"color": "#4f7a32"
+			},
+			"flowers": {
+				"type": "petals",
+				"petals": 5,
+				"color": "#f2b6c4",
+				"center": "#e8c860",
+				"density": 4.0,
+				"size": 0.12,
+				"cluster": 1,
+				"window": [
+					0.4,
+					0.43,
+					0.48,
+					0.52
+				]
+			},
+			"fruits": {
+				"type": "apple",
+				"size": 0.018,
+				"aspect": 1.35,
+				"hang": 0.01,
+				"color_unripe": "#8aa840",
+				"color_ripe": "#c8301e",
+				"blush": 0.0,
+				"color_cup": "#5a6a2c",
+				"window": [
+					0.48,
+					0.62,
+					0.68,
+					0.95
+				],
+				"density": 3.0
+			},
+			"bark": {
+				"young_color": "#5a6a34",
+				"young_radius": [
+					0.02,
+					0.03
+				],
+				"material": "Smooth bark",
+				"color": "#6f6240"
+			},
+			"group": "shrubs"
+		},
+		"rose": {
+			"extends": "dogrose",
+			"name": "Роза (куст)",
+			"latin": "Rosa × hybrida",
+			"group": "shrubs",
+			"growth": {
+				"height": 1.4
+			},
+			"flowers": {
+				"type": "head",
+				"density": 3.0,
+				"size": 0.08,
+				"start": 0.5,
+				"petals": 5,
+				"layers": 4,
+				"petal_shape": "notched",
+				"color": "#c8142a",
+				"color_base": "#a01020",
+				"center": "#e8c050",
+				"petal_len": 0.035,
+				"petal_w": 0.036,
+				"cup": 35,
+				"layer_cup": 16,
+				"curl": -0.05,
+				"disc": 0.004,
+				"dome": 0.006,
+				"window": [
+					0.42,
+					0.46,
+					0.6,
+					0.7
+				],
+				"spread": 0.04,
+				"color_faded": "#7a3a3a",
+				"age": 0.25
+			},
+			"fruits": {
+				"type": "none"
+			}
+		},
+		"hawthorn": {
+			"extends": "dogrose",
+			"name": "Боярышник однопестичный",
+			"latin": "Crataegus monogyna",
+			"growth": {
+				"height": 5.0,
+				"growth_k": 3.2
+			},
+			"trunk": {
+				"radius": 0.014,
+				"lean": 10.0,
+				"stems": 3,
+				"flare": 0.15
+			},
+			"crown": {
+				"levels": 3,
+				"shape": 1,
+				"crown_base": 0.2
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 4.0,
+					"angle": 50,
+					"curve": -15,
+					"droop": 0.3,
+					"tortuosity": 0.5
+				},
+				{
+					"id": "l2",
+					"count": 6.0,
+					"droop": 0.3,
+					"tortuosity": 0.4
+				},
+				{
+					"id": "l3",
+					"count": 6.0,
+					"rotate": 137,
+					"angle": 42,
+					"angle_end": 36,
+					"length": 0.35,
+					"radius": 0.5,
+					"start": 0.1,
+					"droop": 0.2,
+					"stiffness": 0.25,
+					"tortuosity": 0.4
+				}
+			],
+			"foliage": {
+				"size": 0.1,
+				"aspect": 0.9,
+				"cluster": 5,
+				"leaflets": 0,
+				"lobes": 5,
+				"lobe_depth": 0.5,
+				"density": 55.0,
+				"serration": 0.4,
+				"color": "#3f6a28"
+			},
+			"flowers": {
+				"type": "petals",
+				"petals": 5,
+				"color": "#f8f6f0",
+				"center": "#d0a0a8",
+				"density": 8.0,
+				"size": 0.1,
+				"cluster": 5,
+				"window": [
+					0.37,
+					0.4,
+					0.43,
+					0.46
+				]
+			},
+			"fruits": {
+				"size": 0.011,
+				"aspect": 1.15,
+				"color_ripe": "#a82018",
+				"window": [
+					0.55,
+					0.65,
+					0.75,
+					0.95
+				],
+				"density": 4.0
+			},
+			"bark": {
+				"young_color": "#5a4a3a",
+				"material": "Smooth bark",
+				"color": "#6e655c"
+			},
+			"group": "shrubs"
+		},
+		"blackthorn": {
+			"extends": "dogrose",
+			"name": "Тёрн (слива колючая)",
+			"latin": "Prunus spinosa",
+			"growth": {
+				"height": 3.0
+			},
+			"trunk": {
+				"radius": 0.01,
+				"stems": 8,
+				"lean": 15.0
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 5.0,
+					"angle": 55,
+					"tortuosity": 0.55,
+					"droop": 0.2
+				},
+				{
+					"id": "l2",
+					"count": 7.0,
+					"tortuosity": 0.5
+				}
+			],
+			"foliage": {
+				"size": 0.08,
+				"aspect": 0.55,
+				"cluster": 4,
+				"leaflets": 0,
+				"tip": 0.5,
+				"serration": 0.5,
+				"density": 55.0,
+				"color": "#3f6526"
+			},
+			"flowers": {
+				"color": "#fbfaf6",
+				"center": "#e8d070",
+				"density": 10.0,
+				"size": 0.06,
+				"window": [
+					0.27,
+					0.3,
+					0.33,
+					0.36
+				]
+			},
+			"fruits": {
+				"size": 0.013,
+				"aspect": 1.0,
+				"color_unripe": "#5a7a4a",
+				"color_ripe": "#2a2a50",
+				"window": [
+					0.5,
+					0.7,
+					0.76,
+					0.95
+				],
+				"density": 3.0
+			},
+			"bark": {
+				"young_color": "#3a3030",
+				"material": "Smooth bark",
+				"color": "#413a36"
+			},
+			"group": "shrubs"
+		},
+		"raspberry": {
+			"extends": "dogrose",
+			"name": "Малина",
+			"latin": "Rubus idaeus",
+			"growth": {
+				"height": 1.6,
+				"growth_k": 4.0
+			},
+			"trunk": {
+				"radius": 0.006,
+				"stems": 10,
+				"lean": 14.0
+			},
+			"crown": {
+				"levels": 2,
+				"crown_base": 0.35
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 2.5,
+					"angle": 50,
+					"length": 0.3,
+					"curve": -20,
+					"droop": 0.55,
+					"tortuosity": 0.1
+				},
+				{
+					"id": "l2",
+					"count": 3.0,
+					"droop": 0.5
+				}
+			],
+			"foliage": {
+				"size": 0.16,
+				"aspect": 0.8,
+				"cluster": 3,
+				"leaflets": 3,
+				"tip": 0.6,
+				"serration": 0.75,
+				"density": 80.0,
+				"color": "#4e7a2e",
+				"under_light": 0.45,
+				"start": 0.0,
+				"levels": 2
+			},
+			"flowers": {
+				"color": "#f6f4ee",
+				"center": "#d8d0a0",
+				"density": 3.0,
+				"size": 0.05,
+				"window": [
+					0.42,
+					0.45,
+					0.48,
+					0.5
+				]
+			},
+			"fruits": {
+				"size": 0.014,
+				"aspect": 1.1,
+				"color_unripe": "#c8c060",
+				"color_ripe": "#c0202a",
+				"window": [
+					0.5,
+					0.56,
+					0.6,
+					0.66
+				],
+				"density": 2.0
+			},
+			"bark": {
+				"young_color": "#6a5a44",
+				"young_radius": [
+					0.02,
+					0.03
+				],
+				"material": "Smooth bark",
+				"color": "#94744f"
+			},
+			"group": "shrubs"
+		},
+		"bramble": {
+			"extends": "raspberry",
+			"name": "Ежевика",
+			"latin": "Rubus fruticosus",
+			"growth": {
+				"height": 1.0
+			},
+			"trunk": {
+				"stems": 15,
+				"lean": 38.0
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"droop": 0.9,
+					"curve": -30,
+					"count": 4.0
+				},
+				{
+					"id": "l2",
+					"droop": 0.6
+				}
+			],
+			"foliage": {
+				"leaflets": 5,
+				"color": "#3d6526",
+				"size": 0.14
+			},
+			"flowers": {
+				"color": "#f6e8ee",
+				"window": [
+					0.46,
+					0.5,
+					0.56,
+					0.6
+				]
+			},
+			"fruits": {
+				"color_unripe": "#a82828",
+				"color_ripe": "#1a1020",
+				"window": [
+					0.55,
+					0.62,
+					0.68,
+					0.76
+				]
+			},
+			"group": "shrubs"
+		},
+		"juniper_shrub": {
+			"extends": "spruce",
+			"name": "Можжевельник обыкновенный (куст)",
+			"latin": "Juniperus communis",
+			"form": "shrub",
+			"growth": {
+				"height": 3.0,
+				"growth_k": 2.0
+			},
+			"trunk": {
+				"radius": 0.012,
+				"lean": 10.0,
+				"stems": 3,
+				"wiggle": 0.04
+			},
+			"crown": {
+				"shape": 5,
+				"shape_young": 5,
+				"crown_base": 0.05,
+				"crown_base_young": 0.05,
+				"prune": 0.2
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.27
+				}
+			],
+			"foliage": {
+				"size": 0.25,
+				"density": 9.0,
+				"needles": 50,
+				"needle_spread": 45,
+				"color": "#4a6b4a"
+			},
+			"bark": {
+				"color": "#7a5f4c"
+			},
+			"group": "shrubs"
+		}
+	}
+}

@@ -1,0 +1,219 @@
+{
+	"format": "terra-flora",
+	"kind": "stones",
+	"presets": {
+		"volcanic": {
+			"name": "Вулканическая порода (основа)",
+			"group": "volcanic",
+			"size": [
+				0.03,
+				0.9
+			],
+			"gen": {
+				"axes": [
+					1.0,
+					0.8,
+					0.75
+				],
+				"axes_var": 0.15,
+				"disp": 0.2,
+				"disp_scale": 1.3,
+				"disp_oct": 4,
+				"cuts": 3,
+				"cut_k": 0.05,
+				"cut_min": 0.55,
+				"cut_max": 0.8,
+				"res": 140
+			},
+			"material": "Lava rock",
+			"tile": 0.35,
+			"look": {
+				"color": "#4a4441",
+				"oxide": 0.0,
+				"pore_dark": 0.5,
+				"chips": 0.6,
+				"moss": 0.0
+			}
+		},
+		"scoria": {
+			"extends": "volcanic",
+			"name": "Скория (пористая лава)",
+			"gen": {
+				"pores": [
+					{
+						"cell": 0.026,
+						"rmin": 0.3,
+						"rmax": 0.5,
+						"dens": 0.95,
+						"seed": 3
+					},
+					{
+						"cell": 0.012,
+						"rmin": 0.3,
+						"rmax": 0.5,
+						"dens": 0.95,
+						"seed": 17
+					}
+				],
+				"pore_k": 0.0025,
+				"pore_zone": 0.6,
+				"pore_zone_scale": 2.0,
+				"pore_stretch": 1.3
+			},
+			"look": {
+				"color": "#4d3f3a",
+				"oxide": 0.35,
+				"pore_dark": 0.55
+			}
+		},
+		"clinker": {
+			"extends": "volcanic",
+			"name": "Аа-клинкер (глыбовая лава)",
+			"gen": {
+				"disp": 0.12,
+				"ridged": 0.5,
+				"cuts": 1,
+				"knob_cell": 0.07,
+				"knob_rmin": 0.3,
+				"knob_rmax": 0.55,
+				"knob_dens": 0.9,
+				"knob_k": 0.014,
+				"knob_levels": 2,
+				"knob_wobble": 0.35,
+				"pores": []
+			},
+			"look": {
+				"oxide": 0.25,
+				"pore_dark": 0.4
+			}
+		},
+		"dense_lava": {
+			"extends": "volcanic",
+			"name": "Плотная лава с жилами окислов",
+			"size": [
+				0.05,
+				1.2
+			],
+			"gen": {
+				"axes": [
+					1.1,
+					0.75,
+					0.7
+				],
+				"disp": 0.08,
+				"cuts": 14,
+				"cut_min": 0.45,
+				"cut_max": 0.8,
+				"cut_k": 0.01,
+				"cut_flat": 0.4,
+				"rough_amp": 0.035,
+				"rough_scale": 9.0,
+				"pores": [
+					{
+						"cell": 0.02,
+						"rmin": 0.1,
+						"rmax": 0.28,
+						"dens": 0.15,
+						"seed": 7
+					}
+				],
+				"pore_k": 0.002
+			},
+			"look": {
+				"color": "#55514f",
+				"oxide": 0.55,
+				"pore_dark": 0.35
+			}
+		},
+		"granite": {
+			"name": "Гранитный валун",
+			"group": "granite",
+			"size": [
+				0.3,
+				2.5
+			],
+			"material": "Granite",
+			"tile": 0.9,
+			"gen": {
+				"axes": [
+					1.0,
+					0.78,
+					0.85
+				],
+				"axes_var": 0.18,
+				"disp": 0.16,
+				"disp_scale": 0.9,
+				"disp_oct": 4,
+				"cuts": 5,
+				"cut_k": 0.07,
+				"cut_min": 0.6,
+				"cut_max": 0.88,
+				"rough_amp": 0.02,
+				"rough_scale": 6.0,
+				"res": 140
+			},
+			"look": {
+				"color": "#8f8983",
+				"oxide": 0.12,
+				"pore_dark": 0.3,
+				"chips": 0.4,
+				"moss": 0.35
+			}
+		},
+		"cobble": {
+			"extends": "granite",
+			"name": "Окатанный булыжник",
+			"size": [
+				0.05,
+				0.4
+			],
+			"tile": 0.45,
+			"gen": {
+				"disp": 0.07,
+				"disp_scale": 0.7,
+				"disp_oct": 2,
+				"cuts": 0,
+				"rough_amp": 0.004,
+				"axes": [
+					1.0,
+					0.62,
+					0.8
+				]
+			},
+			"look": {
+				"oxide": 0.05,
+				"chips": 0.0,
+				"moss": 0.1
+			}
+		},
+		"crag": {
+			"extends": "granite",
+			"name": "Обломок скалы",
+			"size": [
+				0.3,
+				3.0
+			],
+			"tile": 1.1,
+			"gen": {
+				"axes": [
+					1.0,
+					0.9,
+					0.75
+				],
+				"disp": 0.1,
+				"cuts": 16,
+				"cut_min": 0.45,
+				"cut_max": 0.8,
+				"cut_k": 0.012,
+				"cut_flat": 0.35,
+				"rough_amp": 0.03,
+				"rough_scale": 8.0
+			},
+			"look": {
+				"oxide": 0.25,
+				"chips": 0.9,
+				"moss": 0.25
+			}
+		}
+	}
+}

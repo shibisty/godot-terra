@@ -1,0 +1,8927 @@
+[
+ {
+  "name": "Bark",
+  "label": "app.packBark",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm6gfju61",
+   "name": "Bark",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      160
+     ]
+    },
+    {
+     "id": "m",
+     "type": "vec.mapping",
+     "pos": [
+      240,
+      160
+     ],
+     "props": {
+      "Scale": "2.2, 3, 1"
+     },
+     "title": "UV → metres"
+    },
+    {
+     "id": "plateMap",
+     "type": "vec.mapping",
+     "pos": [
+      460,
+      -40
+     ],
+     "props": {
+      "Scale": "9, 1.3, 1"
+     },
+     "title": "Plates: tall cells"
+    },
+    {
+     "id": "plates",
+     "type": "tex.cracks",
+     "pos": [
+      680,
+      -40
+     ],
+     "props": {
+      "Scale": 1,
+      "Width": 0.24,
+      "Jitter": 0.95
+     },
+     "title": "Fissures"
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "pos": [
+      460,
+      260
+     ],
+     "props": {
+      "Scale": 9,
+      "ClusterSize": 0.35,
+      "Entropy": 0.55,
+      "Decay": 0.6,
+      "Gain": 0.55,
+      "Ridged": 0.35,
+      "GenEntropy": 0.6,
+      "levels": 5,
+      "seed": 11
+     },
+     "title": "Flakes: cascade with entropy"
+    },
+    {
+     "id": "plateH",
+     "type": "cv.math",
+     "pos": [
+      900,
+      -40
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     },
+     "title": "Plates up, fissures down"
+    },
+    {
+     "id": "plateK",
+     "type": "cv.math",
+     "pos": [
+      1100,
+      -40
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     }
+    },
+    {
+     "id": "flakeK",
+     "type": "cv.math",
+     "pos": [
+      900,
+      260
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.4
+     }
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "pos": [
+      1300,
+      100
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Height"
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "pos": [
+      1520,
+      -60
+     ],
+     "props": {
+      "stops": "0.15:#22160f, 0.45:#4a3427, 0.75:#6e5546, 1:#8d7666"
+     },
+     "title": "Bark colour"
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "pos": [
+      900,
+      440
+     ],
+     "props": {
+      "stops": "0:#b49f8e, 0.5:#e8ddd2, 1:#ffffff"
+     },
+     "title": "Plate tint (cluster)"
+    },
+    {
+     "id": "cellT",
+     "type": "col.mix",
+     "pos": [
+      1100,
+      440
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 0.5,
+      "A": "#ffffff",
+      "B": "#d6c4b2"
+     },
+     "title": "Per plate"
+    },
+    {
+     "id": "tint1",
+     "type": "col.mix",
+     "pos": [
+      1740,
+      -60
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "tint2",
+     "type": "col.mix",
+     "pos": [
+      1960,
+      -60
+     ],
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     }
+    },
+    {
+     "id": "ao",
+     "type": "cv.maprange",
+     "pos": [
+      1520,
+      240
+     ],
+     "props": {
+      "FromMin": 0.1,
+      "FromMax": 0.6,
+      "ToMin": 0.45,
+      "ToMax": 1
+     },
+     "title": "Dark fissures"
+    },
+    {
+     "id": "nrm",
+     "type": "nrm.bump",
+     "pos": [
+      1520,
+      420
+     ],
+     "props": {
+      "Depth": 0.02
+     }
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "pos": [
+      2200,
+      100
+     ],
+     "props": {
+      "Roughness": 0.86,
+      "Porosity": 0.7,
+      "Specular": 0.4
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2460,
+      140
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "m",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "plateMap",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "plateMap",
+      "Vector"
+     ],
+     "to": [
+      "plates",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "m",
+      "Vector"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "plates",
+      "Mask"
+     ],
+     "to": [
+      "plateH",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "plateH",
+      "Value"
+     ],
+     "to": [
+      "plateK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "flakeK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "plateK",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "flakeK",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "plates",
+      "Cell"
+     ],
+     "to": [
+      "cellT",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "tint1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "tint1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "tint1",
+      "Result"
+     ],
+     "to": [
+      "tint2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "cellT",
+      "Result"
+     ],
+     "to": [
+      "tint2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ao",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nrm",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "tint2",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nrm",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   }
+  },
+  "names": {
+   "ru": "Кора",
+   "uk": "Кора"
+  }
+ },
+ {
+  "name": "Dead bark",
+  "label": "app.packDeadBark",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm6g6bv22",
+   "name": "Dead bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      200
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -120
+     ]
+    },
+    {
+     "id": "gene",
+     "type": "tex.genome",
+     "pos": [
+      260,
+      -120
+     ],
+     "props": {
+      "Size": 0.06,
+      "Softness": 0.15,
+      "seed": 5
+     },
+     "title": "Plates die one by one"
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "pos": [
+      520,
+      -120
+     ],
+     "props": {
+      "Width": 0.15
+     },
+     "title": "Dying front"
+    },
+    {
+     "id": "brk",
+     "type": "mat.break",
+     "pos": [
+      260,
+      160
+     ]
+    },
+    {
+     "id": "grey",
+     "type": "col.mix",
+     "pos": [
+      520,
+      120
+     ],
+     "props": {
+      "Fac": 0.65,
+      "B": "#7b766f"
+     },
+     "title": "Weathered grey"
+    },
+    {
+     "id": "dead",
+     "type": "mat.surface",
+     "pos": [
+      780,
+      120
+     ],
+     "props": {
+      "Roughness": 0.72,
+      "Porosity": 0.9
+     },
+     "title": "Dead bark"
+    },
+    {
+     "id": "peelN",
+     "type": "tex.noise",
+     "pos": [
+      260,
+      -300
+     ],
+     "props": {
+      "Scale": 40,
+      "Detail": 3,
+      "Roughness": 0.6
+     },
+     "title": "Ragged peel edge"
+    },
+    {
+     "id": "peelNK",
+     "type": "cv.math",
+     "pos": [
+      520,
+      -300
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.3
+     }
+    },
+    {
+     "id": "peelSum",
+     "type": "cv.math",
+     "pos": [
+      780,
+      -300
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "peelS",
+     "type": "cv.smoothstep",
+     "pos": [
+      780,
+      -120
+     ],
+     "props": {
+      "Min": 0.86,
+      "Max": 0.9
+     },
+     "title": "Peeled plates"
+    },
+    {
+     "id": "onPlate",
+     "type": "cv.smoothstep",
+     "pos": [
+      780,
+      40
+     ],
+     "props": {
+      "Min": 0.45,
+      "Max": 0.6
+     },
+     "title": "Not in the fissures"
+    },
+    {
+     "id": "peel0",
+     "type": "cv.math",
+     "pos": [
+      1000,
+      -200
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "peel",
+     "type": "cv.math",
+     "pos": [
+      1000,
+      -120
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "wood",
+     "type": "mat.surface",
+     "pos": [
+      1000,
+      300
+     ],
+     "props": {
+      "Albedo": "#a48c6c",
+      "Roughness": 0.6,
+      "Height": 0.2,
+      "Normal": "0, 0, 1",
+      "Porosity": 0.6,
+      "AO": 0.9
+     },
+     "title": "Wood under the bark"
+    },
+    {
+     "id": "lich",
+     "type": "tex.noise",
+     "pos": [
+      520,
+      460
+     ],
+     "props": {
+      "Scale": 70,
+      "Detail": 4,
+      "Roughness": 0.65
+     },
+     "title": "Lichen"
+    },
+    {
+     "id": "lichS",
+     "type": "cv.smoothstep",
+     "pos": [
+      780,
+      460
+     ],
+     "props": {
+      "Min": 0.58,
+      "Max": 0.66
+     }
+    },
+    {
+     "id": "lichM",
+     "type": "cv.math",
+     "pos": [
+      1000,
+      460
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "lichen",
+     "type": "mat.surface",
+     "pos": [
+      1240,
+      460
+     ],
+     "props": {
+      "Albedo": "#9aa08e",
+      "Roughness": 0.95,
+      "Height": 0.75,
+      "Porosity": 0.95
+     },
+     "title": "Lichen crust"
+    },
+    {
+     "id": "mix1",
+     "type": "mat.mix",
+     "pos": [
+      1240,
+      120
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "mix2",
+     "type": "mat.mix",
+     "pos": [
+      1480,
+      160
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "mix3",
+     "type": "mat.mix",
+     "pos": [
+      1720,
+      220
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1960,
+      220
+     ],
+     "props": {
+      "preview": "Bark"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "brk",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Albedo"
+     ],
+     "to": [
+      "grey",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "grey",
+      "Result"
+     ],
+     "to": [
+      "dead",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Normal"
+     ],
+     "to": [
+      "dead",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Height"
+     ],
+     "to": [
+      "dead",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "AO"
+     ],
+     "to": [
+      "dead",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "peelN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "peelN",
+      "Fac"
+     ],
+     "to": [
+      "peelNK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "peelNK",
+      "Value"
+     ],
+     "to": [
+      "peelSum",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "B"
+     ],
+     "to": [
+      "peelSum",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "peelSum",
+      "Value"
+     ],
+     "to": [
+      "peelS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Height"
+     ],
+     "to": [
+      "onPlate",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "peelS",
+      "Result"
+     ],
+     "to": [
+      "peel0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "onPlate",
+      "Result"
+     ],
+     "to": [
+      "peel0",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "peel0",
+      "Value"
+     ],
+     "to": [
+      "peel",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "peel",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "lich",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "lich",
+      "Fac"
+     ],
+     "to": [
+      "lichS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "lichS",
+      "Result"
+     ],
+     "to": [
+      "lichM",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "lichM",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dead",
+      "Surface"
+     ],
+     "to": [
+      "mix1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix1",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix1",
+      "Surface"
+     ],
+     "to": [
+      "mix2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "wood",
+      "Surface"
+     ],
+     "to": [
+      "mix2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "peel",
+      "Value"
+     ],
+     "to": [
+      "mix2",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix2",
+      "Surface"
+     ],
+     "to": [
+      "mix3",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "lichen",
+      "Surface"
+     ],
+     "to": [
+      "mix3",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "lichM",
+      "Value"
+     ],
+     "to": [
+      "mix3",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix3",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Dead bark": {
+     "target": 1,
+     "up": 8,
+     "down": 8,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мёртвая кора",
+   "uk": "Мертва кора"
+  }
+ },
+ {
+  "name": "Burnt bark",
+  "label": "app.packBurntBark",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm6gry2a3",
+   "name": "Burnt bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      240
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -160
+     ]
+    },
+    {
+     "id": "flick",
+     "type": "tex.noise",
+     "pos": [
+      260,
+      -160
+     ],
+     "props": {
+      "Scale": 6,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "title": "Ragged flame edge"
+    },
+    {
+     "id": "flickK",
+     "type": "cv.math",
+     "pos": [
+      480,
+      -160
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.25
+     }
+    },
+    {
+     "id": "climb",
+     "type": "cv.math",
+     "pos": [
+      700,
+      -160
+     ],
+     "props": {
+      "op": "add"
+     },
+     "title": "Fire climbs from the foot"
+    },
+    {
+     "id": "burn",
+     "type": "state.front",
+     "pos": [
+      920,
+      -160
+     ],
+     "props": {
+      "Width": 0.06
+     },
+     "title": "Char line"
+    },
+    {
+     "id": "ahead",
+     "type": "cv.math",
+     "pos": [
+      700,
+      20
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 1.35
+     }
+    },
+    {
+     "id": "scorchF",
+     "type": "state.front",
+     "pos": [
+      920,
+      20
+     ],
+     "props": {
+      "Width": 0.12
+     },
+     "title": "Scorch ahead of it"
+    },
+    {
+     "id": "scorch",
+     "type": "mat.adjust",
+     "pos": [
+      1160,
+      20
+     ],
+     "props": {
+      "Tint": "#5c4436",
+      "RoughMul": 0.9
+     },
+     "title": "Scorched"
+    },
+    {
+     "id": "charMap",
+     "type": "vec.mapping",
+     "pos": [
+      260,
+      300
+     ],
+     "props": {
+      "Scale": "14, 9, 1"
+     }
+    },
+    {
+     "id": "blocks",
+     "type": "tex.cracks",
+     "pos": [
+      480,
+      300
+     ],
+     "props": {
+      "Scale": 1,
+      "Width": 0.1,
+      "Jitter": 1
+     },
+     "title": "Char blocks"
+    },
+    {
+     "id": "charH",
+     "type": "cv.math",
+     "pos": [
+      700,
+      300
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     }
+    },
+    {
+     "id": "charN",
+     "type": "nrm.bump",
+     "pos": [
+      920,
+      400
+     ],
+     "props": {
+      "Depth": 0.003
+     }
+    },
+    {
+     "id": "char",
+     "type": "mat.surface",
+     "pos": [
+      1160,
+      260
+     ],
+     "props": {
+      "Albedo": "#141110",
+      "Roughness": 0.8,
+      "Specular": 0.45,
+      "Porosity": 0.3,
+      "AO": 0.85
+     },
+     "title": "Char"
+    },
+    {
+     "id": "ashN",
+     "type": "tex.noise",
+     "pos": [
+      700,
+      520
+     ],
+     "props": {
+      "Scale": 40,
+      "Detail": 2,
+      "Roughness": 0.5
+     }
+    },
+    {
+     "id": "ashS",
+     "type": "cv.smoothstep",
+     "pos": [
+      920,
+      560
+     ],
+     "props": {
+      "Min": 0.6,
+      "Max": 0.72
+     }
+    },
+    {
+     "id": "ashM",
+     "type": "cv.math",
+     "pos": [
+      1160,
+      560
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "ashM2",
+     "type": "cv.math",
+     "pos": [
+      1360,
+      560
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "ash",
+     "type": "mat.surface",
+     "pos": [
+      1360,
+      380
+     ],
+     "props": {
+      "Albedo": "#6d6762",
+      "Roughness": 0.95,
+      "Porosity": 0.9
+     },
+     "title": "Ash"
+    },
+    {
+     "id": "mix1",
+     "type": "mat.mix",
+     "pos": [
+      1400,
+      20
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "mix2",
+     "type": "mat.mix",
+     "pos": [
+      1620,
+      120
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "mix3",
+     "type": "mat.mix",
+     "pos": [
+      1840,
+      220
+     ],
+     "props": {
+      "mode": "linear"
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      2060,
+      220
+     ],
+     "props": {
+      "preview": "Bark"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "flick",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "flick",
+      "Fac"
+     ],
+     "to": [
+      "flickK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "V"
+     ],
+     "to": [
+      "climb",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "flickK",
+      "Value"
+     ],
+     "to": [
+      "climb",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "climb",
+      "Value"
+     ],
+     "to": [
+      "burn",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "climb",
+      "Value"
+     ],
+     "to": [
+      "burn",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Amount"
+     ],
+     "to": [
+      "ahead",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ahead",
+      "Value"
+     ],
+     "to": [
+      "scorchF",
+      "Amount"
+     ]
+    },
+    {
+     "from": [
+      "climb",
+      "Value"
+     ],
+     "to": [
+      "scorchF",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "climb",
+      "Value"
+     ],
+     "to": [
+      "scorchF",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "scorch",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "charMap",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "charMap",
+      "Vector"
+     ],
+     "to": [
+      "blocks",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "blocks",
+      "Mask"
+     ],
+     "to": [
+      "charH",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "charH",
+      "Value"
+     ],
+     "to": [
+      "charN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "charH",
+      "Value"
+     ],
+     "to": [
+      "char",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "charN",
+      "Normal"
+     ],
+     "to": [
+      "char",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "ashN",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "ashN",
+      "Fac"
+     ],
+     "to": [
+      "ashS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ashS",
+      "Result"
+     ],
+     "to": [
+      "ashM",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "charH",
+      "Value"
+     ],
+     "to": [
+      "ashM",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "ashM",
+      "Value"
+     ],
+     "to": [
+      "ashM2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "burn",
+      "Mask"
+     ],
+     "to": [
+      "ashM2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "charH",
+      "Value"
+     ],
+     "to": [
+      "ash",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "charN",
+      "Normal"
+     ],
+     "to": [
+      "ash",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "scorch",
+      "Surface"
+     ],
+     "to": [
+      "mix1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "scorchF",
+      "Mask"
+     ],
+     "to": [
+      "mix1",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix1",
+      "Surface"
+     ],
+     "to": [
+      "mix2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "char",
+      "Surface"
+     ],
+     "to": [
+      "mix2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "burn",
+      "Mask"
+     ],
+     "to": [
+      "mix2",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix2",
+      "Surface"
+     ],
+     "to": [
+      "mix3",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ash",
+      "Surface"
+     ],
+     "to": [
+      "mix3",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "ashM2",
+      "Value"
+     ],
+     "to": [
+      "mix3",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix3",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Burnt bark": {
+     "target": 0.6,
+     "up": 12,
+     "down": 30,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Горелая кора",
+   "uk": "Горіла кора"
+  }
+ },
+ {
+  "name": "Wet bark",
+  "label": "app.packWetBark",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm6gj9uf4",
+   "name": "Wet bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      200
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -120
+     ]
+    },
+    {
+     "id": "streakMap",
+     "type": "vec.mapping",
+     "pos": [
+      240,
+      -120
+     ],
+     "props": {
+      "Scale": "30, 1.5, 1"
+     },
+     "title": "Streaks run down"
+    },
+    {
+     "id": "streaks",
+     "type": "tex.noise",
+     "pos": [
+      460,
+      -120
+     ],
+     "props": {
+      "Scale": 1,
+      "Detail": 3,
+      "Roughness": 0.5
+     }
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "pos": [
+      700,
+      -60
+     ],
+     "props": {
+      "Width": 0.15
+     },
+     "title": "Wetting / drying front"
+    },
+    {
+     "id": "inv",
+     "type": "cv.math",
+     "pos": [
+      460,
+      200
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     },
+     "title": "Fissures hold water"
+    },
+    {
+     "id": "film",
+     "type": "cv.math",
+     "pos": [
+      700,
+      200
+     ],
+     "props": {
+      "op": "multiply"
+     }
+    },
+    {
+     "id": "filmS",
+     "type": "cv.smoothstep",
+     "pos": [
+      920,
+      200
+     ],
+     "props": {
+      "Min": 0.35,
+      "Max": 0.7
+     }
+    },
+    {
+     "id": "wet",
+     "type": "state.wet",
+     "pos": [
+      1160,
+      80
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1400,
+      100
+     ],
+     "props": {
+      "preview": "Bark"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "streakMap",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "streakMap",
+      "Vector"
+     ],
+     "to": [
+      "streaks",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "streaks",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "inv",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "inv",
+      "Value"
+     ],
+     "to": [
+      "film",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Amount"
+     ],
+     "to": [
+      "film",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "film",
+      "Value"
+     ],
+     "to": [
+      "filmS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "wet",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "wet",
+      "Wetness"
+     ]
+    },
+    {
+     "from": [
+      "filmS",
+      "Result"
+     ],
+     "to": [
+      "wet",
+      "Puddles"
+     ]
+    },
+    {
+     "from": [
+      "wet",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Wet bark": {
+     "target": 1,
+     "up": 6,
+     "down": 30,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мокрая кора",
+   "uk": "Мокра кора"
+  }
+ },
+ {
+  "name": "Frozen bark",
+  "label": "app.packFrozenBark",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm6hf8lv5",
+   "name": "Frozen bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      200
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -120
+     ]
+    },
+    {
+     "id": "spots",
+     "type": "tex.noise",
+     "pos": [
+      260,
+      -120
+     ],
+     "props": {
+      "Scale": 14,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "title": "Frost spreads in spots"
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "pos": [
+      500,
+      -120
+     ],
+     "props": {
+      "Width": 0.15
+     }
+    },
+    {
+     "id": "ridge",
+     "type": "cv.math",
+     "pos": [
+      500,
+      120
+     ],
+     "props": {
+      "op": "multiply"
+     },
+     "title": "On the ridges"
+    },
+    {
+     "id": "porous",
+     "type": "cv.math",
+     "pos": [
+      720,
+      120
+     ],
+     "props": {
+      "op": "multiply"
+     },
+     "title": "More on porous bark"
+    },
+    {
+     "id": "rime",
+     "type": "cv.math",
+     "pos": [
+      920,
+      120
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.9
+     }
+    },
+    {
+     "id": "crk",
+     "type": "tex.cracks",
+     "pos": [
+      500,
+      360
+     ],
+     "props": {
+      "Scale": 30,
+      "Width": 0.03
+     },
+     "title": "Ice cracks"
+    },
+    {
+     "id": "crkN",
+     "type": "nrm.bump",
+     "pos": [
+      720,
+      360
+     ],
+     "props": {
+      "Depth": -0.003
+     }
+    },
+    {
+     "id": "ice",
+     "type": "state.ice",
+     "pos": [
+      1160,
+      60
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1400,
+      80
+     ],
+     "props": {
+      "preview": "Bark"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "spots",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "spots",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "spots",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "ridge",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "ridge",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "ridge",
+      "Value"
+     ],
+     "to": [
+      "porous",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Porosity"
+     ],
+     "to": [
+      "porous",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "porous",
+      "Value"
+     ],
+     "to": [
+      "rime",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "crk",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "crkN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "ice",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "ice",
+      "Freeze"
+     ]
+    },
+    {
+     "from": [
+      "rime",
+      "Value"
+     ],
+     "to": [
+      "ice",
+      "Frost"
+     ]
+    },
+    {
+     "from": [
+      "crkN",
+      "Normal"
+     ],
+     "to": [
+      "ice",
+      "CrackNormal"
+     ]
+    },
+    {
+     "from": [
+      "ice",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Frozen bark": {
+     "target": 1,
+     "up": 12,
+     "down": 18,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мёрзлая кора",
+   "uk": "Мерзла кора"
+  }
+ },
+ {
+  "name": "Snow on bark",
+  "label": "app.packSnowBark",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_vm6h3ndz6",
+   "name": "Snow on bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      260
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      -120
+     ]
+    },
+    {
+     "id": "nx",
+     "type": "cv.sepxyz",
+     "pos": [
+      260,
+      -120
+     ]
+    },
+    {
+     "id": "wind",
+     "type": "cv.maprange",
+     "pos": [
+      480,
+      -120
+     ],
+     "props": {
+      "FromMin": -0.2,
+      "FromMax": 1
+     },
+     "title": "Windward side"
+    },
+    {
+     "id": "windK",
+     "type": "cv.math",
+     "pos": [
+      700,
+      -120
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.6
+     }
+    },
+    {
+     "id": "inv",
+     "type": "cv.math",
+     "pos": [
+      480,
+      60
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     },
+     "title": "Fissures first"
+    },
+    {
+     "id": "invK",
+     "type": "cv.math",
+     "pos": [
+      700,
+      60
+     ],
+     "props": {
+      "op": "multiply",
+      "B": 0.4
+     }
+    },
+    {
+     "id": "sum",
+     "type": "cv.math",
+     "pos": [
+      900,
+      -40
+     ],
+     "props": {
+      "op": "add"
+     }
+    },
+    {
+     "id": "field",
+     "type": "cv.math",
+     "pos": [
+      1100,
+      -40
+     ],
+     "props": {
+      "op": "subtract",
+      "A": 1
+     }
+    },
+    {
+     "id": "cov",
+     "type": "state.front",
+     "pos": [
+      1300,
+      -40
+     ],
+     "props": {
+      "Width": 0.1
+     },
+     "title": "Snow front"
+    },
+    {
+     "id": "soft",
+     "type": "tex.noise",
+     "pos": [
+      700,
+      300
+     ],
+     "props": {
+      "Scale": 30,
+      "Detail": 3,
+      "Roughness": 0.5
+     },
+     "title": "Snow relief"
+    },
+    {
+     "id": "softN",
+     "type": "nrm.bump",
+     "pos": [
+      900,
+      300
+     ],
+     "props": {
+      "Depth": 0.004
+     }
+    },
+    {
+     "id": "snow",
+     "type": "state.snow",
+     "pos": [
+      1540,
+      100
+     ],
+     "props": {
+      "Depth": 0.25
+     }
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "pos": [
+      1780,
+      120
+     ],
+     "props": {
+      "preview": "Bark"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "Normal"
+     ],
+     "to": [
+      "nx",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "nx",
+      "X"
+     ],
+     "to": [
+      "wind",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "wind",
+      "Result"
+     ],
+     "to": [
+      "windK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "inv",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "inv",
+      "Value"
+     ],
+     "to": [
+      "invK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "windK",
+      "Value"
+     ],
+     "to": [
+      "sum",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "invK",
+      "Value"
+     ],
+     "to": [
+      "sum",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "sum",
+      "Value"
+     ],
+     "to": [
+      "field",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "field",
+      "Value"
+     ],
+     "to": [
+      "cov",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "field",
+      "Value"
+     ],
+     "to": [
+      "cov",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "soft",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "soft",
+      "Fac"
+     ],
+     "to": [
+      "softN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "snow",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "cov",
+      "Mask"
+     ],
+     "to": [
+      "snow",
+      "Coverage"
+     ]
+    },
+    {
+     "from": [
+      "softN",
+      "Normal"
+     ],
+     "to": [
+      "snow",
+      "SnowNormal"
+     ]
+    },
+    {
+     "from": [
+      "snow",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Snow on bark": {
+     "target": 0.8,
+     "up": 15,
+     "down": 30,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Снег на коре",
+   "uk": "Сніг на корі"
+  }
+ },
+ {
+  "name": "Old bark",
+  "label": "Старая кора",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floraoldbark",
+   "name": "Old bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "cm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "8, 2.6, 1"
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "crk",
+     "type": "tex.cracknet",
+     "props": {
+      "Scale": 1,
+      "Width": 0.16,
+      "Warp": 0.5,
+      "Erosion": 0.6,
+      "Detail": 0.7,
+      "levels": 3,
+      "seed": 5
+     },
+     "title": "Deep furrows",
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "gene",
+     "type": "tex.genome",
+     "props": {
+      "Size": 0.16,
+      "Softness": 0.4,
+      "seed": 9
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.2
+     },
+     "title": "Patches grow old one by one",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "brk",
+     "type": "mat.break",
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "dark",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "B": "#4a413a"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "grey",
+     "type": "col.mix",
+     "props": {
+      "Fac": 0.35,
+      "B": "#6f665d"
+     },
+     "title": "Weathered",
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "hs",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.7
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "subtract"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "fn",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 60,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "pos": [
+      290,
+      550
+     ]
+    },
+    {
+     "id": "fnk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.15
+     },
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "h2",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.03
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "ao",
+     "type": "cv.maprange",
+     "props": {
+      "FromMin": 0,
+      "FromMax": 0.8,
+      "ToMin": 1,
+      "ToMax": 0.45
+     },
+     "pos": [
+      790,
+      380
+     ]
+    },
+    {
+     "id": "old",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.93,
+      "Porosity": 0.85
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Bark"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "cm",
+      "Vector"
+     ],
+     "to": [
+      "crk",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "brk",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Albedo"
+     ],
+     "to": [
+      "grey",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "grey",
+      "Result"
+     ],
+     "to": [
+      "dark",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "dark",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "dark",
+      "Result"
+     ],
+     "to": [
+      "old",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "hs",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Height"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hs",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "fn",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "fn",
+      "Fac"
+     ],
+     "to": [
+      "fnk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "h2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fnk",
+      "Value"
+     ],
+     "to": [
+      "h2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h2",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "old",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h2",
+      "Value"
+     ],
+     "to": [
+      "old",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "ao",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Result"
+     ],
+     "to": [
+      "old",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "old",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Old bark": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Старая кора",
+   "uk": "Стара кора"
+  }
+ },
+ {
+  "name": "Young bark",
+  "label": "Молодая кора",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florayoungbark",
+   "name": "Young bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "gene",
+     "type": "tex.genome",
+     "props": {
+      "Size": 0.12,
+      "Softness": 0.5,
+      "seed": 3
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.25
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 7,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.25:#5b4334, 0.55:#74574a, 0.8:#8b6d58"
+     },
+     "title": "Smooth young skin",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "lm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "26, 70, 1"
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "ln",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 1,
+      "Roughness": 0.4
+     },
+     "title": "Lenticels",
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "ls",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.66,
+      "Max": 0.72
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "col",
+     "type": "col.mix",
+     "props": {
+      "B": "#b39a80"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.5
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.004
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "yng",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.5,
+      "Porosity": 0.35,
+      "AO": 1,
+      "Specular": 0.45
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Bark"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "lm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "lm",
+      "Vector"
+     ],
+     "to": [
+      "ln",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "ln",
+      "Fac"
+     ],
+     "to": [
+      "ls",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ls",
+      "Result"
+     ],
+     "to": [
+      "col",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "col",
+      "Result"
+     ],
+     "to": [
+      "yng",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "ls",
+      "Result"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "yng",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "yng",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "yng",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Young bark": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Молодая кора",
+   "uk": "Молода кора"
+  }
+ },
+ {
+  "name": "Moss on bark",
+  "label": "Мох на коре",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floramossonbark",
+   "name": "Moss on bark",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "patch",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 5,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "title": "Where moss settles",
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "low",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.45
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "pk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "f",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.1
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "cush",
+     "type": "tex.cushions",
+     "props": {
+      "Scale": 16,
+      "Jitter": 1,
+      "Spread": 0.85,
+      "Softness": 0.3
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "fine",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 150,
+      "Detail": 3,
+      "Roughness": 0.6
+     },
+     "title": "Leaflets",
+     "pos": [
+      290,
+      550
+     ]
+    },
+    {
+     "id": "fk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.45
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "ck",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.2:#1b2210, 0.5:#3f5222, 0.85:#71803a"
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "var",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 3,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "pos": [
+      290,
+      720
+     ]
+    },
+    {
+     "id": "vr",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.3:#e6cf94, 0.55:#ffffff"
+     },
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "col",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.012
+     },
+     "pos": [
+      1040,
+      380
+     ]
+    },
+    {
+     "id": "ao",
+     "type": "cv.maprange",
+     "props": {
+      "FromMin": 0.1,
+      "FromMax": 0.6,
+      "ToMin": 0.5,
+      "ToMax": 1
+     },
+     "pos": [
+      1040,
+      550
+     ]
+    },
+    {
+     "id": "moss",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.9,
+      "Porosity": 0.95,
+      "Specular": 0.3
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Bark"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "patch",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "patch",
+      "Fac"
+     ],
+     "to": [
+      "pk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "low",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "pk",
+      "Value"
+     ],
+     "to": [
+      "f",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "low",
+      "Value"
+     ],
+     "to": [
+      "f",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "f",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "f",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cush",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "fine",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "fine",
+      "Fac"
+     ],
+     "to": [
+      "fk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "cush",
+      "Height"
+     ],
+     "to": [
+      "ck",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fk",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ck",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "var",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "var",
+      "Fac"
+     ],
+     "to": [
+      "vr",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "vr",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "col",
+      "Result"
+     ],
+     "to": [
+      "moss",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "moss",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "moss",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ao",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Result"
+     ],
+     "to": [
+      "moss",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "moss",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Moss on bark": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мох на коре",
+   "uk": "Мох на корі"
+  }
+ },
+ {
+  "name": "Furrowed bark",
+  "label": "Кора бороздчатая",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florafurrowedbark",
+   "name": "Furrowed bark",
+   "nodes": [
+    {
+     "id": "surf",
+     "type": "mat.shader",
+     "props": {
+      "shader": "Bark"
+     },
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Old bark"
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Young bark"
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Dead bark"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Burnt bark"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Moss on bark"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet bark"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "s6",
+     "type": "state.apply",
+     "props": {
+      "state": "Frozen bark"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s7",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on bark"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      2290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "s6",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s6",
+      "Surface"
+     ],
+     "to": [
+      "s7",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s7",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.035,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Old bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Young bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Dead bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Burnt bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Moss on bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frozen bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Кора бороздчатая",
+   "uk": "Кора борозенчаста"
+  }
+ },
+ {
+  "name": "Birch bark",
+  "label": "Кора берёзы",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florabirchbark",
+   "name": "Birch bark",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "props": {
+      "Scale": 3,
+      "ClusterSize": 0.5,
+      "Entropy": 0.4,
+      "Decay": 0.6,
+      "Gain": 0.5,
+      "Ridged": 0,
+      "GenEntropy": 0.4,
+      "levels": 6,
+      "seed": 21
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "base",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.2:#b9afa2, 0.5:#ddd6ca, 0.8:#efebe2"
+     },
+     "title": "Birch white",
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "bm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "2.5, 34, 1"
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "band",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 3,
+      "Roughness": 0.6
+     },
+     "title": "Thin peeling bands",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "bandC",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.35:#c8a68c, 0.5:#ffffff"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "c1",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "Fac": 0.7
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "lm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "14, 95, 1"
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "lent",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 2,
+      "Roughness": 0.45
+     },
+     "title": "Lenticels",
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "lentS",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.63,
+      "Max": 0.68
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "sm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "3.2, 7, 1"
+     },
+     "pos": [
+      290,
+      550
+     ]
+    },
+    {
+     "id": "scar",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 4,
+      "Roughness": 0.55
+     },
+     "title": "Black scars",
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "scarS",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.67,
+      "Max": 0.7
+     },
+     "pos": [
+      790,
+      380
+     ]
+    },
+    {
+     "id": "dark",
+     "type": "cv.math",
+     "props": {
+      "op": "maximum"
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "c2",
+     "type": "col.mix",
+     "props": {
+      "B": "#28221f"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "hb",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.35
+     },
+     "pos": [
+      790,
+      550
+     ]
+    },
+    {
+     "id": "hd",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.4
+     },
+     "pos": [
+      1290,
+      210
+     ]
+    },
+    {
+     "id": "h0",
+     "type": "cv.math",
+     "props": {
+      "op": "add",
+      "B": 0.45
+     },
+     "pos": [
+      1040,
+      380
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "subtract"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.006
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "rough",
+     "type": "cv.maprange",
+     "props": {
+      "ToMin": 0.55,
+      "ToMax": 0.9
+     },
+     "pos": [
+      1290,
+      380
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Porosity": 0.35,
+      "Specular": 0.4
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Old bark"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Young bark"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Dead bark"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Burnt bark"
+     },
+     "pos": [
+      3040,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Moss on bark"
+     },
+     "pos": [
+      3290,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet bark"
+     },
+     "pos": [
+      3540,
+      40
+     ]
+    },
+    {
+     "id": "s6",
+     "type": "state.apply",
+     "props": {
+      "state": "Frozen bark"
+     },
+     "pos": [
+      3790,
+      40
+     ]
+    },
+    {
+     "id": "s7",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on bark"
+     },
+     "pos": [
+      4040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      4290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "base",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "bm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "bm",
+      "Vector"
+     ],
+     "to": [
+      "band",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "band",
+      "Fac"
+     ],
+     "to": [
+      "bandC",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "base",
+      "Color"
+     ],
+     "to": [
+      "c1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "bandC",
+      "Color"
+     ],
+     "to": [
+      "c1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "lm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "lm",
+      "Vector"
+     ],
+     "to": [
+      "lent",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "lent",
+      "Fac"
+     ],
+     "to": [
+      "lentS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "sm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "sm",
+      "Vector"
+     ],
+     "to": [
+      "scar",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "scar",
+      "Fac"
+     ],
+     "to": [
+      "scarS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "lentS",
+      "Result"
+     ],
+     "to": [
+      "dark",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "scarS",
+      "Result"
+     ],
+     "to": [
+      "dark",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c1",
+      "Result"
+     ],
+     "to": [
+      "c2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dark",
+      "Value"
+     ],
+     "to": [
+      "c2",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "band",
+      "Fac"
+     ],
+     "to": [
+      "hb",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hb",
+      "Value"
+     ],
+     "to": [
+      "h0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dark",
+      "Value"
+     ],
+     "to": [
+      "hd",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "h0",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hd",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "c2",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "dark",
+      "Value"
+     ],
+     "to": [
+      "rough",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "rough",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Roughness"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "s6",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s6",
+      "Surface"
+     ],
+     "to": [
+      "s7",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s7",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.01,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Old bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Young bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Dead bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Burnt bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Moss on bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frozen bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Кора берёзы",
+   "uk": "Кора берези"
+  }
+ },
+ {
+  "name": "Smooth bark",
+  "label": "Кора гладкая",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florasmoothbark",
+   "name": "Smooth bark",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "props": {
+      "Scale": 4,
+      "ClusterSize": 0.5,
+      "Entropy": 0.6,
+      "Decay": 0.55,
+      "Gain": 0.5,
+      "Ridged": 0,
+      "GenEntropy": 0.5,
+      "levels": 7,
+      "seed": 8
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "base",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.2:#5d5a54, 0.5:#7f7b73, 0.8:#9c978c"
+     },
+     "title": "Grey skin",
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "lich",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 9,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "title": "Pale lichen films",
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "lichS",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.56,
+      "Max": 0.64
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "lk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "c1",
+     "type": "col.mix",
+     "props": {
+      "B": "#a7ab97"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "wm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "5, 38, 1"
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "wr",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 3,
+      "Roughness": 0.5
+     },
+     "title": "Wrinkles",
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "wrS",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.58,
+      "Max": 0.7
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "c2",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "B": "#6f665c"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "hk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.35
+     },
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "hw",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.3
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "h0",
+     "type": "cv.math",
+     "props": {
+      "op": "add",
+      "B": 0.45
+     },
+     "pos": [
+      790,
+      380
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "subtract"
+     },
+     "pos": [
+      1290,
+      210
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.008
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.72,
+      "Porosity": 0.5,
+      "Specular": 0.4
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Old bark"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Young bark"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Dead bark"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Burnt bark"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Moss on bark"
+     },
+     "pos": [
+      3040,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet bark"
+     },
+     "pos": [
+      3290,
+      40
+     ]
+    },
+    {
+     "id": "s6",
+     "type": "state.apply",
+     "props": {
+      "state": "Frozen bark"
+     },
+     "pos": [
+      3540,
+      40
+     ]
+    },
+    {
+     "id": "s7",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on bark"
+     },
+     "pos": [
+      3790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      4040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "base",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "lich",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "lich",
+      "Fac"
+     ],
+     "to": [
+      "lichS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "lichS",
+      "Result"
+     ],
+     "to": [
+      "lk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "base",
+      "Color"
+     ],
+     "to": [
+      "c1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "lk",
+      "Value"
+     ],
+     "to": [
+      "c1",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "wm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "wm",
+      "Vector"
+     ],
+     "to": [
+      "wr",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "wr",
+      "Fac"
+     ],
+     "to": [
+      "wrS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "c1",
+      "Result"
+     ],
+     "to": [
+      "c2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "wrS",
+      "Result"
+     ],
+     "to": [
+      "c2",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "hk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hk",
+      "Value"
+     ],
+     "to": [
+      "h0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "wrS",
+      "Result"
+     ],
+     "to": [
+      "hw",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "h0",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hw",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "c2",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "s6",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s6",
+      "Surface"
+     ],
+     "to": [
+      "s7",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s7",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "trunk",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.01,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Old bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Young bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Dead bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Burnt bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Moss on bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frozen bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on bark": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Кора гладкая",
+   "uk": "Кора гладка"
+  }
+ },
+ {
+  "name": "Young leaf",
+  "label": "Молодой лист",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florayoungleaf",
+   "name": "Young leaf",
+   "nodes": [
+    {
+     "id": "gene",
+     "type": "tex.genome",
+     "props": {
+      "Size": 0.14,
+      "Softness": 0.5,
+      "seed": 4
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.3
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "adj",
+     "type": "mat.adjust",
+     "props": {
+      "Tint": "#fff3a0",
+      "RoughMul": 0.75,
+      "NormalStrength": 0.6
+     },
+     "title": "Fresh and glossy",
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "brk",
+     "type": "mat.break",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "lt",
+     "type": "col.mix",
+     "props": {
+      "Fac": 0.4,
+      "B": "#a9c94c"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "sf",
+     "type": "mat.surface",
+     "props": {
+      "Porosity": 0.1
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Leaf"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "adj",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "adj",
+      "Surface"
+     ],
+     "to": [
+      "brk",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Albedo"
+     ],
+     "to": [
+      "lt",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "adj",
+      "Surface"
+     ],
+     "to": [
+      "sf",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "lt",
+      "Result"
+     ],
+     "to": [
+      "sf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sf",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Young leaf": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Молодой лист",
+   "uk": "Молодий лист"
+  }
+ },
+ {
+  "name": "Autumn leaf",
+  "label": "Осенний лист",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floraautumnleaf",
+   "name": "Autumn leaf",
+   "nodes": [
+    {
+     "id": "gene",
+     "type": "tex.genome",
+     "props": {
+      "Size": 0.14,
+      "Softness": 0.5,
+      "seed": 7
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.2
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 4,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.25:#a9752a, 0.45:#d19a30, 0.65:#dcb23c, 0.85:#c9b354"
+     },
+     "title": "Chlorophyll is gone",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "spot",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 26,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "spotS",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.64,
+      "Max": 0.72
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "c",
+     "type": "col.mix",
+     "props": {
+      "B": "#6a4420"
+     },
+     "title": "Brown spots",
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "brk",
+     "type": "mat.break",
+     "pos": [
+      290,
+      550
+     ]
+    },
+    {
+     "id": "aut",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.68,
+      "Porosity": 0.35
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Leaf"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "spot",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "spot",
+      "Fac"
+     ],
+     "to": [
+      "spotS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "c",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "spotS",
+      "Result"
+     ],
+     "to": [
+      "c",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "c",
+      "Result"
+     ],
+     "to": [
+      "aut",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "brk",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Normal"
+     ],
+     "to": [
+      "aut",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Height"
+     ],
+     "to": [
+      "aut",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "aut",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Autumn leaf": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Осенний лист",
+   "uk": "Осінній лист"
+  }
+ },
+ {
+  "name": "Withered leaf",
+  "label": "Увядший лист",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florawitheredleaf",
+   "name": "Withered leaf",
+   "nodes": [
+    {
+     "id": "gene",
+     "type": "tex.genome",
+     "props": {
+      "Size": 0.14,
+      "Softness": 0.5,
+      "seed": 11
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.2
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 7,
+      "Detail": 5,
+      "Roughness": 0.65
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.3:#5a4128, 0.55:#7d6040, 0.8:#a08358"
+     },
+     "title": "Dead tissue",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "crumple",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.03
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "wth",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.88,
+      "Porosity": 0.7
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Leaf"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "A"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "wth",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "crumple",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "crumple",
+      "Normal"
+     ],
+     "to": [
+      "wth",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "wth",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "wth",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Withered leaf": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Увядший лист",
+   "uk": "Зів’ялий лист"
+  }
+ },
+ {
+  "name": "Wet leaf",
+  "label": "Мокрый лист",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florawetleaf",
+   "name": "Wet leaf",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "drops",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 18,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.2
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "bead",
+     "type": "tex.cushions",
+     "props": {
+      "Scale": 26,
+      "Jitter": 1,
+      "Spread": 0.6,
+      "Softness": 0.1
+     },
+     "title": "Water beads",
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "beadS",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.5,
+      "Max": 0.75
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "bk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "wet",
+     "type": "state.wet",
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Leaf"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "drops",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "drops",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "drops",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "bead",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "bead",
+      "Height"
+     ],
+     "to": [
+      "beadS",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "beadS",
+      "Result"
+     ],
+     "to": [
+      "bk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "bk",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "wet",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "wet",
+      "Wetness"
+     ]
+    },
+    {
+     "from": [
+      "bk",
+      "Value"
+     ],
+     "to": [
+      "wet",
+      "Puddles"
+     ]
+    },
+    {
+     "from": [
+      "wet",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Wet leaf": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мокрый лист",
+   "uk": "Мокрий лист"
+  }
+ },
+ {
+  "name": "Frost on leaf",
+  "label": "Иней на листе",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florafrostonleaf",
+   "name": "Frost on leaf",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "ed",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 9,
+      "Detail": 3,
+      "Roughness": 0.6
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.2
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "cry",
+     "type": "tex.grain",
+     "props": {
+      "Size": 0.012,
+      "Spread": 0.8,
+      "seed": 9
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "fr",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.75
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "ice",
+     "type": "state.ice",
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Leaf"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "ed",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "ed",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "ed",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cry",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "fr",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "ice",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "ice",
+      "Freeze"
+     ]
+    },
+    {
+     "from": [
+      "fr",
+      "Value"
+     ],
+     "to": [
+      "ice",
+      "Frost"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Fac"
+     ],
+     "to": [
+      "ice",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Normal"
+     ],
+     "to": [
+      "ice",
+      "CrystalNormal"
+     ]
+    },
+    {
+     "from": [
+      "ice",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Frost on leaf": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Иней на листе",
+   "uk": "Іній на листі"
+  }
+ },
+ {
+  "name": "Snow on leaf",
+  "label": "Снег на листе",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florasnowonleaf",
+   "name": "Snow on leaf",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "drift",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 3,
+      "Detail": 3,
+      "Roughness": 0.5
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.12
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "softN",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.02
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "cry",
+     "type": "tex.grain",
+     "props": {
+      "Size": 0.014,
+      "Spread": 0.7,
+      "seed": 4
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "snow",
+     "type": "state.snow",
+     "props": {
+      "Depth": 0.3
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Leaf"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "drift",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "drift",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "drift",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "drift",
+      "Fac"
+     ],
+     "to": [
+      "softN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cry",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "snow",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "snow",
+      "Coverage"
+     ]
+    },
+    {
+     "from": [
+      "softN",
+      "Normal"
+     ],
+     "to": [
+      "snow",
+      "SnowNormal"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Fac"
+     ],
+     "to": [
+      "snow",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "snow",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Snow on leaf": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Снег на листе",
+   "uk": "Сніг на листі"
+  }
+ },
+ {
+  "name": "Leaf",
+  "label": "Лист",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floraleaf",
+   "name": "Leaf",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.cascade",
+     "props": {
+      "Scale": 4,
+      "ClusterSize": 0.5,
+      "Entropy": 0.5,
+      "Decay": 0.6,
+      "Gain": 0.5,
+      "Ridged": 0,
+      "GenEntropy": 0.5,
+      "levels": 5,
+      "seed": 14
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.15:#3f5a1f, 0.5:#5d7d30, 0.85:#7d9a45"
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "cells",
+     "type": "tex.cracks",
+     "props": {
+      "Scale": 36,
+      "Width": 0.12,
+      "Jitter": 0.9
+     },
+     "title": "Fine vein net",
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "c",
+     "type": "col.mix",
+     "props": {
+      "blend": "screen",
+      "B": "#3b451f"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "ck",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.6
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "hk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.5
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "subtract",
+      "A": 0.7
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.006
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.52,
+      "Porosity": 0.15,
+      "Specular": 0.42
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Young leaf"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Autumn leaf"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Withered leaf"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet leaf"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Frost on leaf"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on leaf"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      3040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Tone"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cells",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "cells",
+      "Mask"
+     ],
+     "to": [
+      "ck",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "c",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ck",
+      "Value"
+     ],
+     "to": [
+      "c",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "cells",
+      "Mask"
+     ],
+     "to": [
+      "hk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hk",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "c",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.005,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Young leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Autumn leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Withered leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frost on leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Лист",
+   "uk": "Лист"
+  }
+ },
+ {
+  "name": "Needles",
+  "label": "Хвоя",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floraneedles",
+   "name": "Needles",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.cascade",
+     "props": {
+      "Scale": 5,
+      "ClusterSize": 0.4,
+      "Entropy": 0.6,
+      "Decay": 0.6,
+      "Gain": 0.5,
+      "Ridged": 0,
+      "GenEntropy": 0.5,
+      "levels": 5,
+      "seed": 33
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.15:#22361c, 0.5:#35502a, 0.85:#4d6a38"
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "sm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "120, 6, 1"
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "stripe",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Pale stripes of stomata",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "ss",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.62,
+      "Max": 0.72
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "sk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.35
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "c",
+     "type": "col.mix",
+     "props": {
+      "B": "#93a58c"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.004
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.55,
+      "Porosity": 0.15,
+      "Specular": 0.4
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Young leaf"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Autumn leaf"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Withered leaf"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet leaf"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Frost on leaf"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on leaf"
+     },
+     "pos": [
+      3040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      3290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Tone"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "sm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "sm",
+      "Vector"
+     ],
+     "to": [
+      "stripe",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "stripe",
+      "Fac"
+     ],
+     "to": [
+      "ss",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ss",
+      "Result"
+     ],
+     "to": [
+      "sk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "c",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "sk",
+      "Value"
+     ],
+     "to": [
+      "c",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "stripe",
+      "Fac"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "c",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "stripe",
+      "Fac"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.005,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Young leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Autumn leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Withered leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frost on leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Хвоя",
+   "uk": "Хвоя"
+  }
+ },
+ {
+  "name": "Grass blade",
+  "label": "Травинка",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floragrassblade",
+   "name": "Grass blade",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 5,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.25:#4f7029, 0.5:#688c38, 0.8:#86a550"
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "fm",
+     "type": "vec.mapping",
+     "props": {
+      "Scale": "34, 1.5, 1"
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "fib",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 1,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "title": "Parallel veins",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "fs",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.35,
+      "Max": 0.65
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "fk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.45
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "c",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "B": "#a9bd84"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.01
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.5,
+      "Porosity": 0.15,
+      "Specular": 0.42
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Young leaf"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Autumn leaf"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Withered leaf"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet leaf"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Frost on leaf"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on leaf"
+     },
+     "pos": [
+      3040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      3290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "fm",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "fm",
+      "Vector"
+     ],
+     "to": [
+      "fib",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "fib",
+      "Fac"
+     ],
+     "to": [
+      "fs",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "fs",
+      "Result"
+     ],
+     "to": [
+      "fk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "c",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fk",
+      "Value"
+     ],
+     "to": [
+      "c",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "fs",
+      "Result"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "c",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "fs",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "plane",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.004,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Young leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Autumn leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Withered leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frost on leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on leaf": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Травинка",
+   "uk": "Травинка"
+  }
+ }
+]

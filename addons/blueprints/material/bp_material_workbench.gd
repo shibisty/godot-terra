@@ -16,16 +16,19 @@ const PACKS_DIR := "res://addons/blueprints/material/packs"
 const PACKS := [
 	["mudRoad", "app.exMudRoad"], ["polished", "app.exPolished"], ["puddles", "app.exPuddles"],
 	["bark", "app.exBark"], ["moss", "app.exMoss"], ["strands", "app.exStrands"],
+	["trees", "app.exTrees"], ["stones", "app.exStones"],
 ]
 
 ## Тексты, которых нет в веб-приложении.
 const RU := {
+	"app.exTrees": "Деревья: кора и листва", "app.exStones": "Камни",
 	"app.save": "Сохранить", "app.export": "Экспорт .gdshader", "app.saved": "Сохранено: %s", "app.exported": "Шейдер записан: %s",
 	"app.godotError": "Ошибка Godot в строке %s: %s", "app.code": "Код", "app.preview": "Просмотр", "app.block": "Блок земли",
 	"app.packOpened": "Открыт пример: %s", "app.projectsAll": "Все проекты", "graph.material": "Материал",
 	"app.mapsWritten": "Карты записаны: %s", "app.meshWritten": "Сетка записана: %s", "app.mapsBaking": "Запекание карт…",
 }
 const UK := {
+	"app.exTrees": "Дерева: кора і листя", "app.exStones": "Камені",
 	"app.save": "Зберегти", "app.export": "Експорт .gdshader", "app.saved": "Збережено: %s", "app.exported": "Шейдер записано: %s",
 	"app.godotError": "Помилка Godot у рядку %s: %s", "app.code": "Код", "app.preview": "Перегляд", "app.block": "Блок землі",
 	"app.packOpened": "Відкрито приклад: %s", "app.projectsAll": "Усі проєкти", "graph.material": "Матеріал",

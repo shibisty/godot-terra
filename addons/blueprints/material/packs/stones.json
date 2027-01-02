@@ -1,0 +1,3259 @@
+[
+ {
+  "name": "Fresh chip",
+  "label": "Свежий скол",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florafreshchip",
+   "name": "Fresh chip",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "gene",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 14,
+      "Detail": 3,
+      "Roughness": 0.6
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.15
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "adj",
+     "type": "mat.adjust",
+     "props": {
+      "Tint": "#ffffff",
+      "RoughMul": 0.8,
+      "NormalStrength": 1.2
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "brk",
+     "type": "mat.break",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "lt",
+     "type": "col.mix",
+     "props": {
+      "blend": "screen",
+      "Fac": 0.35,
+      "B": "#6b6a68"
+     },
+     "title": "No weathering crust yet",
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "facet",
+     "type": "tex.voronoi",
+     "props": {
+      "Scale": 38,
+      "Randomness": 1
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "fn",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.006
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "nb",
+     "type": "nrm.blend",
+     "props": {
+      "mode": "rnm",
+      "Factor": 0.8
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "chip",
+     "type": "mat.surface",
+     "props": {
+      "Porosity": 0.25
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Granite"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gene",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "gene",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "adj",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "adj",
+      "Surface"
+     ],
+     "to": [
+      "brk",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Albedo"
+     ],
+     "to": [
+      "lt",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "facet",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "facet",
+      "Distance"
+     ],
+     "to": [
+      "fn",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "fn",
+      "Normal"
+     ],
+     "to": [
+      "nb",
+      "Detail"
+     ]
+    },
+    {
+     "from": [
+      "adj",
+      "Surface"
+     ],
+     "to": [
+      "chip",
+      "Base"
+     ]
+    },
+    {
+     "from": [
+      "lt",
+      "Result"
+     ],
+     "to": [
+      "chip",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nb",
+      "Normal"
+     ],
+     "to": [
+      "chip",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "chip",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Fresh chip": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Свежий скол",
+   "uk": "Свіжий скол"
+  }
+ },
+ {
+  "name": "Oxide crust",
+  "label": "Окисная корка",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floraoxidecrust",
+   "name": "Oxide crust",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "patch",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 6,
+      "Detail": 5,
+      "Roughness": 0.62
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.12
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "tone",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 22,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.25:#3a1c0e, 0.5:#7a3f1c, 0.75:#a8662f"
+     },
+     "title": "Iron oxides",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "brk",
+     "type": "mat.break",
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "c",
+     "type": "col.mix",
+     "props": {
+      "Fac": 0.8
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "ox",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.92,
+      "Porosity": 0.8
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Granite"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "patch",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "patch",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "patch",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "tone",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "tone",
+      "Fac"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "brk",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Albedo"
+     ],
+     "to": [
+      "c",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "c",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "c",
+      "Result"
+     ],
+     "to": [
+      "ox",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Normal"
+     ],
+     "to": [
+      "ox",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "Height"
+     ],
+     "to": [
+      "ox",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "brk",
+      "AO"
+     ],
+     "to": [
+      "ox",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ox",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Oxide crust": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Окисная корка",
+   "uk": "Окисна кірка"
+  }
+ },
+ {
+  "name": "Moss on stone",
+  "label": "Мох на камне",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floramossonstone",
+   "name": "Moss on stone",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "patch",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 5,
+      "Detail": 4,
+      "Roughness": 0.6
+     },
+     "title": "Where moss settles",
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "low",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.45
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "pk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "f",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.1
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "cush",
+     "type": "tex.cushions",
+     "props": {
+      "Scale": 16,
+      "Jitter": 1,
+      "Spread": 0.85,
+      "Softness": 0.3
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "fine",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 150,
+      "Detail": 3,
+      "Roughness": 0.6
+     },
+     "title": "Leaflets",
+     "pos": [
+      290,
+      550
+     ]
+    },
+    {
+     "id": "fk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.45
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "ck",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.2:#1b2210, 0.5:#3f5222, 0.85:#71803a"
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "var",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 3,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "pos": [
+      290,
+      720
+     ]
+    },
+    {
+     "id": "vr",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.3:#e6cf94, 0.55:#ffffff"
+     },
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "col",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.012
+     },
+     "pos": [
+      1040,
+      380
+     ]
+    },
+    {
+     "id": "ao",
+     "type": "cv.maprange",
+     "props": {
+      "FromMin": 0.1,
+      "FromMax": 0.6,
+      "ToMin": 0.5,
+      "ToMax": 1
+     },
+     "pos": [
+      1040,
+      550
+     ]
+    },
+    {
+     "id": "moss",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.9,
+      "Porosity": 0.95,
+      "Specular": 0.3
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "mix",
+     "type": "mat.mix",
+     "props": {
+      "mode": "linear"
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Granite"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "patch",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "patch",
+      "Fac"
+     ],
+     "to": [
+      "pk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "low",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "pk",
+      "Value"
+     ],
+     "to": [
+      "f",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "low",
+      "Value"
+     ],
+     "to": [
+      "f",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "f",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "f",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cush",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "fine",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "fine",
+      "Fac"
+     ],
+     "to": [
+      "fk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "cush",
+      "Height"
+     ],
+     "to": [
+      "ck",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "fk",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ck",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "var",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "var",
+      "Fac"
+     ],
+     "to": [
+      "vr",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "vr",
+      "Color"
+     ],
+     "to": [
+      "col",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "col",
+      "Result"
+     ],
+     "to": [
+      "moss",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "moss",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "moss",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ao",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Result"
+     ],
+     "to": [
+      "moss",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "moss",
+      "Surface"
+     ],
+     "to": [
+      "mix",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "mix",
+      "Factor"
+     ]
+    },
+    {
+     "from": [
+      "mix",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Moss on stone": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мох на камне",
+   "uk": "Мох на камені"
+  }
+ },
+ {
+  "name": "Wet stone",
+  "label": "Мокрый камень",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florawetstone",
+   "name": "Wet stone",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "drops",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 20,
+      "Detail": 2,
+      "Roughness": 0.5
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.15
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "wet",
+     "type": "state.wet",
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Granite"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "drops",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "drops",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "wet",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "wet",
+      "Wetness"
+     ]
+    },
+    {
+     "from": [
+      "wet",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Wet stone": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Мокрый камень",
+   "uk": "Мокрий камінь"
+  }
+ },
+ {
+  "name": "Frozen stone",
+  "label": "Замёрзший камень",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florafrozenstone",
+   "name": "Frozen stone",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "patch",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 5,
+      "Detail": 3,
+      "Roughness": 0.55
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.15
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "fr",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "cry",
+     "type": "tex.grain",
+     "props": {
+      "Size": 0.003,
+      "Spread": 0.8,
+      "seed": 9
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "ice",
+     "type": "state.ice",
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Granite"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "patch",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "patch",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "patch",
+      "Fac"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "fr",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cry",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "ice",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "ice",
+      "Freeze"
+     ]
+    },
+    {
+     "from": [
+      "fr",
+      "Value"
+     ],
+     "to": [
+      "ice",
+      "Frost"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Fac"
+     ],
+     "to": [
+      "ice",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Normal"
+     ],
+     "to": [
+      "ice",
+      "CrystalNormal"
+     ]
+    },
+    {
+     "from": [
+      "ice",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Frozen stone": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Замёрзший камень",
+   "uk": "Замерзлий камінь"
+  }
+ },
+ {
+  "name": "Snow on stone",
+  "label": "Снег на камне",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_florasnowonstone",
+   "name": "Snow on stone",
+   "nodes": [
+    {
+     "id": "in",
+     "type": "state.input",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      210
+     ]
+    },
+    {
+     "id": "drift",
+     "type": "tex.noise",
+     "props": {
+      "Scale": 4,
+      "Detail": 3,
+      "Roughness": 0.5
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "hK",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.5
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "dK",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.5
+     },
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "f",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "front",
+     "type": "state.front",
+     "props": {
+      "Width": 0.12
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "softN",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.03
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "cry",
+     "type": "tex.grain",
+     "props": {
+      "Size": 0.0035,
+      "Spread": 0.7,
+      "seed": 4
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "snow",
+     "type": "state.snow",
+     "props": {
+      "Depth": 0.3
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.state",
+     "props": {
+      "preview": "Granite"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "drift",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Height"
+     ],
+     "to": [
+      "hK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "drift",
+      "Fac"
+     ],
+     "to": [
+      "dK",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hK",
+      "Value"
+     ],
+     "to": [
+      "f",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "dK",
+      "Value"
+     ],
+     "to": [
+      "f",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "f",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Rise"
+     ]
+    },
+    {
+     "from": [
+      "f",
+      "Value"
+     ],
+     "to": [
+      "front",
+      "Fall"
+     ]
+    },
+    {
+     "from": [
+      "drift",
+      "Fac"
+     ],
+     "to": [
+      "softN",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "cry",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "in",
+      "Surface"
+     ],
+     "to": [
+      "snow",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "front",
+      "Mask"
+     ],
+     "to": [
+      "snow",
+      "Coverage"
+     ]
+    },
+    {
+     "from": [
+      "softN",
+      "Normal"
+     ],
+     "to": [
+      "snow",
+      "SnowNormal"
+     ]
+    },
+    {
+     "from": [
+      "cry",
+      "Fac"
+     ],
+     "to": [
+      "snow",
+      "Grain"
+     ]
+    },
+    {
+     "from": [
+      "snow",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.03,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Snow on stone": {
+     "target": 1,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Снег на камне",
+   "uk": "Сніг на камені"
+  }
+ },
+ {
+  "name": "Granite",
+  "label": "Гранит",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floragranite",
+   "name": "Granite",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "gr",
+     "type": "tex.voronoi",
+     "props": {
+      "Scale": 130,
+      "Randomness": 1
+     },
+     "title": "Mineral grains",
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "gc",
+     "type": "cv.sepxyz",
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "feld",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0:#8f8a84, 0.35:#a39b92, 0.6:#b0a091, 0.8:#8b8782, 1:#c3bdb4"
+     },
+     "title": "Feldspar and quartz",
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "mica",
+     "type": "tex.voronoi",
+     "props": {
+      "Scale": 185,
+      "Randomness": 1
+     },
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "mc",
+     "type": "cv.sepxyz",
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "ms",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.78,
+      "Max": 0.84
+     },
+     "pos": [
+      790,
+      210
+     ]
+    },
+    {
+     "id": "c1",
+     "type": "col.mix",
+     "props": {
+      "B": "#2b2a2a"
+     },
+     "title": "Black mica",
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "props": {
+      "Scale": 3,
+      "ClusterSize": 0.5,
+      "Entropy": 0.55,
+      "Decay": 0.6,
+      "Gain": 0.55,
+      "Ridged": 0.2,
+      "GenEntropy": 0.5,
+      "levels": 8,
+      "seed": 17
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "toneR",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.1:#8f887e, 0.5:#d5cfc6, 0.9:#ffffff"
+     },
+     "title": "Weathering",
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "c2",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "Fac": 1
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "crk",
+     "type": "tex.cracknet",
+     "props": {
+      "Scale": 1.6,
+      "Width": 0.009,
+      "Warp": 0.55,
+      "Erosion": 0.3,
+      "Detail": 0.5,
+      "levels": 2,
+      "seed": 6
+     },
+     "pos": [
+      290,
+      550
+     ]
+    },
+    {
+     "id": "c3",
+     "type": "col.mix",
+     "props": {
+      "blend": "multiply",
+      "B": "#8f877c"
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "hk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.8
+     },
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "gk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.12
+     },
+     "pos": [
+      540,
+      720
+     ]
+    },
+    {
+     "id": "h0",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      790,
+      380
+     ]
+    },
+    {
+     "id": "ckH",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.2
+     },
+     "pos": [
+      540,
+      890
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "subtract"
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.035
+     },
+     "pos": [
+      1290,
+      210
+     ]
+    },
+    {
+     "id": "ao",
+     "type": "cv.maprange",
+     "props": {
+      "FromMin": 0.05,
+      "FromMax": 0.45,
+      "ToMin": 0.55,
+      "ToMax": 1
+     },
+     "pos": [
+      1290,
+      380
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.78,
+      "Porosity": 0.65,
+      "Specular": 0.45
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Fresh chip"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Oxide crust"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Moss on stone"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet stone"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Frozen stone"
+     },
+     "pos": [
+      3040,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on stone"
+     },
+     "pos": [
+      3290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      3540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "gr",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gr",
+      "Color"
+     ],
+     "to": [
+      "gc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "gc",
+      "X"
+     ],
+     "to": [
+      "feld",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "mica",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "mica",
+      "Color"
+     ],
+     "to": [
+      "mc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "mc",
+      "Y"
+     ],
+     "to": [
+      "ms",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "feld",
+      "Color"
+     ],
+     "to": [
+      "c1",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ms",
+      "Result"
+     ],
+     "to": [
+      "c1",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "toneR",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "c1",
+      "Result"
+     ],
+     "to": [
+      "c2",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "toneR",
+      "Color"
+     ],
+     "to": [
+      "c2",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "crk",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "c2",
+      "Result"
+     ],
+     "to": [
+      "c3",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "c3",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "hk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "gr",
+      "Distance"
+     ],
+     "to": [
+      "gk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hk",
+      "Value"
+     ],
+     "to": [
+      "h0",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "gk",
+      "Value"
+     ],
+     "to": [
+      "h0",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "crk",
+      "Mask"
+     ],
+     "to": [
+      "ckH",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "h0",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "ckH",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "ao",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "c3",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.02,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Fresh chip": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Oxide crust": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Moss on stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frozen stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Гранит",
+   "uk": "Граніт"
+  }
+ },
+ {
+  "name": "Lava rock",
+  "label": "Лавовый камень",
+  "blueprint": {
+   "schema": 1,
+   "id": "bp_floralavarock",
+   "name": "Lava rock",
+   "nodes": [
+    {
+     "id": "uv",
+     "type": "in.texcoord",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "casc",
+     "type": "tex.cascade",
+     "props": {
+      "Scale": 4,
+      "ClusterSize": 0.5,
+      "Entropy": 0.6,
+      "Decay": 0.6,
+      "Gain": 0.55,
+      "Ridged": 0.35,
+      "GenEntropy": 0.6,
+      "levels": 8,
+      "seed": 29
+     },
+     "pos": [
+      290,
+      40
+     ]
+    },
+    {
+     "id": "ramp",
+     "type": "col.ramp",
+     "props": {
+      "stops": "0.15:#1b1918, 0.5:#383432, 0.85:#59534e"
+     },
+     "title": "Basalt",
+     "pos": [
+      540,
+      40
+     ]
+    },
+    {
+     "id": "p1",
+     "type": "tex.voronoi",
+     "props": {
+      "Scale": 34,
+      "Randomness": 1
+     },
+     "title": "Gas pores",
+     "pos": [
+      290,
+      210
+     ]
+    },
+    {
+     "id": "p1s",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.18,
+      "Max": 0.42
+     },
+     "pos": [
+      540,
+      210
+     ]
+    },
+    {
+     "id": "p2",
+     "type": "tex.voronoi",
+     "props": {
+      "Scale": 85,
+      "Randomness": 1
+     },
+     "pos": [
+      290,
+      380
+     ]
+    },
+    {
+     "id": "p2s",
+     "type": "cv.smoothstep",
+     "props": {
+      "Min": 0.15,
+      "Max": 0.4
+     },
+     "pos": [
+      540,
+      380
+     ]
+    },
+    {
+     "id": "pores",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply"
+     },
+     "pos": [
+      790,
+      40
+     ]
+    },
+    {
+     "id": "c1",
+     "type": "col.mix",
+     "props": {
+      "A": "#0f0d0c"
+     },
+     "pos": [
+      1040,
+      40
+     ]
+    },
+    {
+     "id": "hk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.45
+     },
+     "pos": [
+      540,
+      550
+     ]
+    },
+    {
+     "id": "pk",
+     "type": "cv.math",
+     "props": {
+      "op": "multiply",
+      "B": 0.55
+     },
+     "pos": [
+      1040,
+      210
+     ]
+    },
+    {
+     "id": "h",
+     "type": "cv.math",
+     "props": {
+      "op": "add"
+     },
+     "pos": [
+      1290,
+      40
+     ]
+    },
+    {
+     "id": "nr",
+     "type": "nrm.bump",
+     "props": {
+      "Depth": 0.02
+     },
+     "pos": [
+      1540,
+      40
+     ]
+    },
+    {
+     "id": "ao",
+     "type": "cv.maprange",
+     "props": {
+      "ToMin": 0.4,
+      "ToMax": 1
+     },
+     "pos": [
+      1040,
+      380
+     ]
+    },
+    {
+     "id": "surf",
+     "type": "mat.surface",
+     "props": {
+      "Roughness": 0.88,
+      "Porosity": 0.6,
+      "Specular": 0.4
+     },
+     "pos": [
+      1790,
+      40
+     ]
+    },
+    {
+     "id": "s0",
+     "type": "state.apply",
+     "props": {
+      "state": "Fresh chip"
+     },
+     "pos": [
+      2040,
+      40
+     ]
+    },
+    {
+     "id": "s1",
+     "type": "state.apply",
+     "props": {
+      "state": "Oxide crust"
+     },
+     "pos": [
+      2290,
+      40
+     ]
+    },
+    {
+     "id": "s2",
+     "type": "state.apply",
+     "props": {
+      "state": "Moss on stone"
+     },
+     "pos": [
+      2540,
+      40
+     ]
+    },
+    {
+     "id": "s3",
+     "type": "state.apply",
+     "props": {
+      "state": "Wet stone"
+     },
+     "pos": [
+      2790,
+      40
+     ]
+    },
+    {
+     "id": "s4",
+     "type": "state.apply",
+     "props": {
+      "state": "Frozen stone"
+     },
+     "pos": [
+      3040,
+      40
+     ]
+    },
+    {
+     "id": "s5",
+     "type": "state.apply",
+     "props": {
+      "state": "Snow on stone"
+     },
+     "pos": [
+      3290,
+      40
+     ]
+    },
+    {
+     "id": "out",
+     "type": "out.material",
+     "pos": [
+      3540,
+      40
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "casc",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Tone"
+     ],
+     "to": [
+      "ramp",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "p1",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "p1",
+      "Distance"
+     ],
+     "to": [
+      "p1s",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "uv",
+      "UV"
+     ],
+     "to": [
+      "p2",
+      "Vector"
+     ]
+    },
+    {
+     "from": [
+      "p2",
+      "Distance"
+     ],
+     "to": [
+      "p2s",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "p1s",
+      "Result"
+     ],
+     "to": [
+      "pores",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "p2s",
+      "Result"
+     ],
+     "to": [
+      "pores",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "ramp",
+      "Color"
+     ],
+     "to": [
+      "c1",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "pores",
+      "Value"
+     ],
+     "to": [
+      "c1",
+      "Fac"
+     ]
+    },
+    {
+     "from": [
+      "casc",
+      "Height"
+     ],
+     "to": [
+      "hk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "pores",
+      "Value"
+     ],
+     "to": [
+      "pk",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "hk",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "A"
+     ]
+    },
+    {
+     "from": [
+      "pk",
+      "Value"
+     ],
+     "to": [
+      "h",
+      "B"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "nr",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "pores",
+      "Value"
+     ],
+     "to": [
+      "ao",
+      "Value"
+     ]
+    },
+    {
+     "from": [
+      "c1",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "Albedo"
+     ]
+    },
+    {
+     "from": [
+      "nr",
+      "Normal"
+     ],
+     "to": [
+      "surf",
+      "Normal"
+     ]
+    },
+    {
+     "from": [
+      "h",
+      "Value"
+     ],
+     "to": [
+      "surf",
+      "Height"
+     ]
+    },
+    {
+     "from": [
+      "ao",
+      "Result"
+     ],
+     "to": [
+      "surf",
+      "AO"
+     ]
+    },
+    {
+     "from": [
+      "surf",
+      "Surface"
+     ],
+     "to": [
+      "s0",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s0",
+      "Surface"
+     ],
+     "to": [
+      "s1",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s1",
+      "Surface"
+     ],
+     "to": [
+      "s2",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s2",
+      "Surface"
+     ],
+     "to": [
+      "s3",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s3",
+      "Surface"
+     ],
+     "to": [
+      "s4",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s4",
+      "Surface"
+     ],
+     "to": [
+      "s5",
+      "Surface"
+     ]
+    },
+    {
+     "from": [
+      "s5",
+      "Surface"
+     ],
+     "to": [
+      "out",
+      "Surface"
+     ]
+    }
+   ]
+  },
+  "preview": {
+   "mesh": "sphere",
+   "lit": true,
+   "srgb": true,
+   "spin": false,
+   "sky": "dayClouds",
+   "relief": {
+    "mode": 3,
+    "depth": 0.02,
+    "steps": 32,
+    "shadow": true
+   },
+   "states": {
+    "Fresh chip": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Oxide crust": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Moss on stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Wet stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Frozen stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    },
+    "Snow on stone": {
+     "target": 0,
+     "up": 8,
+     "down": 12,
+     "auto": false
+    }
+   }
+  },
+  "names": {
+   "ru": "Лавовый камень",
+   "uk": "Лавовий камінь"
+  }
+ }
+]

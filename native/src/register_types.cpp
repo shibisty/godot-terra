@@ -9,6 +9,7 @@
 #include "terra/terra_core.h"
 #include "terra/terra_dunes_gd.h"
 #include "terra/terra_erosion_gd.h"
+#include "terra/terra_flora_gd.h"
 #include "terra/terra_glacier_gd.h"
 #include "terra/terra_uplift_gd.h"
 
@@ -28,6 +29,7 @@ static void initialize(ModuleInitializationLevel level) {
 	GDREGISTER_CLASS(TerraUplift);
 	GDREGISTER_CLASS(TerraDunes);
 	GDREGISTER_CLASS(TerraGlacier);
+	GDREGISTER_CLASS(TerraFlora);
 }
 
 static void uninitialize(ModuleInitializationLevel level) {

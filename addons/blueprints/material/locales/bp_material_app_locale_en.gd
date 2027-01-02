@@ -206,6 +206,7 @@ const DICT := {
 	"app.packMossCarpet": "Moss carpet",
 	"app.presetFresh": "Fresh",
 	"app.exStrands": "Strands: fur, long strands, moss stems (a study)",
+	"app.exTrees": "Trees: bark and leaves", "app.exStones": "Stones",
 	"app.packFur": "Fur",
 	"app.packLongStrands": "Long strands",
 	"app.packMossStems": "Moss stems",

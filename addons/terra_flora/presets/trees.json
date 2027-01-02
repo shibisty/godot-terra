@@ -1,0 +1,2725 @@
+{
+	"format": "terra-flora",
+	"kind": "trees",
+	"presets": {
+		"pine": {
+			"name": "Сосна обыкновенная",
+			"latin": "Pinus sylvestris",
+			"form": "tree",
+			"growth": {
+				"height": 24.0,
+				"height_var": 0.12,
+				"growth_k": 2.6
+			},
+			"trunk": {
+				"radius": 0.0105,
+				"taper": 0.96,
+				"flare": 0.35,
+				"lean": 3.0,
+				"wiggle": 0.018,
+				"wiggle_freq": 1.6,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.55,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 7,
+				"shape_young": 0,
+				"crown_base": 0.62,
+				"crown_base_young": 0.06,
+				"levels": 3,
+				"prune": 0.9
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"whorl": 5,
+					"whorl_step": 0.65,
+					"angle": 82,
+					"angle_end": 48,
+					"angle_var": 20,
+					"length": 0.2,
+					"length_var": 0.25,
+					"curve": 18,
+					"curve_var": 20,
+					"droop": 0.05,
+					"radius": 0.42,
+					"start": 0.0,
+					"stiffness": 0.55,
+					"tortuosity": 0.25,
+					"flow": 0.25
+				},
+				{
+					"id": "l2",
+					"count": 3.0,
+					"rotate": 140,
+					"angle": 55,
+					"angle_end": 42,
+					"angle_var": 14,
+					"length": 0.32,
+					"length_var": 0.3,
+					"curve": 14,
+					"curve_var": 12,
+					"droop": 0.0,
+					"radius": 0.5,
+					"start": 0.3,
+					"stiffness": 0.45,
+					"tortuosity": 0.3,
+					"flow": 0.2
+				},
+				{
+					"id": "l3",
+					"count": 3.5,
+					"rotate": 140,
+					"angle": 48,
+					"angle_end": 40,
+					"angle_var": 14,
+					"length": 0.45,
+					"length_var": 0.3,
+					"curve": 8,
+					"curve_var": 10,
+					"droop": 0.0,
+					"radius": 0.5,
+					"start": 0.3,
+					"stiffness": 0.35,
+					"tortuosity": 0.2,
+					"flow": 0.1
+				}
+			],
+			"foliage": {
+				"type": "needle",
+				"size": 0.42,
+				"aspect": 0.85,
+				"density": 7.0,
+				"start": 0.4,
+				"levels": 2,
+				"angle": 30,
+				"up": 0.3,
+				"needles": 64,
+				"needle_spread": 38,
+				"color": "#496f3e",
+				"color_dry": "#8e6c36",
+				"color_dead": "#5e4c3c",
+				"tip_bias": 2.2,
+				"sprays": 4,
+				"material": "Needles"
+			},
+			"bark": {
+				"tile": 0.94,
+				"tint_top": "#f0a066",
+				"top_from": 0.45,
+				"top_blend": 0.7,
+				"moss": 0.1,
+				"moss_color": "#566f2c",
+				"young_color": "#9a5a36",
+				"wood_color": "#d2b48a",
+				"young_radius": [
+					0.01,
+					0.035
+				],
+				"material": "Furrowed bark",
+				"color": "#6e5b4d"
+			},
+			"aging": {
+				"stub_len": 0.16,
+				"old_irregular": 0.6,
+				"dead_branches": 0.2,
+				"snag": 0.6,
+				"hollow": 0.05,
+				"hollow_size": 0.3,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.35,
+				"branch": 0.5,
+				"leaf": 0.35
+			},
+			"season": {
+				"evergreen": true
+			},
+			"fruits": {
+				"type": "cone",
+				"density": 0.5,
+				"size": 0.035,
+				"aspect": 1.6,
+				"hang": 0.0,
+				"start": 0.5,
+				"age": 0.3,
+				"color_unripe": "#6f5a3c",
+				"color_ripe": "#8a6c48",
+				"window": [
+					-1,
+					0,
+					0,
+					0
+				],
+				"sprites": []
+			},
+			"roots": {
+				"count": 6,
+				"length": 0.22,
+				"radius": 0.4,
+				"depth": 0.5,
+				"surface": 0.3,
+				"peek": 0.6,
+				"branch": 1.5,
+				"sinuous": 0.5,
+				"exposure": 0.0,
+				"tap": 0.15,
+				"flow": 0.5,
+				"merge": 0.3
+			},
+			"group": "trees"
+		},
+		"pine_bog": {
+			"extends": "pine",
+			"name": "Сосна болотная (угнетённая)",
+			"latin": "Pinus sylvestris f. litwinowii",
+			"growth": {
+				"height": 6.0,
+				"height_var": 0.3,
+				"growth_k": 2.0
+			},
+			"trunk": {
+				"radius": 0.016,
+				"lean": 9.0,
+				"wiggle": 0.05,
+				"wiggle_freq": 2.6
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 0,
+				"crown_base": 0.3,
+				"prune": 0.5
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"whorl_step": 0.25,
+					"length": 0.36,
+					"curve": 8,
+					"curve_var": 30,
+					"angle_var": 25
+				},
+				{
+					"id": "l2",
+					"count": 2.0,
+					"length": 0.5
+				}
+			],
+			"foliage": {
+				"size": 0.3,
+				"density": 4.0,
+				"color": "#69844a"
+			},
+			"aging": {
+				"old_irregular": 0.9,
+				"dead_branches": 0.4
+			},
+			"roots": {
+				"depth": 0.12,
+				"surface": 0.7,
+				"tap": 0.0
+			},
+			"bark": {
+				"moss": 0.3
+			},
+			"group": "trees"
+		},
+		"spruce": {
+			"name": "Ель европейская",
+			"latin": "Picea abies",
+			"form": "tree",
+			"growth": {
+				"height": 28.0,
+				"height_var": 0.1,
+				"growth_k": 2.2
+			},
+			"trunk": {
+				"radius": 0.0095,
+				"taper": 0.985,
+				"flare": 0.45,
+				"lean": 1.5,
+				"wiggle": 0.006,
+				"wiggle_freq": 2.0,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.25,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 0,
+				"crown_base": 0.5,
+				"crown_base_young": 0.0,
+				"levels": 3,
+				"prune": 0.6
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"whorl": 5,
+					"whorl_step": 0.42,
+					"angle": 100,
+					"angle_end": 58,
+					"angle_var": 8,
+					"length": 0.09,
+					"length_var": 0.15,
+					"curve": 26,
+					"curve_var": 8,
+					"droop": 0.22,
+					"radius": 0.38,
+					"start": 0.0,
+					"stiffness": 0.6,
+					"tortuosity": 0.03,
+					"flow": 0.05
+				},
+				{
+					"id": "l2",
+					"count": 4.0,
+					"rotate": 180,
+					"angle": 62,
+					"angle_end": 55,
+					"angle_var": 10,
+					"length": 0.5,
+					"length_var": 0.2,
+					"curve": -12,
+					"curve_var": 10,
+					"droop": 0.65,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.35,
+					"tortuosity": 0.06,
+					"flow": 0.05
+				},
+				{
+					"id": "l3",
+					"count": 5.0,
+					"rotate": 180,
+					"angle": 55,
+					"angle_end": 50,
+					"angle_var": 10,
+					"length": 0.45,
+					"length_var": 0.25,
+					"curve": -5,
+					"curve_var": 8,
+					"droop": 0.35,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.3,
+					"tortuosity": 0.08
+				}
+			],
+			"foliage": {
+				"type": "needle",
+				"size": 0.45,
+				"aspect": 0.9,
+				"density": 7.0,
+				"start": 0.1,
+				"levels": 2,
+				"angle": 25,
+				"up": 0.2,
+				"needles": 76,
+				"needle_spread": 68,
+				"color": "#3c5c35",
+				"color_dry": "#8a6533",
+				"color_dead": "#55463a",
+				"tip_bias": 1.3,
+				"sprays": 6,
+				"material": "Needles"
+			},
+			"bark": {
+				"tile": 0.77,
+				"tint_top": "#b08060",
+				"top_from": 0.6,
+				"moss": 0.2,
+				"moss_color": "#566f2c",
+				"young_color": "#7a5a40",
+				"wood_color": "#d8c09a",
+				"young_radius": [
+					0.008,
+					0.03
+				],
+				"material": "Furrowed bark",
+				"color": "#675b52"
+			},
+			"aging": {
+				"stub_len": 0.35,
+				"old_irregular": 0.35,
+				"dead_branches": 0.15,
+				"snag": 0.5,
+				"hollow": 0.08,
+				"hollow_size": 0.3,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.3,
+				"branch": 0.45,
+				"leaf": 0.3
+			},
+			"season": {
+				"evergreen": true
+			},
+			"fruits": {
+				"type": "cone",
+				"density": 0.35,
+				"size": 0.035,
+				"aspect": 3.2,
+				"hang": 0.02,
+				"start": 0.6,
+				"age": 0.35,
+				"color_unripe": "#7a5a3a",
+				"color_ripe": "#8c6a45",
+				"window": [
+					-1,
+					0,
+					0,
+					0
+				],
+				"sprites": []
+			},
+			"roots": {
+				"count": 7,
+				"length": 0.25,
+				"radius": 0.45,
+				"depth": 0.18,
+				"surface": 0.55,
+				"peek": 0.8,
+				"branch": 2.0,
+				"sinuous": 0.6,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.5,
+				"merge": 0.35
+			},
+			"group": "trees"
+		},
+		"birch": {
+			"name": "Берёза повислая",
+			"latin": "Betula pendula",
+			"form": "tree",
+			"growth": {
+				"height": 22.0,
+				"height_var": 0.12,
+				"growth_k": 3.2
+			},
+			"trunk": {
+				"radius": 0.0085,
+				"taper": 0.96,
+				"flare": 0.3,
+				"lean": 4.0,
+				"wiggle": 0.022,
+				"wiggle_freq": 2.2,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.15,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 5,
+				"crown_base": 0.5,
+				"crown_base_young": 0.08,
+				"levels": 3,
+				"prune": 0.7,
+				"split": 0.0,
+				"split_at": 0.55
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 4.5,
+					"rotate": 140,
+					"angle": 42,
+					"angle_end": 30,
+					"angle_var": 12,
+					"length": 0.25,
+					"length_var": 0.25,
+					"curve": -22,
+					"curve_var": 15,
+					"droop": 0.12,
+					"radius": 0.5,
+					"start": 0.0,
+					"stiffness": 0.45,
+					"tortuosity": 0.06,
+					"flow": 0.1
+				},
+				{
+					"id": "l2",
+					"count": 6.0,
+					"rotate": 140,
+					"angle": 45,
+					"angle_end": 38,
+					"angle_var": 15,
+					"length": 0.36,
+					"length_var": 0.3,
+					"curve": -18,
+					"curve_var": 15,
+					"droop": 0.45,
+					"radius": 0.45,
+					"start": 0.12,
+					"stiffness": 0.3,
+					"tortuosity": 0.12,
+					"flow": 0.1
+				},
+				{
+					"id": "l3",
+					"count": 9.0,
+					"rotate": 140,
+					"angle": 28,
+					"angle_end": 22,
+					"angle_var": 12,
+					"length": 0.6,
+					"length_var": 0.3,
+					"curve": -10,
+					"curve_var": 10,
+					"droop": 0.95,
+					"radius": 0.5,
+					"start": 0.15,
+					"stiffness": 0.15,
+					"tortuosity": 0.15
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.05,
+				"aspect": 0.72,
+				"density": 70.0,
+				"cluster": 5,
+				"start": 0.15,
+				"levels": 1,
+				"angle": 55,
+				"up": 0.35,
+				"tip": 0.75,
+				"serration": 0.6,
+				"color": "#5f8031",
+				"color_dry": "#c49a2f",
+				"color_dead": "#6e5c40",
+				"sprites": [],
+				"vein_pairs": 8,
+				"vein_angle": 42.0,
+				"material": "Leaf"
+			},
+			"bark": {
+				"tile": 0.85,
+				"tint_top": "#f2eee6",
+				"top_from": 0.5,
+				"moss": 0.15,
+				"moss_color": "#566f2c",
+				"young_color": "#5e3a2e",
+				"wood_color": "#e0cfb0",
+				"young_radius": [
+					0.005,
+					0.02
+				],
+				"material": "Birch bark",
+				"color": "#d6d2ca"
+			},
+			"aging": {
+				"stub_len": 0.2,
+				"old_irregular": 0.5,
+				"dead_branches": 0.12,
+				"snag": 0.65,
+				"hollow": 0.15,
+				"hollow_size": 0.35,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.5,
+				"branch": 0.7,
+				"leaf": 0.8
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.29,
+					0.35
+				],
+				"autumn": [
+					0.72,
+					0.79
+				],
+				"leaf_fall": [
+					0.77,
+					0.86
+				],
+				"color_autumn": "#d8b23a",
+				"color_spring": "#9cc24a"
+			},
+			"flowers": {
+				"type": "catkin",
+				"density": 1.2,
+				"size": 0.06,
+				"start": 0.6,
+				"cluster": 2,
+				"color": "#a59a52",
+				"center": "#6d5e30",
+				"window": [
+					0.27,
+					0.29,
+					0.32,
+					0.34
+				],
+				"sprites": []
+			},
+			"roots": {
+				"count": 6,
+				"length": 0.22,
+				"radius": 0.4,
+				"depth": 0.35,
+				"surface": 0.25,
+				"peek": 0.6,
+				"branch": 1.5,
+				"sinuous": 0.5,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.4,
+				"merge": 0.2
+			},
+			"group": "trees"
+		},
+		"birch_downy": {
+			"extends": "birch_open",
+			"name": "Берёза пушистая (болотная)",
+			"latin": "Betula pubescens",
+			"growth": {
+				"height": 16.0,
+				"height_var": 0.2
+			},
+			"trunk": {
+				"lean": 7.0,
+				"wiggle": 0.035
+			},
+			"crown": {
+				"shape_young": 1,
+				"split": 0.3
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"angle": 50,
+					"curve": -8
+				},
+				{
+					"id": "l3",
+					"droop": 0.3,
+					"angle": 35
+				}
+			],
+			"foliage": {
+				"size": 0.045,
+				"color": "#557833",
+				"tip": 0.55,
+				"vein_pairs": 7,
+				"vein_angle": 45.0
+			},
+			"group": "trees"
+		},
+		"willow": {
+			"name": "Ива белая (ветла)",
+			"latin": "Salix alba",
+			"form": "tree",
+			"growth": {
+				"height": 17.0,
+				"height_var": 0.15,
+				"growth_k": 3.6
+			},
+			"trunk": {
+				"radius": 0.024,
+				"taper": 0.85,
+				"flare": 0.5,
+				"lean": 10.0,
+				"wiggle": 0.05,
+				"wiggle_freq": 1.4,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.3,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 2,
+				"shape_young": 5,
+				"crown_base": 0.22,
+				"crown_base_young": 0.05,
+				"levels": 3,
+				"prune": 0.5,
+				"split": 0.7,
+				"split_at": 0.35
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 5.0,
+					"rotate": 140,
+					"angle": 45,
+					"angle_end": 32,
+					"angle_var": 15,
+					"length": 0.48,
+					"length_var": 0.3,
+					"curve": -8,
+					"curve_var": 18,
+					"droop": 0.2,
+					"radius": 0.55,
+					"start": 0.0,
+					"stiffness": 0.4,
+					"tortuosity": 0.2,
+					"flow": 0.25
+				},
+				{
+					"id": "l2",
+					"count": 4.0,
+					"rotate": 140,
+					"angle": 40,
+					"angle_end": 32,
+					"angle_var": 15,
+					"length": 0.52,
+					"length_var": 0.3,
+					"curve": -12,
+					"curve_var": 15,
+					"droop": 0.3,
+					"radius": 0.45,
+					"start": 0.1,
+					"stiffness": 0.3,
+					"tortuosity": 0.3,
+					"flow": 0.2
+				},
+				{
+					"id": "l3",
+					"count": 5.0,
+					"rotate": 140,
+					"angle": 30,
+					"angle_end": 25,
+					"angle_var": 12,
+					"length": 0.42,
+					"length_var": 0.3,
+					"curve": -6,
+					"curve_var": 10,
+					"droop": 0.4,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.2,
+					"tortuosity": 0.25,
+					"flow": 0.1
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.11,
+				"aspect": 0.22,
+				"density": 120.0,
+				"cluster": 3,
+				"start": 0.1,
+				"levels": 1,
+				"angle": 40,
+				"up": 0.25,
+				"tip": 0.95,
+				"serration": 0.3,
+				"color": "#6f8c58",
+				"color_dry": "#a8954f",
+				"color_dead": "#6c5d46",
+				"sprites": [],
+				"vein_pairs": 16,
+				"vein_angle": 62.0,
+				"veins": 0.5,
+				"material": "Leaf"
+			},
+			"bark": {
+				"tile": 1.02,
+				"tint_top": "#b9b09f",
+				"top_from": 0.5,
+				"moss": 0.3,
+				"moss_color": "#566f2c",
+				"young_color": "#7d7a45",
+				"wood_color": "#d6c4a0",
+				"young_radius": [
+					0.008,
+					0.03
+				],
+				"material": "Furrowed bark",
+				"color": "#6f675b"
+			},
+			"aging": {
+				"stub_len": 0.3,
+				"old_irregular": 0.75,
+				"dead_branches": 0.25,
+				"snag": 0.5,
+				"hollow": 0.45,
+				"hollow_size": 0.45,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.3,
+				"branch": 0.6,
+				"leaf": 0.9
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.27,
+					0.33
+				],
+				"autumn": [
+					0.8,
+					0.86
+				],
+				"leaf_fall": [
+					0.84,
+					0.93
+				],
+				"color_autumn": "#c8b44a",
+				"color_spring": "#a2c450"
+			},
+			"flowers": {
+				"type": "catkin",
+				"density": 1.5,
+				"size": 0.045,
+				"start": 0.5,
+				"cluster": 1,
+				"color": "#d9cf6a",
+				"center": "#b9a443",
+				"window": [
+					0.24,
+					0.26,
+					0.29,
+					0.31
+				],
+				"sprites": []
+			},
+			"roots": {
+				"count": 8,
+				"length": 0.28,
+				"radius": 0.5,
+				"depth": 0.3,
+				"surface": 0.4,
+				"peek": 0.7,
+				"branch": 2.0,
+				"sinuous": 0.7,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.6,
+				"merge": 0.5
+			},
+			"group": "trees"
+		},
+		"willow_weeping": {
+			"extends": "willow",
+			"name": "Ива плакучая",
+			"latin": "Salix × sepulcralis",
+			"growth": {
+				"height": 14.0
+			},
+			"crown": {
+				"shape": 1,
+				"split": 0.5,
+				"split_at": 0.3
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"curve": -30,
+					"droop": 0.35
+				},
+				{
+					"id": "l2",
+					"droop": 0.85,
+					"length": 0.7,
+					"stiffness": 0.2
+				},
+				{
+					"id": "l3",
+					"droop": 1.0,
+					"length": 0.9,
+					"count": 4.0,
+					"angle": 15,
+					"stiffness": 0.1
+				}
+			],
+			"foliage": {
+				"color": "#7a9a4a",
+				"vein_pairs": 16,
+				"vein_angle": 62.0,
+				"veins": 0.5
+			},
+			"wind": {
+				"branch": 0.8,
+				"leaf": 1.0
+			},
+			"group": "trees"
+		},
+		"apple": {
+			"name": "Яблоня домашняя",
+			"latin": "Malus domestica",
+			"form": "tree",
+			"growth": {
+				"height": 7.0,
+				"height_var": 0.15,
+				"growth_k": 3.5
+			},
+			"trunk": {
+				"radius": 0.02,
+				"taper": 0.9,
+				"flare": 0.25,
+				"lean": 4.0,
+				"wiggle": 0.025,
+				"wiggle_freq": 1.6,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.7,
+				"flow_scale": 0.35
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 5,
+				"crown_base": 0.22,
+				"crown_base_young": 0.1,
+				"levels": 3,
+				"prune": 0.5,
+				"split": 0.55,
+				"split_at": 0.28
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 3.2,
+					"rotate": 137,
+					"angle": 52,
+					"angle_end": 38,
+					"angle_var": 14,
+					"length": 0.44,
+					"length_var": 0.25,
+					"curve": -14,
+					"curve_var": 22,
+					"droop": 0.25,
+					"radius": 0.6,
+					"start": 0.0,
+					"stiffness": 0.6,
+					"tortuosity": 0.4,
+					"flow": 0.35
+				},
+				{
+					"id": "l2",
+					"count": 5.0,
+					"rotate": 137,
+					"angle": 48,
+					"angle_end": 40,
+					"angle_var": 18,
+					"length": 0.45,
+					"length_var": 0.3,
+					"curve": -10,
+					"curve_var": 25,
+					"droop": 0.35,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.4,
+					"tortuosity": 0.55,
+					"flow": 0.35
+				},
+				{
+					"id": "l3",
+					"count": 8.0,
+					"rotate": 137,
+					"angle": 42,
+					"angle_end": 36,
+					"angle_var": 18,
+					"length": 0.4,
+					"length_var": 0.35,
+					"curve": 12,
+					"curve_var": 18,
+					"droop": 0.2,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.25,
+					"tortuosity": 0.45,
+					"flow": 0.25
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.26,
+				"aspect": 0.62,
+				"density": 60.0,
+				"cluster": 6,
+				"start": 0.1,
+				"levels": 1,
+				"angle": 50,
+				"up": 0.3,
+				"tip": 0.55,
+				"serration": 0.45,
+				"lobes": 0,
+				"lobe_depth": 0.0,
+				"leaflets": 0,
+				"color": "#5a8034",
+				"color_dry": "#b89436",
+				"color_dead": "#6b5a3e",
+				"sprites": [],
+				"vein_pairs": 7,
+				"vein_angle": 48.0,
+				"material": "Leaf"
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.28,
+					0.36
+				],
+				"autumn": [
+					0.76,
+					0.83
+				],
+				"leaf_fall": [
+					0.8,
+					0.88
+				],
+				"color_autumn": "#c9a03a",
+				"color_spring": "#93bf4c"
+			},
+			"flowers": {
+				"type": "petals",
+				"density": 10.0,
+				"size": 0.2,
+				"start": 0.2,
+				"petals": 5,
+				"cluster": 5,
+				"color": "#f7e8ec",
+				"center": "#e6cf6a",
+				"window": [
+					0.3,
+					0.34,
+					0.37,
+					0.4
+				],
+				"spread": 0.012,
+				"color_faded": "#c9b49a",
+				"age": 0.32,
+				"sprites": []
+			},
+			"fruits": {
+				"type": "apple",
+				"density": 2.6,
+				"size": 0.075,
+				"aspect": 0.88,
+				"hang": 0.03,
+				"start": 0.2,
+				"age": 0.32,
+				"color_unripe": "#8eae3f",
+				"color_ripe": "#c4352a",
+				"color_cup": "#d7b648",
+				"blush": 0.65,
+				"window": [
+					0.38,
+					0.67,
+					0.72,
+					0.85
+				],
+				"spread": 0.03,
+				"sprites": []
+			},
+			"bark": {
+				"tile": 0.77,
+				"tint_top": "#f0ece6",
+				"top_from": 0.6,
+				"moss": 0.2,
+				"moss_color": "#566f2c",
+				"young_color": "#6e4a38",
+				"wood_color": "#d2b48c",
+				"young_radius": [
+					0.007,
+					0.025
+				],
+				"material": "Furrowed bark",
+				"color": "#6b5e54"
+			},
+			"aging": {
+				"stub_len": 0.25,
+				"old_irregular": 0.8,
+				"dead_branches": 0.15,
+				"snag": 0.3,
+				"hollow": 0.25,
+				"hollow_size": 0.35,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.35,
+				"branch": 0.55,
+				"leaf": 0.75
+			},
+			"roots": {
+				"count": 5,
+				"length": 0.4,
+				"radius": 0.4,
+				"depth": 0.4,
+				"surface": 0.15,
+				"peek": 0.5,
+				"branch": 1.5,
+				"sinuous": 0.5,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.5,
+				"merge": 0.3
+			},
+			"group": "trees"
+		},
+		"oak": {
+			"name": "Дуб черешчатый",
+			"latin": "Quercus robur",
+			"form": "tree",
+			"growth": {
+				"height": 25.0,
+				"height_var": 0.15,
+				"growth_k": 2.4
+			},
+			"trunk": {
+				"radius": 0.015,
+				"taper": 0.88,
+				"flare": 0.4,
+				"lean": 3.0,
+				"wiggle": 0.025,
+				"wiggle_freq": 1.8,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.85,
+				"flow_scale": 0.35
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 5,
+				"crown_base": 0.45,
+				"crown_base_young": 0.08,
+				"levels": 3,
+				"prune": 0.6,
+				"split": 0.0,
+				"split_at": 0.4
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 3.0,
+					"rotate": 137,
+					"angle": 58,
+					"angle_end": 40,
+					"angle_var": 16,
+					"length": 0.2,
+					"length_var": 0.25,
+					"curve": -6,
+					"curve_var": 30,
+					"droop": 0.15,
+					"radius": 0.62,
+					"start": 0.0,
+					"stiffness": 0.75,
+					"tortuosity": 0.75,
+					"flow": 0.45
+				},
+				{
+					"id": "l2",
+					"count": 4.5,
+					"rotate": 137,
+					"angle": 55,
+					"angle_end": 45,
+					"angle_var": 22,
+					"length": 0.32,
+					"length_var": 0.35,
+					"curve": -4,
+					"curve_var": 35,
+					"droop": 0.2,
+					"radius": 0.5,
+					"start": 0.08,
+					"stiffness": 0.5,
+					"tortuosity": 0.7,
+					"flow": 0.4
+				},
+				{
+					"id": "l3",
+					"count": 7.0,
+					"rotate": 137,
+					"angle": 48,
+					"angle_end": 40,
+					"angle_var": 22,
+					"length": 0.42,
+					"length_var": 0.35,
+					"curve": 6,
+					"curve_var": 30,
+					"droop": 0.15,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.3,
+					"tortuosity": 0.55,
+					"flow": 0.3
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.32,
+				"aspect": 0.55,
+				"density": 45.0,
+				"cluster": 5,
+				"start": 0.15,
+				"levels": 1,
+				"angle": 55,
+				"up": 0.35,
+				"tip": 0.15,
+				"serration": 0.0,
+				"lobes": 5,
+				"lobe_depth": 0.7,
+				"leaflets": 0,
+				"color": "#4d6e2b",
+				"color_dry": "#9c7a34",
+				"color_dead": "#634f38",
+				"sprites": [],
+				"vein_angle": 45.0,
+				"material": "Leaf"
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.32,
+					0.4
+				],
+				"autumn": [
+					0.78,
+					0.86
+				],
+				"leaf_fall": [
+					0.82,
+					0.95
+				],
+				"color_autumn": "#a8692f",
+				"color_spring": "#a3b84a"
+			},
+			"flowers": {
+				"type": "catkin",
+				"density": 2.0,
+				"size": 0.09,
+				"start": 0.3,
+				"cluster": 3,
+				"color": "#c2b257",
+				"center": "#8a7a30",
+				"window": [
+					0.33,
+					0.36,
+					0.38,
+					0.41
+				],
+				"spread": 0.01,
+				"color_faded": "#7d6a42",
+				"age": 0.45,
+				"sprites": []
+			},
+			"fruits": {
+				"type": "acorn",
+				"density": 2.0,
+				"size": 0.017,
+				"aspect": 1.6,
+				"hang": 0.04,
+				"start": 0.3,
+				"age": 0.45,
+				"color_unripe": "#7c9a3a",
+				"color_ripe": "#8a5a2b",
+				"color_cup": "#7d6a45",
+				"window": [
+					0.42,
+					0.72,
+					0.75,
+					0.85
+				],
+				"spread": 0.03,
+				"sprites": []
+			},
+			"bark": {
+				"tile": 1.02,
+				"tint_top": "#e8e4dc",
+				"top_from": 0.55,
+				"moss": 0.35,
+				"moss_color": "#566f2c",
+				"young_color": "#6b6148",
+				"wood_color": "#b58e62",
+				"young_radius": [
+					0.008,
+					0.03
+				],
+				"material": "Furrowed bark",
+				"color": "#5e554b"
+			},
+			"aging": {
+				"stub_len": 0.3,
+				"old_irregular": 0.9,
+				"dead_branches": 0.18,
+				"snag": 0.4,
+				"hollow": 0.35,
+				"hollow_size": 0.35,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.25,
+				"branch": 0.45,
+				"leaf": 0.7
+			},
+			"roots": {
+				"count": 7,
+				"length": 0.28,
+				"radius": 0.55,
+				"depth": 0.45,
+				"surface": 0.3,
+				"peek": 0.7,
+				"branch": 1.5,
+				"sinuous": 0.6,
+				"exposure": 0.0,
+				"tap": 0.12,
+				"flow": 0.6,
+				"merge": 0.45
+			},
+			"group": "trees"
+		},
+		"chestnut": {
+			"name": "Конский каштан",
+			"latin": "Aesculus hippocastanum",
+			"form": "tree",
+			"growth": {
+				"height": 22.0,
+				"height_var": 0.12,
+				"growth_k": 2.8
+			},
+			"trunk": {
+				"radius": 0.013,
+				"taper": 0.92,
+				"flare": 0.3,
+				"lean": 2.0,
+				"wiggle": 0.02,
+				"wiggle_freq": 1.5,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.4,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 1,
+				"shape_young": 5,
+				"crown_base": 0.42,
+				"crown_base_young": 0.08,
+				"levels": 3,
+				"prune": 0.55,
+				"split": 0.0,
+				"split_at": 0.4
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 3.8,
+					"rotate": 137,
+					"angle": 50,
+					"angle_end": 36,
+					"angle_var": 12,
+					"length": 0.22,
+					"length_var": 0.2,
+					"curve": -18,
+					"curve_var": 14,
+					"droop": 0.3,
+					"radius": 0.55,
+					"start": 0.0,
+					"stiffness": 0.6,
+					"tortuosity": 0.12,
+					"flow": 0.2
+				},
+				{
+					"id": "l2",
+					"count": 5.0,
+					"rotate": 137,
+					"angle": 45,
+					"angle_end": 38,
+					"angle_var": 14,
+					"length": 0.34,
+					"length_var": 0.25,
+					"curve": -12,
+					"curve_var": 14,
+					"droop": 0.45,
+					"radius": 0.5,
+					"start": 0.1,
+					"stiffness": 0.4,
+					"tortuosity": 0.2,
+					"flow": 0.2
+				},
+				{
+					"id": "l3",
+					"count": 6.0,
+					"rotate": 137,
+					"angle": 40,
+					"angle_end": 34,
+					"angle_var": 14,
+					"length": 0.36,
+					"length_var": 0.3,
+					"curve": 18,
+					"curve_var": 12,
+					"droop": 0.25,
+					"radius": 0.55,
+					"start": 0.15,
+					"stiffness": 0.3,
+					"tortuosity": 0.2,
+					"flow": 0.1
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.42,
+				"aspect": 0.42,
+				"density": 22.0,
+				"cluster": 1,
+				"start": 0.5,
+				"levels": 1,
+				"angle": 60,
+				"up": 0.5,
+				"tip": 0.45,
+				"serration": 0.55,
+				"lobes": 0,
+				"lobe_depth": 0.0,
+				"leaflets": 7,
+				"tip_bias": 2.0,
+				"color": "#4b7330",
+				"color_dry": "#a3793a",
+				"color_dead": "#614c37",
+				"sprites": [],
+				"vein_pairs": 16,
+				"vein_angle": 58.0,
+				"vein_detail": 0.4,
+				"material": "Leaf"
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.27,
+					0.34
+				],
+				"autumn": [
+					0.7,
+					0.78
+				],
+				"leaf_fall": [
+					0.76,
+					0.86
+				],
+				"color_autumn": "#b9743a",
+				"color_spring": "#8fc04f"
+			},
+			"flowers": {
+				"type": "panicle",
+				"density": 3.0,
+				"size": 0.3,
+				"start": 0.85,
+				"cluster": 6,
+				"color": "#f6f1e8",
+				"center": "#d9a43a",
+				"window": [
+					0.36,
+					0.39,
+					0.42,
+					0.45
+				],
+				"spread": 0.012,
+				"color_faded": "#b7a27e",
+				"age": 0.4,
+				"sprites": []
+			},
+			"fruits": {
+				"type": "capsule",
+				"density": 1.2,
+				"size": 0.055,
+				"aspect": 1.0,
+				"hang": 0.05,
+				"start": 0.7,
+				"age": 0.4,
+				"color_unripe": "#7f9c3e",
+				"color_ripe": "#9a8a44",
+				"color_cup": "#6a4a2a",
+				"window": [
+					0.45,
+					0.69,
+					0.72,
+					0.8
+				],
+				"spread": 0.025,
+				"sprites": []
+			},
+			"bark": {
+				"tile": 0.94,
+				"tint_top": "#ece8e0",
+				"top_from": 0.55,
+				"moss": 0.2,
+				"moss_color": "#566f2c",
+				"young_color": "#7a5440",
+				"wood_color": "#e2d0b0",
+				"young_radius": [
+					0.008,
+					0.03
+				],
+				"material": "Furrowed bark",
+				"color": "#685d53"
+			},
+			"aging": {
+				"stub_len": 0.2,
+				"old_irregular": 0.6,
+				"dead_branches": 0.12,
+				"snag": 0.3,
+				"hollow": 0.2,
+				"hollow_size": 0.35,
+				"mutation": 0.03
+			},
+			"wind": {
+				"trunk": 0.3,
+				"branch": 0.5,
+				"leaf": 0.65
+			},
+			"roots": {
+				"count": 6,
+				"length": 0.28,
+				"radius": 0.5,
+				"depth": 0.4,
+				"surface": 0.3,
+				"peek": 0.6,
+				"branch": 1.5,
+				"sinuous": 0.5,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.4,
+				"merge": 0.3
+			},
+			"group": "trees"
+		},
+		"cherry": {
+			"extends": "apple",
+			"name": "Вишня обыкновенная",
+			"latin": "Prunus cerasus",
+			"growth": {
+				"height": 5.0,
+				"growth_k": 3.0
+			},
+			"trunk": {
+				"radius": 0.018,
+				"lean": 6.0
+			},
+			"crown": {
+				"shape": 1,
+				"crown_base": 0.25,
+				"split": 0.6
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 3.5,
+					"angle": 48,
+					"curve": -5
+				},
+				{
+					"id": "l2",
+					"droop": 0.3
+				},
+				{
+					"id": "l3",
+					"droop": 0.4,
+					"stiffness": 0.2
+				}
+			],
+			"foliage": {
+				"size": 0.22,
+				"aspect": 0.55,
+				"density": 60.0,
+				"cluster": 5,
+				"tip": 0.75,
+				"serration": 0.5,
+				"color": "#4f7a2e",
+				"vein_pairs": 10,
+				"vein_angle": 52.0
+			},
+			"season": {
+				"leaf_out": [
+					0.29,
+					0.36
+				],
+				"autumn": [
+					0.74,
+					0.82
+				],
+				"color_autumn": "#c8562a"
+			},
+			"flowers": {
+				"color": "#fbf6f4",
+				"center": "#e8d070",
+				"window": [
+					0.29,
+					0.32,
+					0.35,
+					0.38
+				],
+				"density": 14.0,
+				"cluster": 4,
+				"size": 0.16
+			},
+			"fruits": {
+				"type": "apple",
+				"size": 0.02,
+				"aspect": 1.0,
+				"hang": 0.035,
+				"color_unripe": "#9cbf4a",
+				"color_ripe": "#7d0f1c",
+				"blush": 0.1,
+				"color_cup": "#5a7a2c",
+				"window": [
+					0.36,
+					0.5,
+					0.55,
+					0.62
+				],
+				"density": 6.0
+			},
+			"bark": {
+				"tint_top": "#e6dad4",
+				"young_color": "#6e3a30",
+				"material": "Smooth bark",
+				"color": "#5c4a44",
+				"old": 0.35
+			},
+			"group": "trees"
+		},
+		"sakura": {
+			"extends": "cherry",
+			"name": "Сакура (вишня мелкопильчатая)",
+			"latin": "Prunus serrulata",
+			"growth": {
+				"height": 8.0
+			},
+			"crown": {
+				"shape": 6,
+				"crown_base": 0.3,
+				"split": 0.7,
+				"split_at": 0.25
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 3.0,
+					"angle": 42,
+					"angle_end": 58,
+					"length": 0.6,
+					"curve": -18,
+					"curve_var": 15,
+					"droop": 0.2
+				},
+				{
+					"id": "l2",
+					"droop": 0.3,
+					"angle": 50
+				}
+			],
+			"foliage": {
+				"color": "#5a7a32",
+				"vein_pairs": 9,
+				"vein_angle": 52.0
+			},
+			"season": {
+				"leaf_out": [
+					0.31,
+					0.37
+				],
+				"color_autumn": "#c4402a",
+				"color_spring": "#9a7a40"
+			},
+			"flowers": {
+				"color": "#f5c4d4",
+				"center": "#e8a0b4",
+				"density": 30.0,
+				"cluster": 6,
+				"size": 0.22,
+				"window": [
+					0.27,
+					0.3,
+					0.34,
+					0.37
+				]
+			},
+			"fruits": {
+				"density": 0.5,
+				"color_ripe": "#2a0f14"
+			},
+			"group": "trees"
+		},
+		"palm": {
+			"extends": "apple",
+			"name": "Пальма кокосовая",
+			"latin": "Cocos nucifera",
+			"form": "tree",
+			"growth": {
+				"height": 14.0,
+				"height_var": 0.2,
+				"growth_k": 2.5
+			},
+			"trunk": {
+				"radius": 0.016,
+				"taper": 0.35,
+				"flare": 0.6,
+				"lean": 10.0,
+				"wiggle": 0.02,
+				"wiggle_freq": 0.8,
+				"stems": 1
+			},
+			"bends": {
+				"sharp": 0.1,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 7,
+				"shape_young": 7,
+				"crown_base": 0.9,
+				"crown_base_young": 0.5,
+				"levels": 1,
+				"prune": 1.0,
+				"split": 0.0
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 14.0,
+					"whorl": 0,
+					"rotate": 137.5,
+					"angle": 100,
+					"angle_end": 72,
+					"angle_var": 10,
+					"length": 0.42,
+					"length_var": 0.15,
+					"curve": -50,
+					"curve_var": 15,
+					"droop": 0.6,
+					"radius": 0.12,
+					"start": 0.0,
+					"stiffness": 0.3,
+					"tortuosity": 0.0
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.8,
+				"aspect": 0.12,
+				"density": 45.0,
+				"cluster": 1,
+				"start": 0.12,
+				"levels": 1,
+				"angle": 75,
+				"up": 0.05,
+				"tip": 0.95,
+				"serration": 0.0,
+				"lobes": 0,
+				"lobe_depth": 0.0,
+				"leaflets": 0,
+				"color": "#4c7a2c",
+				"ranks": 2,
+				"fold": 0.25,
+				"tip_bias": 1.0,
+				"material": "Leaf"
+			},
+			"season": {
+				"evergreen": true
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"tint_top": "#d8d0c0",
+				"young_color": "#7a7a40",
+				"moss": 0.0,
+				"young_radius": [
+					0.01,
+					0.04
+				],
+				"material": "Smooth bark",
+				"color": "#7f7668",
+				"old": 0.0
+			},
+			"aging": {
+				"dead_branches": 0.25,
+				"stub_len": 0.0,
+				"hollow": 0.0,
+				"snag": 0.2,
+				"old_irregular": 0.2
+			},
+			"wind": {
+				"trunk": 0.25,
+				"branch": 0.7,
+				"leaf": 0.9
+			},
+			"roots": {
+				"count": 12,
+				"length": 0.08,
+				"radius": 0.25,
+				"depth": 0.2,
+				"surface": 0.5,
+				"peek": 0.3,
+				"branch": 0.0,
+				"sinuous": 0.2,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.3,
+				"merge": 0.2
+			},
+			"group": "trees"
+		},
+		"bamboo": {
+			"extends": "apple",
+			"name": "Бамбук (листоколосник)",
+			"latin": "Phyllostachys edulis",
+			"growth": {
+				"height": 12.0,
+				"height_var": 0.2,
+				"growth_k": 4.0
+			},
+			"trunk": {
+				"radius": 0.0055,
+				"taper": 0.55,
+				"flare": 0.0,
+				"lean": 5.0,
+				"wiggle": 0.005,
+				"wiggle_freq": 1.0,
+				"stems": 6,
+				"node_step": 0.32,
+				"node_bulge": 0.2,
+				"node_levels": 1
+			},
+			"bends": {
+				"sharp": 0.1,
+				"flow_scale": 0.3
+			},
+			"crown": {
+				"shape": 3,
+				"shape_young": 3,
+				"crown_base": 0.4,
+				"crown_base_young": 0.3,
+				"levels": 2,
+				"prune": 1.0,
+				"split": 0.0
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"whorl": 2,
+					"whorl_step": 0.32,
+					"angle": 55,
+					"angle_end": 35,
+					"angle_var": 12,
+					"length": 0.18,
+					"length_var": 0.3,
+					"curve": 10,
+					"curve_var": 10,
+					"droop": 0.35,
+					"radius": 0.12,
+					"start": 0.0,
+					"stiffness": 0.3,
+					"tortuosity": 0.1
+				},
+				{
+					"id": "l2",
+					"count": 8.0,
+					"rotate": 137,
+					"angle": 45,
+					"angle_end": 40,
+					"angle_var": 12,
+					"length": 0.5,
+					"length_var": 0.3,
+					"curve": 5,
+					"curve_var": 10,
+					"droop": 0.45,
+					"radius": 0.5,
+					"start": 0.2,
+					"stiffness": 0.2,
+					"tortuosity": 0.1
+				}
+			],
+			"foliage": {
+				"type": "leaf",
+				"size": 0.2,
+				"aspect": 0.16,
+				"density": 50.0,
+				"cluster": 6,
+				"start": 0.2,
+				"levels": 1,
+				"angle": 55,
+				"up": 0.25,
+				"tip": 0.95,
+				"serration": 0.05,
+				"lobes": 0,
+				"lobe_depth": 0.0,
+				"leaflets": 0,
+				"color": "#5e8a30",
+				"ranks": 2,
+				"fold": 0.15,
+				"material": "Leaf"
+			},
+			"season": {
+				"evergreen": true
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"tint_top": "#ffffff",
+				"top_from": 0.9,
+				"young_color": "#6e8a3a",
+				"young_radius": [
+					0.0005,
+					0.001
+				],
+				"moss": 0.05,
+				"wood_color": "#d8d0a0",
+				"material": "Smooth bark",
+				"color": "#86964e",
+				"old": 0.0
+			},
+			"aging": {
+				"stub_len": 0.0,
+				"old_irregular": 0.0,
+				"dead_branches": 0.05,
+				"snag": 0.0,
+				"hollow": 0.0,
+				"mutation": 0.0
+			},
+			"wind": {
+				"trunk": 0.6,
+				"branch": 0.7,
+				"leaf": 0.9
+			},
+			"roots": {
+				"count": 8,
+				"length": 0.1,
+				"radius": 0.4,
+				"depth": 0.15,
+				"surface": 0.6,
+				"peek": 0.4,
+				"branch": 0.5,
+				"sinuous": 0.3,
+				"exposure": 0.0,
+				"tap": 0.0,
+				"flow": 0.3,
+				"merge": 0.4
+			},
+			"group": "trees"
+		},
+		"beech": {
+			"extends": "oak",
+			"name": "Бук лесной",
+			"latin": "Fagus sylvatica",
+			"growth": {
+				"height": 27.0,
+				"growth_k": 2.2
+			},
+			"trunk": {
+				"radius": 0.012,
+				"taper": 0.93,
+				"flare": 0.35,
+				"lean": 2.0,
+				"wiggle": 0.012
+			},
+			"bends": {
+				"sharp": 0.3
+			},
+			"crown": {
+				"shape": 1,
+				"crown_base": 0.48,
+				"split": 0.0,
+				"split_at": 0.45
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"angle": 48,
+					"angle_end": 34,
+					"tortuosity": 0.2,
+					"curve": -12,
+					"flow": 0.2
+				},
+				{
+					"id": "l2",
+					"tortuosity": 0.18,
+					"droop": 0.25,
+					"flow": 0.2
+				},
+				{
+					"id": "l3",
+					"tortuosity": 0.15,
+					"droop": 0.3,
+					"count": 8.0
+				}
+			],
+			"foliage": {
+				"size": 0.16,
+				"aspect": 0.62,
+				"density": 50.0,
+				"cluster": 5,
+				"tip": 0.6,
+				"serration": 0.08,
+				"lobes": 0,
+				"lobe_depth": 0.0,
+				"color": "#4b7a2a",
+				"vein_pairs": 7,
+				"vein_angle": 45.0,
+				"top_gloss": 0.7
+			},
+			"season": {
+				"leaf_out": [
+					0.31,
+					0.37
+				],
+				"autumn": [
+					0.76,
+					0.84
+				],
+				"leaf_fall": [
+					0.82,
+					0.93
+				],
+				"color_autumn": "#b4692a",
+				"color_spring": "#a6c24c"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"tile": 1.02,
+				"tint_top": "#ffffff",
+				"moss": 0.3,
+				"young_color": "#6a6a5a",
+				"material": "Smooth bark",
+				"color": "#85857e",
+				"old": 0.35
+			},
+			"aging": {
+				"old_irregular": 0.4,
+				"dead_branches": 0.1,
+				"hollow": 0.15
+			},
+			"group": "trees"
+		},
+		"oak_open": {
+			"extends": "oak",
+			"name": "Дуб (одиночный)",
+			"latin": "Quercus robur",
+			"crown": {
+				"crown_base": 0.3,
+				"split": 0.45
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.4
+				},
+				{
+					"id": "l2",
+					"length": 0.45
+				}
+			],
+			"group": "trees"
+		},
+		"birch_open": {
+			"extends": "birch",
+			"name": "Берёза (одиночная)",
+			"latin": "Betula pendula",
+			"crown": {
+				"crown_base": 0.42,
+				"split": 0.15
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.44
+				},
+				{
+					"id": "l2",
+					"length": 0.55
+				}
+			],
+			"group": "trees"
+		},
+		"pine_open": {
+			"extends": "pine",
+			"name": "Сосна (одиночная)",
+			"latin": "Pinus sylvestris",
+			"crown": {
+				"crown_base": 0.62
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.32
+				},
+				{
+					"id": "l2",
+					"length": 0.4
+				}
+			],
+			"group": "trees"
+		},
+		"hornbeam": {
+			"extends": "beech",
+			"name": "Граб обыкновенный",
+			"latin": "Carpinus betulus",
+			"growth": {
+				"height": 20.0,
+				"growth_k": 2.6
+			},
+			"trunk": {
+				"radius": 0.013,
+				"wiggle": 0.03,
+				"wiggle_freq": 3.0,
+				"lean": 4.0
+			},
+			"crown": {
+				"shape": 1,
+				"crown_base": 0.42,
+				"split": 0.3,
+				"split_at": 0.35
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"length": 0.28
+				},
+				{
+					"id": "l2",
+					"length": 0.4
+				}
+			],
+			"foliage": {
+				"size": 0.14,
+				"aspect": 0.55,
+				"serration": 0.75,
+				"tip": 0.7,
+				"vein_pairs": 12,
+				"vein_angle": 40.0,
+				"color": "#4a7630",
+				"top_gloss": 0.5
+			},
+			"season": {
+				"autumn": [
+					0.75,
+					0.83
+				],
+				"color_autumn": "#c8a43a"
+			},
+			"bark": {
+				"material": "Smooth bark",
+				"color": "#747470",
+				"old": 0.35
+			},
+			"group": "trees"
+		},
+		"maple": {
+			"extends": "chestnut",
+			"name": "Клён остролистный",
+			"latin": "Acer platanoides",
+			"growth": {
+				"height": 24.0,
+				"growth_k": 2.8
+			},
+			"crown": {
+				"shape": 1,
+				"crown_base": 0.42,
+				"split": 0.0
+			},
+			"foliage": {
+				"size": 0.26,
+				"aspect": 1.0,
+				"density": 32.0,
+				"cluster": 2,
+				"start": 0.3,
+				"tip": 0.55,
+				"serration": 0.35,
+				"lobes": 5,
+				"lobe_depth": 0.45,
+				"leaflets": 0,
+				"tip_bias": 1.4,
+				"color": "#4f7f2e",
+				"vein_pairs": 5,
+				"vein_angle": 55.0
+			},
+			"season": {
+				"leaf_out": [
+					0.28,
+					0.35
+				],
+				"autumn": [
+					0.73,
+					0.8
+				],
+				"leaf_fall": [
+					0.79,
+					0.88
+				],
+				"color_autumn": "#e0a020",
+				"color_spring": "#a8c84c"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"tile": 0.85,
+				"material": "Furrowed bark",
+				"color": "#6a635a"
+			},
+			"group": "trees"
+		},
+		"linden": {
+			"extends": "chestnut",
+			"name": "Липа мелколистная",
+			"latin": "Tilia cordata",
+			"growth": {
+				"height": 25.0,
+				"growth_k": 2.4
+			},
+			"crown": {
+				"shape": 1,
+				"crown_base": 0.42,
+				"split": 0.0,
+				"prune": 0.5
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 4.2,
+					"angle": 55,
+					"droop": 0.25
+				},
+				{
+					"id": "l3",
+					"count": 7.0,
+					"droop": 0.35
+				}
+			],
+			"foliage": {
+				"size": 0.15,
+				"aspect": 0.95,
+				"density": 45.0,
+				"cluster": 4,
+				"start": 0.2,
+				"tip": 0.45,
+				"serration": 0.45,
+				"lobes": 0,
+				"leaflets": 0,
+				"tip_bias": 1.0,
+				"color": "#4c7a2c",
+				"vein_pairs": 6,
+				"vein_angle": 50.0
+			},
+			"season": {
+				"leaf_out": [
+					0.31,
+					0.37
+				],
+				"autumn": [
+					0.75,
+					0.82
+				],
+				"leaf_fall": [
+					0.8,
+					0.9
+				],
+				"color_autumn": "#d0b03a"
+			},
+			"flowers": {
+				"type": "panicle",
+				"density": 2.0,
+				"size": 0.1,
+				"cluster": 4,
+				"color": "#e8e2a8",
+				"center": "#c8b860",
+				"window": [
+					0.46,
+					0.49,
+					0.54,
+					0.57
+				],
+				"age": 0.4
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"tile": 0.85,
+				"material": "Furrowed bark",
+				"color": "#69625a"
+			},
+			"group": "trees"
+		},
+		"ash": {
+			"extends": "oak",
+			"name": "Ясень обыкновенный",
+			"latin": "Fraxinus excelsior",
+			"growth": {
+				"height": 28.0,
+				"growth_k": 2.5
+			},
+			"trunk": {
+				"radius": 0.011,
+				"taper": 0.94,
+				"lean": 2.0,
+				"wiggle": 0.012
+			},
+			"bends": {
+				"sharp": 0.35
+			},
+			"crown": {
+				"shape": 6,
+				"crown_base": 0.42,
+				"split": 0.3,
+				"prune": 0.75
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"count": 2.6,
+					"angle": 45,
+					"tortuosity": 0.25,
+					"curve": -18
+				},
+				{
+					"id": "l2",
+					"tortuosity": 0.2,
+					"count": 4.0
+				},
+				{
+					"id": "l3",
+					"tortuosity": 0.15,
+					"count": 5.0
+				}
+			],
+			"foliage": {
+				"size": 0.3,
+				"aspect": 0.3,
+				"density": 34.0,
+				"cluster": 7,
+				"tip": 0.75,
+				"serration": 0.4,
+				"lobes": 0,
+				"lobe_depth": 0.0,
+				"color": "#4a7a30",
+				"vein_pairs": 8,
+				"vein_angle": 50.0
+			},
+			"season": {
+				"leaf_out": [
+					0.34,
+					0.41
+				],
+				"autumn": [
+					0.77,
+					0.84
+				],
+				"leaf_fall": [
+					0.8,
+					0.88
+				],
+				"color_autumn": "#a8a43c"
+			},
+			"flowers": {
+				"type": "none"
+			},
+			"fruits": {
+				"type": "none"
+			},
+			"bark": {
+				"tile": 0.85,
+				"moss": 0.25,
+				"material": "Furrowed bark",
+				"color": "#787368"
+			},
+			"group": "trees"
+		},
+		"alder": {
+			"extends": "birch",
+			"name": "Ольха чёрная",
+			"latin": "Alnus glutinosa",
+			"growth": {
+				"height": 20.0,
+				"growth_k": 3.0
+			},
+			"trunk": {
+				"radius": 0.011,
+				"wiggle": 0.015
+			},
+			"crown": {
+				"shape": 4,
+				"crown_base": 0.3,
+				"split": 0.2
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"angle": 55,
+					"curve": -10,
+					"droop": 0.15
+				},
+				{
+					"id": "l2",
+					"droop": 0.25
+				},
+				{
+					"id": "l3",
+					"droop": 0.25
+				}
+			],
+			"foliage": {
+				"size": 0.09,
+				"aspect": 0.95,
+				"density": 55.0,
+				"cluster": 4,
+				"tip": 0.15,
+				"serration": 0.45,
+				"color": "#3d6526",
+				"vein_pairs": 6,
+				"vein_angle": 48.0
+			},
+			"season": {
+				"autumn": [
+					0.8,
+					0.87
+				],
+				"leaf_fall": [
+					0.84,
+					0.92
+				],
+				"color_autumn": "#6a7a30",
+				"color_spring": "#8ab448"
+			},
+			"flowers": {
+				"type": "catkin",
+				"color": "#7a5a3a",
+				"center": "#5a3a28",
+				"window": [
+					0.2,
+					0.23,
+					0.26,
+					0.29
+				]
+			},
+			"fruits": {
+				"type": "cone",
+				"density": 0.6,
+				"size": 0.015,
+				"aspect": 1.3,
+				"hang": 0.02,
+				"start": 0.5,
+				"age": 0.3,
+				"color_unripe": "#5a7a3a",
+				"color_ripe": "#3a2a1e",
+				"window": [
+					-1,
+					0,
+					0,
+					0
+				],
+				"sprites": []
+			},
+			"bark": {
+				"tint_top": "#ffffff",
+				"moss": 0.35,
+				"young_color": "#5a4a3a",
+				"material": "Furrowed bark",
+				"color": "#50483f"
+			},
+			"group": "trees"
+		},
+		"aspen": {
+			"extends": "birch",
+			"name": "Осина",
+			"latin": "Populus tremula",
+			"growth": {
+				"height": 23.0,
+				"growth_k": 3.4
+			},
+			"trunk": {
+				"radius": 0.0085,
+				"taper": 0.97
+			},
+			"crown": {
+				"shape": 6,
+				"crown_base": 0.5,
+				"split": 0.1
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"angle": 48,
+					"curve": -16,
+					"droop": 0.1
+				},
+				{
+					"id": "l2",
+					"droop": 0.2
+				},
+				{
+					"id": "l3",
+					"droop": 0.25
+				}
+			],
+			"foliage": {
+				"size": 0.08,
+				"aspect": 1.0,
+				"density": 55.0,
+				"cluster": 4,
+				"tip": 0.2,
+				"serration": 0.35,
+				"color": "#527a30",
+				"vein_pairs": 5,
+				"vein_angle": 50.0
+			},
+			"season": {
+				"autumn": [
+					0.72,
+					0.79
+				],
+				"color_autumn": "#d8902a"
+			},
+			"flowers": {
+				"type": "catkin",
+				"color": "#8a7a5a",
+				"window": [
+					0.22,
+					0.25,
+					0.28,
+					0.31
+				]
+			},
+			"bark": {
+				"tint_top": "#ffffff",
+				"young_color": "#6a7058",
+				"material": "Smooth bark",
+				"color": "#8c9486",
+				"old": 0.35
+			},
+			"wind": {
+				"leaf": 1.0,
+				"branch": 0.75
+			},
+			"group": "trees"
+		},
+		"rowan": {
+			"extends": "cherry",
+			"name": "Рябина обыкновенная",
+			"latin": "Sorbus aucuparia",
+			"growth": {
+				"height": 10.0,
+				"growth_k": 3.0
+			},
+			"trunk": {
+				"radius": 0.014,
+				"lean": 5.0
+			},
+			"crown": {
+				"shape": 6,
+				"crown_base": 0.3,
+				"split": 0.5,
+				"split_at": 0.3
+			},
+			"foliage": {
+				"size": 0.2,
+				"aspect": 0.32,
+				"density": 40.0,
+				"cluster": 7,
+				"tip": 0.7,
+				"serration": 0.6,
+				"color": "#4a7a2e",
+				"vein_pairs": 8
+			},
+			"season": {
+				"autumn": [
+					0.72,
+					0.79
+				],
+				"color_autumn": "#d0502a"
+			},
+			"flowers": {
+				"type": "petals",
+				"color": "#f4f0e0",
+				"center": "#e8d890",
+				"window": [
+					0.38,
+					0.41,
+					0.44,
+					0.47
+				],
+				"density": 6.0,
+				"cluster": 6,
+				"size": 0.12
+			},
+			"fruits": {
+				"type": "apple",
+				"size": 0.01,
+				"aspect": 1.0,
+				"hang": 0.02,
+				"color_unripe": "#c8a040",
+				"color_ripe": "#e0401a",
+				"blush": 0.0,
+				"color_cup": "#5a4a2c",
+				"window": [
+					0.5,
+					0.62,
+					0.7,
+					0.92
+				],
+				"density": 8.0
+			},
+			"bark": {
+				"tint_top": "#ffffff",
+				"young_color": "#6a5a4a",
+				"material": "Smooth bark",
+				"color": "#75716a",
+				"old": 0.35
+			},
+			"group": "trees"
+		},
+		"larch": {
+			"extends": "spruce",
+			"name": "Лиственница европейская",
+			"latin": "Larix decidua",
+			"growth": {
+				"height": 30.0,
+				"growth_k": 2.6
+			},
+			"trunk": {
+				"radius": 0.0095,
+				"lean": 2.5,
+				"wiggle": 0.01
+			},
+			"crown": {
+				"shape": 0,
+				"crown_base": 0.3,
+				"prune": 0.55
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"angle": 85,
+					"angle_end": 60,
+					"curve": 15,
+					"droop": 0.3,
+					"length": 0.105
+				},
+				{
+					"id": "l2",
+					"droop": 0.8,
+					"count": 3.0
+				},
+				{
+					"id": "l3",
+					"droop": 0.6,
+					"count": 4.0
+				}
+			],
+			"foliage": {
+				"density": 4.5,
+				"needles": 40,
+				"needle_spread": 55,
+				"sprays": 3,
+				"color": "#6f9a3c",
+				"color_dry": "#c8902a"
+			},
+			"season": {
+				"evergreen": false,
+				"leaf_out": [
+					0.3,
+					0.37
+				],
+				"autumn": [
+					0.76,
+					0.83
+				],
+				"leaf_fall": [
+					0.82,
+					0.9
+				],
+				"color_autumn": "#d8a028",
+				"color_spring": "#9ccb4c"
+			},
+			"fruits": {
+				"type": "cone",
+				"density": 0.5,
+				"size": 0.025,
+				"aspect": 1.4
+			},
+			"bark": {
+				"tint_top": "#c08a6a",
+				"material": "Furrowed bark",
+				"color": "#6c5244"
+			},
+			"group": "trees"
+		},
+		"fir": {
+			"extends": "spruce",
+			"name": "Пихта белая",
+			"latin": "Abies alba",
+			"growth": {
+				"height": 30.0,
+				"growth_k": 2.0
+			},
+			"trunk": {
+				"radius": 0.01,
+				"taper": 0.98
+			},
+			"crown": {
+				"shape": 4,
+				"crown_base": 0.5
+			},
+			"branches": [
+				{
+					"id": "l1",
+					"angle": 92,
+					"angle_end": 70,
+					"curve": 8,
+					"droop": 0.08,
+					"length": 0.09
+				},
+				{
+					"id": "l2",
+					"droop": 0.25
+				},
+				{
+					"id": "l3",
+					"droop": 0.15
+				}
+			],
+			"foliage": {
+				"needles": 64,
+				"needle_spread": 82,
+				"sprays": 5,
+				"color": "#325a3b",
+				"density": 7.5
+			},
+			"fruits": {
+				"type": "cone",
+				"density": 0.2,
+				"size": 0.05,
+				"aspect": 3.0,
+				"hang": -0.03
+			},
+			"bark": {
+				"tint_top": "#ffffff",
+				"moss": 0.3,
+				"material": "Smooth bark",
+				"color": "#878580",
+				"old": 0.35
+			},
+			"group": "trees"
+		}
+	}
+}
