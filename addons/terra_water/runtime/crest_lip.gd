@@ -92,6 +92,11 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter("ocean_time", ocean.render_time())
 	_mat.set_shader_parameter("sea_level", ocean.sea_level)
 	ocean.apply_light(_mat)
+	# цвет - той же воды, что и море (пресет): постоянный бирюзовый был зелёной заплатой на синей воде (кадр ПК 02.01)
+	var look := ocean.water_look()
+	_mat.set_shader_parameter("water_col", look["deep"])
+	_mat.set_shader_parameter("sss_col", WaterOptics.to_srgb(WaterOptics.transmit(look, WaterOptics.D_MAX)))     # как склон моря под гребнем
+	_mat.set_shader_parameter("foam_col", look["foam"])
 	var waves: bool = ocean.fft_active() and ocean.fft.deriv_texture != null
 	_mat.set_shader_parameter("wave_tile", Vector4(OceanFFT.TILE[2], OceanFFT.TILE[3], 1.0 if waves else 0.0, 0.0))
 	if waves:

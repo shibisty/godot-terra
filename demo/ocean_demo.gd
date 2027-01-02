@@ -212,6 +212,11 @@ func _shot() -> void:
 	var p := cam.global_position
 	print("TERRA_OCEAN depth %.2f, level %.2f, water_level %.2f, medium %s, frames %d" % [ocean.depth_at(p.x, p.z),
 		ocean.sea_level, terrain.water_level, TerraWater.medium_at(p), n])
+	if ocean.surface != null:
+		var lk := ocean.water_look()
+		print("TERRA_OCEAN water: preset %s, glow %s, material %s, deep %s / %s, version %d, lost %d" % [ocean.water_preset, lk["glow"],
+			ocean.surface.material().get_shader_parameter("scatter_color"), lk["deep"],
+			ocean.surface.material().get_shader_parameter("deep_color"), ocean.water_version, ocean.surface.water_lost])
 	print("TERRA_SHOT %s: %s" % [_env("TERRA_SHOT"), error_string(err)])
 	terrain.shutdown()
 	get_tree().quit()

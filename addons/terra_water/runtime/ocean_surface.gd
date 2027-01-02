@@ -209,7 +209,20 @@ func materials() -> Array:
 
 
 var _water_v := -1
+var water_lost := 0             ## сколько раз у материала моря не оказалось цвета воды, хотя он был отправлен (см. _keep_water)
 var _time_last := 0.0
+
+
+## Кадры ПК 02.01: море синее - цвет по умолчанию из шейдера, а не пресет (на сервере те же файлы дают пресет; почему
+## материал остался без цвета, не выяснено). Каждый кадр сверяем цвет текущего материала и, если он не тот, шлём всё заново.
+func _keep_water() -> void:
+	if ocean == null or ocean.water.is_empty() or _water_v < 0:
+		return
+	var c = _mat.get_shader_parameter("scatter_color")
+	if not (c is Color) or not (c as Color).is_equal_approx(ocean.water_look()["glow"]):
+		water_lost += 1
+		_water_v = -1
+		_apply_water()
 
 
 ## Цвет и свет воды (пресет моря, ocean.water) - во все варианты материала, когда меняется.
@@ -322,6 +335,7 @@ func _process(_delta: float) -> void:
 	if m == _mat_fc:
 		m.set_shader_parameter("turbidity", lerpf(0.8, 1.8, ocean.storm()))
 	_apply_water()
+	_keep_water()
 	if near and near.gpu_ready:
 		m.set_shader_parameter("near_tex", near.texture)
 		m.set_shader_parameter("near_params", near.shader_params())

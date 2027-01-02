@@ -1,7 +1,7 @@
 #[compute]
 #version 450
 // Плотная взвесь: сборка в кадр. Результат трассировки (половинное разрешение) увеличивается с учётом глубины:
-// из 4 соседей берутся те, чья глубина сцены близка к глубине пикселя (край предмета на фоне взвеси не «плывёт»);
+// из 9 соседей (шатёр радиусом 1.5: шум смещения шага усредняется, на тонком крае не видно сетки) берутся те, чья глубина сцены близка к глубине пикселя (край предмета на фоне взвеси не «плывёт»);
 // цвет = сцена x пропускание + рассеянный свет.
 
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
@@ -28,16 +28,16 @@ void main() {
 	vec2 uv = (vec2(px) + 0.5) / P.size.xy;
 	float dz = lin(texelFetch(depth_tex, px, 0).r);
 	vec2 hp = uv * P.size.zw - 0.5;
-	ivec2 b = ivec2(floor(hp));
-	vec2 f = fract(hp);
+	ivec2 b = ivec2(floor(hp + 0.5));
 	vec4 acc = vec4(0.0);
 	float wsum = 0.0;
-	for (int j = 0; j < 2; j++) {
-		for (int i = 0; i < 2; i++) {
+	for (int j = -1; j < 2; j++) {
+		for (int i = -1; i < 2; i++) {
 			ivec2 q = clamp(b + ivec2(i, j), ivec2(0), ivec2(P.size.zw) - 1);
 			vec2 quv = (vec2(q) + 0.5) / P.size.zw;
 			float qz = lin(textureLod(depth_tex, quv, 0.0).r);
-			float wb = (i == 0 ? 1.0 - f.x : f.x) * (j == 0 ? 1.0 - f.y : f.y);
+			vec2 a = max(1.5 - abs(vec2(b + ivec2(i, j)) - hp), vec2(0.0));
+			float wb = a.x * a.y;
 			float wd = 1.0 / (1e-3 + abs(qz - dz) / max(dz, 1e-3) * 20.0);
 			float w = wb * wd + 1e-5;
 			acc += texelFetch(vol_tex, q, 0) * w;

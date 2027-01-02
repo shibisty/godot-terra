@@ -132,8 +132,8 @@ func _process(delta: float) -> void:
 		_update_fx(w, cam, run)
 
 
-const SUN_K := 0.26                    ## доля прямого света во взвеси
-const SKY_K := 0.5                    ## доля света неба
+const SUN_K := 0.2                    ## доля прямого света во взвеси
+const SKY_K := 0.85                    ## доля света неба
 
 
 func _update_fx(w: DenseSpray, cam: Camera3D, run: bool) -> void:

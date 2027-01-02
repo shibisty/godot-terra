@@ -20,7 +20,9 @@ uniform float ocean_time = 0.0;
 uniform float sea_level = 0.0;
 uniform vec3 water_col : source_color = vec3(0.02, 0.09, 0.11);
 uniform vec3 foam_col : source_color = vec3(0.86, 0.9, 0.92);
-uniform vec3 sss_col : source_color = vec3(0.035, 0.37, 0.365);
+uniform vec3 sss_col : source_color = vec3(0.06, 0.25, 0.29);     // свет моря на просвет (WaterOptics.transmit)
+const float SSS_K = 2.8;                // ДОПУЩЕНИЕ: яркость тонкого листа (подобрана под прежний цвет на Атлантике)
+const float LIGHT_K = 0.4;              // ДОПУЩЕНИЕ: доля света толщи у тонкого листа (яркость - как у моря рядом)
 uniform vec3 fx_sun_col = vec3(1.0);   // Terra: свет - от TerraOcean.light_params (не глобальная униформа)
 uniform vec3 fx_sun_dir = vec3(0.3, 0.6, -0.75);
 uniform vec3 fx_amb_col = vec3(0.5, 0.55, 0.6);
@@ -170,5 +172,7 @@ void fragment() {
 	vec3 vdir = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz);
 	float back = pow(max(dot(vdir, normalize(fx_sun_dir)), 0.0), 3.0);
 	// и рассеянным светом неба, как язык прибоя (surf_breaker): без него лист был серым, а изнутри трубы чёрным
-	EMISSION = sss_col * (fx_sun_col * back * 0.8 + fx_amb_col * 0.7) * (1.0 - fo);
+	// свет толщи - как у моря (ocean_fft.gdshaderinc: небо 1.2 + солнце 0.9 по высоте): от одного неба лист был синее воды рядом
+	vec3 light_in = fx_amb_col * 1.2 + fx_sun_col * clamp(normalize(fx_sun_dir).y, 0.0, 1.0) * 0.9;
+	EMISSION = sss_col * SSS_K * (fx_sun_col * back * 0.8 + light_in * LIGHT_K) * (1.0 - fo);
 }

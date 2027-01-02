@@ -124,3 +124,24 @@ func test_strip_reaches_real_runup() -> void:
 	assert_gt(r, SurfZone.swash_reach(3.0, 8.0, 0.1), "the seabed slope alone stops short of it")
 	var pit := func(_x: float, _z: float) -> float: return -0.2
 	assert_eq(SurfZone.land_reach(pit, Vector2.ZERO, Vector2(1.0, 0.0), 0.0, top), SurfZone.LAND_MAX, "low land: up to the limit")
+
+
+## Цвет воды у материала моря пропал - поверхность шлёт его снова (кадры ПК 02.01: море с цветом шейдера по умолчанию).
+func test_surface_restores_water_colour() -> void:
+	var o := TerraOcean.new()
+	var s := OceanSurface.new()
+	s.ocean = o
+	for i in 3:
+		var m := ShaderMaterial.new()
+		s.set(["_mat_g", "_mat_f", "_mat_fc"][i], m)
+	s.set("_mat", s.material() if s.material() != null else s.materials()[1])
+	s._apply_water()
+	s._keep_water()
+	assert_eq(s.water_lost, 0, "nothing lost")
+	var glow: Color = o.water_look()["glow"]
+	s.material().set_shader_parameter("scatter_color", null)
+	s._keep_water()
+	assert_eq(s.water_lost, 1, "loss is noticed")
+	assert_true((s.material().get_shader_parameter("scatter_color") as Color).is_equal_approx(glow), "preset colour is back")
+	s.free()
+	o.free()
